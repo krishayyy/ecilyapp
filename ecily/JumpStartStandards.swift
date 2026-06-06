@@ -822,11 +822,11 @@ enum JumpStartStandards {
                 "Depth of IDR plan explanation",
                 "Whether PLUS loans are covered"
             ],
-            coveringLessonIDs: [],
-            primaryWorldIDs: ["first_job"],
+            coveringLessonIDs: ["ab_04"],
+            primaryWorldIDs: ["adulting_basics"],
             recommendedAssessments: [.scenarioBased, .productionTask],
-            requiresNewLesson: true,
-            gapDescription: "CRITICAL GAP: No lesson in the current curriculum covers student loans, FAFSA, or college financing. For teens aged 13-18, this is a high-stakes, time-sensitive decision. A full 'Paying for College' lesson cluster (minimum 2 lessons: FAFSA + loan comparison, and degree ROI analysis) is required to satisfy CD-6."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         // ===================================================================
@@ -1110,11 +1110,11 @@ enum JumpStartStandards {
                 "Whether Medicaid eligibility is detailed",
                 "Depth of HSA investment explanation"
             ],
-            coveringLessonIDs: [],
-            primaryWorldIDs: ["real_estate"],
+            coveringLessonIDs: ["ir_02"],
+            primaryWorldIDs: ["insurance_risk"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "CRITICAL GAP: Health insurance is not covered in any current world or lesson. This is a high-impact standard for teens approaching 18 and adult independence. An 'Insurance & Risk' world or lesson cluster covering health insurance (MR-2), auto insurance (MR-3), and renters/property insurance (MR-4) is required."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1329,13 +1329,13 @@ enum JumpStartStandards {
             recommendedAssessments: [.productionTask, .reflection],
             requiresNewLesson: true,
             gapDescription: "mm_04 covers goal-setting and mm_06 is the capstone summary, but neither teaches the full components of a financial plan, financial professional credentials, or the fiduciary standard. A 'Building Your Financial Plan' capstone lesson is needed."
-        ),
+            ),
 
         JSStandard(
             id: "FDM-4",
             gradeCode: "12-FDM-4",
             topicArea: .financialDecisionMaking,
-            competencyStatement: "Explain how to find, evaluate, and use financial information.",
+            competencyStatement: "Explain how to find, evaluxrate, and use financial information.",
             performanceIndicators: [
                 "Identify credible sources of financial information (IRS.gov, CFPB, SEC, consumer.gov).",
                 "Evaluate financial advice for conflicts of interest and reliability.",

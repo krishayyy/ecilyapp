@@ -1,0 +1,274 @@
+/**
+ * Ecily Groq Proxy — Cloudflare Worker
+ *
+ * Flow:
+ *   iOS app → Worker → verify Firebase ID token → call Groq → return response
+ *
+ * Auth:   Firebase (same sign-in you already use — only real signed-in users pass)
+ * Secret: Groq key stored in Cloudflare Secrets — never in the iOS binary
+ * Cost:   Free tier — 100k requests/day, no credit card required
+ *
+ * Setup (one-time, ~5 min):
+ *   npx wrangler login
+ *   npx wrangler deploy
+ *   npx wrangler secret put GROQ_API_KEY   ← paste key from console.groq.com
+ *   Then copy the deployed URL into AppConstants.groqFunctionURL in Xcode
+ */
+
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL   = "llama-3.3-70b-versatile";
+
+// ─── CORS allowlist ─────────────────────────────────────────────────────────
+// Mobile (non-browser) clients don't send an Origin header, so they bypass this
+// check entirely and rely solely on the Firebase token verification below.
+// Browsers DO send Origin — we only echo it back when it matches the allowlist.
+//   - https://*.ecily.app  → the app's web origins
+//   - "null"               → sandboxed/preview contexts (file://, srcdoc, etc.)
+const ALLOWED_ORIGIN_SUFFIX = ".ecily.app";
+const ALLOWED_ORIGIN_EXACT  = new Set(["https://ecily.app", "null"]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGIN_EXACT.has(origin)) return true;
+  // https://<sub>.ecily.app — must be https and end with the allowed suffix
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" && url.hostname.endsWith(ALLOWED_ORIGIN_SUFFIX);
+  } catch {
+    return false;
+  }
+}
+
+// Build the CORS headers for a given request Origin. For non-browser clients
+// (no Origin) or disallowed origins, we simply omit the ACAO header — the
+// request still succeeds for native clients, but browsers won't expose it.
+function corsHeaders(origin) {
+  const headers = {
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Vary":                         "Origin",
+  };
+  if (isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+// ─── Per-uid rate limiting ────────────────────────────────────────────────────
+// Simple in-memory sliding-window limiter keyed on the verified Firebase uid.
+// ~20 requests / 60s. In-memory state is per-isolate (best-effort across the
+// edge), which is sufficient as a basic abuse guard on top of Firebase auth.
+const RATE_LIMIT_MAX     = 20;
+const RATE_LIMIT_WINDOW  = 60 * 1000; // ms
+const rateLimitBuckets   = new Map(); // uid -> number[] (timestamps)
+
+// Returns true if the request is allowed, false if the limit is exceeded.
+function checkRateLimit(uid) {
+  const now = Date.now();
+  const cutoff = now - RATE_LIMIT_WINDOW;
+
+  let hits = rateLimitBuckets.get(uid);
+  if (!hits) {
+    hits = [];
+    rateLimitBuckets.set(uid, hits);
+  }
+
+  // Drop timestamps outside the window.
+  while (hits.length && hits[0] <= cutoff) hits.shift();
+
+  if (hits.length >= RATE_LIMIT_MAX) return false;
+
+  hits.push(now);
+
+  // Opportunistic cleanup so the map doesn't grow unbounded across many uids.
+  if (rateLimitBuckets.size > 5000) {
+    for (const [key, ts] of rateLimitBuckets) {
+      if (!ts.length || ts[ts.length - 1] <= cutoff) rateLimitBuckets.delete(key);
+    }
+  }
+
+  return true;
+}
+
+// ─── Firebase JWT verification ────────────────────────────────────────────────
+// Google publishes their signing keys as JWKs — standard, no Firebase SDK needed.
+
+let jwkCache = null;
+let jwkCacheExpiry = 0;
+
+async function getFirebasePublicKeys() {
+  const now = Date.now();
+  if (jwkCache && now < jwkCacheExpiry) return jwkCache;
+
+  const res = await fetch(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+  );
+  if (!res.ok) throw new Error("Failed to fetch Firebase public keys");
+  const { keys } = await res.json();
+
+  // Keys rotate every ~6 hours — cache for 1 hour to be safe
+  jwkCache = keys;
+  jwkCacheExpiry = now + 60 * 60 * 1000;
+  return keys;
+}
+
+function b64urlDecode(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  return atob(str);
+}
+
+async function verifyFirebaseToken(token, projectId) {
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Malformed JWT");
+
+  const [headerB64, payloadB64, sigB64] = parts;
+
+  const header  = JSON.parse(b64urlDecode(headerB64));
+  const payload = JSON.parse(b64urlDecode(payloadB64));
+
+  // Validate standard JWT claims
+  const now = Math.floor(Date.now() / 1000);
+  if (header.alg !== "RS256")                                          throw new Error("Wrong algorithm");
+  if (payload.exp <= now)                                              throw new Error("Token expired");
+  if (payload.iat  > now + 300)                                        throw new Error("Token issued in future");
+  if (payload.aud !== projectId)                                       throw new Error("Wrong audience");
+  if (payload.iss !== `https://securetoken.google.com/${projectId}`)   throw new Error("Wrong issuer");
+  if (!payload.sub || payload.sub.length === 0)                        throw new Error("Missing uid");
+
+  // Find the matching public key by kid
+  const keys = await getFirebasePublicKeys();
+  const jwk  = keys.find(k => k.kid === header.kid);
+  if (!jwk) throw new Error("Public key not found — token may be stale, retry");
+
+  // Import the public key and verify the signature
+  const publicKey = await crypto.subtle.importKey(
+    "jwk", jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false, ["verify"]
+  );
+
+  const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+  const sigBytes   = Uint8Array.from(b64urlDecode(sigB64), c => c.charCodeAt(0));
+
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5", publicKey, sigBytes, signedData
+  );
+  if (!valid) throw new Error("Invalid signature");
+
+  return payload.sub; // uid — the verified Firebase user ID
+}
+
+// ─── Main handler ─────────────────────────────────────────────────────────────
+
+export default {
+  async fetch(request, env) {
+
+    const origin = request.headers.get("Origin");
+
+    // CORS preflight — only browsers send these. Native clients skip it.
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders(origin) });
+    }
+
+    if (request.method !== "POST") {
+      return json({ error: "Method not allowed" }, 405, origin);
+    }
+
+    // ── 1. Verify Firebase Auth token ────────────────────────────────────────
+    const authHeader = request.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+
+    if (!token) return json({ error: "Missing Authorization header" }, 401, origin);
+
+    let uid;
+    try {
+      uid = await verifyFirebaseToken(token, env.FIREBASE_PROJECT_ID);
+    } catch (err) {
+      // Never echo the underlying validation detail to logs or clients.
+      console.error("jwt_validation_error");
+      return json({ error: "Unauthorized" }, 401, origin);
+    }
+
+    // ── 1b. Per-uid rate limiting ────────────────────────────────────────────
+    if (!checkRateLimit(uid)) {
+      return json(
+        { error: "Too many requests" },
+        429,
+        origin,
+        { "Retry-After": "60" }
+      );
+    }
+
+    // ── 2. Parse request body ────────────────────────────────────────────────
+    // iOS sends Firebase callable format: {"data": {...}}
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid JSON body" }, 400, origin);
+    }
+
+    // Support both Firebase callable {"data":{...}} and plain {...}
+    const data = body.data ?? body;
+    const { messages, systemPrompt, maxTokens = 280, temperature = 0.75 } = data;
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return json({ error: "messages must be a non-empty array" }, 400, origin);
+    }
+
+    // ── 3. Call Groq ─────────────────────────────────────────────────────────
+    const groqMessages = [
+      ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+      ...messages,
+    ];
+
+    let groqRes;
+    try {
+      groqRes = await fetch(GROQ_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type":  "application/json",
+          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model:       GROQ_MODEL,
+          messages:    groqMessages,
+          max_tokens:  Math.min(Math.max(Number(maxTokens),   1), 2048),
+          temperature: Math.min(Math.max(Number(temperature), 0), 1),
+        }),
+      });
+    } catch (err) {
+      console.error("Groq fetch error:", err);
+      return json({ error: "AI service unreachable" }, 502, origin);
+    }
+
+    if (!groqRes.ok) {
+      const text = await groqRes.text();
+      console.error(`Groq ${groqRes.status}:`, text);
+      return json({ error: "AI service error" }, 502, origin);
+    }
+
+    const groqJson = await groqRes.json();
+    const content  = groqJson.choices?.[0]?.message?.content ?? "";
+
+    if (!content) return json({ error: "Empty AI response" }, 502, origin);
+
+    // ── 4. Return in Firebase callable format ────────────────────────────────
+    // Matches what iOS already parses: {"result": {"content": "..."}}
+    // No iOS code changes needed — just a URL swap.
+    return json({ result: { content } }, 200, origin);
+  },
+};
+
+// Helper — builds a JSON response with origin-scoped CORS headers.
+function json(data, status = 200, origin = null, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...corsHeaders(origin),
+      ...extraHeaders,
+    },
+  });
+}

@@ -32,30 +32,30 @@ struct BudgetScenario: Identifiable {
 
 private let scenarios: [BudgetScenario] = [
     BudgetScenario(
-        id: "s1_first_job",
-        title: "First Paycheck",
-        subtitle: "You just landed a part-time job — $1,800/month after tax.",
+        id: "s1_no_rent",
+        title: "No Rent Right Now",
+        subtitle: "$1,800/month after tax. Housing's covered for now — could be family, a relative, or a friend's place.",
         icon: "briefcase.fill",
         accent: Color(hex: "#4ECDC4"),
         monthlyIncome: 1800,
         idealAllocations: BudgetScenario.IdealAllocation(
-            housing: 0.0,   // still living at home
+            housing: 0.0,
             food: 0.12,
             transport: 0.15,
             savings: 0.30,
             fun: 0.43
         ),
         tips: [
-            "Living at home? Skip the housing slice — save that cash hard.",
-            "Aim to save 20-30% while you have no rent. Future you will be grateful.",
-            "Transport costs at this stage: gas, insurance, or a transit pass."
+            "No rent right now? That's a window — save aggressively while you can.",
+            "Aim to save 20-30% to build a real cash buffer before life gets more expensive.",
+            "Transport at this stage usually means gas, insurance, or a transit pass."
         ]
     ),
     BudgetScenario(
-        id: "s2_college_life",
-        title: "College Budget",
-        subtitle: "Student stipend + part-time work = $1,200/month.",
-        icon: "graduationcap.fill",
+        id: "s2_shared_rent",
+        title: "Splitting Rent",
+        subtitle: "$1,200/month. Sharing a place — rent + utilities split with others.",
+        icon: "person.2.fill",
         accent: Color(hex: "#A78BFA"),
         monthlyIncome: 1200,
         idealAllocations: BudgetScenario.IdealAllocation(
@@ -66,15 +66,15 @@ private let scenarios: [BudgetScenario] = [
             fun: 0.29
         ),
         tips: [
-            "Housing is your biggest expense in college — share a place to cut costs.",
-            "Cook more than you eat out. Meal prep can cut food costs in half.",
-            "Even a small 15% savings rate builds an emergency fund fast."
+            "Splitting housing is one of the biggest financial moves you can make at this stage.",
+            "Cooking instead of eating out can cut food costs in half — meal prep helps.",
+            "Even 15% to savings builds a real emergency cushion within a year."
         ]
     ),
     BudgetScenario(
-        id: "s3_first_apartment",
-        title: "First Apartment",
-        subtitle: "Full-time job, living alone — $3,400/month take-home.",
+        id: "s3_on_your_own",
+        title: "On Your Own",
+        subtitle: "Full-time job, all bills are yours — $3,400/month take-home.",
         icon: "building.2.fill",
         accent: Color(hex: "#F59E0B"),
         monthlyIncome: 3400,
@@ -86,9 +86,29 @@ private let scenarios: [BudgetScenario] = [
             fun: 0.30
         ),
         tips: [
-            "The 50/30/20 rule: 50% needs, 30% wants, 20% savings & debt.",
-            "Housing above 30% of income? Consider roommates or a smaller place.",
-            "Automate your savings transfer on payday — pay yourself first."
+            "The 50/30/20 framework: 50% needs, 30% wants, 20% savings & debt.",
+            "If housing eats more than 30%, that's a signal — roommates or a smaller place can free up real money.",
+            "Automate your savings transfer on payday — pay yourself before you can spend it."
+        ]
+    ),
+    BudgetScenario(
+        id: "s4_supporting_family",
+        title: "Helping Out at Home",
+        subtitle: "$2,000/month. Part of what you earn goes toward the household — bills, groceries, or family.",
+        icon: "heart.fill",
+        accent: Color(hex: "#C47B96"),
+        monthlyIncome: 2000,
+        idealAllocations: BudgetScenario.IdealAllocation(
+            housing: 0.15,   // family contribution
+            food: 0.15,
+            transport: 0.12,
+            savings: 0.18,
+            fun: 0.40
+        ),
+        tips: [
+            "Contributing to family is real — budget for it so it doesn't blow up your month.",
+            "Aim to save SOMETHING even while supporting others. A small buffer protects you AND them.",
+            "Set a fixed amount you give monthly. Open-ended generosity drains both wallets."
         ]
     )
 ]
@@ -142,6 +162,15 @@ struct BudgetBattleView: View {
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: phase)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: currentScenarioIndex)
+        .preferredColorScheme(.dark)   // Game is intentionally always-dark, like immersive game UIs
+        .onDisappear {
+            // Save reward even if user swipes away from the summary screen
+            if phase == .summary && !coinRewardGiven {
+                let allPassed = scoreHistory.count == scenarios.count && scoreHistory.allSatisfy { $0 >= 0.8 }
+                let ecEarned = allPassed ? 200 : scoreHistory.filter { $0 >= 0.8 }.count * 50
+                if ecEarned > 0 { awardCoins(ecEarned) }
+            }
+        }
     }
 
     // MARK: - Intro
@@ -162,17 +191,17 @@ struct BudgetBattleView: View {
                             .frame(width: 96, height: 96)
                             .shadow(color: Color(hex: "#4ECDC4").opacity(0.4), radius: 24)
                         Image(systemName: "chart.pie.fill")
-                            .font(.system(size: 38, weight: .bold))
+                            .font(EcilyDesign.Fonts.display(38, weight: .bold))
                             .foregroundColor(.white)
                     }
                     .padding(.top, 32)
 
                     VStack(spacing: 10) {
                         Text("Budget Battle")
-                            .font(.system(size: 30, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(30, weight: .black))
                             .foregroundColor(.white)
-                        Text("Allocate a monthly income across 5 spending categories. Match the ideal budget to score big — earn 200 EC for crushing all 3 rounds!")
-                            .font(.system(size: 14, design: .rounded))
+                        Text("Pick the scenario closest to your life. Split your income across 5 categories. Match the ideal split to score — crush all \(scenarios.count) rounds to earn 200 EC.")
+                            .font(EcilyDesign.Fonts.display(14))
                             .foregroundColor(.white.opacity(0.55))
                             .multilineTextAlignment(.center)
                             .lineSpacing(5)
@@ -183,7 +212,7 @@ struct BudgetBattleView: View {
                     VStack(spacing: 10) {
                         howToRow("1", "Read the scenario", "person.crop.circle.fill")
                         howToRow("2", "Drag sliders to split your income", "slider.horizontal.3")
-                        howToRow("3", "Score 80%+ on all 3 for 200 EC", "star.fill")
+                        howToRow("3", "Score 80%+ on all \(scenarios.count) for 200 EC", "star.fill")
                     }
                     .padding(.horizontal, 20)
 
@@ -193,7 +222,7 @@ struct BudgetBattleView: View {
                         withAnimation { phase = .playing }
                     } label: {
                         Text("Start Round 1 of 3")
-                            .font(.system(size: 16, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(16, weight: .black))
                             .foregroundColor(Color(hex: "#050508"))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -216,15 +245,15 @@ struct BudgetBattleView: View {
                     .fill(Color(hex: "#4ECDC4").opacity(0.15))
                     .frame(width: 36, height: 36)
                 Text(num)
-                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                     .foregroundColor(Color(hex: "#4ECDC4"))
             }
             Text(text)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                 .foregroundColor(.white.opacity(0.8))
             Spacer()
             Image(systemName: icon)
-                .font(.system(size: 13))
+                .font(EcilyDesign.Fonts.display(13))
                 .foregroundColor(.white.opacity(0.2))
         }
         .padding(14)
@@ -291,21 +320,21 @@ struct BudgetBattleView: View {
                                         .fill(Color(hex: "#A78BFA").opacity(0.2))
                                         .frame(width: 32, height: 32)
                                     Image(systemName: "gamecontroller.fill")
-                                        .font(.system(size: 13))
+                                        .font(EcilyDesign.Fonts.display(13))
                                         .foregroundColor(Color(hex: "#A78BFA"))
                                 }
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text("Fun & Misc")
-                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                         .foregroundColor(.white)
                                     Text("Auto-calculated")
-                                        .font(.system(size: 10, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(10))
                                         .foregroundColor(.white.opacity(0.4))
                                 }
                             }
                             Spacer()
                             Text("$\(Int(funSlice * scenario.monthlyIncome))")
-                                .font(.system(size: 14, weight: .black, design: .monospaced))
+                                .font(EcilyDesign.Fonts.display(14, weight: .black))
                                 .foregroundColor(funSlice < 0 ? Color(hex: "#FF6B6B") : Color(hex: "#A78BFA"))
                         }
                         .padding(14)
@@ -319,7 +348,7 @@ struct BudgetBattleView: View {
                             submitAllocation()
                         } label: {
                             Text("Submit Budget")
-                                .font(.system(size: 16, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(16, weight: .black))
                                 .foregroundColor(Color(hex: "#050508"))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
@@ -328,7 +357,7 @@ struct BudgetBattleView: View {
                         .padding(.horizontal, 20)
                     } else {
                         Text("Over budget! Reduce some categories.")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                             .foregroundColor(Color(hex: "#FF6B6B"))
                             .padding(.horizontal, 20)
                     }
@@ -346,19 +375,19 @@ struct BudgetBattleView: View {
                     .fill(scenario.accent.opacity(0.15))
                     .frame(width: 48, height: 48)
                 Image(systemName: scenario.icon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(EcilyDesign.Fonts.display(20, weight: .semibold))
                     .foregroundColor(scenario.accent)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(scenario.title)
-                    .font(.system(size: 16, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(16, weight: .black))
                     .foregroundColor(.white)
                 Text(scenario.subtitle)
-                    .font(.system(size: 12, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12))
                     .foregroundColor(.white.opacity(0.5))
                     .lineLimit(2)
                 Text("Monthly income: $\(Int(scenario.monthlyIncome))")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(12, weight: .bold))
                     .foregroundColor(scenario.accent)
                     .padding(.top, 2)
             }
@@ -380,20 +409,20 @@ struct BudgetBattleView: View {
                             .fill(color.opacity(0.2))
                             .frame(width: 32, height: 32)
                         Image(systemName: icon)
-                            .font(.system(size: 13))
+                            .font(EcilyDesign.Fonts.display(13))
                             .foregroundColor(color)
                     }
                     Text(label)
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
                         .foregroundColor(.white)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 1) {
                     Text("$\(Int(value.wrappedValue * income))")
-                        .font(.system(size: 14, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(14, weight: .black))
                         .foregroundColor(color)
                     Text("\(Int(value.wrappedValue * 100))%")
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(10))
                         .foregroundColor(.white.opacity(0.4))
                 }
             }
@@ -436,10 +465,10 @@ struct BudgetBattleView: View {
                             .animation(.spring(response: 1.0, dampingFraction: 0.7), value: score)
                         VStack(spacing: 2) {
                             Text("\(Int(score * 100))%")
-                                .font(.system(size: 32, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(32, weight: .black))
                                 .foregroundColor(.white)
                             Text(passed ? "Passed!" : "Try again")
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                                 .foregroundColor(passed ? Color(hex: "#4ECDC4") : Color(hex: "#FF6B6B"))
                         }
                     }
@@ -463,17 +492,17 @@ struct BudgetBattleView: View {
                     // Tips
                     VStack(alignment: .leading, spacing: 10) {
                         Text("CILY'S TIPS")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(11, weight: .black))
                             .tracking(2)
                             .foregroundColor(.white.opacity(0.35))
                         ForEach(scenario.tips, id: \.self) { tip in
                             HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: "lightbulb.fill")
-                                    .font(.system(size: 11))
+                                    .font(EcilyDesign.Fonts.display(11))
                                     .foregroundColor(Color(hex: "#FFE066"))
                                     .padding(.top, 2)
                                 Text(tip)
-                                    .font(.system(size: 13, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(13))
                                     .foregroundColor(.white.opacity(0.7))
                                     .lineSpacing(4)
                             }
@@ -488,7 +517,7 @@ struct BudgetBattleView: View {
                         advanceAfterResult()
                     } label: {
                         Text(nextButtonLabel)
-                            .font(.system(size: 16, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(16, weight: .black))
                             .foregroundColor(Color(hex: "#050508"))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -511,20 +540,20 @@ struct BudgetBattleView: View {
 
         return HStack {
             Text(label)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                 .foregroundColor(.white.opacity(0.8))
                 .frame(width: 90, alignment: .leading)
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
                 Text("You: \(Int(yours * 100))%")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(12, weight: .bold))
                     .foregroundColor(.white)
                 Text("Ideal: \(Int(ideal * 100))%")
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(11))
                     .foregroundColor(.white.opacity(0.4))
             }
             Image(systemName: close ? "checkmark.circle.fill" : over ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                .font(.system(size: 18))
+                .font(EcilyDesign.Fonts.display(18))
                 .foregroundColor(close ? Color(hex: "#4ECDC4") : Color(hex: "#FF6B6B"))
                 .frame(width: 24)
         }
@@ -547,7 +576,7 @@ struct BudgetBattleView: View {
 
     private var summaryScreen: some View {
         let totalScore = scoreHistory.isEmpty ? 0 : scoreHistory.reduce(0, +) / Double(scoreHistory.count)
-        let allPassed = scoreHistory.count == 3 && scoreHistory.allSatisfy { $0 >= 0.8 }
+        let allPassed = scoreHistory.count == scenarios.count && scoreHistory.allSatisfy { $0 >= 0.8 }
         let ecEarned = allPassed ? 200 : scoreHistory.filter { $0 >= 0.8 }.count * 50
 
         return VStack(spacing: 0) {
@@ -567,24 +596,24 @@ struct BudgetBattleView: View {
                             .frame(width: 110, height: 110)
                             .shadow(color: allPassed ? Color(hex: "#FFE066").opacity(0.5) : .clear, radius: 24)
                         Image(systemName: allPassed ? "trophy.fill" : "chart.bar.fill")
-                            .font(.system(size: 44, weight: .bold))
+                            .font(EcilyDesign.Fonts.display(44, weight: .bold))
                             .foregroundColor(allPassed ? Color(hex: "#050508") : .white.opacity(0.5))
                     }
                     .padding(.top, 28)
 
                     VStack(spacing: 8) {
                         Text(allPassed ? "Budget Master!" : "Good Effort")
-                            .font(.system(size: 28, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(28, weight: .black))
                             .foregroundColor(.white)
                         Text("Average score: \(Int(totalScore * 100))%")
-                            .font(.system(size: 14, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14))
                             .foregroundColor(.white.opacity(0.5))
                     }
 
                     // Per-round scores
                     VStack(spacing: 10) {
                         Text("YOUR SCORES")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(11, weight: .black))
                             .tracking(2)
                             .foregroundColor(.white.opacity(0.35))
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -593,11 +622,11 @@ struct BudgetBattleView: View {
                         ForEach(Array(scoreHistory.enumerated()), id: \.offset) { i, s in
                             HStack {
                                 Text("Round \(i + 1): \(scenarios[i].title)")
-                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                                     .foregroundColor(.white.opacity(0.8))
                                 Spacer()
                                 Text("\(Int(s * 100))%")
-                                    .font(.system(size: 14, weight: .black, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                                     .foregroundColor(s >= 0.8 ? Color(hex: "#4ECDC4") : Color(hex: "#FF6B6B"))
                                 Image(systemName: s >= 0.8 ? "checkmark.circle.fill" : "xmark.circle.fill")
                                     .foregroundColor(s >= 0.8 ? Color(hex: "#4ECDC4") : Color(hex: "#FF6B6B"))
@@ -613,14 +642,11 @@ struct BudgetBattleView: View {
                     if ecEarned > 0 {
                         VStack(spacing: 8) {
                             Text("+\(ecEarned) EC")
-                                .font(.system(size: 40, weight: .black, design: .rounded))
-                                .foregroundStyle(LinearGradient(
-                                    colors: [Color(hex: "#FFE066"), Color(hex: "#F59E0B")],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing
-                                ))
-                                .shadow(color: Color(hex: "#FFE066").opacity(0.4), radius: 12)
+                                .font(EcilyDesign.Fonts.display(40, weight: .black))
+                                .foregroundColor(EcilyDesign.Colors.gold)
+                                .shadow(color: EcilyDesign.Colors.gold.opacity(0.4), radius: 12)
                             Text("Ecily Coins earned!")
-                                .font(.system(size: 14, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14))
                                 .foregroundColor(.white.opacity(0.5))
                         }
                         .padding(.vertical, 20)
@@ -641,7 +667,7 @@ struct BudgetBattleView: View {
                         dismiss()
                     } label: {
                         Text("Claim & Close")
-                            .font(.system(size: 16, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(16, weight: .black))
                             .foregroundColor(Color(hex: "#050508"))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -663,14 +689,15 @@ struct BudgetBattleView: View {
         HStack {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(.white)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(Color.white.opacity(0.1)))
             }
+            .accessibilityLabel("Close game")
             Spacer()
             Text(title)
-                .font(.system(size: 17, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(17, weight: .black))
                 .foregroundColor(.white)
             Spacer()
             // progress dots

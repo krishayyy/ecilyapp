@@ -13,7 +13,6 @@
         let id: String
         let name: String
         let subtitle: String
-        let emoji: String
         let accentColor: Color
         let backgroundColor: Color
         let secondaryColor: Color
@@ -24,6 +23,28 @@
         var totalLessons: Int { lessons.count }
         var totalXP: Int { lessons.reduce(0) { $0 + $1.xpReward } }
 
+        /// Light-mode version of each world — same identity, brighter palette
+        var lightBackground: Color {
+            switch id {
+            case "budget_city":   return Color(hex: "#F2FBF7")  // sunlit marketplace
+            case "wall_street":   return Color(hex: "#EDFAF4")  // daytime NYSE
+            case "tax_town":      return Color(hex: "#EEF4FF")  // government marble
+            case "credit_city":   return Color(hex: "#FFF0F6")  // bright shopping district
+            case "first_job":     return Color(hex: "#FFF8F2")  // morning office
+            case "crypto_zone":   return Color(hex: "#EDF8FF")  // bright cyber
+            case "real_estate":   return Color(hex: "#FAF6EE")  // sunny neighbourhood
+            case "money_mindset":    return Color(hex: "#F7F0FF")  // clear mindscape
+            case "insurance_risk":  return Color(hex: "#EDFDF6")  // safety green
+            case "adulting_basics": return Color(hex: "#FFFBEB")  // warm amber
+            default:               return Color(hex: "#F5F7FA")
+            }
+        }
+
+        /// Returns the right background for the current color scheme
+        func lessonBackground(isDark: Bool) -> Color {
+            isDark ? backgroundColor : lightBackground
+        }
+
         var icon: String {
             switch id {
             case "budget_city":   return "dollarsign.circle.fill"
@@ -33,8 +54,10 @@
             case "first_job":     return "briefcase.fill"
             case "crypto_zone":   return "bitcoinsign.circle.fill"
             case "real_estate":   return "house.fill"
-            case "money_mindset": return "brain.head.profile"
-            default:              return "star.fill"
+            case "money_mindset":    return "brain.head.profile"
+            case "insurance_risk":  return "shield.fill"
+            case "adulting_basics": return "key.fill"
+            default:               return "star.fill"
             }
         }
     }
@@ -48,6 +71,8 @@
         case cryptoZone       // Neon cyber world
         case realEstate       // Neighborhood
         case mindset          // Abstract mindscape
+        case insuranceRisk    // Safety shield environment
+        case adultingBasics   // Real-world apartment/city
     }
 
     // MARK: - Lesson Model
@@ -87,6 +112,7 @@
         case debtCalculator
         case compoundInterest
         case dragAndDrop
+        case quickPractice    // Universal scenario practice for any lesson
     }
 
     struct LessonSlide: Identifiable {
@@ -127,8 +153,10 @@
             taxTown,
             creditCity,
             firstJob,
+            insuranceRisk,
             cryptoZone,
             realEstate,
+            adultingBasics,
             mindset
         ]
         
@@ -137,7 +165,6 @@
             id: "budget_city",
             name: "Budget City",
             subtitle: "Master your money flow",
-            emoji: "💰",
             accentColor: EcilyDesign.Colors.budgetTeal,
             backgroundColor: Color(hex: "#0A1A1A"),
             secondaryColor: Color(hex: "#14B8A6"),
@@ -243,7 +270,33 @@
                         .midTeen: "Build a complete monthly budget from scratch and optimize it.",
                         .olderTeen: "Advanced budgeting challenge: manage variable income, unexpected expenses, and investment contributions simultaneously."
                        ],
-                       examplesByAge: [:])
+                       examplesByAge: [:]),
+                Lesson(id: "bc_09", title: "Choose Your Bank", subtitle: "Not all banks are equal", xpReward: 100, coinReward: 25, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Banks are not all the same. Some charge hidden fees, some pay you almost nothing in interest. Knowing the difference saves you money every month.",
+                        .midTeen: "Choosing the right bank affects your fees, savings rate, and financial security. FDIC-insured banks and NCUA-insured credit unions both protect your deposits up to $250,000.",
+                        .olderTeen: "Banking selection criteria: FDIC/NCUA insurance, monthly maintenance fees, minimum balance requirements, overdraft policies, ATM network, APY on savings, and digital features. Credit unions are member-owned nonprofits — often lower fees and better rates."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Chase charges $12/month unless you keep $1,500 in your account. Marcus (Goldman Sachs) charges $0 and pays 4%+ APY. For a teen, the online bank wins every time.",
+                        .midTeen: "Credit unions are member-owned nonprofits — they often have lower fees, better rates, and better service than big banks. Anyone can join through employer, school, or community groups.",
+                        .olderTeen: "Optimal setup: local credit union for primary checking (lower fees, human service), online HYSA like Marcus/Ally/SoFi for emergency fund (4-5% APY), separate brokerage for investing. Never keep more than $250k at any single institution — FDIC limit."
+                       ]),
+                Lesson(id: "bc_10", title: "How Ads Hack Your Brain", subtitle: "What marketers don't want you to know", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Companies spend billions studying how to make you buy things you don't need. Learning their tricks is how you protect your money.",
+                        .midTeen: "Advertising psychology uses proven techniques to trigger purchases: artificial scarcity, social proof, price anchoring, and FOMO. Recognizing them makes you immune.",
+                        .olderTeen: "Behavioral economics weaponized by marketers: artificial scarcity ('only 3 left!'), social proof, decoy pricing, sunk cost exploitation, and dark patterns in app design — intentionally difficult cancellation flows, pre-checked add-ons, hidden fees revealed at checkout."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "'Only 3 left!' creates panic you wouldn't otherwise feel. 'Everyone's buying this!' makes you follow the crowd. These are manufactured feelings, not facts.",
+                        .midTeen: "Buy now pay later was engineered to reduce purchase hesitation. Free trials auto-renew because cancellation friction is intentionally high. Every dark pattern has a name and a dollar value to the company.",
+                        .olderTeen: "The FTC requires disclosures for paid endorsements but enforcement is limited. TikTok shopping, influencer marketing, and native advertising blur paid content and genuine recommendation. Apply source skepticism to all financial content on social media — assume any recommendation has a financial motive."
+                       ])
             ]
         )
         
@@ -252,7 +305,6 @@
             id: "wall_street",
             name: "Wall Street",
             subtitle: "Build real wealth",
-            emoji: "📈",
             accentColor: EcilyDesign.Colors.wallStreetGreen,
             backgroundColor: Color(hex: "#050F0A"),
             secondaryColor: EcilyDesign.Colors.wallStreetGold,
@@ -384,7 +436,20 @@
                         .midTeen: "Paper trading challenge: build a diversified portfolio and beat the S&P 500 return this month.",
                         .olderTeen: "Advanced paper trading: implement a full investment thesis with allocation percentages, rebalancing rules, and risk management strategy."
                        ],
-                       examplesByAge: [:])
+                       examplesByAge: [:]),
+                Lesson(id: "ws_11", title: "Bonds: Lending Money for Returns", subtitle: "The other half of investing", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "When you buy a bond, you're lending money to a company or government. They pay you back with interest. Safer than stocks, lower returns — a different tool for a different job.",
+                        .midTeen: "Bonds are debt instruments. You lend money for a fixed period and receive regular interest payments. Types: Treasury (US government), corporate (companies), and municipal (state/city governments).",
+                        .olderTeen: "Bond mechanics: face value, coupon rate, maturity, yield to maturity (YTM). Price and yield move inversely — rates rise, bond prices fall. Duration measures interest rate sensitivity. Credit ratings (AAA to D) reflect default risk. Investment-grade vs high-yield ('junk') bonds."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "US Treasury bond: lend $1,000 to the US government for 10 years, get $30-40/year in interest, get your $1,000 back at the end. Safest investment on Earth — backed by the US government.",
+                        .midTeen: "I-Bonds in 2022 paid 9.62% — higher than most stocks that year because inflation was so high. Bonds aren't always boring. They serve different roles at different economic moments.",
+                        .olderTeen: "Portfolio construction: bonds cushion equity volatility. The 60/40 stock/bond portfolio is the traditional balanced allocation. Zero-coupon bonds for known future expenses. Municipal bonds are tax-exempt at federal level — most valuable for high earners in high-tax states."
+                       ])
             ]
         )
         
@@ -393,7 +458,6 @@
             id: "tax_town",
             name: "Tax Town",
             subtitle: "Beat the tax game",
-            emoji: "🧾",
             accentColor: EcilyDesign.Colors.taxBlue,
             backgroundColor: Color(hex: "#050A1A"),
             secondaryColor: Color(hex: "#3B82F6"),
@@ -508,7 +572,6 @@
             id: "credit_city",
             name: "Credit City",
             subtitle: "Build an 800+ score",
-            emoji: "💳",
             accentColor: EcilyDesign.Colors.creditPink,
             backgroundColor: Color(hex: "#1A050F"),
             secondaryColor: Color(hex: "#EC4899"),
@@ -545,12 +608,12 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "You can start building credit before 18 by being added to your parent's credit card as an authorized user.",
-                        .midTeen: "Options: authorized user, secured credit card, credit-builder loan. Start at 18 with a secured card, use it for one purchase/month, pay in full.",
-                        .olderTeen: "Credit building strategy: become AU on parent's oldest card (inherits history). At 18: secured card → unsecured after 6-12 months. Student credit cards with no annual fee."
+                        .youngTeen: "You can start building credit before 18 by becoming an authorized user on a trusted adult's credit card — or by opening a secured card the moment you turn 18.",
+                        .midTeen: "Options: authorized user on a trusted adult's account, secured credit card, credit-builder loan. Start at 18 with a secured card, use it for one purchase/month, pay in full.",
+                        .olderTeen: "Credit building strategy: become AU on a trusted adult's oldest card (inherits history). At 18: secured card → unsecured after 6-12 months. Student credit cards with no annual fee."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Ask your parent to add you to their oldest credit card. You don't even have to use it — their good history boosts your score.",
+                        .youngTeen: "If someone you trust has good credit, ask to be added as an authorized user — you inherit their history without risk. No one available? A secured card the day you turn 18 works just as well.",
                         .midTeen: "Discover it Student card: no annual fee, 2% cashback, reports to all 3 bureaus. Use it for gas once/month, pay in full. Score builds automatically.",
                         .olderTeen: "Velocity matters: too many new accounts (5+ inquiries in 2 years) signals desperation to lenders. Strategic spacing of new applications."
                        ]),
@@ -605,6 +668,32 @@
                         .youngTeen: "Someone got your SSN, opened 5 credit cards, maxed them all, disappeared. You find out at 18 when you try to rent an apartment. It happens.",
                         .midTeen: "Freeze your credit at all 3 bureaus now — it's free. Means nobody can open new accounts in your name without you unfreezing it.",
                         .olderTeen: "Credit freeze vs fraud alert: freeze prevents new accounts, fraud alert requires lender verification. Freeze is stronger. Monitor with Credit Karma (Equifax/TransUnion) and Experian app."
+                       ]),
+                Lesson(id: "cc_08", title: "Getting Out of Debt", subtitle: "Avalanche vs snowball — which wins?", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .debtCalculator,
+                       contentByAge: [
+                        .youngTeen: "If you're in debt, there are two proven strategies to get out. One saves more money. One keeps you more motivated. Both work far better than just paying minimums forever.",
+                        .midTeen: "Debt avalanche: pay minimums on all, attack highest interest rate first — saves the most money. Debt snowball: pay minimums on all, attack smallest balance first — wins psychologically. Both beat doing nothing.",
+                        .olderTeen: "Avalanche is mathematically optimal — minimizes total interest paid. Snowball is behaviorally optimal — momentum from quick wins increases follow-through. Research shows snowball may produce better real-world outcomes due to behavioral factors. Hybrid: start with snowball for momentum, switch to avalanche once motivated."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "You have a $200 credit card at 20% APR and a $1,000 student loan at 5%. Avalanche: pay credit card first — costs most per dollar. Snowball: pay $200 credit card first — quick win, feel momentum.",
+                        .midTeen: "Avalanche on 3 debts — credit card 24%, car loan 7%, student loan 5%: throw every extra dollar at the credit card. Once cleared, roll that full payment amount to the car loan. Waterfall effect — each payoff accelerates the next.",
+                        .olderTeen: "Debt consolidation: personal loan at 10% to pay off 5 credit cards at 22% reduces rate and simplifies payments. Check origination fees — sometimes net negative. Balance transfers: 0% promo works if you'll pay full balance before promo ends. Deferred interest clauses: missing end date triggers retroactive interest on original full amount."
+                       ]),
+                Lesson(id: "cc_09", title: "How Lenders Actually Decide", subtitle: "The 5 Cs of credit", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Banks don't just check your credit score. They look at 5 things to decide if they'll lend you money and how much interest to charge.",
+                        .midTeen: "The 5 Cs of credit: Character (credit history), Capacity (income to repay), Capital (savings and assets), Conditions (loan purpose and economy), Collateral (asset securing the loan). Score is just one signal.",
+                        .olderTeen: "TILA (Truth in Lending Act) requires lenders to disclose APR, total cost of credit, and all fees before signing. Right of rescission: you can back out of home equity loans within 3 business days. CFPB enforces consumer lending protections — file complaints at consumerfinance.gov."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Even with a good credit score, a lender might deny a big loan if your income is too low to realistically repay it. Score is just one piece of the picture.",
+                        .midTeen: "Secured vs unsecured loans: secured (mortgage, car loan) use an asset as collateral — you get lower rates because the lender can take the asset if you stop paying. Unsecured (credit cards, personal loans) — no collateral, higher rates.",
+                        .olderTeen: "Debt-to-income ratio (DTI): total monthly debt payments divided by gross monthly income. Most lenders require DTI < 43%. Front-end housing ratio < 28%. These hard limits exist regardless of credit score. Understanding underwriting criteria lets you prepare your application to maximize approval odds."
                        ])
             ]
         )
@@ -614,7 +703,6 @@
             id: "first_job",
             name: "First Job",
             subtitle: "Get hired and paid right",
-            emoji: "💼",
             accentColor: EcilyDesign.Colors.jobOrange,
             backgroundColor: Color(hex: "#1A0D05"),
             secondaryColor: Color(hex: "#F97316"),
@@ -698,6 +786,19 @@
                         .youngTeen: "Boss offers $12/hour. You can say: 'I'm really excited about this opportunity. Based on my research and the responsibilities, would $13.50 be possible?' Simple. Respectful. Works.",
                         .midTeen: "Research Glassdoor for market rate. Come with data: 'Based on my research, roles like this in this area typically pay $X. I was hoping for $Y.' Data removes emotion.",
                         .olderTeen: "Never accept verbal offers. Get written offers. Negotiate signing bonus if base is fixed. Ask about review timeline for raise eligibility. Counter once firmly, then decide."
+                       ]),
+                Lesson(id: "fj_07", title: "Gig Economy Taxes", subtitle: "DoorDash, Uber, freelance — don't get blindsided", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .taxCalculator,
+                       contentByAge: [
+                        .youngTeen: "Working for DoorDash, Uber Eats, or doing freelance work means you're self-employed. Nobody takes taxes out for you — that's YOUR job now. Ignore it and get a nasty surprise in April.",
+                        .midTeen: "Gig workers are 1099 contractors. You owe self-employment tax (15.3%) PLUS regular income tax on every dollar earned. You must pay quarterly estimated taxes — April, June, September, and January.",
+                        .olderTeen: "Self-employment tax: 15.3% (12.4% Social Security + 2.9% Medicare) on net self-employment income. Half is deductible above-the-line. Quarterly estimated taxes via Form 1040-ES. Schedule C for income reporting and business expense deductions."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Earn $3,000 on DoorDash over summer. Think you keep it all? You actually owe ~$460 in self-employment tax alone, plus income tax on top. Save 25-30% of every gig paycheck or you'll owe in April with nothing left.",
+                        .midTeen: "Deductible gig expenses: mileage ($0.67/mile in 2024), phone bill (% used for work), insulated delivery bags, parking fees. These reduce your taxable income. Track every expense — it adds up to hundreds saved at tax time.",
+                        .olderTeen: "IRS safe harbor: pay 90% of current year tax OR 100% of prior year tax in quarterly installments to avoid underpayment penalty. The SE Tax Deduction (half of SE tax reduces your AGI) partially offsets the burden. Apps like QuickBooks Self-Employed and Keeper Tax automate expense tracking for gig workers."
                        ])
             ]
         )
@@ -707,7 +808,6 @@
             id: "crypto_zone",
             name: "Crypto Zone",
             subtitle: "Understand digital money",
-            emoji: "₿",
             accentColor: EcilyDesign.Colors.cryptoNeon,
             backgroundColor: Color(hex: "#020A10"),
             secondaryColor: EcilyDesign.Colors.cryptoPurple,
@@ -800,7 +900,6 @@
             id: "real_estate",
             name: "Real Estate",
             subtitle: "Build through property",
-            emoji: "🏠",
             accentColor: EcilyDesign.Colors.realEstateBrown,
             backgroundColor: Color(hex: "#0D0A05"),
             secondaryColor: Color(hex: "#A16207"),
@@ -893,7 +992,6 @@
             id: "money_mindset",
             name: "Money Mindset",
             subtitle: "Think like the wealthy",
-            emoji: "🧠",
             accentColor: EcilyDesign.Colors.mindsetViolet,
             backgroundColor: Color(hex: "#0A050F"),
             secondaryColor: Color(hex: "#7C3AED"),
@@ -965,6 +1063,58 @@
                         .midTeen: "Abundance mindset: 'I don't have money now but I'm learning to build it.' Scarcity mindset: 'I'll never have money.' One is a plan, one is a prison.",
                         .olderTeen: "Financial education as bandwidth restoration: when people understand financial systems, they make better decisions independent of income level. That's literally what Ecily is designed to do."
                        ]),
+                Lesson(id: "mm_07", title: "Know Your Consumer Rights", subtitle: "The agencies that protect your money", xpReward: 100, coinReward: 25, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "When a company cheats you financially, you have real power to fight back. There are government agencies designed specifically to protect people like you.",
+                        .midTeen: "Three agencies protect your financial rights: CFPB (Consumer Financial Protection Bureau) for banking and credit, FTC (Federal Trade Commission) for fraud and scams, and your state's attorney general for local violations.",
+                        .olderTeen: "CFPB jurisdiction: banks, credit unions, credit card companies, debt collectors, mortgage servicers. FCRA (Fair Credit Reporting Act) gives you the right to dispute inaccurate credit report items — bureaus have 30 days to investigate. FDCPA limits how debt collectors can contact you. Chargebacks via your card issuer are a powerful and underused consumer tool."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Company won't refund your money after a scam? File a complaint at cfpb.gov — companies respond because regulators are watching. It actually works, and it's free.",
+                        .midTeen: "Inaccurate item on your credit report? Write a dispute letter to that bureau. They have 30 days to investigate and must remove it if they can't verify it. Free. Powerful. Required by federal law.",
+                        .olderTeen: "Chargeback process: contact your card issuer, file dispute, issuer contacts merchant, merchant has 45 days to respond with evidence. Win rate for clear fraud: very high. For service disputes: document everything beforehand. Credit card chargebacks are a consumer protection right, not a favor the bank is doing you."
+                       ]),
+                Lesson(id: "mm_08", title: "How the Economy Affects Your Money", subtitle: "Inflation, interest rates, recessions — decoded", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Big economic events affect your money even when you're not paying attention. Inflation means your money buys less. High interest rates mean borrowing costs more. This stuff matters to you personally.",
+                        .midTeen: "The Federal Reserve controls interest rates to manage inflation. When inflation is high, the Fed raises rates — making borrowing expensive, slowing spending, cooling prices. This directly changes your savings APY and loan rates.",
+                        .olderTeen: "Fed policy transmission mechanism: rate hikes → higher HYSA APY, higher mortgage rates, lower bond prices, lower stock valuations (via higher discount rate). Recession: two consecutive quarters of negative GDP growth. Personal finance recession playbook: build cash reserves, avoid new variable-rate debt, hold investments — don't panic sell."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "When inflation hit 8% in 2022, $100 of groceries cost $108 one year later. Your savings had to earn 8% just to stay even. That's why inflation is called 'the silent tax' — it steals from you without asking.",
+                        .midTeen: "Fed raised rates 2022-2023: mortgage rates went from 3% to 7.5%. Someone buying a $300k house in 2023 paid $600 more per month than in 2021. Same house. Same loan. $600/month more just because of Fed policy.",
+                        .olderTeen: "Yield curve inversion (short-term rates exceeding long-term) has preceded every US recession since the 1970s. Not a guarantee but a historically reliable signal. Dollar-cost averaging through recessions historically produces excellent long-term returns — investors who held through March 2020 COVID crash recovered fully within 12 months."
+                       ]),
+                Lesson(id: "mm_09", title: "Build Your Financial Plan", subtitle: "Connect all the dots", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "A financial plan puts all your money goals in one place — income, savings, investments, debt, insurance — all working together toward what you actually want in life.",
+                        .midTeen: "A complete financial plan covers: income and budgeting, emergency fund, debt payoff strategy, insurance coverage, investment allocation, and retirement savings. Most people have maybe two of these in place.",
+                        .olderTeen: "Financial planning components: net worth statement, cash flow analysis, insurance coverage audit, tax minimization strategy, investment policy statement, estate basics (beneficiaries, will). Fiduciary standard: a fiduciary advisor is legally required to act in your best interest — fee-only CFP vs commission-based broker are fundamentally different relationships."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "The order of operations: (1) basic budget, (2) $1,000 emergency fund, (3) eliminate high-interest debt, (4) invest for retirement. In that exact order. Each step makes the next one possible.",
+                        .midTeen: "Financial order of operations: employer 401k match first (instant 100% return), then high-interest debt, then Roth IRA max, then taxable investing. Most people skip to step 4 without doing 1-3 — that's a mistake.",
+                        .olderTeen: "When hiring a financial advisor, ask: 'Are you a fiduciary at all times?' If not, they can legally recommend products that benefit them at your expense. Fee-only fiduciary CFPs charge hourly or flat fee — no commissions, no hidden incentives."
+                       ]),
+                Lesson(id: "mm_10", title: "Finding Trustworthy Financial Info", subtitle: "Don't get played by FinTok", xpReward: 100, coinReward: 25, duration: 5, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Anyone can call themselves a financial expert on TikTok. Learning to spot trustworthy sources is how you protect your money from bad advice — and there is a lot of bad advice out there.",
+                        .midTeen: "Evaluate financial information by: credentials (CFP, CPA, CFA), conflicts of interest (do they earn money if you follow their advice?), primary sources (IRS.gov, CFPB, SEC.gov) vs opinion, and track record.",
+                        .olderTeen: "Conflict of interest audit: does this person profit if you follow their advice? Affiliate links, product placements, paid partnerships, and commission structures all create misaligned incentives. SEC EDGAR for public company filings, FINRA BrokerCheck for advisor registration and disciplinary history, IRS.gov for authoritative tax facts."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "'Invest in this coin!' from someone with no credentials who earns commissions on referrals is marketing, not advice. IRS.gov is always more reliable than any financial influencer on any platform.",
+                        .midTeen: "r/personalfinance and r/financialindependence on Reddit have heavily moderated wikis built on mainstream professional consensus. Far more reliable than random influencer videos. Always trace advice back to a primary source.",
+                        .olderTeen: "Credential verification: CFP (Certified Financial Planner) — check at cfp.net. CFA (Chartered Financial Analyst). CPA (Certified Public Accountant) for tax matters. Check FINRA BrokerCheck before any advisory relationship — it shows complaints, disciplinary history, and registration status."
+                       ]),
                 Lesson(id: "mm_06", title: "The Full Picture", subtitle: "You now know more than most adults", xpReward: 500, coinReward: 150, duration: 10, type: .special,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
@@ -981,7 +1131,243 @@
             ]
         )
         
+        // MARK: World 9 - Insurance & Risk
+        static let insuranceRisk = World(
+            id: "insurance_risk",
+            name: "Insurance & Risk",
+            subtitle: "Protect everything you build",
+            accentColor: Color(hex: "#059669"),
+            backgroundColor: Color(hex: "#021A10"),
+            secondaryColor: Color(hex: "#10B981"),
+            unlockLevel: 5,
+            sceneType: .insuranceRisk,
+            lessons: [
+                Lesson(id: "ir_01", title: "What Is Insurance?", subtitle: "The safety net most people ignore", xpReward: 100, coinReward: 25, duration: 5, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Insurance is paying a small amount every month so that if something huge goes wrong — car crash, hospital visit, apartment fire — you don't lose everything you've worked for.",
+                        .midTeen: "Insurance transfers risk from you to an insurance company. You pay premiums. If a covered event happens, they pay the big bill. It's a mathematical tool that protects against catastrophic losses.",
+                        .olderTeen: "Four risk management strategies: risk avoidance (don't do the risky thing), risk reduction (wear a seatbelt), risk retention (self-insuring via emergency fund), and risk transfer (insurance). Insurance is essential for high-severity, low-frequency events that exceed your ability to self-insure."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Car insurance costs $100/month. One $30,000 accident — they pay. Without it, you owe $30,000 personally. $1,200/year vs potentially $30,000 in one moment. Insurance is the math that protects you.",
+                        .midTeen: "Premium: what you pay monthly. Deductible: what you pay first before insurance covers the rest. Higher deductible = lower premium. Lower deductible = higher premium. Match your deductible to your emergency fund size.",
+                        .olderTeen: "Expected value analysis: 1% chance of $100,000 loss = $1,000 expected cost. Insurance priced above EV is profitable for insurer. Rational to buy when: you can't absorb the worst-case loss, or the peace of mind has independent value beyond expected value math."
+                       ]),
+                Lesson(id: "ir_02", title: "Health Insurance Decoded", subtitle: "The most important insurance you'll ever have", xpReward: 175, coinReward: 45, duration: 10, type: .core,
+                       slides: [], quiz: LessonQuizBank.quiz(for: "ir_02"),
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Health insurance pays for doctor visits and hospital bills. Without it, one ER visit can cost $10,000+. Most people have to figure out their own coverage by 26 — knowing how it works before then matters.",
+                        .midTeen: "Key terms: premium (monthly cost), deductible (you pay first before coverage kicks in), copay (flat fee per visit), coinsurance (% you pay after deductible), out-of-pocket maximum (most you'll ever pay in one year — your financial ceiling).",
+                        .olderTeen: "HMO vs PPO vs HDHP: HMO requires primary care physician referrals, lower cost. PPO: any doctor, higher cost, more flexibility. HDHP: high deductible, low premium, pairs with HSA (triple tax advantage — pre-tax in, tax-free growth, tax-free withdrawal for medical). ACA marketplace tiers: Bronze (low premium, high deductible), Silver, Gold, Platinum (high premium, low deductible)."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Many people can stay on a parent's plan until 26 — but lots of teens can't or don't have that option. Either way, the second you have to pick your own, your job's plan or healthcare.gov are your two starting points. Being uninsured is gambling everything on staying healthy.",
+                        .midTeen: "HDHP + HSA strategy: low monthly premium, but you fund an HSA with pre-tax dollars. HSA triple tax benefit: contributions are pre-tax, money grows tax-free, withdrawals for medical expenses are tax-free. Unlike FSA, HSA rolls over every year — invest it like a Roth IRA for healthcare.",
+                        .olderTeen: "ACA premium tax credits: if your income is 100-400% of the Federal Poverty Level, you qualify for subsidies on marketplace plans. Open enrollment: Nov 1-Jan 15. Qualifying life events trigger special enrollment (turning 26, job loss, marriage, having a child). Missing enrollment and going uninsured is a financially catastrophic risk."
+                       ]),
+                Lesson(id: "ir_03", title: "Car Insurance 101", subtitle: "Required by law — understand what you're buying", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Car insurance is required by law to drive. It covers damage to others if you cause an accident. Without it: illegal AND financially devastating if anything happens.",
+                        .midTeen: "Coverage types: liability (required, pays others you harm), collision (pays repair to your car), comprehensive (theft, weather, non-collision damage). Limits written as 25/50/25 mean $25k per person, $50k per accident, $25k property damage.",
+                        .olderTeen: "Coverage optimization: state minimums are often dangerously insufficient — a single medical bill can exceed $25k per person easily. Umbrella policy adds $1M+ liability coverage for roughly $200/year — one of the best insurance values available. Uninsured/underinsured motorist coverage is essential since 1 in 8 US drivers carry no insurance."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Teen drivers pay more because statistically teens have more accidents. Good grades discount, defensive driving course, being added to an existing family policy (if applicable), and a higher deductible all help lower your rate significantly.",
+                        .midTeen: "Compare at least 3 quotes before buying: Progressive, Geico, State Farm have different pricing models. Same exact coverage, wildly different prices. Takes 20 minutes and often saves $300-600/year.",
+                        .olderTeen: "Credit score affects auto insurance rates in most states. Claims history follows you across carriers. Accident forgiveness policies exist — read terms carefully. Drop comprehensive and collision when your car's value falls below 10× your annual premium for those coverages."
+                       ]),
+                Lesson(id: "ir_04", title: "Renters Insurance", subtitle: "$15/month that saves you thousands", xpReward: 100, coinReward: 25, duration: 5, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Renters insurance protects your stuff — laptop, clothes, phone — if there's a fire, theft, or water damage. Costs about $15/month. Most people skip it and deeply regret it.",
+                        .midTeen: "Renters insurance covers three things: personal property (your stuff), liability (if someone gets hurt in your apartment), and additional living expenses (hotel costs if your apartment becomes unlivable). Your landlord's insurance covers the building — never your belongings.",
+                        .olderTeen: "Replacement cost vs actual cash value: replacement cost reimburses the full current cost to replace an item. ACV deducts depreciation — your 3-year-old $1,500 laptop gets its depreciated value (~$400), not what it costs to replace it. Pay the small premium difference for replacement cost coverage."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Apartment fire destroys your laptop ($1,200), clothes ($800), gaming setup ($600). Renters insurance replaces everything. Without it: you start completely over with nothing. $15/month is worth it.",
+                        .midTeen: "Lemonade app: renters insurance as cheap as $5-15/month. Takes 90 seconds. Some landlords require it. Even if yours doesn't — get it. Your laptop alone is worth more than a year of premiums.",
+                        .olderTeen: "Do a home inventory: photograph every item of value with a timestamp. Store in cloud, not on your phone (which might be stolen). This documentation is what makes claims fast and maximizes payout. Liability limit of $100k is standard and sufficient for most renter situations."
+                       ]),
+                Lesson(id: "ir_05", title: "Life Insurance Basics", subtitle: "When you need it and when you don't", xpReward: 100, coinReward: 25, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Life insurance pays money to people who depend on you financially if you die. As a teen with no dependents, you probably don't need it yet — but understanding it now means you'll make the right call at 25.",
+                        .midTeen: "Two main types: term life (coverage for a fixed period, affordable, pure protection) and whole life (permanent coverage with savings component, expensive, frequently oversold). Most financial advisors agree: buy term, invest the difference.",
+                        .olderTeen: "Term life: pure death benefit, level premiums for the term, no cash value buildup. Best vehicle for income replacement during working years. Whole life premium is 5-10× term for the same death benefit. Insurance agents earn 50-100% of the first year's premium on whole life products — this creates enormous conflict of interest in what they recommend."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "If nobody financially depends on your income to pay their bills, you don't need life insurance yet. When you have a spouse, kids, or anyone counting on your paycheck — that's when you get it.",
+                        .midTeen: "At 25 with a spouse and child: 20-year term, $500k coverage costs $25-30/month. Same death benefit in whole life: $300-400/month. Take term, invest the $270 monthly difference in a Roth IRA.",
+                        .olderTeen: "Income replacement formula: 10-12× annual income in term coverage. DIME method: Debt + Income (years to retirement) + Mortgage balance + Education (kids' college costs). Get quotes from Policygenius, Haven Life, or Banner Life. Term life is a commodity — shop on price."
+                       ]),
+                Lesson(id: "ir_06", title: "Government Safety Nets", subtitle: "What you're actually paying for with every paycheck", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "The government has programs that help people who lose a job, get sick, or retire. You pay into some of them right now from every paycheck — here's what you're actually funding.",
+                        .midTeen: "Social Security: retirement income based on lifetime earnings history. Medicare: health insurance for people 65+. Medicaid: health insurance for low-income individuals. Unemployment insurance: temporary income replacement if you're laid off through no fault of your own.",
+                        .olderTeen: "Social Security: 40 quarters of work credits required for retirement benefits. Benefit calculated from highest 35 earning years. Full retirement age: 67 (born after 1960). Claim at 62: permanent 30% reduction. Claim at 70: maximum benefit, 24% higher than full retirement age. Medicare parts: A (hospital, premium-free), B (outpatient ~$175/month), C (Medicare Advantage), D (prescriptions)."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "That 6.2% Social Security tax leaving your paycheck every week? It's building credits toward your future retirement benefit. And if you become disabled before retirement, Social Security Disability Insurance (SSDI) can replace part of your income.",
+                        .midTeen: "Unemployment insurance: if you're laid off (not fired for cause, not quit), you can collect 40-50% of your salary for up to 26 weeks while job hunting. Apply the same week — processing takes 2-3 weeks. Benefit amount and duration vary significantly by state.",
+                        .olderTeen: "Social Security long-term solvency: trust fund projected to be depleted around 2035, which would trigger approximately a 21% automatic benefit cut without Congressional action. Prudent long-term financial planning should model reduced Social Security benefits. Medicaid expansion under ACA: 138% of FPL threshold in expansion states, covering millions who previously had no coverage option."
+                       ])
+            ]
+        )
+
+        // MARK: World 10 - Adulting Basics
+        static let adultingBasics = World(
+            id: "adulting_basics",
+            name: "Adulting 101",
+            subtitle: "Stuff they never taught you",
+            accentColor: Color(hex: "#D97706"),
+            backgroundColor: Color(hex: "#120A00"),
+            secondaryColor: Color(hex: "#F59E0B"),
+            unlockLevel: 3,
+            sceneType: .adultingBasics,
+            lessons: [
+                Lesson(id: "ab_01", title: "Your First Lease", subtitle: "Sign nothing without reading this first", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "A lease is a legal contract that locks you into paying rent for months or years. Breaking it early can cost thousands of dollars. Read every single line before you sign anything.",
+                        .midTeen: "Lease basics: lease length (usually 12 months), security deposit (1-2 months rent, returned if no damage), subletting rules, pet policies, maintenance responsibilities split between you and landlord, and early termination penalties.",
+                        .olderTeen: "Lease review checklist: rent amount and any escalation clauses, security deposit terms (state law dictates return timeline, usually 14-30 days after move-out), subletting rights, lease-break penalties, maintenance responsibility division, utility inclusions, guest policies. Tenant rights are state-specific — know yours before you sign."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Breaking a lease early typically costs 2 months rent minimum. On a $1,200/month apartment that's $2,400 to leave. Always understand the exit terms before you commit.",
+                        .midTeen: "Document everything before move-in: take 100+ photos and video of every wall, appliance, carpet, and surface. Send them to your landlord via email on day one. This single step protects your entire security deposit when you move out.",
+                        .olderTeen: "Tenant protections: landlord must give proper notice (24-48 hours in most states) before entering your unit. Right to habitable conditions — broken heat in winter, no hot water, active pest infestation — all legally actionable. Contact your state's tenant rights organization or law school clinic for free guidance before disputes escalate."
+                       ]),
+                Lesson(id: "ab_02", title: "Buy Now Pay Later Traps", subtitle: "The debt that doesn't feel like debt", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .debtCalculator,
+                       contentByAge: [
+                        .youngTeen: "Afterpay, Klarna, and Affirm let you buy now and pay later in installments. They feel free, but they're engineered to make you spend more and quietly stack up debt you don't see coming.",
+                        .midTeen: "BNPL splits purchases into 4 payments and removes the psychological pain of spending. Research shows people spend 10-40% more with BNPL than with cash. Multiple BNPL plans stack invisibly. Missed payments damage your credit.",
+                        .olderTeen: "BNPL business model: merchants subsidize consumer borrowing (paying 2-6% fee) to increase conversion rates. Consumer gets 0% interest as the draw. Deferred interest BNPL products are predatory — missing the payoff deadline or one payment triggers retroactive interest on the full original amount back to purchase date. CFPB is increasingly treating BNPL as credit cards for regulatory purposes."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "You Afterpay a $200 jacket. Then Affirm a $150 gaming controller. Then Klarna $100 shoes. Suddenly you have $450 in upcoming payments you barely remember agreeing to. That's exactly how the trap works.",
+                        .midTeen: "Missed BNPL payment: Klarna charges late fees, Afterpay freezes your account and may report to bureaus, Affirm has interest on longer-term plans. None of them are truly free — the cost is paid through your spending behavior.",
+                        .olderTeen: "The deferred interest clause: some BNPL products advertise 0% APR for 12 months. Miss one payment or don't pay the full balance by the deadline: retroactive interest on the entire original balance charged back to day one. Use BNPL only if you have the cash earmarked and would pay it regardless — treat it as a payment scheduling tool, not a credit product."
+                       ]),
+                Lesson(id: "ab_03", title: "Credit at 18: Your Action Plan", subtitle: "Day-one guide to building from zero", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "When you turn 18, you can open real accounts in your name. The specific moves you make in the first year set your credit score trajectory for the next decade.",
+                        .midTeen: "Credit-building action plan at 18: (1) Check if authorized user history transferred to your file. (2) Apply for one student or secured card. (3) Use it for one small recurring purchase monthly. (4) Set autopay for the full balance. Repeat for 12 months without variation.",
+                        .olderTeen: "Credit velocity strategy: one secured or student card at 18. At 12-18 months with 700+ score, apply for one unsecured card (Discover it, Chase Freedom Student). At 24 months, consider a second card to optimize utilization across lines. Each hard inquiry causes 5-10 point temporary drop — space applications 6+ months apart to minimize impact."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Step 1: At 18, apply for Discover it Student or Capital One Quicksilver Student. Step 2: Use only for gas or one subscription. Step 3: Set autopay for full balance. Step 4: Never exceed 10% of your credit limit. In 12 months: 720+ score without ever paying a dollar in interest.",
+                        .midTeen: "Secured card path: deposit $200-500 as collateral, spend under $30/month on it, autopay the full balance. After 6-12 months, issuers often 'graduate' you to an unsecured card and return your deposit. Your score is now real, established, and building automatically.",
+                        .olderTeen: "Utilization optimization: keep each individual card AND your total utilization under 10% for maximum score impact (not 30% as commonly overstated). Having a $1,000 limit with a $90 balance is ideal. Multiple cards with small balances beats one card near its limit. Payment history is 35% of your FICO score — a single 30-day late payment can drop your score 60-110 points and stays on your report for 7 years."
+                       ]),
+                Lesson(id: "ab_04", title: "FAFSA and Student Loans", subtitle: "The most important financial decision of your life", xpReward: 200, coinReward: 60, duration: 12, type: .core,
+                       slides: [], quiz: LessonQuizBank.quiz(for: "ab_04"),
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "FAFSA is a free form that unlocks college money — grants you never have to pay back, and loans at low interest rates. Fill it out no matter what your family's income is. Millions of dollars go unclaimed every year because people assume they won't qualify.",
+                        .midTeen: "FAFSA opens October 1 each year — fill it out immediately, because some aid is first-come first-served. It uses your family's tax information to calculate your Student Aid Index (SAI), which determines the size of your financial aid package from every school.",
+                        .olderTeen: "FAFSA determines access to: Pell Grants (up to $7,395/yr in 2024, never repaid), subsidized federal loans (interest paused while enrolled), unsubsidized federal loans, work-study programs, and institutional merit/need aid. Federal loans carry protections private loans never will: income-driven repayment, public service forgiveness, deferment, and forbearance."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "FAFSA can give you money for college you NEVER pay back. It's completely free to apply. Takes about 30 minutes. Most schools have February 1 priority deadlines. Don't leave thousands of dollars on the table because you didn't fill out one form.",
+                        .midTeen: "Federal loan types: Subsidized (need-based, government pays interest while you're in school — the better deal), Unsubsidized (available to anyone, interest accrues from day one of disbursement), and PLUS loans (for parents). Private loans are the last resort — they have none of the federal protections and typically higher rates.",
+                        .olderTeen: "Income-Driven Repayment: the SAVE plan caps payments at 5% of discretionary income for undergraduate loans and forgives remaining balance after 20 years. PSLF (Public Service Loan Forgiveness): 120 qualifying payments while employed full-time by government or nonprofit = full forgiveness. Capitalization trap: unpaid interest added to principal, which then accrues interest — compounds powerfully against you. Never refinance federal loans to private — you permanently lose all federal protections."
+                       ]),
+                Lesson(id: "ab_05", title: "College vs Trade School: Run the Numbers", subtitle: "The decision nobody helps you calculate", xpReward: 175, coinReward: 45, duration: 10, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "College is not the only path to a good income. Licensed plumbers, electricians, and HVAC technicians earn $60-100k per year with zero student debt and immediate job placement. Run the numbers before you decide.",
+                        .midTeen: "Education ROI formula: (lifetime earnings premium over no degree) minus (cost of education + opportunity cost of years not working). A $200k degree that raises your salary $10k/year takes 20 years to break even. Trade school at $15k that raises your income $30k/year breaks even in 6 months.",
+                        .olderTeen: "Four-year degree ROI varies enormously by major AND institution. Engineering at an in-state school: strong positive ROI. Liberal arts at a private school: potentially negative NPV over a full career. BLS Occupational Outlook Handbook gives median wages for every occupation. Use data, not assumptions, to make this decision."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Electrician path: 4-year apprenticeship (earning $20-25/hr while training), licensed at 22, median salary $60-80k+, zero student debt. vs. 4-year liberal arts degree: $120k+ debt, entry salary $38-45k, 8+ years to break even financially. Numbers don't lie.",
+                        .midTeen: "ROI comparison example — plumber ($65k) vs working retail without training ($35k): $30k/year income premium. Trade school cost: $15k. Payback period: 6 months. Social science degree ($120k cost, $43k starting salary vs $38k without degree): $5k premium, 24-year payback. Very different math.",
+                        .olderTeen: "Use BLS Occupational Outlook Handbook for actual wage data and job growth projections by occupation. Community college then transfer to four-year saves $40-60k while earning the identical credential. In-state vs out-of-state: $30-50k cost difference for the same degree. High-paying fields without four-year degrees: aviation mechanic, dental hygienist, radiation therapist, plumber, electrician. Research the actual market before committing to any path."
+                       ])
+            ]
+        )
+
         // MARK: Quiz Questions (sample)
+        // MARK: - Demo World (guest-only, never shown in Curriculum.worlds)
+        static let demoWorld = World(
+            id: "demo_world",
+            name: "Money Basics",
+            subtitle: "3 lessons. No sign-in required.",
+            accentColor: Color(hex: "#6366F1"),
+            backgroundColor: Color(hex: "#0A0A1A"),
+            secondaryColor: Color(hex: "#818CF8"),
+            unlockLevel: 0,
+            sceneType: .budgetCity,
+            lessons: [
+                Lesson(id: "dm_01", title: "What Is Money?", subtitle: "The 60-second version", xpReward: 0, coinReward: 0, duration: 3, type: .core,
+                       slides: [], quiz: demoQuiz1,
+                       hasInteractive: false, interactiveType: nil,
+                       contentByAge: [
+                        .youngTeen: "Money is just a tool we all agreed to use instead of trading stuff directly. It has three jobs: you can spend it, save it, and use it to measure how much things are worth.",
+                        .midTeen: "Money is a medium of exchange — it replaced bartering and makes economies work. It stores value, measures prices, and moves between people as payment.",
+                        .olderTeen: "Fiat currency functions as a medium of exchange, store of value, and unit of account. Its value is backed by government trust, not commodities like gold."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Without money, you'd need to trade sneakers for food. Money makes that swap instant.",
+                        .midTeen: "Every time you Venmo a friend for pizza, you're using money as a medium of exchange.",
+                        .olderTeen: "The Fed controls the money supply — printing more causes inflation, shrinking your purchasing power."
+                       ]),
+                Lesson(id: "dm_02", title: "Needs vs Wants", subtitle: "The decision that changes everything", xpReward: 0, coinReward: 0, duration: 3, type: .core,
+                       slides: [], quiz: demoQuiz2,
+                       hasInteractive: true, interactiveType: .dragAndDrop,
+                       contentByAge: [
+                        .youngTeen: "Needs are things you can't survive without — food, shelter, getting to school. Wants are everything else. Knowing the difference is the first money skill.",
+                        .midTeen: "Every dollar is a choice. Separating needs from wants stops you from running out of money before the month ends.",
+                        .olderTeen: "Distinguishing needs from wants is the foundation of financial discipline. It's what prevents lifestyle inflation from eating every raise you ever get."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Food = need. New AirPods = want. Bus fare = need. Extra streaming service = want.",
+                        .midTeen: "Car for commuting = need. Upgraded rims = want. Health insurance = need. Premium gym = want.",
+                        .olderTeen: "Housing = need. Designer furniture = want. The delta between your needs and income is your wealth-building potential."
+                       ]),
+                Lesson(id: "dm_03", title: "Your First Budget", subtitle: "The rule that actually works", xpReward: 0, coinReward: 0, duration: 4, type: .special,
+                       slides: [], quiz: demoQuiz3,
+                       hasInteractive: true, interactiveType: .budgetSlider,
+                       contentByAge: [
+                        .youngTeen: "Split any money you get into three buckets: 50% for things you need, 30% for things you want, 20% for savings. That's the whole secret.",
+                        .midTeen: "The 50/30/20 rule gives every dollar a job. Needs get 50%, wants 30%, savings 20%. It works whether you earn $200 or $2,000 a month.",
+                        .olderTeen: "The 50/30/20 framework is a starting point. High earners adjust toward 70/10/20 or switch to zero-based budgeting — every dollar assigned, nothing left untracked."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "If you earn $200/month: $100 for needs, $60 for fun, $40 into savings. Small amounts compound huge over time.",
+                        .midTeen: "On a $1,000/month job: $500 needs, $300 wants, $200 saved. That $200/month becomes $2,400/year — and earns interest.",
+                        .olderTeen: "At $4,000/month: $2,000 needs, $1,200 wants, $800 invested. At 8% annual return, that's over $1.4M by retirement."
+                       ])
+            ]
+        )
+
+        static let demoQuiz1 = [
+            QuizQuestion(id: "dq1_1", question: "What are the three jobs of money?", options: ["Earn, spend, borrow", "Medium of exchange, store of value, unit of account", "Save, invest, donate", "Cash, credit, crypto"], correctIndex: 1, explanation: "Money serves as a medium of exchange (for transactions), store of value (holds worth over time), and unit of account (measures the value of things).", difficulty: .easy)
+        ]
+
+        static let demoQuiz2 = [
+            QuizQuestion(id: "dq2_1", question: "Which of these is a NEED?", options: ["Netflix", "New sneakers", "Groceries", "Gaming headset"], correctIndex: 2, explanation: "Groceries are a need — you need food to survive. The others are wants, even if they feel important in the moment.", difficulty: .easy)
+        ]
+
+        static let demoQuiz3 = [
+            QuizQuestion(id: "dq3_1", question: "Using 50/30/20, how much of a $500 paycheck goes to savings?", options: ["$50", "$100", "$150", "$200"], correctIndex: 1, explanation: "20% of $500 = $100 to savings. $250 to needs, $150 to wants. That $100/month becomes $1,200/year working for you.", difficulty: .easy)
+        ]
+
         static let budgetQuiz1 = [
             QuizQuestion(id: "bq1_1", question: "What are the three main functions of money?", options: ["Spend, save, invest", "Medium of exchange, store of value, unit of account", "Earn, spend, borrow", "Cash, credit, crypto"], correctIndex: 1, explanation: "Money serves as a medium of exchange (for buying/selling), store of value (holds worth over time), and unit of account (measures value of things).", difficulty: .medium),
             QuizQuestion(id: "bq1_2", question: "What backs the US dollar today?", options: ["Gold in Fort Knox", "Silver reserves", "Government trust and law", "Oil reserves"], correctIndex: 2, explanation: "Since 1971, the US dollar is fiat currency — it's backed by government trust and legal tender laws, not a physical commodity.", difficulty: .hard),
@@ -1001,11 +1387,10 @@
 
     // Extension for lessons array init
     extension World {
-        init(id: String, name: String, subtitle: String, emoji: String, accentColor: Color, backgroundColor: Color, secondaryColor: Color, unlockLevel: Int, sceneType: WorldSceneType, lessons: [Lesson]) {
+        init(id: String, name: String, subtitle: String, accentColor: Color, backgroundColor: Color, secondaryColor: Color, unlockLevel: Int, sceneType: WorldSceneType, lessons: [Lesson]) {
             self.id = id
             self.name = name
             self.subtitle = subtitle
-            self.emoji = emoji
             self.accentColor = accentColor
             self.backgroundColor = backgroundColor
             self.secondaryColor = secondaryColor

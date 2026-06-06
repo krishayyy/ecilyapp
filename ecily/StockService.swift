@@ -33,6 +33,14 @@ struct TickerSearchResult: Identifiable, Hashable {
     let exchange: String
 }
 
+struct NewsArticle: Identifiable {
+    let id: String
+    let title: String
+    let publisher: String
+    let link: String
+    let publishedAt: Date
+}
+
 @MainActor
 class StockService: ObservableObject {
     @Published var quotes: [String: StockQuote] = [:]
@@ -246,19 +254,68 @@ class StockService: ObservableObject {
         }
     }
 
+    // MARK: - News (Yahoo Finance)
+
+    func fetchNews(query: String, count: Int = 6) async -> [NewsArticle] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: "https://query1.finance.yahoo.com/v1/finance/search?q=\(encoded)&quotesCount=0&newsCount=\(count)&enableFuzzyQuery=false")
+        else { return [] }
+
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue(
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+            forHTTPHeaderField: "User-Agent"
+        )
+
+        struct YNews: Decodable {
+            let uuid: String?
+            let title: String?
+            let publisher: String?
+            let link: String?
+            let providerPublishTime: Int?
+        }
+        struct YSearchResponse: Decodable { let news: [YNews]? }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(for: request)
+            let decoded = try JSONDecoder().decode(YSearchResponse.self, from: data)
+            return (decoded.news ?? []).compactMap { n in
+                guard let title = n.title, !title.isEmpty, let link = n.link else { return nil }
+                let ts = n.providerPublishTime.map { TimeInterval($0) } ?? 0
+                let date = ts > 946_684_800 ? Date(timeIntervalSince1970: ts) : Date()
+                return NewsArticle(
+                    id: n.uuid ?? UUID().uuidString,
+                    title: title,
+                    publisher: n.publisher ?? "News",
+                    link: link,
+                    publishedAt: date
+                )
+            }
+        } catch { return [] }
+    }
+
     // Fetch all popular symbols concurrently — no chunking or delays required
     func fetchPopular() async {
         isLoading = true
         lastError = nil
+        var successCount = 0
 
-        await withTaskGroup(of: Void.self) { group in
+        await withTaskGroup(of: Bool.self) { group in
             for symbol in Self.popularSymbols {
                 group.addTask {
-                    _ = try? await self.fetchQuote(symbol: symbol)
+                    (try? await self.fetchQuote(symbol: symbol)) != nil
                 }
+            }
+            for await succeeded in group {
+                if succeeded { successCount += 1 }
             }
         }
 
+        if successCount == 0 {
+            lastError = "Couldn't load quotes. Check your connection and pull to refresh."
+        }
         isLoading = false
     }
 }
@@ -294,6 +351,17 @@ enum ChartRange: String, CaseIterable, Identifiable {
         case .threeMonth: return "1d"
         case .year:       return "1wk"
         case .fiveYear:   return "1wk"
+        }
+    }
+
+    var seconds: TimeInterval {
+        switch self {
+        case .day:        return 86_400
+        case .week:       return 7 * 86_400
+        case .month:      return 30 * 86_400
+        case .threeMonth: return 90 * 86_400
+        case .year:       return 365 * 86_400
+        case .fiveYear:   return 5 * 365 * 86_400
         }
     }
 }
@@ -373,50 +441,35 @@ extension StockService {
 
     /// Aggregate chart for a portfolio: weighted sum of each holding's close per index.
     /// Falls back to SPY if holdings is empty.
-    func fetchPortfolioChart(holdings: [Portfolio.Holding], range: ChartRange) async throws -> [ChartPoint] {
-        guard !holdings.isEmpty else {
-            return try await fetchChart(symbol: "SPY", range: range)
-        }
+    func fetchPortfolioChart(holdings: [Portfolio.Holding], cashBalance: Double = 0, range: ChartRange, snapshots: [PortfolioSnapshot] = []) async throws -> [ChartPoint] {
+        let now = Date()
 
-        // Fetch all holdings concurrently
-        var seriesBySymbol: [String: [ChartPoint]] = [:]
-        try await withThrowingTaskGroup(of: (String, [ChartPoint]).self) { group in
-            for h in holdings {
-                let sym = h.symbol
-                group.addTask {
-                    let pts = try await self.fetchChart(symbol: sym, range: range)
-                    return (sym, pts)
-                }
+        // ── Use real snapshot history when available ──────────────────────────
+        let filtered: [PortfolioSnapshot] = {
+            guard !snapshots.isEmpty else { return [] }
+            let cutoff = now.addingTimeInterval(-range.seconds)
+            var pts = snapshots.filter { $0.timestamp >= cutoff }
+            if let first = snapshots.first, (pts.first?.timestamp ?? now) > first.timestamp {
+                pts.insert(first, at: 0)
             }
-            for try await (sym, pts) in group {
-                seriesBySymbol[sym] = pts
-            }
+            return pts
+        }()
+
+        if filtered.count >= 2 {
+            // Append a live point so the chart always ends at current value
+            let liveValue = cashBalance + holdings.reduce(0) { $0 + $1.currentValue }
+            var points = filtered.map { ChartPoint(timestamp: $0.timestamp, close: $0.totalValue) }
+            points.append(ChartPoint(timestamp: now, close: liveValue))
+            return points
         }
 
-        // Find shortest non-empty series length to align indices
-        let lengths = seriesBySymbol.values.map { $0.count }.filter { $0 > 0 }
-        guard let minLen = lengths.min(), minLen > 0 else {
-            return try await fetchChart(symbol: "SPY", range: range)
-        }
-
-        // Use timestamps of first series as the X-axis
-        let referenceSymbol = holdings.first(where: { (seriesBySymbol[$0.symbol]?.count ?? 0) >= minLen })?.symbol
-            ?? holdings.first!.symbol
-        guard let reference = seriesBySymbol[referenceSymbol], reference.count >= minLen else {
-            return try await fetchChart(symbol: "SPY", range: range)
-        }
-
-        var blended: [ChartPoint] = []
-        blended.reserveCapacity(minLen)
-        for i in 0..<minLen {
-            var total: Double = 0
-            for h in holdings {
-                guard let series = seriesBySymbol[h.symbol], i < series.count else { continue }
-                total += series[i].close * h.shares
-            }
-            blended.append(ChartPoint(timestamp: reference[i].timestamp, close: total))
-        }
-        return blended
+        // ── No snapshot history yet — show flat line at current value ─────────
+        let currentValue = cashBalance + holdings.reduce(0) { $0 + $1.currentValue }
+        let start = now.addingTimeInterval(-range.seconds)
+        return [
+            ChartPoint(timestamp: start, close: currentValue),
+            ChartPoint(timestamp: now,   close: currentValue)
+        ]
     }
 }
 
@@ -448,6 +501,7 @@ extension StockService {
                 currentPrice: quote.price
             ))
         }
+        portfolio.recordSnapshot()
     }
 
     /// Sell shares of a stock from the given portfolio.
@@ -469,6 +523,7 @@ extension StockService {
         if portfolio.holdings[idx].shares < 0.0001 {
             portfolio.holdings.remove(at: idx)
         }
+        portfolio.recordSnapshot()
     }
 
     /// Refresh current prices for all holdings in a portfolio.
@@ -503,12 +558,14 @@ enum TradeError: LocalizedError {
     case insufficientFunds
     case insufficientShares
     case notOwned
+    case notSignedIn
 
     var errorDescription: String? {
         switch self {
-        case .insufficientFunds:   return "Not enough cash in your portfolio"
-        case .insufficientShares:  return "You don't have that many shares"
-        case .notOwned:            return "You don't own this stock"
+        case .insufficientFunds:  return "Not enough cash in your portfolio"
+        case .insufficientShares: return "You don't have that many shares"
+        case .notOwned:           return "You don't own this stock"
+        case .notSignedIn:        return "You must be signed in to trade"
         }
     }
 }

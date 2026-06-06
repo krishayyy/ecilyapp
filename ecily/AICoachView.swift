@@ -5,42 +5,149 @@
 import SwiftUI
 
 struct AICoachView: View {
+    /// Injected by MainTabView when user taps "Ask Cily about [STOCK]". Consumed on first appear.
+    var pendingMessage: Binding<String?> = .constant(nil)
+
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var groq: GroqService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var inputText = ""
     @State private var cilyExpression: CilyExpression = .happy
     @FocusState private var isFocused: Bool
+    @State private var keyboardHeight: CGFloat = 0
+    @State private var confirmClear = false
+    @State private var showSaved = false
 
-    private let quickPrompts = [
-        "What's a budget?",
-        "How do I start investing?",
-        "What's a credit score?",
-        "How do taxes work?",
-        "What is compound interest?",
-        "How do I build savings fast?"
-    ]
+    // Bottom padding: sit above keyboard when visible, above tab bar otherwise
+    private var bottomPad: CGFloat { keyboardHeight > 0 ? keyboardHeight : 88 }
 
-    private var charCount: Int { inputText.count }
+    private var isDark: Bool { colorScheme == .dark }
+    private var bgColor: Color { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F3F0") }
+    private var cardColor: Color { isDark ? EcilyDesign.Colors.darkCard : .white }
+    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E4E2DF") }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40) }
+
+    private var quickPrompts: [String] {
+        guard let user = userVM.user else {
+            return ["What's a budget?", "How do I invest?",
+                    "What's compound interest?", "How do taxes work?",
+                    "Build savings fast", "What is a credit score?"]
+        }
+
+        var prompts: [String] = []
+
+        // Situation-specific (most urgent question for their reality)
+        switch user.moneySituation {
+        case .noIncomeYet:
+            prompts.append("How do I start saving with zero income?")
+        case .allowanceGifts:
+            prompts.append("Best way to grow $\(user.state.displayName == "California" ? "50" : "40") allowance?")
+        case .partTimeJob:
+            prompts.append("Why did taxes come out of my paycheck in \(user.state.displayName)?")
+        case .fullTimeJob:
+            prompts.append("How do I maximize my \(user.state.displayName) take-home pay?")
+        }
+
+        // Goal-specific
+        if let goal = user.goals.first {
+            switch goal {
+            case .buildSavings:
+                prompts.append("How fast can I build a $1,000 emergency fund?")
+            case .startInvesting:
+                prompts.append("How do I buy my first stock with $\(user.moneySituation == .partTimeJob ? "50" : "100")?")
+            case .budgeting:
+                prompts.append("What's the 50/30/20 rule for my income?")
+            case .buildCredit:
+                prompts.append("How do I build credit as a teen in \(user.state.displayName)?")
+            case .payForCollege:
+                prompts.append("FAFSA vs scholarships — which should I focus on?")
+            case .ownAHome:
+                prompts.append("How much do I need saved to buy a house in \(user.state.displayName)?")
+            case .buyACar:
+                prompts.append("How long to save for a car on my income?")
+            case .killDebt:
+                prompts.append("Avalanche vs snowball — which clears debt faster?")
+            }
+        }
+
+        // State-specific insight
+        if !user.state.hasStateIncomeTax {
+            prompts.append("How does no state income tax in \(user.state.displayName) help me?")
+        } else {
+            prompts.append("How much is deducted for \(user.state.displayName) state taxes?")
+        }
+
+        // Lesson-aware followup
+        if user.completedLessons.count >= 3 {
+            prompts.append("What's the biggest money mistake at my age?")
+        } else if !user.completedLessons.isEmpty {
+            prompts.append("What should I learn about money first?")
+        } else {
+            prompts.append("Where do I even start with money?")
+        }
+
+        // Fill remaining slots with depth-matched universals
+        let deepFills = ["What is a Roth IRA?", "How does compound interest actually work?",
+                         "What's a good credit score to aim for?", "How do I negotiate my first raise?"]
+        let simpleFills = ["What's compound interest?", "What is a credit score?",
+                           "How do taxes work?", "What's a 401k?"]
+        let fills = user.explanationStyle == .simple ? simpleFills : deepFills
+        for f in fills where prompts.count < 6 { prompts.append(f) }
+
+        return Array(prompts.prefix(6))
+    }
+
     private let charLimit = 500
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            bgColor.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header.zIndex(1)
                 messageList
+                inputBar
             }
-            .padding(.bottom, isFocused ? 0 : 100)
-            .animation(.easeOut(duration: 0.25), value: isFocused)
+            .padding(.bottom, bottomPad)
+            .animation(.easeOut(duration: 0.28), value: bottomPad)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            inputBar
-                .padding(.bottom, isFocused ? 0 : 100)
-                .animation(.easeOut(duration: 0.25), value: isFocused)
+        // Track real keyboard frame — needed because MainTabView ignores bottom safe area,
+        // which disables SwiftUI's automatic keyboard avoidance.
+        .onReceive(NotificationCenter.default.publisher(
+            for: UIResponder.keyboardWillChangeFrameNotification)) { notif in
+            guard let endFrame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                  let duration = notif.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double
+            else { return }
+            let screenHeight = (UIApplication.shared.connectedScenes
+                .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene)?
+                .screen.bounds.height ?? UIScreen.main.bounds.height
+            let newHeight = max(0, screenHeight - endFrame.minY)
+            withAnimation(.easeOut(duration: max(duration, 0.22))) {
+                keyboardHeight = newHeight
+            }
+        }
+        .onAppear {
+            if let msg = pendingMessage.wrappedValue, !msg.isEmpty {
+                // Arrived via "Ask Cily about [STOCK]" — skip generic greeting,
+                // fire the stock question directly after a short settle delay.
+                pendingMessage.wrappedValue = nil
+                Task {
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    await MainActor.run { send(msg) }
+                }
+            } else {
+                groq.greet(user: userVM.user)
+            }
         }
         .onChange(of: groq.isTyping) { _, typing in
             cilyExpression = typing ? .thinking : .happy
+        }
+        .sheet(isPresented: $showSaved) {
+            SavedMessagesView()
+                .environmentObject(userVM)
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -48,50 +155,79 @@ struct AICoachView: View {
 
     private var header: some View {
         VStack(spacing: 0) {
-            ZStack {
-                EcilyDesign.Colors.darkSurface.ignoresSafeArea(edges: .top)
+            HStack(spacing: 10) {
+                CilyMascotView(size: 38, expression: cilyExpression)
+                    .animation(.spring(response: 0.38, dampingFraction: 0.72), value: cilyExpression)
 
-                HStack(spacing: 12) {
-                    CilyMascotView(size: 46, expression: cilyExpression)
-                        .animation(.spring(response: 0.4), value: cilyExpression)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Cily")
+                        .font(EcilyDesign.Fonts.display(17, weight: .bold))
+                        .foregroundColor(textPrimary)
+                    HStack(spacing: 5) {
+                        OnlineDot(isTyping: groq.isTyping)
+                        Text(groq.isTyping ? "Typing..." : "Your money coach")
+                            .font(EcilyDesign.Fonts.body(11))
+                            .foregroundColor(textSecondary)
+                            .animation(.easeInOut(duration: 0.2), value: groq.isTyping)
+                    }
+                }
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Cily")
-                            .font(EcilyDesign.Fonts.display(20, weight: .bold))
-                            .foregroundColor(.white)
-                        HStack(spacing: 6) {
-                            OnlineDot(isTyping: groq.isTyping)
-                            Text(groq.isTyping ? "Typing..." : "Online · Your money coach")
-                                .font(EcilyDesign.Fonts.body(12))
-                                .foregroundColor(.white.opacity(0.5))
+                Spacer()
+
+                HStack(spacing: 6) {
+                    // Saved
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        showSaved = true
+                    } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "bookmark")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(textSecondary)
+                                .frame(width: 36, height: 36)
+                            if let count = userVM.user?.savedCilyMessages.count, count > 0 {
+                                Circle()
+                                    .fill(EcilyDesign.Colors.gold)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 2, y: -2)
+                                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                            }
                         }
                     }
+                    .buttonStyle(PressableButtonStyle())
 
-                    Spacer()
-
+                    // Clear
                     Button {
-                        groq.clearChat()
+                        guard !groq.messages.isEmpty else { return }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        confirmClear = true
                     } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.white.opacity(0.35))
-                            .frame(width: 34, height: 34)
-                            .background(
-                                Circle().fill(EcilyDesign.Colors.darkCard)
-                            )
-                            .overlay(
-                                Circle().stroke(EcilyDesign.Colors.darkBorder, lineWidth: 0.5)
-                            )
+                        Image(systemName: "square.and.pencil")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(textSecondary)
+                            .frame(width: 36, height: 36)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle())
+                    .confirmationDialog("Start a new chat?", isPresented: $confirmClear, titleVisibility: .visible) {
+                        Button("Clear chat", role: .destructive) {
+                            withAnimation(.easeOut(duration: 0.22)) { groq.clearChat() }
+                            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                groq.greet(user: userVM.user)
+                            }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Your saved messages will stay safe.")
+                    }
                 }
-                .padding(.horizontal, EcilyDesign.Spacing.md)
-                .padding(.vertical, EcilyDesign.Spacing.sm)
             }
-            .frame(height: 68)
+            .padding(.horizontal, EcilyDesign.Spacing.md)
+            .padding(.vertical, 12)
+            .background(surfaceColor.ignoresSafeArea(edges: .top))
 
             Rectangle()
-                .fill(EcilyDesign.Colors.darkBorder)
+                .fill(borderColor)
                 .frame(height: 0.5)
         }
     }
@@ -101,36 +237,57 @@ struct AICoachView: View {
     private var messageList: some View {
         ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: EcilyDesign.Spacing.sm) {
+                LazyVStack(spacing: 0) {
                     if groq.messages.isEmpty {
-                        emptyState
-                            .padding(.top, 32)
+                        emptyState.padding(.top, 40)
                     } else {
-                        ForEach(groq.messages) { msg in
-                            MessageBubble(message: msg)
-                                .id(msg.id)
+                        Color.clear.frame(height: 10)
+                        ForEach(Array(groq.messages.enumerated()), id: \.element.id) { idx, msg in
+                            let prev = idx > 0 ? groq.messages[idx - 1] : nil
+                            let next = idx + 1 < groq.messages.count ? groq.messages[idx + 1] : nil
+                            let isFirstInCluster = prev == nil || prev!.isUser != msg.isUser
+                            let isLastInCluster  = next == nil || next!.isUser != msg.isUser
+                            // Tight within a cluster, breathe between clusters
+                            let topPad: CGFloat = isFirstInCluster ? 6 : 2
+
+                            MessageBubble(
+                                message: msg,
+                                isFirstInCluster: isFirstInCluster,
+                                isLastInCluster: isLastInCluster
+                            )
+                            .id(msg.id)
+                            .padding(.top, topPad)
                         }
                         if groq.isTyping {
                             TypingIndicator()
                                 .id("typing")
+                                .padding(.horizontal, EcilyDesign.Spacing.md)
+                                .padding(.top, 6)
                         }
+                        Color.clear.frame(height: 8)
                     }
                 }
-                .padding(.horizontal, EcilyDesign.Spacing.md)
-                .padding(.top, EcilyDesign.Spacing.md)
-                .padding(.bottom, 12)
+                .padding(.bottom, 4)
             }
+            // Drag the message list down → keyboard follows your finger (iMessage feel)
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: groq.messages.count) { _, _ in
-                withAnimation(.easeOut(duration: 0.3)) {
-                    if let lastID = groq.messages.last?.id {
-                        proxy.scrollTo(lastID, anchor: .bottom)
-                    }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+                    proxy.scrollTo(groq.messages.last?.id, anchor: .bottom)
                 }
             }
             .onChange(of: groq.isTyping) { _, typing in
                 if typing {
-                    withAnimation(.easeOut(duration: 0.3)) {
+                    withAnimation(.easeOut(duration: 0.25)) {
                         proxy.scrollTo("typing", anchor: .bottom)
+                    }
+                }
+            }
+            .onChange(of: keyboardHeight) { _, h in
+                // Scroll to latest message when keyboard appears
+                if h > 0, let lastID = groq.messages.last?.id {
+                    withAnimation(.easeOut(duration: 0.22)) {
+                        proxy.scrollTo(lastID, anchor: .bottom)
                     }
                 }
             }
@@ -140,52 +297,51 @@ struct AICoachView: View {
     // MARK: - Empty State
 
     private var emptyState: some View {
-        VStack(spacing: EcilyDesign.Spacing.lg) {
-            CilyMascotView(size: 96, expression: .happy)
-                .shadow(color: EcilyDesign.Colors.gold.opacity(0.2), radius: 24, x: 0, y: 8)
+        VStack(spacing: 32) {
+            VStack(spacing: 14) {
+                CilyMascotView(size: 80, expression: .happy)
+                    .shadow(color: EcilyDesign.Colors.gold.opacity(0.18), radius: 20, x: 0, y: 6)
 
-            VStack(spacing: 6) {
-                Text("Ask me anything about money")
-                    .font(EcilyDesign.Fonts.display(19, weight: .bold))
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                Text("I'll keep it real, practical, and teen-friendly.")
-                    .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(.white.opacity(0.45))
-                    .multilineTextAlignment(.center)
+                VStack(spacing: 5) {
+                    Text("Ask me anything")
+                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                        .foregroundColor(textPrimary)
+                    Text("Money, saving, investing — I keep it real.")
+                        .font(EcilyDesign.Fonts.body(14))
+                        .foregroundColor(textSecondary)
+                }
+                .multilineTextAlignment(.center)
             }
 
-            quickPromptChips
+            promptGrid
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
     }
 
-    private var quickPromptChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(quickPrompts, id: \.self) { prompt in
-                    Button {
-                        send(prompt)
-                    } label: {
-                        Text(prompt)
-                            .font(EcilyDesign.Fonts.body(13, weight: .medium))
-                            .foregroundColor(EcilyDesign.Colors.gold)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule()
-                                    .fill(EcilyDesign.Colors.gold.opacity(0.08))
-                            )
-                            .overlay(
-                                Capsule()
-                                    .stroke(EcilyDesign.Colors.gold.opacity(0.35), lineWidth: 0.8)
-                            )
-                    }
-                    .buttonStyle(PressableButtonStyle())
+    private var promptGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+            ForEach(Array(quickPrompts.enumerated()), id: \.offset) { idx, prompt in
+                Button {
+                    send(prompt)
+                } label: {
+                    Text(prompt)
+                        .font(EcilyDesign.Fonts.body(13, weight: .medium))
+                        .foregroundColor(textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 11)
+                        .background(
+                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                                .fill(cardColor)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                                        .stroke(borderColor, lineWidth: 0.75)
+                                )
+                        )
                 }
+                .buttonStyle(PressableButtonStyle())
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 2)
         }
     }
 
@@ -194,94 +350,72 @@ struct AICoachView: View {
     private var inputBar: some View {
         VStack(spacing: 0) {
             Rectangle()
-                .fill(EcilyDesign.Colors.darkBorder)
+                .fill(borderColor)
                 .frame(height: 0.5)
 
-            VStack(spacing: 6) {
-                HStack(alignment: .bottom, spacing: 10) {
-                    ZStack(alignment: .trailing) {
-                        TextField("Ask Cily anything...", text: $inputText, axis: .vertical)
-                            .font(EcilyDesign.Fonts.body(15))
-                            .foregroundColor(.white)
-                            .tint(EcilyDesign.Colors.gold)
-                            .lineLimit(1...5)
-                            .focused($isFocused)
-                            .onChange(of: inputText) { _, newVal in
-                                if newVal.count > charLimit {
-                                    inputText = String(newVal.prefix(charLimit))
-                                }
-                            }
-                            .padding(.leading, 16)
-                            .padding(.trailing, 12)
-                            .padding(.vertical, 11)
-                            .onSubmit { sendIfNotEmpty() }
+            HStack(alignment: .bottom, spacing: 10) {
+                TextField("Message Cily...", text: $inputText, axis: .vertical)
+                    .font(EcilyDesign.Fonts.body(15))
+                    .foregroundColor(textPrimary)
+                    .tint(EcilyDesign.Colors.gold)
+                    .lineLimit(1...5)
+                    .focused($isFocused)
+                    .onChange(of: inputText) { _, newVal in
+                        if newVal.count > charLimit {
+                            inputText = String(newVal.prefix(charLimit))
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
                     .background(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.full, style: .continuous)
-                            .fill(EcilyDesign.Colors.darkCard)
+                            .fill(cardColor)
                             .overlay(
                                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.full, style: .continuous)
                                     .stroke(
-                                        isFocused
-                                            ? EcilyDesign.Colors.gold.opacity(0.5)
-                                            : EcilyDesign.Colors.darkBorder,
+                                        isFocused ? EcilyDesign.Colors.gold.opacity(0.45) : borderColor,
                                         lineWidth: 1
                                     )
                             )
                     )
-                    .animation(.easeInOut(duration: 0.2), value: isFocused)
+                    .animation(.easeInOut(duration: 0.18), value: isFocused)
+                    .onSubmit { sendIfNotEmpty() }
 
-                    Button {
-                        if groq.isTyping {
-                            groq.cancelRequest()
-                        } else {
-                            sendIfNotEmpty()
-                        }
-                    } label: {
-                        let isEmpty = inputText.trimmingCharacters(in: .whitespaces).isEmpty
-                        ZStack {
-                            Circle()
-                                .fill(
-                                    (isEmpty && !groq.isTyping)
-                                        ? AnyShapeStyle(EcilyDesign.Colors.darkCard)
-                                        : AnyShapeStyle(LinearGradient(
-                                            colors: [EcilyDesign.Colors.gold, EcilyDesign.Colors.goldDeep],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                          ))
-                                )
-                                .frame(width: 42, height: 42)
-                            Image(systemName: groq.isTyping ? "stop.fill" : "arrow.up")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundColor(
-                                    (isEmpty && !groq.isTyping)
-                                        ? .white.opacity(0.25)
-                                        : EcilyDesign.Colors.darkBase
-                                )
-                        }
+                // Send / Stop button
+                Button {
+                    if groq.isTyping {
+                        groq.cancelRequest()
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    } else {
+                        sendIfNotEmpty()
                     }
-                    .disabled(inputText.trimmingCharacters(in: .whitespaces).isEmpty && !groq.isTyping)
-                    .animation(.spring(response: 0.25), value: groq.isTyping)
-                    .animation(.spring(response: 0.3), value: inputText.isEmpty)
-                }
+                } label: {
+                    let canSend = !inputText.trimmingCharacters(in: .whitespaces).isEmpty
+                    let active = canSend || groq.isTyping
 
-                if charCount > 400 {
-                    HStack {
-                        Spacer()
-                        Text("\(charCount)/\(charLimit)")
-                            .font(EcilyDesign.Fonts.mono(10, weight: .regular))
-                            .foregroundColor(charCount >= charLimit
-                                ? EcilyDesign.Colors.error
-                                : .white.opacity(0.35))
+                    let sendAccent = userVM.accentColor
+                    ZStack {
+                        Circle()
+                            .fill(active ? AnyShapeStyle(sendAccent) : AnyShapeStyle(cardColor))
+                            .overlay(Circle().stroke(active ? Color.clear : borderColor, lineWidth: 1))
+                            .frame(width: 40, height: 40)
+                            .shadow(color: active ? sendAccent.opacity(0.35) : .clear,
+                                   radius: 8, y: 2)
+
+                        Image(systemName: groq.isTyping ? "stop.fill" : "arrow.up")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(active ? .white : textSecondary)
+                            .contentTransition(.symbolEffect(.replace))
                     }
-                    .padding(.horizontal, 4)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .scaleEffect(active ? 1.0 : 0.88)
+                    .animation(.spring(response: 0.28, dampingFraction: 0.72), value: active)
                 }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(inputText.trimmingCharacters(in: .whitespaces).isEmpty && !groq.isTyping)
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
             .padding(.vertical, 10)
-            .background(EcilyDesign.Colors.darkSurface)
-            .animation(.easeInOut(duration: 0.15), value: charCount > 400)
+            .background(surfaceColor)
         }
     }
 
@@ -295,10 +429,12 @@ struct AICoachView: View {
 
     private func send(_ text: String) {
         inputText = ""
-        isFocused = false
         cilyExpression = .thinking
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        EcilyEvent.coachMessageSent()
         groq.send(text, user: userVM.user)
+        // Defer dismiss so message animation leads, not trails, the keyboard collapse
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { isFocused = false }
     }
 }
 
@@ -311,13 +447,39 @@ private struct OnlineDot: View {
     var body: some View {
         Circle()
             .fill(isTyping ? EcilyDesign.Colors.warning : EcilyDesign.Colors.success)
-            .frame(width: 7, height: 7)
-            .scaleEffect(pulsing ? 1.25 : 0.9)
+            .frame(width: 6, height: 6)
+            .scaleEffect(pulsing ? 1.3 : 0.85)
             .onAppear {
-                withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
+                withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                     pulsing = true
                 }
             }
+    }
+}
+
+// MARK: - Bubble Tail Shape
+
+private struct BubbleTail: Shape {
+    let isUser: Bool
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        if isUser {
+            // Tail points bottom-right
+            p.move(to:    CGPoint(x: rect.minX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addQuadCurve(to:   CGPoint(x: rect.minX, y: rect.minY),
+                           control: CGPoint(x: rect.maxX - 2, y: rect.midY))
+        } else {
+            // Tail points bottom-left
+            p.move(to:    CGPoint(x: rect.maxX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.addQuadCurve(to:   CGPoint(x: rect.maxX, y: rect.minY),
+                           control: CGPoint(x: rect.minX + 2, y: rect.midY))
+        }
+        p.closeSubpath()
+        return p
     }
 }
 
@@ -325,6 +487,23 @@ private struct OnlineDot: View {
 
 struct MessageBubble: View {
     let message: ChatMessage
+    var isFirstInCluster: Bool = true
+    var isLastInCluster: Bool  = true
+
+    @EnvironmentObject private var userVM: UserViewModel
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var showActions = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var aiSurface: Color { isDark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9") }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var timeColor: Color { isDark ? .white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.24) }
+    /// The user's chosen accent — their bubble color
+    private var accent: Color { userVM.accentColor }
+
+    private var isSaved: Bool {
+        userVM.user?.savedCilyMessages.contains(where: { $0.content == message.content }) ?? false
+    }
 
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -333,88 +512,151 @@ struct MessageBubble: View {
     }()
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .bottom, spacing: 0) {
             if message.isUser {
                 Spacer(minLength: 60)
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(message.content)
-                        .font(EcilyDesign.Fonts.body(15))
-                        .foregroundColor(EcilyDesign.Colors.darkBase)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(LinearGradient(
-                                    colors: [EcilyDesign.Colors.gold, EcilyDesign.Colors.goldDeep],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ))
-                        )
-                    Text(Self.timeFormatter.string(from: message.timestamp))
-                        .font(EcilyDesign.Fonts.mono(9))
-                        .foregroundColor(.white.opacity(0.25))
-                        .padding(.trailing, 4)
-                }
+                userBubble
+                    .padding(.trailing, isLastInCluster ? 0 : 10) // space for tail
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    CilyAvatarBadge()
-                }
-                .padding(.bottom, 18)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(parsedBody)
-                            .font(EcilyDesign.Fonts.body(15))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                    }
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(EcilyDesign.Colors.darkCard)
-                            .overlay(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                                    .fill(EcilyDesign.Colors.xpBlue.opacity(0.7))
-                                    .frame(width: 3)
-                                    .clipShape(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    )
-                            }
-                    )
-                    Text(Self.timeFormatter.string(from: message.timestamp))
-                        .font(EcilyDesign.Fonts.mono(9))
-                        .foregroundColor(.white.opacity(0.25))
-                        .padding(.leading, 4)
-                }
-                .frame(maxWidth: UIScreen.main.bounds.width * 0.82, alignment: .leading)
+                aiBubble
+                    .padding(.leading, isLastInCluster ? 0 : 10)
                 Spacer(minLength: 60)
             }
         }
+        .padding(.horizontal, EcilyDesign.Spacing.md)
         .transition(.asymmetric(
-            insertion: .move(edge: message.isUser ? .trailing : .leading).combined(with: .opacity),
+            insertion: .opacity
+                .combined(with: .scale(scale: 0.94,
+                    anchor: message.isUser ? .bottomTrailing : .bottomLeading))
+                .combined(with: .offset(y: 5)),
             removal: .opacity
         ))
     }
 
-    /// Parses **bold** markdown patterns into an AttributedString.
+    // MARK: User bubble
+
+    private var userBubble: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            HStack(alignment: .bottom, spacing: 0) {
+                Text(message.content)
+                    .font(EcilyDesign.Fonts.body(15))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(userBubbleShape)
+
+                // Tail — only last in cluster
+                if isLastInCluster {
+                    BubbleTail(isUser: true)
+                        .fill(accent)
+                        .frame(width: 8, height: 12)
+                        .offset(x: -1, y: 0)
+                        .alignmentGuide(.bottom) { d in d[.bottom] }
+                }
+            }
+
+            if isLastInCluster {
+                Text(Self.timeFormatter.string(from: message.timestamp))
+                    .font(EcilyDesign.Fonts.mono(9))
+                    .foregroundColor(timeColor)
+                    .padding(.trailing, isLastInCluster ? 12 : 4)
+            }
+        }
+    }
+
+    private var userBubbleShape: some View {
+        let tl: CGFloat = 18
+        let tr: CGFloat = isFirstInCluster ? 18 : 6
+        let bl: CGFloat = 18
+        let br: CGFloat = isLastInCluster  ? 4  : 6
+        return RoundedCornerRect(tl: tl, tr: tr, bl: bl, br: br)
+            .fill(accent)
+    }
+
+    // MARK: AI bubble
+
+    private var aiBubble: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .bottom, spacing: 0) {
+                // Tail — only last in cluster
+                if isLastInCluster {
+                    BubbleTail(isUser: false)
+                        .fill(aiSurface)
+                        .frame(width: 8, height: 12)
+                        .offset(x: 1, y: 0)
+                        .alignmentGuide(.bottom) { d in d[.bottom] }
+                }
+
+                Text(parsedBody)
+                    .font(EcilyDesign.Fonts.body(15))
+                    .foregroundColor(textPrimary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(aiBubbleShape)
+                    .onLongPressGesture(minimumDuration: 0.4) {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        showActions = true
+                    }
+                    .confirmationDialog("", isPresented: $showActions) {
+                        Button(isSaved ? "Remove bookmark" : "Bookmark") {
+                            if isSaved {
+                                if let id = userVM.user?.savedCilyMessages
+                                    .first(where: { $0.content == message.content })?.id {
+                                    Task { await userVM.unsaveCilyMessage(id: id) }
+                                }
+                            } else {
+                                Task { await userVM.saveCilyMessage(message.content) }
+                            }
+                        }
+                        Button("Copy") {
+                            UIPasteboard.general.string = message.content
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    }
+            }
+
+            if isLastInCluster {
+                HStack(spacing: 5) {
+                    Text(Self.timeFormatter.string(from: message.timestamp))
+                        .font(EcilyDesign.Fonts.mono(9))
+                        .foregroundColor(timeColor)
+                    if isSaved {
+                        Image(systemName: "bookmark.fill")
+                            .font(.system(size: 9))
+                            .foregroundColor(EcilyDesign.Colors.gold)
+                            .transition(.scale(scale: 0.4).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(response: 0.25), value: isSaved)
+                .padding(.leading, isLastInCluster ? 12 : 4)
+            }
+        }
+    }
+
+    private var aiBubbleShape: some View {
+        let tl: CGFloat = isFirstInCluster ? 18 : 6
+        let tr: CGFloat = 18
+        let bl: CGFloat = isLastInCluster  ? 4  : 6
+        let br: CGFloat = 18
+        return RoundedCornerRect(tl: tl, tr: tr, bl: bl, br: br)
+            .fill(aiSurface)
+    }
+
+    // MARK: Markdown bold parser
+
     private var parsedBody: AttributedString {
         var result = AttributedString()
         let raw = message.content
         var remaining = raw[raw.startIndex...]
-
         while !remaining.isEmpty {
             if let open = remaining.range(of: "**"),
                let close = remaining[open.upperBound...].range(of: "**") {
-                // Text before the bold marker
                 let before = String(remaining[remaining.startIndex..<open.lowerBound])
-                if !before.isEmpty {
-                    result += AttributedString(before)
-                }
-                // Bold text
-                let boldText = String(remaining[open.upperBound..<close.lowerBound])
-                var boldPart = AttributedString(boldText)
-                boldPart.font = EcilyDesign.Fonts.body(15, weight: .bold)
-                result += boldPart
+                if !before.isEmpty { result += AttributedString(before) }
+                var bold = AttributedString(String(remaining[open.upperBound..<close.lowerBound]))
+                bold.font = EcilyDesign.Fonts.body(15, weight: .bold)
+                result += bold
                 remaining = remaining[close.upperBound...]
             } else {
                 result += AttributedString(String(remaining))
@@ -425,57 +667,194 @@ struct MessageBubble: View {
     }
 }
 
-// MARK: - Cily Avatar Badge
+// MARK: - Per-corner rounded rectangle
 
-private struct CilyAvatarBadge: View {
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(EcilyDesign.Colors.darkCard)
-                .frame(width: 30, height: 30)
-            Text("C")
-                .font(.system(size: 14, weight: .black, design: .rounded))
-                .foregroundColor(EcilyDesign.Colors.gold)
-        }
+private struct RoundedCornerRect: Shape {
+    var tl, tr, bl, br: CGFloat
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + tl, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - tr, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + tr),
+                       control: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - br))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX - br, y: rect.maxY),
+                       control: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + bl, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - bl),
+                       control: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + tl))
+        p.addQuadCurve(to: CGPoint(x: rect.minX + tl, y: rect.minY),
+                       control: CGPoint(x: rect.minX, y: rect.minY))
+        p.closeSubpath()
+        return p
     }
 }
 
 // MARK: - Typing Indicator
 
 struct TypingIndicator: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var offsets: [CGFloat] = [0, 0, 0]
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            CilyAvatarBadge()
-
-            HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { i in
-                    Circle()
-                        .fill(EcilyDesign.Colors.gold.opacity(0.65))
-                        .frame(width: 7, height: 7)
-                        .offset(y: offsets[i])
-                }
+        HStack(spacing: 5) {
+            ForEach(0..<3, id: \.self) { i in
+                Circle()
+                    .fill(colorScheme == .dark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.28))
+                    .frame(width: 6, height: 6)
+                    .offset(y: offsets[i])
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(EcilyDesign.Colors.darkCard)
-            )
-
-            Spacer()
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(colorScheme == .dark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9"))
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
             for i in 0..<3 {
                 withAnimation(
-                    .interpolatingSpring(stiffness: 160, damping: 8)
+                    .interpolatingSpring(stiffness: 180, damping: 9)
                         .repeatForever(autoreverses: true)
-                        .delay(Double(i) * 0.18)
+                        .delay(Double(i) * 0.15)
                 ) {
                     offsets[i] = -5
                 }
             }
         }
+    }
+}
+
+// MARK: - Saved Messages View
+
+struct SavedMessagesView: View {
+    @EnvironmentObject private var userVM: UserViewModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bgColor: Color { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F3F0") }
+    private var cardColor: Color { isDark ? EcilyDesign.Colors.darkCard : .white }
+    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E4E2DF") }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40) }
+
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return f
+    }()
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                bgColor.ignoresSafeArea()
+
+                let saved = userVM.user?.savedCilyMessages ?? []
+
+                if saved.isEmpty {
+                    emptyState
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(spacing: 8) {
+                            ForEach(saved) { msg in
+                                SavedMessageCard(
+                                    message: msg,
+                                    cardColor: cardColor,
+                                    borderColor: borderColor,
+                                    textPrimary: textPrimary,
+                                    textSecondary: textSecondary
+                                ) {
+                                    Task { await userVM.unsaveCilyMessage(id: msg.id) }
+                                }
+                            }
+                        }
+                        .padding(EcilyDesign.Spacing.md)
+                    }
+                }
+            }
+            .navigationTitle("Bookmarks")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(surfaceColor, for: .navigationBar)
+            .toolbarColorScheme(isDark ? .dark : .light, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .font(EcilyDesign.Fonts.body(15, weight: .semibold))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                }
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "bookmark")
+                .font(.system(size: 40, weight: .light))
+                .foregroundColor(textSecondary)
+            VStack(spacing: 4) {
+                Text("No bookmarks yet")
+                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
+                    .foregroundColor(textPrimary)
+                Text("Long-press any Cily message to bookmark it.")
+                    .font(EcilyDesign.Fonts.body(13))
+                    .foregroundColor(textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
+            }
+        }
+    }
+}
+
+private struct SavedMessageCard: View {
+    let message: SavedCilyMessage
+    let cardColor: Color
+    let borderColor: Color
+    let textPrimary: Color
+    let textSecondary: Color
+    let onUnsave: () -> Void
+
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return f
+    }()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(message.content)
+                .font(EcilyDesign.Fonts.body(14))
+                .foregroundColor(textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack {
+                Text(Self.dateFormatter.string(from: message.savedAt))
+                    .font(EcilyDesign.Fonts.mono(10))
+                    .foregroundColor(textSecondary)
+
+                Spacer()
+
+                Button(action: onUnsave) {
+                    Image(systemName: "bookmark.fill")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                .fill(cardColor)
+                .overlay(
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                        .stroke(borderColor, lineWidth: 0.5)
+                )
+        )
     }
 }

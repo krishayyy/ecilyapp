@@ -1,0 +1,488 @@
+// SocialService.swift
+// ecily — All Firestore ops for social: friends, challenges, leaderboard
+
+import Foundation
+import Combine
+import SwiftUI
+import FirebaseFirestore
+import FirebaseAuth
+
+@MainActor
+class SocialService: ObservableObject {
+
+    // MARK: - Published state
+
+    @Published var leaderboard: [LeaderboardEntry] = []
+    @Published var friends: [FriendProfile] = []
+    @Published var pendingRequests: [FriendRequest] = []
+    @Published var activeChallenges: [StockChallenge] = []
+    @Published var pendingChallenges: [StockChallenge] = []
+    @Published var completedChallenges: [StockChallenge] = []
+    @Published var myLeagues: [TradingLeague] = []
+    @Published var leagueMembers: [String: [LeagueMemberStats]] = [:]  // leagueID → members
+    @Published var leagueMatchups: [String: [LeagueMatchup]] = [:]     // leagueID → current-week matchups
+    @Published var isLoading = false
+    @Published var error: String?
+
+    var pendingCount: Int { pendingChallenges.count + pendingRequests.count }
+
+    let db = Firestore.firestore()
+    private var creatorListener:  ListenerRegistration?
+    private var opponentListener: ListenerRegistration?
+    private var leaderboardListener: ListenerRegistration?
+    var leagueListener: ListenerRegistration?
+    private var bootstrappedUID: String?
+
+    // Merged challenge buckets — mutated only on main thread
+    private var challengesAsCreator:  [StockChallenge] = []
+    private var challengesAsOpponent: [StockChallenge] = []
+
+    // MARK: - Bootstrap
+
+    func bootstrap(uid: String) {
+        guard uid != bootstrappedUID else { return }   // idempotent — safe to call twice
+        bootstrappedUID = uid
+        teardown()                                     // clean up any prior listeners
+        attachChallengeListener(uid: uid)
+        attachLeagueListener(uid: uid)
+        Task { await refreshLeaderboard(currentUID: uid) }
+    }
+
+    func teardown() {
+        creatorListener?.remove()
+        opponentListener?.remove()
+        leaderboardListener?.remove()
+        leagueListener?.remove()
+        challengesAsCreator  = []
+        challengesAsOpponent = []
+        myLeagues = []
+        bootstrappedUID = nil
+    }
+
+    // MARK: - Leaderboard
+
+    func refreshLeaderboard(currentUID: String) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let snap = try await db.collection("leaderboard")
+                .order(by: "returnPct", descending: true)
+                .limit(to: 100)
+                .getDocuments()
+
+            var entries: [LeaderboardEntry] = []
+            for (idx, doc) in snap.documents.enumerated() {
+                let d = doc.data()
+                let entry = LeaderboardEntry(
+                    id: doc.documentID,
+                    displayName: d["displayName"] as? String ?? "—",
+                    username: d["username"] as? String ?? "—",
+                    returnPct: d["returnPct"] as? Double ?? 0,
+                    streak: d["streak"] as? Int ?? 0,
+                    level: d["level"] as? Int ?? 1,
+                    rank: idx + 1,
+                    isCurrentUser: doc.documentID == currentUID
+                )
+                entries.append(entry)
+            }
+            leaderboard = entries
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Call this whenever portfolio value changes and user is opted in
+    func publishToLeaderboard(user: EcilyUser) async {
+        guard user.isLeaderboardPublic, let uid = user.id else { return }
+        let returnPct = AppConstants.startingPortfolioValue > 0
+            ? ((user.portfolio.totalValue - AppConstants.startingPortfolioValue)
+               / AppConstants.startingPortfolioValue) * 100
+            : 0
+        let data: [String: Any] = [
+            "displayName": user.name,
+            "username": user.username,
+            "returnPct": returnPct,
+            "streak": user.streak,
+            "level": user.level,
+            "updatedAt": FieldValue.serverTimestamp()
+        ]
+        try? await db.collection("leaderboard").document(uid).setData(data, merge: true)
+    }
+
+    func removeFromLeaderboard(uid: String) async {
+        try? await db.collection("leaderboard").document(uid).delete()
+    }
+
+    // MARK: - Friends
+
+    func searchUser(username: String) async -> FriendProfile? {
+        let lower = username.lowercased().trimmingCharacters(in: .whitespaces)
+        guard !lower.isEmpty else { return nil }
+        do {
+            let snap = try await db.collection("users")
+                .whereField("username", isEqualTo: lower)
+                .limit(to: 1)
+                .getDocuments()
+            guard let doc = snap.documents.first else { return nil }
+            return friendProfile(from: doc)
+        } catch { return nil }
+    }
+
+    func sendFriendRequest(from sender: EcilyUser, toUID targetUID: String) async throws {
+        guard let senderUID = sender.id else { return }
+        // Add to target's pendingFriendRequests
+        let req: [String: Any] = [
+            "id": senderUID,
+            "displayName": sender.name,
+            "username": sender.username,
+            "sentAt": Timestamp(date: Date())
+        ]
+        try await db.collection("users").document(targetUID)
+            .updateData(["pendingFriendRequests": FieldValue.arrayUnion([req])])
+    }
+
+    func acceptFriendRequest(currentUID: String, requesterUID: String) async throws {
+        // Mutual add
+        try await db.collection("users").document(currentUID)
+            .updateData(["friendIDs": FieldValue.arrayUnion([requesterUID])])
+        try await db.collection("users").document(requesterUID)
+            .updateData(["friendIDs": FieldValue.arrayUnion([currentUID])])
+        // Remove the request
+        try await removePendingRequest(currentUID: currentUID, requesterUID: requesterUID)
+    }
+
+    func declineFriendRequest(currentUID: String, requesterUID: String) async throws {
+        try await removePendingRequest(currentUID: currentUID, requesterUID: requesterUID)
+    }
+
+    func removeFriend(currentUID: String, friendUID: String) async throws {
+        try await db.collection("users").document(currentUID)
+            .updateData(["friendIDs": FieldValue.arrayRemove([friendUID])])
+        try await db.collection("users").document(friendUID)
+            .updateData(["friendIDs": FieldValue.arrayRemove([currentUID])])
+    }
+
+    func loadFriends(friendIDs: [String]) async {
+        guard !friendIDs.isEmpty else { friends = []; return }
+        do {
+            // Firestore whereIn supports max 30; chunk if needed
+            var profiles: [FriendProfile] = []
+            let chunks = stride(from: 0, to: friendIDs.count, by: 30).map {
+                Array(friendIDs[$0..<min($0 + 30, friendIDs.count)])
+            }
+            for chunk in chunks {
+                let snap = try await db.collection("users")
+                    .whereField("uid", in: chunk)
+                    .getDocuments()
+                profiles += snap.documents.compactMap { friendProfile(from: $0) }
+            }
+            friends = profiles.sorted { $0.portfolioReturnPct > $1.portfolioReturnPct }
+        } catch { self.error = error.localizedDescription }
+    }
+
+    // MARK: - Challenges
+
+    private func attachChallengeListener(uid: String) {
+        // Firestore OR queries across different fields aren't supported,
+        // so we use two separate listeners merged on the main actor.
+        creatorListener = db.collection("challenges")
+            .whereField("creatorID", isEqualTo: uid)
+            .addSnapshotListener { [weak self] snap, _ in
+                let docs = snap?.documents.compactMap { try? $0.data(as: StockChallenge.self) } ?? []
+                Task { @MainActor [weak self] in
+                    self?.challengesAsCreator = docs
+                    self?.mergeChallengeLists(currentUID: uid)
+                }
+            }
+
+        opponentListener = db.collection("challenges")
+            .whereField("opponentID", isEqualTo: uid)
+            .addSnapshotListener { [weak self] snap, _ in
+                let docs = snap?.documents.compactMap { try? $0.data(as: StockChallenge.self) } ?? []
+                Task { @MainActor [weak self] in
+                    self?.challengesAsOpponent = docs
+                    self?.mergeChallengeLists(currentUID: uid)
+                }
+            }
+    }
+
+    private func mergeChallengeLists(currentUID: String) {
+        let all = (challengesAsCreator + challengesAsOpponent).sorted { $0.createdAt > $1.createdAt }
+        activeChallenges    = all.filter { $0.status == .active }
+        pendingChallenges   = all.filter { $0.status == .pending && $0.opponentID == currentUID }
+        completedChallenges = all.filter { $0.isComplete }
+    }
+
+    func createChallenge(
+        creator: EcilyUser,
+        opponentUID: String,
+        opponentName: String,
+        opponentUsername: String,
+        startingAmount: Double,
+        durationDays: Int,
+        targetReturnPct: Double?,
+        message: String?
+    ) async throws {
+        // Use uid (Firebase Auth UID, always set) not id (Firestore DocumentID, can be nil before first save)
+        let creatorUID = creator.uid.isEmpty ? creator.id ?? "" : creator.uid
+        guard !creatorUID.isEmpty else { throw SocialError.notSignedIn }
+        let ref = db.collection("challenges").document()
+        let challenge = StockChallenge(
+            id: ref.documentID,
+            creatorID: creatorUID,
+            creatorName: creator.name,
+            creatorUsername: creator.username,
+            opponentID: opponentUID,
+            opponentName: opponentName,
+            opponentUsername: opponentUsername,
+            startingAmount: startingAmount,
+            durationDays: durationDays,
+            targetReturnPct: targetReturnPct,
+            message: message,
+            status: .pending,
+            createdAt: Date(),
+            startedAt: nil,
+            endsAt: nil,
+            creatorPortfolio: .fresh(startingAmount: startingAmount),
+            opponentPortfolio: .fresh(startingAmount: startingAmount),
+            winnerID: nil
+        )
+        try ref.setData(from: challenge)
+    }
+
+    func acceptChallenge(_ challenge: StockChallenge) async throws {
+        guard let id = challenge.id else { return }
+        let start = Date()
+        let end = Calendar.current.date(
+            byAdding: .day, value: challenge.durationDays, to: start
+        )
+        try await db.collection("challenges").document(id).updateData([
+            "status": ChallengeStatus.active.rawValue,
+            "startedAt": Timestamp(date: start),
+            "endsAt": end.map { Timestamp(date: $0) } as Any
+        ])
+    }
+
+    func declineChallenge(_ challenge: StockChallenge) async throws {
+        guard let id = challenge.id else { return }
+        try await db.collection("challenges").document(id)
+            .updateData(["status": StockChallenge.ChallengeStatus.declined.rawValue])
+    }
+
+    // MARK: - Challenge Trading
+
+    func challengeBuy(
+        challengeID: String,
+        uid: String,
+        isCreator: Bool,
+        symbol: String,
+        shares: Double,
+        price: Double
+    ) async throws {
+        let cost = shares * price
+        let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
+        let ref = db.collection("challenges").document(challengeID)
+
+        var tradeError: Error?
+        var completedChallenge: (winnerID: String, targetHit: Bool)?
+
+        _ = try await db.runTransaction { transaction, errorPointer in
+            let snap: DocumentSnapshot
+            do { snap = try transaction.getDocument(ref) }
+            catch let e as NSError { errorPointer?.pointee = e; return nil }
+
+            guard var challenge = try? snap.data(as: StockChallenge.self) else {
+                tradeError = SocialError.challengeNotFound; return nil
+            }
+            guard var portfolio = challenge.portfolioFor(uid: uid) else {
+                tradeError = SocialError.notParticipant; return nil
+            }
+            guard portfolio.cash >= cost else {
+                tradeError = SocialError.insufficientFunds; return nil
+            }
+
+            portfolio.cash -= cost
+            if let idx = portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) {
+                let existing = portfolio.holdings[idx]
+                let totalShares = existing.shares + shares
+                let avgPrice = ((existing.avgBuyPrice * existing.shares) + (price * shares)) / totalShares
+                portfolio.holdings[idx] = Portfolio.Holding(
+                    symbol: symbol, shares: totalShares, avgBuyPrice: avgPrice, currentPrice: price
+                )
+            } else {
+                portfolio.holdings.append(Portfolio.Holding(
+                    symbol: symbol, shares: shares, avgBuyPrice: price, currentPrice: price
+                ))
+            }
+            challenge.updatePortfolio(portfolio, forUID: uid)
+
+            guard let encoded = try? Firestore.Encoder().encode(portfolio) else { return nil }
+            transaction.updateData([portfolioKey: encoded], forDocument: ref)
+
+            // Check if target return hit
+            if let target = challenge.targetReturnPct {
+                let myReturn = isCreator ? challenge.creatorReturnPct : challenge.opponentReturnPct
+                if myReturn >= target {
+                    completedChallenge = (winnerID: uid, targetHit: true)
+                    transaction.updateData([
+                        "status": StockChallenge.ChallengeStatus.completed.rawValue,
+                        "winnerID": uid
+                    ], forDocument: ref)
+                }
+            }
+            return nil
+        }
+        if let err = tradeError { throw err }
+        _ = completedChallenge // winner update was applied inside the transaction
+    }
+
+    func challengeSell(
+        challengeID: String,
+        uid: String,
+        isCreator: Bool,
+        symbol: String,
+        shares: Double,
+        price: Double
+    ) async throws {
+        let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
+        let ref = db.collection("challenges").document(challengeID)
+
+        var tradeError: Error?
+
+        _ = try await db.runTransaction { transaction, errorPointer in
+            let snap: DocumentSnapshot
+            do { snap = try transaction.getDocument(ref) }
+            catch let e as NSError { errorPointer?.pointee = e; return nil }
+
+            guard var challenge = try? snap.data(as: StockChallenge.self) else {
+                tradeError = SocialError.challengeNotFound; return nil
+            }
+            guard var portfolio = challenge.portfolioFor(uid: uid) else {
+                tradeError = SocialError.notParticipant; return nil
+            }
+            guard let idx = portfolio.holdings.firstIndex(where: { $0.symbol == symbol }),
+                  portfolio.holdings[idx].shares >= shares - 0.00001 else {
+                tradeError = SocialError.insufficientShares; return nil
+            }
+
+            portfolio.cash += shares * price
+            let remaining = portfolio.holdings[idx].shares - shares
+            if remaining < 0.0001 {
+                portfolio.holdings.remove(at: idx)
+            } else {
+                portfolio.holdings[idx] = Portfolio.Holding(
+                    symbol: symbol, shares: remaining,
+                    avgBuyPrice: portfolio.holdings[idx].avgBuyPrice, currentPrice: price
+                )
+            }
+            challenge.updatePortfolio(portfolio, forUID: uid)
+
+            guard let encoded = try? Firestore.Encoder().encode(portfolio) else { return nil }
+            transaction.updateData([portfolioKey: encoded], forDocument: ref)
+            return nil
+        }
+        if let err = tradeError { throw err }
+    }
+
+    func refreshChallengePrices(_ challenge: StockChallenge, stockService: StockService) async throws {
+        guard let id = challenge.id else { return }
+        guard challenge.status == .active else { return }
+
+        // Gather all symbols
+        let allSymbols = Set(
+            challenge.creatorPortfolio.holdings.map(\.symbol) +
+            challenge.opponentPortfolio.holdings.map(\.symbol)
+        )
+        guard !allSymbols.isEmpty else { return }
+
+        // Fetch quotes concurrently
+        var prices: [String: Double] = [:]
+        try await withThrowingTaskGroup(of: (String, Double).self) { group in
+            for sym in allSymbols {
+                group.addTask {
+                    let quote = try await stockService.fetchQuote(symbol: sym)
+                    return (sym, quote.price)
+                }
+            }
+            for try await (sym, price) in group { prices[sym] = price }
+        }
+
+        // Update holdings with current prices
+        func update(_ portfolio: ChallengePortfolio) -> ChallengePortfolio {
+            var p = portfolio
+            p.holdings = p.holdings.map { h in
+                var h = h; h.currentPrice = prices[h.symbol] ?? h.currentPrice; return h
+            }
+            return p
+        }
+
+        let updatedCreator  = update(challenge.creatorPortfolio)
+        let updatedOpponent = update(challenge.opponentPortfolio)
+        let creatorData  = try Firestore.Encoder().encode(updatedCreator)
+        let opponentData = try Firestore.Encoder().encode(updatedOpponent)
+
+        var updates: [String: Any] = [
+            "creatorPortfolio": creatorData,
+            "opponentPortfolio": opponentData
+        ]
+
+        // Auto-complete if time expired
+        if let end = challenge.endsAt, end < Date() {
+            let creatorWon = challenge.creatorReturnPct >= challenge.opponentReturnPct
+            updates["status"] = StockChallenge.ChallengeStatus.completed.rawValue
+            updates["winnerID"] = creatorWon ? challenge.creatorID : challenge.opponentID
+        }
+
+        try await db.collection("challenges").document(id).updateData(updates)
+    }
+
+    // MARK: - Helpers
+
+    private func removePendingRequest(currentUID: String, requesterUID: String) async throws {
+        // Fetch current requests, filter out the one we're removing, write back
+        let doc = try await db.collection("users").document(currentUID).getDocument()
+        let existing = doc.data()?["pendingFriendRequests"] as? [[String: Any]] ?? []
+        let filtered = existing.filter { ($0["id"] as? String) != requesterUID }
+        try await db.collection("users").document(currentUID)
+            .updateData(["pendingFriendRequests": filtered])
+    }
+
+    private func friendProfile(from doc: QueryDocumentSnapshot) -> FriendProfile? {
+        let d = doc.data()
+        guard let uid = d["uid"] as? String else { return nil }
+        let portfolio = (try? Firestore.Decoder().decode(Portfolio.self, from: d["portfolio"] as? [String: Any] ?? [:]))
+            ?? Portfolio(balance: 10_000, holdings: [], isPermanent: true)
+        let returnPct = AppConstants.startingPortfolioValue > 0
+            ? ((portfolio.totalValue - AppConstants.startingPortfolioValue)
+               / AppConstants.startingPortfolioValue) * 100
+            : 0
+        return FriendProfile(
+            id: uid,
+            displayName: d["name"] as? String ?? "—",
+            username: d["username"] as? String ?? "—",
+            level: d["level"] as? Int ?? 1,
+            streak: d["streak"] as? Int ?? 0,
+            portfolioReturnPct: returnPct,
+            activeChallengeCount: 0
+        )
+    }
+}
+
+// MARK: - Errors
+
+enum SocialError: LocalizedError {
+    case notSignedIn, challengeNotFound, notParticipant, insufficientFunds, insufficientShares
+
+    var errorDescription: String? {
+        switch self {
+        case .notSignedIn:      return "You need to be signed in."
+        case .challengeNotFound:return "Challenge not found."
+        case .notParticipant:   return "You're not part of this challenge."
+        case .insufficientFunds:return "Not enough cash in your challenge portfolio."
+        case .insufficientShares: return "You don't own that many shares."
+        }
+    }
+}
+
+// Make ChallengeStatus accessible at top level for Firestore updateData calls
+typealias ChallengeStatus = StockChallenge.ChallengeStatus

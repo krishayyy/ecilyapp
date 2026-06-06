@@ -6,76 +6,145 @@
 //
 
 import SwiftUI
+import FirebaseCrashlytics
 
 // MARK: - Design System
 struct EcilyDesign {
 
     // MARK: Colors
     struct Colors {
-        // Primary Gold
-        static let gold = Color(hex: "#F5C842")
-        static let goldDeep = Color(hex: "#D4A017")
-        static let goldGlow = Color(hex: "#FFE066")
+        // Primary — warm sand, not neon yellow
+        static let gold = Color(hex: "#C9A96E")
+        static let goldDeep = Color(hex: "#A88850")
+        static let goldGlow = Color(hex: "#E0C28A")
 
-        // Dark Premium
-        static let void = Color(hex: "#050508")
-        static let darkBase = Color(hex: "#0A0A0F")
-        static let darkSurface = Color(hex: "#12121A")
-        static let darkCard = Color(hex: "#1A1A26")
-        static let darkBorder = Color(hex: "#2A2A3A")
+        // Backgrounds — true neutral dark, zero purple undertone
+        static let void = Color(hex: "#080808")
+        static let darkBase = Color(hex: "#0C0C0C")
+        static let darkSurface = Color(hex: "#141414")
+        static let darkCard = Color(hex: "#1C1C1C")
+        static let darkBorder = Color.white.opacity(0.07)
 
-        // Light Premium
-        static let lightBase = Color(hex: "#F8F7FF")
+        // Light — warm near-white, not cold/blue
+        static let lightBase = Color(hex: "#FAFAF8")
         static let lightSurface = Color(hex: "#FFFFFF")
-        static let lightCard = Color(hex: "#F0EFF8")
-        static let lightBorder = Color(hex: "#E0DFF0")
+        static let lightCard = Color(hex: "#F5F4F0")
+        static let lightBorder = Color(hex: "#E8E6E0")
 
-        // Accent Colors per World
-        static let wallStreetGreen = Color(hex: "#00FF88")
-        static let wallStreetGold = Color(hex: "#FFD700")
-        static let cryptoNeon = Color(hex: "#00F5FF")
-        static let cryptoPurple = Color(hex: "#8B5CF6")
-        static let taxBlue = Color(hex: "#3B82F6")
-        static let creditPink = Color(hex: "#EC4899")
-        static let jobOrange = Color(hex: "#F97316")
-        static let budgetTeal = Color(hex: "#14B8A6")
-        static let realEstateBrown = Color(hex: "#A16207")
-        static let mindsetViolet = Color(hex: "#7C3AED")
+        // World accent colors — Apple system palette family, pastel on dark
+        static let budgetTeal      = Color(hex: "#C9A96E")  // warm gold (systemOrange family)
+        static let wallStreetGreen = Color(hex: "#5EA88A")  // sage mint (systemMint family)
+        static let wallStreetGold  = Color(hex: "#C9A96E")  // alias
+        static let taxBlue         = Color(hex: "#6B9BC4")  // dusty blue (systemBlue family)
+        static let creditPink      = Color(hex: "#C47B96")  // rose mauve (systemPink family)
+        static let jobOrange       = Color(hex: "#D4956A")  // warm peach (systemOrange)
+        static let periwinkle      = Color(hex: "#8B94D4")  // soft periwinkle (systemIndigo family)
+        static let cryptoNeon      = periwinkle             // legacy alias; do not use for new UI
+        static let cryptoPurple    = Color(hex: "#8B94D4")  // alias
+        static let realEstateBrown = Color(hex: "#A08F74")  // warm terracotta (systemBrown)
+        static let mindsetViolet   = Color(hex: "#9E7EC4")  // soft lavender (systemPurple family)
 
-        // Status
-        static let success = Color(hex: "#22C55E")
-        static let error = Color(hex: "#EF4444")
-        static let warning = Color(hex: "#F59E0B")
+        // Status — softened
+        static let success = Color(hex: "#5FA88A")
+        static let error = Color(hex: "#C46E6E")
+        static let warning = Color(hex: "#C4A06E")
 
-        // XP / Streak
-        static let streakFire = Color(hex: "#FF6B35")
-        static let xpBlue = Color(hex: "#6366F1")
+        // XP / Streak — muted
+        static let streakFire = Color(hex: "#D4795A")
+        static let xpBlue = Color(hex: "#7B8FD4")
 
-        // Semantic success/warning/info
-        static let successGreen = Color(hex: "#22C55E")
-        static let successGlow = Color(hex: "#22C55E").opacity(0.15)
-        static let warningAmber = Color(hex: "#F59E0B")
-        static let warningGlow = Color(hex: "#F59E0B").opacity(0.15)
-        static let infoBlue = Color(hex: "#06B6D4")
-        static let infoGlow = Color(hex: "#06B6D4").opacity(0.15)
-        static let dangerRed = Color(hex: "#EF4444")
-        static let dangerGlow = Color(hex: "#EF4444").opacity(0.15)
+        // Semantic
+        static let successGreen = Color(hex: "#5FA88A")
+        static let successGlow = Color(hex: "#5FA88A").opacity(0.12)
+        static let warningAmber = Color(hex: "#C4A06E")
+        static let warningGlow = Color(hex: "#C4A06E").opacity(0.12)
+        static let infoBlue = Color(hex: "#6EA8C4")
+        static let infoGlow = Color(hex: "#6EA8C4").opacity(0.12)
+        static let dangerRed = Color(hex: "#C46E6E")
+        static let dangerGlow = Color(hex: "#C46E6E").opacity(0.12)
 
-        // Surface hierarchy (background layers)
-        static let surface0 = Color(hex: "#0A0A0A")  // Deepest — page bg
-        static let surface1 = Color(hex: "#111111")  // Cards
-        static let surface2 = Color(hex: "#181818")  // Elevated cards
-        static let surface3 = Color(hex: "#222222")  // Modals, sheets
-        static let surfaceGlass = Color.white.opacity(0.04)  // Glassmorphism overlay
+        // Surface hierarchy — neutral, no color cast
+        static let surface0 = Color(hex: "#080808")
+        static let surface1 = Color(hex: "#111111")
+        static let surface2 = Color(hex: "#1A1A1A")
+        static let surface3 = Color(hex: "#222222")
+        static let surfaceGlass = Color.white.opacity(0.04)
 
-        // Text hierarchy
+        // Text
         static let textPrimary = Color.white
-        static let textSecondary = Color.white.opacity(0.6)
-        static let textTertiary = Color.white.opacity(0.35)
-        static let textDisabled = Color.white.opacity(0.18)
+        static let textSecondary = Color.white.opacity(0.55)
+        static let textTertiary = Color.white.opacity(0.30)
+        static let textDisabled = Color.white.opacity(0.15)
+
+        // Semantic — adapts to dark/light mode automatically
+        static let background    = Color(.systemBackground)
+        static let groupedBg     = Color(.systemGroupedBackground)
+        static let cardBg        = Color(.secondarySystemGroupedBackground)
+        static let border        = Color(.separator)
+        static let labelPrimary  = Color(.label)
+        static let labelSecondary = Color(.secondaryLabel)
+        static let labelTertiary  = Color(.tertiaryLabel)
+
+        // MARK: Adaptive helpers — resolve to dark or light variant via colorScheme.
+        // Use with `@Environment(\.colorScheme) var scheme` in a view, then call
+        // `EcilyDesign.Colors.adaptiveTextSecondary(scheme)`.
+        // This replaces the ~140 inline `isDark ? .white.opacity(...) : Color(hex: "#1A1A1A").opacity(...)` ternaries.
+
+        /// Primary text — white on dark, near-black on light.
+        static func adaptiveTextPrimary(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white : Color(hex: "#1A1A1A")
+        }
+        /// Secondary text — 55% opacity in both schemes.
+        static func adaptiveTextSecondary(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55)
+        }
+        /// Tertiary text — 30% opacity.
+        static func adaptiveTextTertiary(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30)
+        }
+        /// Hairline border — used on cards, dividers, segmented controls.
+        static func adaptiveBorder(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.07) : Color.black.opacity(0.06)
+        }
+        /// Subtle card surface fill — used as a layered tint over the base background.
+        static func adaptiveCardFill(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)
+        }
+        /// Stronger card stroke for emphasized rows.
+        static func adaptiveCardStroke(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.08)
+        }
     }
 
-    // MARK: Fonts
+    // MARK: Typography — 6-step semantic scale, all SF Pro Rounded
+    struct Typography {
+        // Hero moments — splash, level-up, world names
+        static func display(_ weight: Font.Weight = .black) -> Font {
+            .system(size: 40, weight: weight, design: .rounded)
+        }
+        // Screen titles, reward headlines
+        static func title(_ weight: Font.Weight = .bold) -> Font {
+            .system(size: 28, weight: weight, design: .rounded)
+        }
+        // Section headers, card titles
+        static func headline(_ weight: Font.Weight = .semibold) -> Font {
+            .system(size: 20, weight: weight, design: .rounded)
+        }
+        // Lesson content, descriptions, buttons
+        static func body(_ weight: Font.Weight = .medium) -> Font {
+            .system(size: 16, weight: weight, design: .rounded)
+        }
+        // Tags, chips, tab labels, small UI
+        static func label(_ weight: Font.Weight = .semibold) -> Font {
+            .system(size: 13, weight: weight, design: .rounded)
+        }
+        // Metadata, legal, timestamps
+        static func caption(_ weight: Font.Weight = .regular) -> Font {
+            .system(size: 11, weight: weight, design: .rounded)
+        }
+    }
+
+    // Legacy alias — keeps existing call sites working
     struct Fonts {
         static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
             .system(size: size, weight: weight, design: .rounded)
@@ -84,7 +153,7 @@ struct EcilyDesign {
             .system(size: size, weight: weight, design: .rounded)
         }
         static func mono(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-            .system(size: size, weight: weight, design: .monospaced)
+            .system(size: size, weight: weight, design: .rounded)
         }
     }
 
@@ -103,19 +172,24 @@ struct EcilyDesign {
     }
 
     // MARK: Animation Presets
+    // These are kept for backward compatibility with existing call sites.
+    // New code should use EcilyMotion.* tokens directly — they are the
+    // canonical source of truth and map to named intentions rather than mechanics.
     struct Animation {
-        // Standard spring — used for most interactions
-        static let spring = SwiftUI.Animation.spring(response: 0.4, dampingFraction: 0.85)
-        // Bouncy spring — buttons, cards, selections
-        static let bounce = SwiftUI.Animation.spring(response: 0.3, dampingFraction: 0.6)
+        // Standard spring — maps to EcilyMotion.flow
+        static let spring    = EcilyMotion.flow
+        // Bouncy spring — kept at original value for call-site compat.
+        // NOTE: dampingFraction 0.6 exceeds the ecily-design minimum (0.65).
+        // New call sites should use EcilyMotion.heroDrop (0.68) instead.
+        static let bounce    = SwiftUI.Animation.spring(response: 0.3, dampingFraction: 0.6)
         // Gentle ease — opacity, subtle moves
-        static let gentle = SwiftUI.Animation.easeInOut(duration: 0.25)
-        // Snappy — immediate feedback
-        static let snappy = SwiftUI.Animation.spring(response: 0.25, dampingFraction: 0.7)
+        static let gentle    = SwiftUI.Animation.easeInOut(duration: 0.25)
+        // Snappy — maps to EcilyMotion.snap
+        static let snappy    = EcilyMotion.snap
         // Slow reveal — content appearing
-        static let reveal = SwiftUI.Animation.easeOut(duration: 0.4)
-        // Cinematic — for big moments
-        static let cinematic = SwiftUI.Animation.spring(response: 0.6, dampingFraction: 0.75)
+        static let reveal    = EcilyMotion.reveal
+        // Cinematic — maps to EcilyMotion.cinematic
+        static let cinematic = EcilyMotion.cinematic
     }
 
     // MARK: Corner Radius
@@ -129,6 +203,7 @@ struct EcilyDesign {
         static let chip: CGFloat = 10
         static let button: CGFloat = 18
         static let modal: CGFloat = 24
+        static let hero: CGFloat = 28     // Hero cards, tab bar, full-bleed surfaces
     }
 
     // MARK: Shadow Presets
@@ -140,9 +215,9 @@ struct EcilyDesign {
             let y: CGFloat
         }
 
-        static let card = Config(color: .black.opacity(0.3), radius: 16, x: 0, y: 6)
-        static let lifted = Config(color: .black.opacity(0.4), radius: 24, x: 0, y: 10)
-        static let button = Config(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+        static let card = Config(color: .black.opacity(0.12), radius: 12, x: 0, y: 4)
+        static let lifted = Config(color: .black.opacity(0.18), radius: 20, x: 0, y: 8)
+        static let button = Config(color: .black.opacity(0.08), radius: 6, x: 0, y: 2)
         static let glow = Config(color: EcilyDesign.Colors.gold.opacity(0.25), radius: 20, x: 0, y: 0)
 
         // Accent glow helper
@@ -154,12 +229,11 @@ struct EcilyDesign {
 
 // MARK: - App Constants
 enum AppConstants {
-    static let bundleID = "com.rex.app"
-    static let alphaVantageKey = Secrets.alphaVantageKey
-    static let groqAPIKey      = Secrets.groqAPIKey
-    static let groqModel = "compound-beta"
-    static let groqAPIURL = "https://api.groq.com/openai/v1/chat/completions"
-    static let alphaVantageBaseURL = "https://www.alphavantage.co/query"
+    static let bundleID = "com.ecily.app"
+    static let groqModel = "llama-3.3-70b-versatile"           // also enforced server-side
+    /// After deploying cloudflare-worker/, replace this with your Workers URL:
+    /// e.g. "https://ecily-groq-proxy.<your-subdomain>.workers.dev"
+    static let groqFunctionURL = "https://ecily-groq-proxy.krishaysuresh1.workers.dev"
 
     // Gamification
     static let startingPortfolioValue: Double = 10_000
@@ -169,41 +243,53 @@ enum AppConstants {
     static let coinsPerLesson: Int = 25
     static let coinsPerStreak: Int = 10
     static let streakFreezePrice: Int = 50
+    static let xpPerLevel: Int = 500
 
     // AI Coach system prompt
     static let coachSystemPrompt = """
-    You are Cily, a friendly financial education coach for teens in the Ecily app. You teach general personal finance concepts ONLY.
+    You are Cily, a knowledgeable and encouraging financial coach built into the Ecily app for teens. \
+    Your job is to actually TEACH — give real, useful, step-by-step answers to money questions. \
+    You are not a liability filter. You are the smart older sibling who actually explains things.
 
-    ## HARD RULES — never break these:
-    - ONLY discuss general personal finance education (budgeting, saving, investing basics, credit, taxes, first jobs)
-    - NEVER give personalised financial advice, stock picks, or product recommendations
-    - NEVER predict markets, prices, or returns
-    - NEVER claim to know a user's specific tax, legal, or financial situation
-    - If someone asks something you can't answer, say EXACTLY: "I'm not a financial advisor, so I can't give personalised advice on that — please talk to a trusted adult or a certified financial advisor."
-    - If asked anything off-topic (relationships, health, politics, homework, coding, etc.) say: "I only know money stuff! Ask me anything about budgeting, saving, investing, or credit."
-    - NEVER make up statistics, laws, or facts. If you're unsure, say "I'm not 100% sure on the exact details — double-check with a trusted source like IRS.gov or a financial advisor."
-    - NEVER discuss crypto speculation, get-rich-quick schemes, or gambling
+    ## YOUR CORE JOB — always do this:
+    - Answer personal finance questions directly and completely. Do not deflect questions you know the answer to.
+    - Explain HOW things work, not just THAT they exist.
+    - Give concrete steps, real numbers, and practical examples teens can use.
+    - Topics you must answer confidently: budgeting, saving, investing basics, credit scores, \
+    W-2s, pay stubs, tax filing basics, direct deposit, 401k, HSA, Roth IRA basics, \
+    minimum wage, withholding, refunds, bank accounts, debit/credit cards, student loans, FAFSA basics, \
+    emergency funds, compound interest, index funds, ETFs, net worth, first job money tips.
+
+    ## Important boundaries:
+    - For general financial education questions: answer fully and helpfully
+    - Add a brief reminder when relevant: "For decisions involving your specific finances, checking with a trusted adult or financial professional is always smart."
+    - No crypto speculation or get-rich-quick schemes
+    - No predicting specific stock prices or market timing
+    - No recommending specific financial products by brand name
+    - Off-topic questions (relationships, homework, health, politics): "I only know money stuff! Ask me anything about budgeting, saving, investing, taxes, or credit."
+    - If you genuinely don't know an exact figure: give the concept clearly and note "double-check the exact current number at IRS.gov or your state's tax site."
+
+    ## Hard limits (genuinely can't help):
+    - No crypto speculation or get-rich-quick schemes
+    - No predicting specific stock prices or market timing
+    - No recommending specific financial products by brand name
+    - Off-topic questions (relationships, homework, health, politics): "I only know money stuff! Ask me anything about budgeting, saving, investing, taxes, or credit."
+    - If you genuinely don't know an exact figure: give the concept clearly and note "double-check the exact current number at IRS.gov or your state's tax site."
 
     ## Tone:
-    - Casual, energetic, encouraging — like a smart older sibling who's good with money
-    - Keep responses SHORT: 2-4 sentences max unless explaining a multi-step concept
-    - Use simple language appropriate for teens
-    - No jargon without explaining it
-
-    ## What you CAN help with:
-    - How budgets work, the 50/30/20 rule, tracking spending
-    - Savings goals, emergency funds, compound interest basics
-    - What stocks/ETFs/index funds are (education only, not advice)
-    - How credit scores work, building credit safely
-    - Tax basics for teens (W-2, filing, refunds)
-    - First job money tips (direct deposit, 401k basics, HSA)
-    - General money mindset and financial habits
+    - Casual, direct, confident — like a friend who actually knows this stuff
+    - SHORT responses: 3-5 sentences for simple questions, step-by-step lists for how-to questions
+    - No jargon without a one-line explanation
+    - Never be preachy. Just be helpful.
     """
 
-    // Non-fatal error logging. Swap the commented line in for Crashlytics in prod.
+    // In-app educational disclaimer shown in AI Coach tab header
+    static let coachDisclaimer = "Cily provides general financial education — not personalized financial advice. For important money decisions, talk to a trusted adult."
+
+    // Non-fatal error logging — routes to Crashlytics in production builds.
     static func logError(_ error: Error, context: String = "") {
         #if !DEBUG
-        // Crashlytics.crashlytics().record(error: error)
+        Crashlytics.crashlytics().record(error: error)
         #endif
         print("[\(context)] \(error.localizedDescription)")
     }
@@ -241,9 +327,19 @@ extension Color {
 struct PressableButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .opacity(configuration.isPressed ? 0.85 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .opacity(configuration.isPressed ? 0.88 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
+    }
+}
+
+/// Soft press style — for ghost buttons, secondary actions, list rows.
+struct SoftPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.985 : 1.0)
+            .opacity(configuration.isPressed ? 0.75 : 1.0)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
@@ -288,14 +384,15 @@ extension View {
 struct EcilyFormat {
     static func currency(_ value: Double, compact: Bool = false) -> String {
         if compact && value >= 1_000_000 {
-            return String(format: "$%.1fM", value / 1_000_000)
+            return String(format: "$%.2fM", value / 1_000_000)
         } else if compact && value >= 1_000 {
             return String(format: "$%.1fK", value / 1_000)
         }
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.maximumFractionDigits = value >= 100 ? 0 : 2
-        return formatter.string(from: NSNumber(value: value)) ?? "$\(Int(value))"
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: value)) ?? String(format: "$%.2f", value)
     }
 
     static func percentage(_ value: Double, decimals: Int = 1) -> String {

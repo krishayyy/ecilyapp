@@ -136,8 +136,9 @@ struct CilyMascotView: View {
         withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
             floatOffset = -size * 0.06
         }
+        let shouldBlink = expression != .sleeping
         Timer.scheduledTimer(withTimeInterval: 3.5, repeats: true) { _ in
-            guard expression != .sleeping else { return }
+            guard shouldBlink else { return }
             withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = false }

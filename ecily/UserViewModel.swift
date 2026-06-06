@@ -11,10 +11,94 @@ class UserViewModel: ObservableObject {
     @Published var isLoadingUser = true
     @Published var colorScheme: ColorScheme? = .dark
     @Published var saveError: String?
+    @Published var levelUpEvent: Int? = nil   // set to new level when user levels up, nil otherwise
+
+    var accentColor: Color { user?.accentTheme.color ?? AccentTheme.periwinkle.color }
+
+    func updateAccentTheme(_ theme: AccentTheme) async {
+        await applyUpdate { u in
+            u.accentTheme = theme
+            return ["accentTheme": theme.rawValue]
+        }
+    }
 
     private let db = Firestore.firestore()
 
+    // MARK: - Guest / Firestore-path safety
+    //
+    // The "guest" sentinel uid is a local-only profile that must NEVER touch a
+    // shared users/guest document. All Firestore reads/writes resolve the path
+    // through `firestoreUID`, which returns nil for guests (and unauthenticated
+    // callers) so persistence is skipped entirely while in-memory state still
+    // updates.
+    private static let guestSentinelUID = "guest"
+
+    private var firestoreUID: String? {
+        guard let uid = Auth.auth().currentUser?.uid,
+              uid != UserViewModel.guestSentinelUID else { return nil }
+        return uid
+    }
+
+    // MARK: - Serialized field-level writes
+    //
+    // Every non-transactional mutation funnels through `applyUpdate`, which (1)
+    // mutates a local copy, (2) writes ONLY the changed fields via Firestore
+    // `updateData`, and (3) serializes those writes through a single, main-actor
+    // task chain (`pendingWrite`). Because writes are field-scoped AND
+    // serialized, a concurrent `markLessonComplete` + `addXP` can no longer stomp
+    // each other the way a full-document `setData` overwrite did. Portfolio still
+    // uses its own `runTransaction` path and is untouched here.
+    //
+    // `pendingWrite` is main-actor isolated, so chaining it needs no Sendable
+    // boxing of the (non-Sendable) `[String: Any]` field payloads.
+    private var pendingWrite: Task<Void, Never>?
+
+    /// Serializes a Firestore write so it runs strictly after the previous one.
+    private func enqueueWrite(_ work: @escaping () async -> Void) {
+        let previous = pendingWrite
+        pendingWrite = Task { @MainActor in
+            await previous?.value
+            await work()
+        }
+    }
+
+    /// Encodes an array of `Encodable` structs into the `[[String: Any]]` form
+    /// Firestore expects (its `Encoder` only encodes keyed top-level values, so
+    /// arrays must be encoded element-by-element).
+    private func encodeArray<T: Encodable>(_ items: [T]) -> [[String: Any]] {
+        items.compactMap { try? Firestore.Encoder().encode($0) }
+    }
+
+    /// Applies a field-level mutation: mutates local state, then serializes a
+    /// scoped `updateData` write. Guests (and signed-out callers) skip Firestore
+    /// entirely but still get the in-memory update. Recording / side effects must
+    /// be done by the caller AFTER this returns (kept out of the write path).
+    private func applyUpdate(_ mutate: (inout EcilyUser) -> [String: Any]) async {
+        guard var updated = user else { return }
+        let fields = mutate(&updated)
+        // Publish locally first so the UI reflects the change immediately.
+        self.user = updated
+        self.isProfileComplete = updated.isOnboardingComplete
+        self.colorScheme = updated.colorScheme == .dark ? .dark : .light
+
+        guard let uid = firestoreUID, !fields.isEmpty else { return }
+        let ref = db.collection("users").document(uid)
+        enqueueWrite { [weak self] in
+            do {
+                try await ref.updateData(fields)
+            } catch {
+                AppConstants.logError(error, context: "applyUpdate")
+                self?.saveError = "Failed to save progress. Check your connection."
+            }
+        }
+    }
+
     func loadUser(uid: String) async {
+        // Never read a shared users/guest doc — guests are local-only.
+        guard uid != UserViewModel.guestSentinelUID else {
+            isLoadingUser = false
+            return
+        }
         isLoadingUser = true
         do {
             let doc = try await db.collection("users").document(uid).getDocument()
@@ -29,15 +113,36 @@ class UserViewModel: ObservableObject {
         isLoadingUser = false
     }
 
+    private func isUsernameTaken(_ username: String) async -> Bool {
+        let snap = try? await db.collection("users")
+            .whereField("username", isEqualTo: username)
+            .limit(to: 1)
+            .getDocuments()
+        // If current user already owns this handle, it's not "taken"
+        if let docs = snap?.documents, let first = docs.first {
+            return first.documentID != (Auth.auth().currentUser?.uid ?? "")
+        }
+        return false
+    }
+
+    // Full-document write — used for first-time creation and onboarding, where
+    // most fields change at once. Routed through the same serialized queue so it
+    // can't interleave with field-level updates. Skips Firestore for guests.
     func saveUser(_ user: EcilyUser) async {
-        guard let uid = Auth.auth().currentUser?.uid else { return }
-        do {
-            try db.collection("users").document(uid).setData(from: user)
-            self.user = user
-            self.isProfileComplete = user.isOnboardingComplete
-        } catch {
-            AppConstants.logError(error, context: "saveUser")
-            self.saveError = "Failed to save progress. Check your connection."
+        // Publish locally regardless of auth state (guests stay local-only).
+        self.user = user
+        self.isProfileComplete = user.isOnboardingComplete
+        self.colorScheme = user.colorScheme == .dark ? .dark : .light
+
+        guard let uid = firestoreUID else { return }
+        let ref = db.collection("users").document(uid)
+        enqueueWrite { [weak self] in
+            do {
+                try ref.setData(from: user)
+            } catch {
+                AppConstants.logError(error, context: "saveUser")
+                self?.saveError = "Failed to save progress. Check your connection."
+            }
         }
     }
 
@@ -46,7 +151,128 @@ class UserViewModel: ObservableObject {
         await saveUser(newUser)
     }
 
-    func updateOnboarding(age: Int, state: USState, situation: MoneySituation, goals: [FinancialGoal], style: ExplanationStyle, scheme: AppColorScheme, birthday: Date? = nil, role: UserRole = .independent, classroomCode: String? = nil) async {
+    // MARK: - Atomic Portfolio Trades
+    //
+    // These use a Firestore transaction that reads the live user document and
+    // writes back ONLY the portfolio field — so no concurrent XP grant, lesson
+    // completion, or streak update can be silently overwritten.
+
+    func portfolioBuy(symbol: String, shares: Double, price: Double) async throws {
+        guard let uid = firestoreUID else { throw TradeError.notSignedIn }
+        let userRef = db.collection("users").document(uid)
+        let cost = shares * price
+
+        var tradeError: Error?
+        var updatedPortfolio: Portfolio?
+
+        _ = try await db.runTransaction { transaction, errorPointer in
+            let snap: DocumentSnapshot
+            do { snap = try transaction.getDocument(userRef) }
+            catch let e as NSError { errorPointer?.pointee = e; return nil }
+
+            guard var u = try? snap.data(as: EcilyUser.self) else {
+                errorPointer?.pointee = NSError(domain: "TradeError", code: 100,
+                    userInfo: [NSLocalizedDescriptionKey: "Could not read account data."])
+                return nil
+            }
+            guard u.portfolio.balance >= cost else {
+                tradeError = TradeError.insufficientFunds; return nil
+            }
+
+            u.portfolio.balance -= cost
+            if let idx = u.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) {
+                let existing = u.portfolio.holdings[idx]
+                let totalShares = existing.shares + shares
+                let newAvg = ((existing.avgBuyPrice * existing.shares) + (price * shares)) / totalShares
+                u.portfolio.holdings[idx].shares      = totalShares
+                u.portfolio.holdings[idx].avgBuyPrice = newAvg
+                u.portfolio.holdings[idx].currentPrice = price
+            } else {
+                u.portfolio.holdings.append(Portfolio.Holding(
+                    symbol: symbol, shares: shares, avgBuyPrice: price, currentPrice: price
+                ))
+            }
+            u.portfolio.recordSnapshot()
+
+            guard let encoded = try? Firestore.Encoder().encode(u.portfolio) else { return nil }
+            transaction.updateData(["portfolio": encoded], forDocument: userRef)
+            updatedPortfolio = u.portfolio
+            return nil
+        }
+
+        if let err = tradeError { throw err }
+        if let p = updatedPortfolio { self.user?.portfolio = p }
+        // No tradeWin/tradeLoss moment on a buy — there is no realized P&L until
+        // the position is closed (see portfolioSell).
+    }
+
+    func portfolioSell(symbol: String, shares: Double, price: Double) async throws {
+        guard let uid = firestoreUID else { throw TradeError.notSignedIn }
+        let userRef = db.collection("users").document(uid)
+
+        var tradeError: Error?
+        var updatedPortfolio: Portfolio?
+        var realizedPnL: Double?
+
+        _ = try await db.runTransaction { transaction, errorPointer in
+            let snap: DocumentSnapshot
+            do { snap = try transaction.getDocument(userRef) }
+            catch let e as NSError { errorPointer?.pointee = e; return nil }
+
+            guard var u = try? snap.data(as: EcilyUser.self) else {
+                errorPointer?.pointee = NSError(domain: "TradeError", code: 100,
+                    userInfo: [NSLocalizedDescriptionKey: "Could not read account data."])
+                return nil
+            }
+            guard let idx = u.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) else {
+                tradeError = TradeError.notOwned; return nil
+            }
+            guard u.portfolio.holdings[idx].shares >= shares - 0.00001 else {
+                tradeError = TradeError.insufficientShares; return nil
+            }
+
+            // Realized P&L on the shares being sold (proceeds vs cost basis).
+            realizedPnL = (price - u.portfolio.holdings[idx].avgBuyPrice) * shares
+            u.portfolio.balance += shares * price
+            let remaining = u.portfolio.holdings[idx].shares - shares
+            if remaining < 0.0001 {
+                u.portfolio.holdings.remove(at: idx)
+            } else {
+                u.portfolio.holdings[idx].shares       = remaining
+                u.portfolio.holdings[idx].currentPrice = price
+            }
+            u.portfolio.recordSnapshot()
+
+            guard let encoded = try? Firestore.Encoder().encode(u.portfolio) else { return nil }
+            transaction.updateData(["portfolio": encoded], forDocument: userRef)
+            updatedPortfolio = u.portfolio
+            return nil
+        }
+
+        if let err = tradeError { throw err }
+        if let p = updatedPortfolio { self.user?.portfolio = p }
+
+        // Record the closed-trade moment (side-effect only — never blocks the
+        // Firestore write, which already succeeded above).
+        if let pnl = realizedPnL {
+            CilyMemoryRecorder.tradeClosed(symbol: symbol, pnl: pnl)
+        }
+    }
+
+    // Writes only the portfolio field — safe to call concurrently with
+    // other user-document writes (XP, streak, lesson progress).
+    func savePortfolioOnly(_ portfolio: Portfolio) async {
+        self.user?.portfolio = portfolio
+        guard let uid = firestoreUID else { return }
+        do {
+            let encoded = try Firestore.Encoder().encode(portfolio)
+            try await db.collection("users").document(uid).updateData(["portfolio": encoded])
+        } catch {
+            AppConstants.logError(error, context: "savePortfolioOnly")
+        }
+    }
+
+    func updateOnboarding(age: Int, state: USState, situation: MoneySituation, goals: [FinancialGoal], style: ExplanationStyle, scheme: AppColorScheme, birthday: Date? = nil, username: String = "") async {
         guard var updated = user else { return }
         updated.age = age
         updated.state = state
@@ -55,146 +281,286 @@ class UserViewModel: ObservableObject {
         updated.explanationStyle = style
         updated.colorScheme = scheme
         if let b = birthday { updated.birthday = b }
-        updated.role = role
-        updated.classroomCode = role == .student ? classroomCode : nil
+        updated.role = .independent
+        updated.classroomCode = nil
+        updated.ownClassroomCode = nil
+        if !username.isEmpty {
+            let taken = await isUsernameTaken(username)
+            if taken {
+                saveError = "That handle is already taken — pick another one."
+                return
+            }
+            updated.username = username
+        }
         updated.isOnboardingComplete = true
         await saveUser(updated)
-
-        // If joining a classroom as student, register with Firebase
-        if role == .student, let code = classroomCode, !code.isEmpty {
-            let service = ClassroomService()
-            try? await service.joinClassroom(code: code, studentUID: updated.uid)
-        }
-    }
-
-    func createTeacherClassroom(courseName: String, schoolName: String?) async {
-        guard var updated = user else { return }
-        let service = ClassroomService()
-        do {
-            let code = try await service.createClassroom(
-                teacherUID: updated.uid,
-                teacherName: updated.name,
-                teacherEmail: updated.email,
-                courseName: courseName,
-                schoolName: schoolName
-            )
-            updated.ownClassroomCode = code
-            await saveUser(updated)
-        } catch {
-            saveError = "Failed to create classroom: \(error.localizedDescription)"
-        }
+        // Profile changed — bust cached AI content so lessons regenerate for new situation/goals/style
+        await PersonalizationEngine.shared.clearCache(uid: updated.uid)
     }
 
     func storePersonalizedPath(worldOrder: [String], message: String) async {
-        guard var updated = user else { return }
-        updated.recommendedWorldOrder = worldOrder
-        updated.personalizedWelcomeMessage = message
-        await saveUser(updated)
+        await applyUpdate { u in
+            u.recommendedWorldOrder = worldOrder
+            u.personalizedWelcomeMessage = message
+            return [
+                "recommendedWorldOrder": worldOrder,
+                "personalizedWelcomeMessage": message
+            ]
+        }
     }
 
     func addXP(_ amount: Int) async {
-        guard var updated = user else { return }
-        updated.xp += amount
-        updated.level = calculateLevel(xp: updated.xp)
-        await saveUser(updated)
+        await applyUpdate { u in
+            u.xp += amount
+            u.level = self.calculateLevel(xp: u.xp)
+            return ["xp": u.xp, "level": u.level]
+        }
     }
 
     func addCoins(_ amount: Int) async {
-        guard var updated = user else { return }
-        updated.ecilyCoins += amount
-        await saveUser(updated)
+        await applyUpdate { u in
+            u.ecilyCoins += amount
+            return ["ecilyCoins": u.ecilyCoins]
+        }
+    }
+
+    /// Atomic XP + coin grant for weekly challenge claims. Single save = single levelUp evaluation.
+    func awardWeeklyReward(xp: Int, coins: Int) async {
+        let prevLevel = user?.level ?? 1
+        var newLevel = prevLevel
+        await applyUpdate { u in
+            u.xp += xp
+            u.ecilyCoins += coins
+            u.level = self.calculateLevel(xp: u.xp)
+            newLevel = u.level
+            return ["xp": u.xp, "ecilyCoins": u.ecilyCoins, "level": u.level]
+        }
+        if newLevel > prevLevel { levelUpEvent = newLevel }
     }
 
     func setCurrentLesson(lessonID: String?, worldID: String?) async {
-        guard var updated = user else { return }
-        updated.currentLessonID = lessonID
-        updated.currentWorldID = worldID
-        await saveUser(updated)
+        await applyUpdate { u in
+            u.currentLessonID = lessonID
+            u.currentWorldID = worldID
+            return [
+                "currentLessonID": lessonID ?? FieldValue.delete(),
+                "currentWorldID": worldID ?? FieldValue.delete()
+            ]
+        }
     }
 
     func markLessonComplete(lessonID: String, worldID: String, xp: Int, coins: Int) async {
-        guard var updated = user else { return }
-        // Clear live status now that the lesson is finished
-        updated.currentLessonID = nil
-        updated.currentWorldID = nil
-        if !updated.completedLessons.contains(lessonID) {
-            updated.completedLessons.append(lessonID)
-            updated.xp += xp
-            updated.ecilyCoins += coins
-            updated.level = calculateLevel(xp: updated.xp)
-            if updated.worldProgress[worldID] == nil {
-                updated.worldProgress[worldID] = WorldProgress(
-                    completedLessons: [],
-                    masteryLevel: .beginner,
-                    totalXP: 0
-                )
-            }
-            updated.worldProgress[worldID]?.completedLessons.append(lessonID)
-            updated.worldProgress[worldID]?.totalXP += xp
-        }
-        // Streak update (merged to avoid double-save)
-        let now = Date()
-        if let last = updated.lastActiveDate {
-            let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
-            if daysDiff == 1 {
-                updated.streak += 1
-                updated.ecilyCoins += AppConstants.coinsPerStreak
-            } else if daysDiff > 1 {
-                if updated.streakFreezeCount > 0 {
-                    updated.streakFreezeCount -= 1
-                } else {
-                    updated.streak = 1
+        let prevLevel = user?.level ?? 1
+        let prevStreak = user?.streak ?? 0
+        var newLevel = prevLevel
+        var newStreak = prevStreak
+        var didCompleteNewLesson = false
+        var worldNowComplete = false
+
+        await applyUpdate { u in
+            // Clear live status now that the lesson is finished
+            u.currentLessonID = nil
+            u.currentWorldID = nil
+
+            if !u.completedLessons.contains(lessonID) {
+                didCompleteNewLesson = true
+                u.completedLessons.append(lessonID)
+                u.xp += xp
+                u.ecilyCoins += coins
+                u.level = self.calculateLevel(xp: u.xp)
+                if u.worldProgress[worldID] == nil {
+                    u.worldProgress[worldID] = WorldProgress(
+                        completedLessons: [],
+                        masteryLevel: .beginner,
+                        totalXP: 0
+                    )
                 }
+                u.worldProgress[worldID]?.completedLessons.append(lessonID)
+                u.worldProgress[worldID]?.totalXP += xp
             }
-        } else {
-            updated.streak = 1
+
+            // Streak update (merged into the same write to avoid double-save)
+            let now = Date()
+            if let last = u.lastActiveDate {
+                let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
+                if daysDiff == 1 {
+                    u.streak += 1
+                    u.ecilyCoins += AppConstants.coinsPerStreak
+                } else if daysDiff > 1 {
+                    if u.streakFreezeCount > 0 {
+                        u.streakFreezeCount -= 1
+                    } else {
+                        u.streak = 1
+                    }
+                }
+            } else {
+                u.streak = 1
+            }
+            u.lastActiveDate = now
+
+            newLevel = u.level
+            newStreak = u.streak
+            worldNowComplete = self.worldIsComplete(worldID: worldID, completed: u.completedLessons)
+
+            // Field-scoped write: only the keys this mutation touched.
+            var fields: [String: Any] = [
+                "completedLessons": u.completedLessons,
+                "xp": u.xp,
+                "level": u.level,
+                "ecilyCoins": u.ecilyCoins,
+                "streak": u.streak,
+                "streakFreezeCount": u.streakFreezeCount,
+                "lastActiveDate": Timestamp(date: now),
+                "currentLessonID": FieldValue.delete(),
+                "currentWorldID": FieldValue.delete()
+            ]
+            if let encodedWP = try? Firestore.Encoder().encode(u.worldProgress) {
+                fields["worldProgress"] = encodedWP
+            }
+            return fields
         }
-        updated.lastActiveDate = now
-        await saveUser(updated)
-        NotificationManager.shared.scheduleStreakReminder(streakCount: updated.streak)
+
+        if newLevel > prevLevel { levelUpEvent = newLevel }
+        NotificationManager.shared.scheduleStreakReminder(streakCount: newStreak)
+
+        // MARK: Memory recording (side-effect only — runs after the write).
+        if didCompleteNewLesson {
+            let worldName = self.worldName(for: worldID)
+            let lessonTitle = self.lessonTitle(lessonID: lessonID, worldID: worldID) ?? "this lesson"
+            CilyMemoryRecorder.lessonCompleted(
+                title: lessonTitle,
+                worldName: worldName,
+                worldID: worldID,
+                correct: 0,
+                total: 0,
+                aced: true
+            )
+            if worldNowComplete {
+                CilyMemoryRecorder.worldCompleted(worldName: worldName, worldID: worldID)
+            }
+        }
+        // streakHit / streakBroken
+        CilyMemoryRecorder.streakChanged(current: newStreak, previous: prevStreak)
     }
 
     func updateStreak() async {
-        guard var updated = user else { return }
-        let now = Date()
-        if let last = updated.lastActiveDate {
-            let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
-            if daysDiff == 1 {
-                updated.streak += 1
-                updated.ecilyCoins += AppConstants.coinsPerStreak
-            } else if daysDiff > 1 {
-                if updated.streakFreezeCount > 0 {
-                    updated.streakFreezeCount -= 1   // auto-burn a freeze
-                } else {
-                    updated.streak = 1
+        let prevStreak = user?.streak ?? 0
+        var newStreak = prevStreak
+        await applyUpdate { u in
+            let now = Date()
+            if let last = u.lastActiveDate {
+                let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
+                if daysDiff == 1 {
+                    u.streak += 1
+                    u.ecilyCoins += AppConstants.coinsPerStreak
+                } else if daysDiff > 1 {
+                    if u.streakFreezeCount > 0 {
+                        u.streakFreezeCount -= 1   // auto-burn a freeze
+                    } else {
+                        u.streak = 1
+                    }
                 }
+            } else {
+                u.streak = 1
             }
-        } else {
-            updated.streak = 1
+            u.lastActiveDate = now
+            newStreak = u.streak
+            return [
+                "streak": u.streak,
+                "ecilyCoins": u.ecilyCoins,
+                "streakFreezeCount": u.streakFreezeCount,
+                "lastActiveDate": Timestamp(date: now)
+            ]
         }
-        updated.lastActiveDate = now
-        await saveUser(updated)
-        NotificationManager.shared.scheduleStreakReminder(streakCount: updated.streak)
+        NotificationManager.shared.scheduleStreakReminder(streakCount: newStreak)
+        CilyMemoryRecorder.streakChanged(current: newStreak, previous: prevStreak)
     }
 
     func buyStreakFreeze() async {
-        guard var updated = user, updated.ecilyCoins >= AppConstants.streakFreezePrice else { return }
-        updated.ecilyCoins -= AppConstants.streakFreezePrice
-        updated.streakFreezeCount += 1
-        await saveUser(updated)
+        guard let current = user, current.ecilyCoins >= AppConstants.streakFreezePrice else { return }
+        await applyUpdate { u in
+            u.ecilyCoins -= AppConstants.streakFreezePrice
+            u.streakFreezeCount += 1
+            return ["ecilyCoins": u.ecilyCoins, "streakFreezeCount": u.streakFreezeCount]
+        }
+    }
+
+    func saveCilyMessage(_ content: String) async {
+        // Don't save duplicates
+        guard let current = user,
+              !current.savedCilyMessages.contains(where: { $0.content == content }) else { return }
+        await applyUpdate { u in
+            u.savedCilyMessages.insert(
+                SavedCilyMessage(content: content, savedAt: Date()),
+                at: 0
+            )
+            return ["savedCilyMessages": self.encodeArray(u.savedCilyMessages)]
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    func unsaveCilyMessage(id: String) async {
+        await applyUpdate { u in
+            u.savedCilyMessages.removeAll { $0.id == id }
+            return ["savedCilyMessages": self.encodeArray(u.savedCilyMessages)]
+        }
+    }
+
+    // MARK: - Personalization Superagent Helpers
+
+    func storeLessonSummary(lessonID: String, summary: String) async {
+        await applyUpdate { u in
+            u.lessonSummaries[lessonID] = summary
+            // Dot-path write so we only touch this one key in the map.
+            return ["lessonSummaries.\(lessonID)": summary]
+        }
+    }
+
+    func updateLearningArc(_ arc: String) async {
+        await applyUpdate { u in
+            u.learningArc = arc
+            return ["learningArc": arc]
+        }
+    }
+
+    func clearPersonalizationCache() async {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        await PersonalizationEngine.shared.clearCache(uid: uid)
     }
 
     func toggleWatchlist(symbol: String) async {
-        guard var updated = user else { return }
-        if updated.watchlist.contains(symbol) {
-            updated.watchlist.removeAll { $0 == symbol }
-        } else {
-            updated.watchlist.append(symbol)
+        await applyUpdate { u in
+            if u.watchlist.contains(symbol) {
+                u.watchlist.removeAll { $0 == symbol }
+            } else {
+                u.watchlist.append(symbol)
+            }
+            return ["watchlist": u.watchlist]
         }
-        await saveUser(updated)
     }
 
     private func calculateLevel(xp: Int) -> Int {
-        return max(1, xp / 500 + 1)
+        return max(1, xp / AppConstants.xpPerLevel + 1)
+    }
+
+    // MARK: - Curriculum lookups (for memory recording)
+
+    private func world(for worldID: String) -> World? {
+        Curriculum.worlds.first { $0.id == worldID }
+    }
+
+    private func worldName(for worldID: String) -> String {
+        world(for: worldID)?.name ?? worldID
+    }
+
+    private func lessonTitle(lessonID: String, worldID: String) -> String? {
+        world(for: worldID)?.lessons.first { $0.id == lessonID }?.title
+    }
+
+    /// True when every lesson in the world is present in `completed`.
+    private func worldIsComplete(worldID: String, completed: [String]) -> Bool {
+        guard let w = world(for: worldID), !w.lessons.isEmpty else { return false }
+        let done = Set(completed)
+        return w.lessons.allSatisfy { done.contains($0.id) }
     }
 }

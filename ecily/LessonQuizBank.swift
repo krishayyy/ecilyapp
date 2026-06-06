@@ -29,6 +29,8 @@ struct LessonQuizBank {
         "re_05": re05, "re_06": re06,
         "mm_01": mm01, "mm_02": mm02, "mm_03": mm03, "mm_04": mm04,
         "mm_05": mm05, "mm_06": mm06, "mm_07": mm07,
+        "ab_04": ab04,
+        "ir_02": ir02,
     ]
 
     // MARK: - Budget City
@@ -265,7 +267,7 @@ struct LessonQuizBank {
         QuizQuestion(id: "ws_05_q3", question: "You contribute $7,000/year to a Roth IRA from age 18 to 28 (10 years = $70k invested), then stop. Your friend starts at 28 and contributes $7,000/year until 65. Who likely has more at 65?",
             options: ["Your friend — they invested much more total", "You — the 10 years of early compounding wins", "They're equal", "Depends on the market"],
             correctIndex: 1,
-            explanation: "This is the power of compound interest. Your early $70k invested for 47 years at 7% grows to ~$2M+. Your friend's $259k invested for 37 years grows to roughly $1.4M. Starting early beats contributing more.",
+            explanation: "This is the power of compound interest. Your early $70k invested for 47 years at ~10% grows to ~$2M+. Your friend's $259k invested for 37 years grows to roughly $1.4M. Starting early beats contributing more.",
             difficulty: .hard),
     ]
 
@@ -519,7 +521,7 @@ struct LessonQuizBank {
             explanation: "Credit affects far more than loans. Landlords check it before renting. Insurers use it to price policies. Some employers review it. Cell carriers check it. A poor score creates friction in everyday life.",
             difficulty: .medium),
         QuizQuestion(id: "cc_01_q3", question: "On a $300,000 30-year mortgage: credit score 760 gets 6.5% rate; score 620 gets 8.5%. Roughly how much more does the 620 score pay?",
-            options: ["About $5,000 more", "About $30,000 more", "About $100,000 more", "The same — rates are federally fixed"],
+            options: ["About $5,000 more", "About $30,000 more", "About $148,000 more", "The same — rates are federally fixed"],
             correctIndex: 2,
             explanation: "At 6.5%, monthly payment ≈ $1,896 ($682k total). At 8.5%, monthly ≈ $2,307 ($830k total). Difference: ~$148,000 over 30 years. Your credit score literally costs you or saves you six figures over a lifetime.",
             difficulty: .hard),
@@ -643,8 +645,8 @@ struct LessonQuizBank {
             difficulty: .easy),
         QuizQuestion(id: "fj_01_q2", question: "You earn $15/hour × 40 hours = $600 gross. After FICA (7.65%), federal tax (12%), and state tax (3%), roughly what's your net pay?",
             options: ["$600", "$540", "$465", "$400"],
-            correctIndex: 2,
-            explanation: "$600 × 7.65% FICA = $45.90. Federal 12% on taxable income (after standard deduction spread): roughly $40. State 3%: $18. Total deductions ≈ $104–$135. Net ≈ $465–$495. Always less than you expect.",
+            correctIndex: 1,
+            explanation: "FICA is the big one: $600 × 7.65% = $45.90, withheld on every dollar. Federal income tax is tiny here — annualized, $600/wk is ~$31k/year, and after the ~$14.6k standard deduction most of it falls in the 10% bracket, so weekly federal withholding is only a few dollars. A modest state tax adds a little more. Total deductions ≈ $55, so net ≈ $545 — closest to $540. The mistake is applying 12% federal to your full gross; the standard deduction means your effective rate is far lower.",
             difficulty: .medium),
         QuizQuestion(id: "fj_01_q3", question: "Your paystub shows a 'pre-tax 401k contribution' of $50. How does this affect your federal income tax?",
             options: ["No effect — it's your money either way", "It reduces your taxable income by $50, lowering your federal income tax", "It increases your taxes since it's extra income", "It's taxed at a special 401k rate"],
@@ -731,10 +733,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Personal brand = your professional reputation. It's what people say about you when you're not in the room. A strong brand opens doors that resumes alone can't — speaking invitations, job referrals, and media coverage.",
             difficulty: .easy),
-        QuizQuestion(id: "fj_06_q2", question: "LinkedIn profiles with professional photos and complete work history receive how many more profile views?",
-            options: ["2x more", "14x more", "40x more", "Same as no photo"],
+        QuizQuestion(id: "fj_06_q2", question: "Complete LinkedIn profiles get how many more job opportunities than incomplete ones?",
+            options: ["2x more", "14x more", "40x more", "Same — it doesn't matter"],
             correctIndex: 2,
-            explanation: "LinkedIn data shows profiles with photos get 21x more profile views and 36x more messages. Complete profiles get 40x more opportunities. A 20-minute LinkedIn update can meaningfully change your career trajectory.",
+            explanation: "LinkedIn data shows complete profiles get 40x more opportunities. Profiles with professional photos also receive 21x more profile views and 36x more messages. A 20-minute LinkedIn update can meaningfully change your career trajectory.",
             difficulty: .medium),
         QuizQuestion(id: "fj_06_q3", question: "Why is professional networking important even before you need a job?",
             options: ["It isn't — only cold applications work", "Most jobs (70%+) are filled through referrals; building relationships before you need them is strategic", "Networking is only for executives", "It helps companies, not employees"],
@@ -992,8 +994,8 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Cap rate = NOI / price. Example: $18,000 NOI on a $200,000 property = 9% cap rate. Higher cap rate = better return but often more risk. Residential cap rates typically range 4–10%. Compare to alternatives when evaluating deals.",
             difficulty: .medium),
-        QuizQuestion(id: "re_05_q3", question: "A rental property costs $250,000. Rent: $2,200/mo. Annual expenses (mortgage, insurance, maintenance, vacancy): $22,000. What is the annual cash flow and is it positive?",
-            options: ["$4,400 positive", "$26,400 negative", "$4,400 — yes, positive", "$0 — break even"],
+        QuizQuestion(id: "re_05_q3", question: "A rental property costs $250,000. Rent: $2,200/mo. Annual expenses (mortgage, insurance, maintenance, vacancy): $22,000. What is the annual cash flow?",
+            options: ["$4,400 — positive cash flow", "$26,400 — that's the gross rent", "−$4,400 — it's losing money", "$0 — break even"],
             correctIndex: 0,
             explanation: "$2,200 × 12 = $26,400 annual rent. $26,400 − $22,000 expenses = $4,400 positive cash flow ($367/month). Plus you're building equity through mortgage paydown and appreciation. A modest but real return on your down payment investment.",
             difficulty: .hard),
@@ -1142,6 +1144,66 @@ struct LessonQuizBank {
             options: ["Financial books earn dividends", "Each concept you learn unlocks more advanced knowledge; better decisions compound financially over decades", "You earn more interest the more you study", "Financial certifications pay compound salaries"],
             correctIndex: 1,
             explanation: "Learning about compound interest helps you invest earlier. Investing earlier grows your portfolio. A larger portfolio lets you understand more advanced strategies. Each piece of knowledge builds on the last AND your financial decisions compound in real dollars simultaneously.",
+            difficulty: .hard),
+    ]
+
+    // MARK: - Adulting Basics
+
+    private static let ab04: [QuizQuestion] = [
+        QuizQuestion(id: "ab_04_q1", question: "What does FAFSA stand for, and what is its primary purpose?",
+            options: [
+                "Federal Aid Financial Student Application — it files your taxes",
+                "Free Application for Federal Student Aid — it determines your eligibility for grants, loans, and work-study",
+                "Federal Association for Student Advancement — it ranks colleges",
+                "Free Annual Financial Student Assessment — it calculates your GPA"
+            ],
+            correctIndex: 1,
+            explanation: "FAFSA = Free Application for Federal Student Aid. Submitting it unlocks Pell Grants (free money), subsidized federal loans (lower cost), unsubsidized federal loans, and work-study programs. It's completely free to file and takes about 30 minutes.",
+            difficulty: .easy),
+        QuizQuestion(id: "ab_04_q2", question: "What is the maximum Pell Grant award per year for the 2024–25 academic year?",
+            options: ["$3,500", "$5,000", "$7,395", "$10,000"],
+            correctIndex: 2,
+            explanation: "The maximum Pell Grant for 2024–25 is $7,395 per academic year — and it never has to be repaid. Pell Grants are need-based awards for undergraduate students. Filing FAFSA as early as possible (Oct 1) maximizes your chance of receiving the full award.",
+            difficulty: .medium),
+        QuizQuestion(id: "ab_04_q3", question: "What is the key difference between a subsidized and an unsubsidized federal student loan?",
+            options: [
+                "Subsidized loans have higher interest rates",
+                "Subsidized loans: the government pays interest while you're in school. Unsubsidized: interest accrues from day one of disbursement",
+                "Unsubsidized loans are only for graduate students",
+                "Subsidized loans must be repaid immediately after graduation"
+            ],
+            correctIndex: 1,
+            explanation: "Subsidized federal loans are need-based and the government covers the interest while you're enrolled at least half-time — so your balance doesn't grow in school. Unsubsidized loans accrue interest from disbursement day; unpaid interest capitalizes (gets added to principal) when repayment begins, increasing your total debt. Always exhaust subsidized loans first.",
+            difficulty: .hard),
+    ]
+
+    // MARK: - Insurance & Risk
+
+    private static let ir02: [QuizQuestion] = [
+        QuizQuestion(id: "ir_02_q1", question: "What does the 'out-of-pocket maximum' on a health insurance plan mean?",
+            options: [
+                "The maximum amount the insurance company will ever pay",
+                "The most you will pay for covered healthcare in one year — after which insurance covers 100%",
+                "The monthly premium you pay regardless of medical use",
+                "The deductible amount you pay before any coverage begins"
+            ],
+            correctIndex: 1,
+            explanation: "The out-of-pocket maximum (OOP max) is your financial ceiling for covered in-network care in a plan year. Once you've paid your deductible + copays + coinsurance up to that limit, insurance pays 100% of covered costs for the rest of the year. It's the most important number when comparing plans — it caps your catastrophic exposure.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_02_q2", question: "Which health plan type typically pairs with a Health Savings Account (HSA) and why?",
+            options: [
+                "HMO — because it requires a primary care physician referral",
+                "PPO — because it allows any doctor without a referral",
+                "HDHP (High Deductible Health Plan) — the IRS requires HDHP enrollment to open an HSA",
+                "Platinum ACA plan — because it has the lowest deductible"
+            ],
+            correctIndex: 2,
+            explanation: "HSAs are only available to people enrolled in an HDHP (High Deductible Health Plan). The HSA triple tax advantage: contributions are pre-tax (reducing taxable income), money grows tax-free, and withdrawals for qualified medical expenses are tax-free. Unlike a Flexible Spending Account (FSA), HSA balances roll over every year and can be invested — making it a powerful long-term healthcare savings vehicle.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_02_q3", question: "Under the Affordable Care Act (ACA), until what age can you stay on a parent's health insurance plan?",
+            options: ["18", "21", "24", "26"],
+            correctIndex: 3,
+            explanation: "The ACA allows young adults to remain on a parent's health insurance plan until age 26, regardless of marital status, financial dependence, or whether you live with the parent. This is often the cheapest option for young adults — but once you turn 26, you have a 60-day Special Enrollment Period to find your own coverage through your employer or the ACA marketplace (healthcare.gov).",
             difficulty: .hard),
     ]
 }

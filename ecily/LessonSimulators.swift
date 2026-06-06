@@ -57,7 +57,7 @@ struct PaycheckCalculatorView: View {
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
                     SimulatorHeader(title: "Paycheck Calculator", dismiss: dismiss)
@@ -106,7 +106,9 @@ struct PaycheckCalculatorView: View {
                     // Fact card
                     SimCard {
                         HStack(alignment: .top, spacing: 10) {
-                            Text("💡").font(.title3)
+                            Image(systemName: "lightbulb.fill")
+                                .font(.title3)
+                                .foregroundColor(Color(hex: "#C9A96E"))
                             Text(facts[factIndex])
                                 .font(EcilyDesign.Fonts.body(13))
                                 .foregroundColor(.white.opacity(0.85))
@@ -168,7 +170,7 @@ struct CompoundInterestView: View {
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
                     SimulatorHeader(title: "Compound Interest", dismiss: dismiss)
@@ -327,7 +329,7 @@ struct CreditScoreSimulatorView: View {
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
                     SimulatorHeader(title: "Credit Score", dismiss: dismiss)
@@ -335,7 +337,12 @@ struct CreditScoreSimulatorView: View {
                         VStack(spacing: 8) {
                             CreditGauge(score: score, color: scoreColor)
                             Text(scoreLabel).font(EcilyDesign.Fonts.display(20)).foregroundColor(scoreColor)
-                            Text("🔓 \(unlock)").font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.7))
+                            HStack(spacing: 5) {
+                                Image(systemName: "lock.open.fill")
+                                    .font(EcilyDesign.Fonts.body(11))
+                                    .foregroundColor(.white.opacity(0.55))
+                                Text(unlock).font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.7))
+                            }
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -404,7 +411,7 @@ struct LoanAmortizationView: View {
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
                     SimulatorHeader(title: "Loan Amortization", dismiss: dismiss)
@@ -458,7 +465,9 @@ struct LoanAmortizationView: View {
                     }
                     SimCard {
                         HStack(alignment: .top, spacing: 10) {
-                            Text("📌").font(.title3)
+                            Image(systemName: "pin.fill")
+                                .font(.title3)
+                                .foregroundColor(Color(hex: "#8B94D4"))
                             Text(String(format: "In month 1, $%.0f goes to interest and only $%.0f reduces your balance.", month1Interest, month1Principal))
                                 .font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.85))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -473,33 +482,51 @@ struct LoanAmortizationView: View {
 
 // MARK: - Shared Sub-components
 
-private struct SimulatorHeader: View {
+// MARK: - Adaptive color helpers (shared across all simulators)
+
+enum SimPalette {
+    static func bg(_ isDark: Bool) -> Color    { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    static func card(_ isDark: Bool) -> Color  { isDark ? EcilyDesign.Colors.darkCard : Color.white }
+    static func border(_ isDark: Bool) -> Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E8E6E0") }
+    static func textPrimary(_ isDark: Bool) -> Color   { isDark ? Color.white : Color(hex: "#1A1A1A") }
+    static func textSecondary(_ isDark: Bool, opacity: Double = 0.7) -> Color {
+        isDark ? Color.white.opacity(opacity) : Color(hex: "#1A1A1A").opacity(opacity * 0.85)
+    }
+}
+
+struct SimulatorHeader: View {
     let title: String; let dismiss: DismissAction
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     var body: some View {
         HStack {
-            Text(title).font(EcilyDesign.Fonts.display(22)).foregroundColor(.white)
+            Text(title).font(EcilyDesign.Fonts.display(22)).foregroundColor(SimPalette.textPrimary(isDark))
             Spacer()
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.title2).foregroundColor(.white.opacity(0.5))
+                    .font(.title2).foregroundColor(SimPalette.textSecondary(isDark, opacity: 0.5))
             }
+            .accessibilityLabel("Close simulator")
         }
     }
 }
 
-private struct SimCard<Content: View>: View {
+struct SimCard<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     var body: some View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) { content }
             .padding(EcilyDesign.Spacing.md)
-            .background(EcilyDesign.Colors.darkCard)
+            .background(SimPalette.card(isDark))
             .cornerRadius(EcilyDesign.Radius.md)
             .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .stroke(EcilyDesign.Colors.darkBorder, lineWidth: 1))
+                .stroke(SimPalette.border(isDark), lineWidth: 1))
+            .shadow(color: isDark ? .clear : Color.black.opacity(0.04), radius: 8, y: 2)
     }
 }
 
-private struct SimSlider: View {
+struct SimSlider: View {
     let label: String
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -507,10 +534,13 @@ private struct SimSlider: View {
     let format: String
     var scale: Double = 1.0
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+
     var body: some View {
         VStack(spacing: 2) {
             HStack {
-                Text(label).font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.7))
+                Text(label).font(EcilyDesign.Fonts.body(13)).foregroundColor(SimPalette.textSecondary(isDark))
                 Spacer()
                 Text(String(format: format, value * scale))
                     .font(EcilyDesign.Fonts.mono(13)).foregroundColor(EcilyDesign.Colors.gold)
@@ -528,9 +558,11 @@ private struct SimSlider: View {
 
 private struct PayRow: View {
     let label: String; let value: Double; let color: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     var body: some View {
         HStack {
-            Text(label).font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.65))
+            Text(label).font(EcilyDesign.Fonts.body(12)).foregroundColor(SimPalette.textSecondary(isDark, opacity: 0.65))
             Spacer()
             Text(value, format: .currency(code: "USD").precision(.fractionLength(2)))
                 .font(EcilyDesign.Fonts.mono(12)).foregroundColor(color)
@@ -652,21 +684,21 @@ struct NeedsWantsActivityView: View {
     @Environment(\.dismiss) var dismiss
 
     private struct NWItem: Identifiable {
-        let id: Int; let label: String; let emoji: String
+        let id: Int; let label: String; let icon: String
         let isNeed: Bool; let hint: String
     }
 
     private let items: [NWItem] = [
-        NWItem(id: 0, label: "Monthly Rent",   emoji: "🏠", isNeed: true,  hint: "Shelter is a basic need ✓"),
-        NWItem(id: 1, label: "Netflix",         emoji: "📺", isNeed: false, hint: "Entertainment is a want — free options exist"),
-        NWItem(id: 2, label: "Groceries",       emoji: "🛒", isNeed: true,  hint: "Food is essential ✓"),
-        NWItem(id: 3, label: "Air Jordans",     emoji: "👟", isNeed: false, hint: "Shoes are a need; designer ones are a want"),
-        NWItem(id: 4, label: "Electricity",     emoji: "⚡", isNeed: true,  hint: "Utilities keep you alive and connected ✓"),
-        NWItem(id: 5, label: "Spotify",         emoji: "🎵", isNeed: false, hint: "Music streaming is a want — YouTube is free"),
-        NWItem(id: 6, label: "Medicine",        emoji: "💊", isNeed: true,  hint: "Healthcare is a core need ✓"),
-        NWItem(id: 7, label: "New iPhone",      emoji: "📱", isNeed: false, hint: "A working phone may be a need; the latest model is a want"),
-        NWItem(id: 8, label: "Water Bill",      emoji: "💧", isNeed: true,  hint: "Clean water is non-negotiable ✓"),
-        NWItem(id: 9, label: "Eating Out",      emoji: "🍔", isNeed: false, hint: "Food is a need; restaurants are a want"),
+        NWItem(id: 0, label: "Monthly Rent",   icon: "house.fill", isNeed: true,  hint: "Shelter is a basic need."),
+        NWItem(id: 1, label: "Netflix",        icon: "play.tv.fill", isNeed: false, hint: "Entertainment is a want — free options exist."),
+        NWItem(id: 2, label: "Groceries",      icon: "cart.fill", isNeed: true,  hint: "Food is essential."),
+        NWItem(id: 3, label: "Air Jordans",    icon: "figure.walk", isNeed: false, hint: "Shoes are a need; designer ones are a want."),
+        NWItem(id: 4, label: "Electricity",    icon: "bolt.fill", isNeed: true,  hint: "Utilities keep you alive and connected."),
+        NWItem(id: 5, label: "Spotify",        icon: "music.note", isNeed: false, hint: "Music streaming is a want — free options exist."),
+        NWItem(id: 6, label: "Medicine",       icon: "cross.case.fill", isNeed: true,  hint: "Healthcare is a core need."),
+        NWItem(id: 7, label: "New iPhone",     icon: "iphone", isNeed: false, hint: "A working phone may be a need; the latest model is a want."),
+        NWItem(id: 8, label: "Water Bill",     icon: "drop.fill", isNeed: true,  hint: "Clean water is non-negotiable."),
+        NWItem(id: 9, label: "Eating Out",     icon: "fork.knife", isNeed: false, hint: "Food is a need; restaurants are a want."),
     ]
 
     @State private var currentIndex = 0
@@ -681,7 +713,7 @@ struct NeedsWantsActivityView: View {
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             if finished { finishedView } else { gameView }
         }
     }
@@ -731,11 +763,11 @@ struct NeedsWantsActivityView: View {
                 // Peek at next card behind
                 if currentIndex + 1 < items.count {
                     let next = items[currentIndex + 1]
-                    nwCard(label: next.label, emoji: next.emoji, offset: 0)
-                        .scaleEffect(0.92).opacity(0.4).offset(y: 14)
+                    nwCard(label: next.label, icon: next.icon, offset: 0)
+                        .scaleEffect(0.94).opacity(0.4).offset(y: 14)
                 }
                 if let item = currentItem {
-                    nwCard(label: item.label, emoji: item.emoji, offset: dragOffset)
+                    nwCard(label: item.label, icon: item.icon, offset: dragOffset)
                         .offset(x: dragOffset)
                         .rotationEffect(.degrees(Double(dragOffset) / 18))
                         .gesture(
@@ -783,7 +815,7 @@ struct NeedsWantsActivityView: View {
     }
 
     @ViewBuilder
-    private func nwCard(label: String, emoji: String, offset: CGFloat) -> some View {
+    private func nwCard(label: String, icon: String, offset: CGFloat) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 24)
                 .fill(EcilyDesign.Colors.darkCard)
@@ -799,7 +831,11 @@ struct NeedsWantsActivityView: View {
                                offset < -80 ? EcilyDesign.Colors.gold.opacity(0.35) : .clear,
                         radius: 14)
             VStack(spacing: 14) {
-                Text(emoji).font(.system(size: 58))
+                Image(systemName: icon)
+                    .font(EcilyDesign.Fonts.display(48, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 76, height: 76)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
                 Text(label)
                     .font(EcilyDesign.Fonts.display(20, weight: .bold))
                     .foregroundColor(.white)
@@ -813,7 +849,7 @@ struct NeedsWantsActivityView: View {
         VStack(spacing: 20) {
             Spacer()
             Text(correctCount >= 9 ? "💰" : correctCount >= 7 ? "🎯" : "📚")
-                .font(.system(size: 72))
+                .font(EcilyDesign.Fonts.display(72))
             Text(correctCount >= 9 ? "Money Genius!" : correctCount >= 7 ? "Nice Work!" : "Keep Going!")
                 .font(EcilyDesign.Fonts.display(26, weight: .bold)).foregroundColor(.white)
             Text("\(correctCount) / \(items.count) correct")

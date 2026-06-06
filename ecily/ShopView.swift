@@ -17,8 +17,8 @@ enum ShopCategory: String, CaseIterable, Identifiable {
 
     var sectionEyebrow: String {
         switch self {
-        case .knowledge: return "DEEP DIVES"
-        case .miniGame:  return "INTERACTIVE"
+        case .knowledge: return "GO DEEPER"
+        case .miniGame:  return "PRESS PLAY"
         case .booster:   return "POWER-UPS"
         }
     }
@@ -42,7 +42,7 @@ enum ShopCatalog {
             id: "kp_real_estate",
             category: .knowledge,
             name: "Real Estate Investing 101",
-            description: "Down payments, mortgages, REITs, cash-on-cash return",
+            description: "How the bank ends up buying your house for you",
             priceEC: 500,
             icon: "house.fill",
             accent: Color(hex: "#FF8A65"),
@@ -64,7 +64,7 @@ Real estate isn't passive. It's leveraged, illiquid, and concentrated. But over 
             id: "kp_crypto",
             category: .knowledge,
             name: "Crypto Without the Hype",
-            description: "What blockchain actually does, BTC vs ETH, cold wallets",
+            description: "What it actually is — minus the guy in your DMs",
             priceEC: 750,
             icon: "bitcoinsign.circle.fill",
             accent: Color(hex: "#A78BFA"),
@@ -90,7 +90,7 @@ Crypto can be 1-5% of a portfolio for a teen with a 50-year horizon. More than t
             id: "kp_budget_cfo",
             category: .knowledge,
             name: "Budgeting Like a CFO",
-            description: "Zero-based budgets, sinking funds, automation",
+            description: "Tell your money where to go before it ghosts you",
             priceEC: 400,
             icon: "chart.pie.fill",
             accent: Color(hex: "#34D399"),
@@ -114,7 +114,7 @@ The deepest budgeting insight: a good budget grows your wants over time. The goa
             id: "kp_tax_teens",
             category: .knowledge,
             name: "Tax Hacks for Teens",
-            description: "Roth IRAs, kiddie tax, custodial accounts, 1099s",
+            description: "Your age is a cheat code. Here's how to use it.",
             priceEC: 600,
             icon: "doc.text.fill",
             accent: Color(hex: "#60A5FA"),
@@ -138,7 +138,7 @@ A side benefit: as self-employed, you can deduct legitimate business expenses (m
             id: "kp_fire",
             category: .knowledge,
             name: "FIRE: Retire Early",
-            description: "4% rule, savings rate math, lean vs fat FIRE",
+            description: "The math behind quitting work way before 65",
             priceEC: 1000,
             icon: "flame.fill",
             accent: Color(hex: "#F87171"),
@@ -166,7 +166,7 @@ Index funds are the FIRE engine. VTI or VOO. Boring. Cheap. Diversified. You don
             id: "kp_stock_picking",
             category: .knowledge,
             name: "Stock Picking Frameworks",
-            description: "Moats, P/E ratios, why most pickers lose",
+            description: "How the pros do it — and why they still lose",
             priceEC: 800,
             icon: "chart.line.uptrend.xyaxis",
             accent: Color(hex: "#22D3EE"),
@@ -201,8 +201,8 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "mg_budget_battle",
             category: .miniGame,
             name: "Budget Battle",
-            description: "Allocate $1,000 across 5 categories. Beat the targets.",
-            priceEC: 200,
+            description: "Split $1,000 five ways without blowing it. Go.",
+            priceEC: 0,
             icon: "gamecontroller.fill",
             accent: Color(hex: "#34D399"),
             bodyContent: nil
@@ -211,8 +211,8 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "mg_market_sprint",
             category: .miniGame,
             name: "Market Sprint",
-            description: "60-second prediction game. Up or down?",
-            priceEC: 300,
+            description: "Up or down? Trust your gut, beat the clock.",
+            priceEC: 0,
             icon: "timer",
             accent: Color(hex: "#F59E0B"),
             bodyContent: nil
@@ -221,10 +221,20 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "mg_compound_quest",
             category: .miniGame,
             name: "Compound Quest",
-            description: "Race the clock to find the highest-yield combo",
-            priceEC: 250,
+            description: "Dial in the rate and years 'til the number clicks",
+            priceEC: 0,
             icon: "arrow.up.right.circle.fill",
             accent: Color(hex: "#A78BFA"),
+            bodyContent: nil
+        ),
+        ShopItem(
+            id: "mg_cashflow_30",
+            category: .miniGame,
+            name: "Cashflow: 30 Days",
+            description: "Pick a life, live a month. Every choice bites back.",
+            priceEC: 0,
+            icon: "calendar.badge.clock",
+            accent: Color(hex: "#5FA88A"),
             bodyContent: nil
         ),
 
@@ -233,7 +243,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "bs_streak_freeze",
             category: .booster,
             name: "Streak Freeze",
-            description: "Skip a day without losing your streak",
+            description: "Life happened? Miss a day, keep your streak.",
             priceEC: AppConstants.streakFreezePrice,
             icon: "snowflake",
             accent: Color(hex: "#60A5FA"),
@@ -243,7 +253,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "bs_xp_boost",
             category: .booster,
             name: "2x XP Boost",
-            description: "Double XP on your next completed lesson",
+            description: "Next lesson counts double. Pick a big one.",
             priceEC: 150,
             icon: "bolt.fill",
             accent: Color(hex: "#FBBF24"),
@@ -253,7 +263,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             id: "bs_skin_crypto",
             category: .booster,
             name: "Cosmetic: Crypto Cily",
-            description: "Unlock a neon Cily mascot skin",
+            description: "Give me a neon glow-up. Purely for the drip.",
             priceEC: 300,
             icon: "paintpalette.fill",
             accent: Color(hex: "#A78BFA"),
@@ -267,6 +277,16 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
 struct ShopView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color       { isDark ? EcilyDesign.Colors.darkBase    : EcilyDesign.Colors.lightBase }
+    private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
+    private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
+    private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
     @State private var pendingItem: ShopItem? = nil
     @State private var openedKnowledgePack: ShopItem? = nil
@@ -280,7 +300,7 @@ struct ShopView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                EcilyDesign.Colors.darkBase.ignoresSafeArea()
+                bg.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 28) {
@@ -301,12 +321,12 @@ struct ShopView: View {
                         Spacer()
                         Text(msg)
                             .font(EcilyDesign.Fonts.body(13, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(textPrimary)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 12)
                             .background(
                                 Capsule()
-                                    .fill(EcilyDesign.Colors.darkSurface)
+                                    .fill(surface)
                                     .overlay(Capsule().stroke(EcilyDesign.Colors.gold.opacity(0.3), lineWidth: 1))
                             )
                             .padding(.bottom, 80)
@@ -316,8 +336,8 @@ struct ShopView: View {
             }
             .navigationTitle("Shop")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(EcilyDesign.Colors.darkSurface, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(surface, for: .navigationBar)
+            .toolbarColorScheme(isDark ? .dark : .light, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
@@ -349,6 +369,15 @@ struct ShopView: View {
             if game.id == "mg_budget_battle" {
                 BudgetBattleView()
                     .environmentObject(userVM)
+            } else if game.id == "mg_market_sprint" {
+                MarketSprintGameView(game: game)
+                    .environmentObject(userVM)
+            } else if game.id == "mg_compound_quest" {
+                CompoundQuestGameView(game: game)
+                    .environmentObject(userVM)
+            } else if game.id == "mg_cashflow_30" {
+                CashflowGameView()
+                    .environmentObject(userVM)
             } else {
                 ComingSoonGameView(game: game)
             }
@@ -360,15 +389,12 @@ struct ShopView: View {
     private var balanceHero: some View {
         VStack(spacing: 8) {
             Text("\(coins) EC")
-                .font(.system(size: 56, weight: .black, design: .rounded))
-                .foregroundStyle(LinearGradient(
-                    colors: [Color(hex: "#FFE066"), EcilyDesign.Colors.gold],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                ))
+                .font(EcilyDesign.Fonts.display(56, weight: .black))
+                .foregroundColor(EcilyDesign.Colors.gold)
                 .shadow(color: EcilyDesign.Colors.gold.opacity(0.3), radius: 16)
-            Text("Earn coins by finishing lessons, hitting streaks, and crushing quizzes.")
+            Text("Lessons, streaks, quizzes — do the thing, the coins show up. That's the whole deal.")
                 .font(EcilyDesign.Fonts.body(12))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
         }
@@ -376,7 +402,7 @@ struct ShopView: View {
         .padding(.vertical, 24)
         .background(
             RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
-                .fill(EcilyDesign.Colors.darkCard)
+                .fill(cardBg)
                 .overlay(
                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
                         .stroke(EcilyDesign.Colors.gold.opacity(0.2), lineWidth: 1)
@@ -390,13 +416,13 @@ struct ShopView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(cat.sectionEyebrow)
-                    .font(.system(size: 11, weight: .black, design: .rounded))
-                    .foregroundColor(.white.opacity(0.35))
+                    .font(EcilyDesign.Fonts.display(11, weight: .black))
+                    .foregroundColor(textTertiary)
                     .tracking(2)
                 Spacer()
                 Text(cat.rawValue)
                     .font(EcilyDesign.Fonts.body(13, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(textSecondary)
             }
             VStack(spacing: 8) {
                 ForEach(items) { item in
@@ -417,12 +443,19 @@ struct ShopView: View {
     private func handleTap(_ item: ShopItem) {
         if owned.contains(item.id) {
             openOwnedItem(item)
+        } else if item.priceEC == 0 {
+            // Free item — auto-mark as owned so it shows up that way in the shop UI
+            if var u = userVM.user, !u.ownedShopItemIDs.contains(item.id) {
+                u.ownedShopItemIDs.append(item.id)
+                Task { await userVM.saveUser(u) }
+            }
+            openOwnedItem(item)
         } else if coins >= item.priceEC {
             pendingItem = item
         } else {
             // shake + toast
             withAnimation(.default) { insufficientItemID = item.id }
-            toast("Need \(item.priceEC - coins) more EC — keep learning!")
+            toast("So close — \(item.priceEC - coins) EC short. Go grab it.")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 insufficientItemID = nil
             }
@@ -451,7 +484,7 @@ struct ShopView: View {
         }
 
         Task { await userVM.saveUser(u) }
-        toast("Unlocked: \(item.name)")
+        toast("\(item.name) — yours now. Enjoy.")
         UINotificationFeedbackGenerator().notificationOccurred(.success)
 
         // Auto-open knowledge packs after purchase
@@ -466,7 +499,7 @@ struct ShopView: View {
         switch item.category {
         case .knowledge: openedKnowledgePack = item
         case .miniGame:  openedGame = item
-        case .booster:   toast("Already unlocked")
+        case .booster:   toast("You already got this one.")
         }
     }
 
@@ -487,6 +520,13 @@ private struct ShopItemRow: View {
     let shake: Bool
     let onTap: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
+    private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
+
     @State private var shakeOffset: CGFloat = 0
 
     var body: some View {
@@ -500,18 +540,18 @@ private struct ShopItemRow: View {
                         .fill(item.accent.opacity(0.15))
                         .frame(width: 44, height: 44)
                     Image(systemName: item.icon)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(EcilyDesign.Fonts.display(18, weight: .semibold))
                         .foregroundColor(item.accent)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.name)
                         .font(EcilyDesign.Fonts.body(14, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(textPrimary)
                         .lineLimit(1)
                     Text(item.description)
                         .font(EcilyDesign.Fonts.body(11))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(textSecondary)
                         .lineLimit(2)
                 }
 
@@ -519,7 +559,7 @@ private struct ShopItemRow: View {
 
                 if isOwned {
                     Text("OWNED")
-                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1)
                         .foregroundColor(EcilyDesign.Colors.success)
                         .padding(.horizontal, 8)
@@ -533,19 +573,19 @@ private struct ShopItemRow: View {
                             .font(EcilyDesign.Fonts.mono(10))
                             .opacity(0.6)
                     }
-                    .foregroundColor(canAfford ? EcilyDesign.Colors.gold : .white.opacity(0.3))
+                    .foregroundColor(canAfford ? EcilyDesign.Colors.gold : textPrimary.opacity(0.3))
                 }
             }
             .padding(EcilyDesign.Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .fill(EcilyDesign.Colors.darkCard)
+                    .fill(cardBg)
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
                             .stroke(
                                 isOwned
                                     ? EcilyDesign.Colors.success.opacity(0.3)
-                                    : EcilyDesign.Colors.darkBorder,
+                                    : border,
                                 lineWidth: 1
                             )
                     )
@@ -572,7 +612,14 @@ struct KnowledgePackReader: View {
     let pack: ShopItem
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var hasMarkedRead = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color       { isDark ? EcilyDesign.Colors.darkBase    : EcilyDesign.Colors.lightBase }
+    private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     private var paragraphs: [String] {
         (pack.bodyContent ?? "").components(separatedBy: "\n\n")
@@ -582,7 +629,7 @@ struct KnowledgePackReader: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                EcilyDesign.Colors.darkBase.ignoresSafeArea()
+                bg.ignoresSafeArea()
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 22) {
                         // Hero
@@ -596,16 +643,16 @@ struct KnowledgePackReader: View {
                                     .frame(width: 78, height: 78)
                                     .shadow(color: pack.accent.opacity(0.5), radius: 18)
                                 Image(systemName: pack.icon)
-                                    .font(.system(size: 32, weight: .bold))
+                                    .font(EcilyDesign.Fonts.display(32, weight: .bold))
                                     .foregroundColor(.white)
                             }
                             Text("KNOWLEDGE PACK")
-                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
                                 .tracking(2)
                                 .foregroundColor(EcilyDesign.Colors.gold)
                             Text(pack.name)
-                                .font(.system(size: 28, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
+                                .font(EcilyDesign.Fonts.display(28, weight: .black))
+                                .foregroundColor(textPrimary)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -625,8 +672,8 @@ struct KnowledgePackReader: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: hasMarkedRead ? "checkmark.circle.fill" : "bolt.fill")
-                                    .font(.system(size: 14, weight: .bold))
-                                Text(hasMarkedRead ? "Read · +50 XP earned" : "Mark as read · +50 XP")
+                                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                                Text(hasMarkedRead ? "Locked in · +50 XP banked" : "Got it · +50 XP")
                                     .font(EcilyDesign.Fonts.body(15, weight: .bold))
                             }
                             .foregroundColor(EcilyDesign.Colors.darkBase)
@@ -645,8 +692,8 @@ struct KnowledgePackReader: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(EcilyDesign.Colors.darkSurface, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(surface, for: .navigationBar)
+            .toolbarColorScheme(isDark ? .dark : .light, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -665,22 +712,25 @@ struct KnowledgePackReader: View {
         if trimmed.hasPrefix("**") && trimmed.hasSuffix("**") {
             // Pull-quote callout
             let stripped = String(trimmed.dropFirst(2).dropLast(2))
-            HStack(alignment: .top, spacing: 12) {
-                Rectangle()
-                    .fill(EcilyDesign.Colors.gold)
-                    .frame(width: 3)
-                Text(stripped)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .italic()
-                    .foregroundColor(.white)
-                    .lineSpacing(6)
-            }
-            .padding(.vertical, 6)
+            Text(stripped)
+                .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                .italic()
+                .foregroundColor(textPrimary)
+                .lineSpacing(6)
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(EcilyDesign.Colors.gold.opacity(0.08))
+                        .overlay(RoundedRectangle(cornerRadius: 12)
+                            .stroke(EcilyDesign.Colors.gold.opacity(0.30), lineWidth: 1))
+                )
+                .padding(.vertical, 4)
         } else {
             // Regular paragraph with optional inline bold
             Text(attributedFromMarkdownBold(trimmed))
                 .font(EcilyDesign.Fonts.body(15))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundColor(textPrimary.opacity(0.85))
                 .lineSpacing(7)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -699,7 +749,7 @@ struct KnowledgePackReader: View {
             if let closeRange = afterOpen.range(of: "**") {
                 var bold = AttributedString(String(afterOpen[afterOpen.startIndex..<closeRange.lowerBound]))
                 bold.font = .system(size: 15, weight: .bold, design: .rounded)
-                bold.foregroundColor = .white
+                bold.foregroundColor = EcilyDesign.Colors.adaptiveTextPrimary(colorScheme)
                 result += bold
                 remaining = afterOpen[closeRange.upperBound...]
             } else {
@@ -718,10 +768,554 @@ struct KnowledgePackReader: View {
         guard !u.ownedShopItemIDs.contains(readKey) else { return }
         u.ownedShopItemIDs.append(readKey)
         u.xp += 50
-        u.level = max(1, u.xp / 500 + 1)
+        u.level = max(1, u.xp / AppConstants.xpPerLevel + 1)
         Task { await userVM.saveUser(u) }
         hasMarkedRead = true
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+}
+
+// MARK: - Market Sprint
+
+private struct MarketSprintGameView: View {
+    let game: ShopItem
+    @EnvironmentObject private var userVM: UserViewModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
+    private let stocks: [(ticker: String, price: Double, name: String)] = [
+        ("AAPL", 189.50, "Apple"), ("TSLA", 248.30, "Tesla"),
+        ("GOOGL", 175.20, "Google"), ("MSFT", 415.80, "Microsoft"),
+        ("AMZN", 196.10, "Amazon"), ("NVDA", 890.40, "Nvidia"),
+        ("META", 510.70, "Meta"), ("NFLX", 628.90, "Netflix"),
+        ("COIN", 225.60, "Coinbase"), ("SPOT", 336.80, "Spotify")
+    ]
+
+    /// A signal that the player can reason about. Each round bundles a 7-point
+    /// price history, a news headline, and a "true" probability the price goes up.
+    /// The correct guess matches the dominant signal — so paying attention beats coin-flipping.
+    private struct MarketSignal {
+        let ticker: String
+        let companyName: String
+        let priceHistory: [Double]   // 7 most-recent points, oldest → newest
+        let headline: String
+        let bullishProbability: Double  // 0.0 = certain DOWN, 1.0 = certain UP
+    }
+
+    @State private var round = 0
+    @State private var score = 0
+    @State private var phase: Phase = .question
+    @State private var timeLeft = 8
+    @State private var correct: Bool? = nil
+    @State private var timer: Timer? = nil
+    @State private var actualDirection: Bool = false
+    @State private var signal: MarketSignal? = nil
+    @State private var rewardSaved = false
+
+    enum Phase { case question, feedback, done }
+
+    var body: some View {
+        ZStack {
+            bg.ignoresSafeArea()
+            VStack(spacing: 0) {
+                HStack {
+                    Button("Quit") { dismiss() }
+                        .font(EcilyDesign.Fonts.body(15))
+                        .foregroundColor(textSecondary)
+                    Spacer()
+                    Text("Round \(min(round + 1, 10)) of 10")
+                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                        .foregroundColor(textSecondary)
+                    Spacer()
+                    Text("Score: \(score)")
+                        .font(EcilyDesign.Fonts.body(15, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+
+                if phase == .done { doneView } else { questionView }
+            }
+        }
+        .onAppear { startRound() }
+        .onDisappear {
+            timer?.invalidate()
+            // Save reward even if user swipes away instead of tapping Done
+            if phase == .done && !rewardSaved {
+                let xp = score >= 10 ? 100 : score >= 8 ? 75 : 50
+                let coins = score >= 10 ? 50 : score >= 8 ? 35 : 25
+                saveReward(xp: xp, coins: coins)
+            }
+        }
+    }
+
+    /// Generate a fresh market signal with consistent (chart, headline, outcome).
+    /// 70% of rounds: trend and headline AGREE — observation wins.
+    /// 30% of rounds: they DISAGREE — sentiment vs fundamentals teaching moment.
+    private func generateSignal() -> (MarketSignal, Bool) {
+        let stock = stocks.randomElement()!
+        let isTrendingUp = Bool.random()
+
+        // Build a 7-point chart that visibly trends in the chosen direction.
+        var history: [Double] = []
+        var price = stock.price * (isTrendingUp ? 0.94 : 1.06)
+        for _ in 0..<7 {
+            let trendStep = isTrendingUp ? 0.012 : -0.012
+            let noise = Double.random(in: -0.008...0.008)
+            price *= (1 + trendStep + noise)
+            history.append(price)
+        }
+
+        let bullishHeadlines = [
+            "Q3 earnings beat estimates",
+            "Major contract win announced",
+            "Analyst upgrade to BUY",
+            "CEO buys $5M in stock",
+            "New product launch sells out",
+            "Institutional buyers loading up"
+        ]
+        let bearishHeadlines = [
+            "Q3 earnings miss expectations",
+            "Insider selling reported",
+            "Analyst downgrade to SELL",
+            "Lawsuit filed against company",
+            "Key executive departs",
+            "Supply chain issues disclosed"
+        ]
+
+        let headlineAgrees = Double.random(in: 0...1) < 0.70
+        let headlineBullish = headlineAgrees ? isTrendingUp : !isTrendingUp
+        let headline = headlineBullish
+            ? bullishHeadlines.randomElement()!
+            : bearishHeadlines.randomElement()!
+
+        // Outcome probability — when signals agree, ~80% in the direction of the
+        // trend. When they disagree, trend (the chart) wins ~60% — fundamentals
+        // beat sentiment more often than not.
+        let prob: Double = headlineAgrees ? 0.80 : 0.60
+        let outcome = Double.random(in: 0...1) < prob ? isTrendingUp : !isTrendingUp
+
+        let sig = MarketSignal(
+            ticker: stock.ticker,
+            companyName: stock.name,
+            priceHistory: history,
+            headline: headline,
+            bullishProbability: prob
+        )
+        return (sig, outcome)
+    }
+
+    private var questionView: some View {
+        VStack(spacing: 20) {
+            if let s = signal {
+                // Ticker + current price
+                VStack(spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(s.ticker)
+                            .font(EcilyDesign.Fonts.display(34, weight: .black))
+                            .foregroundColor(textPrimary)
+                        Text(s.companyName)
+                            .font(EcilyDesign.Fonts.body(13))
+                            .foregroundColor(textTertiary)
+                    }
+                    Text("$\(String(format: "%.2f", s.priceHistory.last ?? 0))")
+                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                        .foregroundColor(textSecondary)
+                }
+                .padding(.top, 8)
+
+                // Mini chart — 7 most-recent points
+                MiniChart(points: s.priceHistory, isDark: isDark)
+                    .frame(height: 80)
+                    .padding(.horizontal, 28)
+
+                // News headline card
+                HStack(spacing: 10) {
+                    Image(systemName: "newspaper.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                    Text(s.headline)
+                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                        .foregroundColor(textPrimary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.10 : 0.08))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(EcilyDesign.Colors.gold.opacity(0.25), lineWidth: 1))
+                )
+                .padding(.horizontal, 24)
+
+                Text("UP or DOWN next?")
+                    .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                    .foregroundColor(textTertiary)
+                    .padding(.top, 2)
+            }
+
+            // Timer
+            ZStack {
+                Circle().stroke(textPrimary.opacity(0.1), lineWidth: 5).frame(width: 48, height: 48)
+                Circle()
+                    .trim(from: 0, to: CGFloat(timeLeft) / 8.0)
+                    .stroke(timeLeft <= 2 ? EcilyDesign.Colors.error : EcilyDesign.Colors.gold, lineWidth: 5)
+                    .frame(width: 48, height: 48)
+                    .rotationEffect(.degrees(-90))
+                Text("\(timeLeft)")
+                    .font(EcilyDesign.Fonts.display(17, weight: .black))
+                    .foregroundColor(textPrimary)
+            }
+
+            if let result = correct, phase == .feedback {
+                Text(result ? "Called it! +1" : "Nope. Next one.")
+                    .font(EcilyDesign.Fonts.display(20, weight: .black))
+                    .foregroundColor(result ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
+                    .transition(.scale.combined(with: .opacity))
+            }
+
+            HStack(spacing: 14) {
+                gameButton(label: "UP", icon: "arrow.up.circle.fill", color: EcilyDesign.Colors.success) { guess(up: true) }
+                gameButton(label: "DOWN", icon: "arrow.down.circle.fill", color: EcilyDesign.Colors.error) { guess(up: false) }
+            }
+            .padding(.horizontal, 28)
+            .disabled(phase == .feedback)
+            .opacity(phase == .feedback ? 0.4 : 1)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func gameButton(label: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: icon).font(EcilyDesign.Fonts.display(36)).foregroundColor(color)
+                Text(label).font(EcilyDesign.Fonts.display(18, weight: .black)).foregroundColor(textPrimary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 28)
+            .background(RoundedRectangle(cornerRadius: 20).fill(color.opacity(0.12))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(color.opacity(0.4), lineWidth: 1.5)))
+        }
+    }
+
+    private var doneView: some View {
+        VStack(spacing: 24) {
+            Spacer()
+            Image(systemName: score >= 8 ? "flame.fill" : score >= 5 ? "chart.line.uptrend.xyaxis" : "chart.line.downtrend.xyaxis")
+                .font(EcilyDesign.Fonts.display(52, weight: .semibold))
+                .foregroundColor(score >= 8 ? EcilyDesign.Colors.error : score >= 5 ? EcilyDesign.Colors.wallStreetGreen : textSecondary)
+                .symbolRenderingMode(.hierarchical)
+            Text(score >= 8 ? "You read the tape." : score >= 5 ? "Solid instincts." : "Eh, gut needs reps.")
+                .font(EcilyDesign.Fonts.display(28, weight: .black)).foregroundColor(textPrimary)
+            Text("\(score) out of 10 correct")
+                .font(EcilyDesign.Fonts.body(16)).foregroundColor(textSecondary)
+            let xp = score >= 10 ? 100 : score >= 8 ? 75 : 50
+            let coins = score >= 10 ? 50 : score >= 8 ? 35 : 25
+            Text("+\(xp) XP  •  +\(coins) EC")
+                .font(EcilyDesign.Fonts.display(20, weight: .black))
+                .foregroundColor(EcilyDesign.Colors.gold)
+                .padding(.vertical, 16).frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold.opacity(0.1)))
+                .padding(.horizontal, 28)
+            Button("Done") { awardAndDismiss(xp: xp, coins: coins) }
+                .font(EcilyDesign.Fonts.body(17, weight: .bold))
+                .foregroundColor(EcilyDesign.Colors.darkBase)
+                .frame(maxWidth: .infinity).padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
+                .padding(.horizontal, 28)
+            Spacer()
+        }
+    }
+
+    private func startRound() {
+        let (sig, outcome) = generateSignal()
+        signal = sig
+        actualDirection = outcome
+        timeLeft = 8
+        phase = .question
+        correct = nil
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            Task { @MainActor in
+                if timeLeft > 0 {
+                    timeLeft -= 1
+                } else {
+                    // Time ran out — count it as a miss (no auto-correct hack)
+                    guess(up: !actualDirection)
+                }
+            }
+        }
+    }
+
+    private func guess(up: Bool) {
+        timer?.invalidate()
+        correct = up == actualDirection
+        if correct == true { score += 1 }
+        withAnimation { phase = .feedback }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            round += 1
+            if round >= 10 { withAnimation { phase = .done } } else { startRound() }
+        }
+    }
+
+    private func saveReward(xp: Int, coins: Int) {
+        guard !rewardSaved, var u = userVM.user else { return }
+        rewardSaved = true
+        u.xp += xp
+        u.ecilyCoins += coins
+        u.level = max(1, u.xp / AppConstants.xpPerLevel + 1)
+        Task { await userVM.saveUser(u) }
+    }
+
+    private func awardAndDismiss(xp: Int, coins: Int) {
+        saveReward(xp: xp, coins: coins)
+        dismiss()
+    }
+}
+
+// MARK: - Mini Chart (for MarketSprint)
+
+private struct MiniChart: View {
+    let points: [Double]
+    let isDark: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let minVal = points.min() ?? 0
+            let maxVal = points.max() ?? 1
+            let range = max(0.0001, maxVal - minVal)
+            let trending = (points.last ?? 0) > (points.first ?? 0)
+            let lineColor = trending ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
+
+            ZStack {
+                // Fill under the line
+                Path { path in
+                    guard !points.isEmpty else { return }
+                    let stepX = geo.size.width / CGFloat(points.count - 1)
+                    path.move(to: CGPoint(x: 0, y: geo.size.height))
+                    for (i, p) in points.enumerated() {
+                        let x = CGFloat(i) * stepX
+                        let y = geo.size.height - CGFloat((p - minVal) / range) * geo.size.height
+                        path.addLine(to: CGPoint(x: x, y: y))
+                    }
+                    path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
+                    path.closeSubpath()
+                }
+                .fill(LinearGradient(
+                    colors: [lineColor.opacity(0.25), lineColor.opacity(0.01)],
+                    startPoint: .top, endPoint: .bottom
+                ))
+
+                // The line itself
+                Path { path in
+                    guard !points.isEmpty else { return }
+                    let stepX = geo.size.width / CGFloat(points.count - 1)
+                    for (i, p) in points.enumerated() {
+                        let x = CGFloat(i) * stepX
+                        let y = geo.size.height - CGFloat((p - minVal) / range) * geo.size.height
+                        if i == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                        else { path.addLine(to: CGPoint(x: x, y: y)) }
+                    }
+                }
+                .stroke(lineColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+
+                // Last dot
+                if let last = points.last {
+                    let x = geo.size.width
+                    let y = geo.size.height - CGFloat((last - minVal) / range) * geo.size.height
+                    Circle()
+                        .fill(lineColor)
+                        .frame(width: 8, height: 8)
+                        .position(x: x, y: y)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Compound Quest
+
+private struct CompoundQuestGameView: View {
+    let game: ShopItem
+    @EnvironmentObject private var userVM: UserViewModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
+    private struct Round { let principal: Double; let targetMultiplier: Double }
+    private let rounds: [Round] = [
+        Round(principal: 1000, targetMultiplier: 1.5),
+        Round(principal: 2000, targetMultiplier: 2.0),
+        Round(principal: 500,  targetMultiplier: 3.0),
+        Round(principal: 1500, targetMultiplier: 2.5),
+        Round(principal: 3000, targetMultiplier: 4.0)
+    ]
+
+    @State private var roundIndex = 0
+    @State private var score = 0
+    @State private var rate: Double = 5.0
+    @State private var years: Double = 10.0
+    @State private var phase: Phase = .playing
+    @State private var rewardSaved = false
+
+    enum Phase { case playing, done }
+
+    private var current: Round { rounds[roundIndex] }
+    private var target: Double { current.principal * current.targetMultiplier }
+    private var result: Double { current.principal * pow(1 + rate / 100, years) }
+    private var diff: Double { abs(result - target) / target }
+    private var isClose: Bool { diff < 0.05 }
+
+    var body: some View {
+        ZStack {
+            bg.ignoresSafeArea()
+            VStack(spacing: 0) {
+                HStack {
+                    Button("Quit") { dismiss() }
+                        .font(EcilyDesign.Fonts.body(15))
+                        .foregroundColor(textSecondary)
+                    Spacer()
+                    Text("Round \(roundIndex + 1) of \(rounds.count)")
+                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                        .foregroundColor(textSecondary)
+                    Spacer()
+                    Text("Score: \(score)")
+                        .font(EcilyDesign.Fonts.body(15, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+
+                if phase == .done { doneView } else { playView }
+            }
+        }
+        .onDisappear {
+            // Save reward even if user swipes away instead of tapping Done
+            if phase == .done && !rewardSaved {
+                let xp = score >= 5 ? 100 : score >= 3 ? 75 : 50
+                let coins = score >= 5 ? 50 : score >= 3 ? 35 : 25
+                saveReward(xp: xp, coins: coins)
+            }
+        }
+    }
+
+    private var playView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 28) {
+                VStack(spacing: 6) {
+                    Text("Grow $\(Int(current.principal)) to reach:")
+                        .font(EcilyDesign.Fonts.body(15)).foregroundColor(textSecondary)
+                    Text("$\(Int(target))")
+                        .font(EcilyDesign.Fonts.display(44, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                }
+                .padding(.top, 12)
+                VStack(spacing: 6) {
+                    Text("Your result").font(EcilyDesign.Fonts.body(12)).foregroundColor(textTertiary)
+                    Text("$\(String(format: "%.0f", result))")
+                        .font(EcilyDesign.Fonts.display(32, weight: .black))
+                        .foregroundColor(isClose ? EcilyDesign.Colors.success : textPrimary)
+                    if isClose {
+                        Text("Nailed it — tap Submit").font(EcilyDesign.Fonts.body(13)).foregroundColor(EcilyDesign.Colors.success)
+                    } else {
+                        Text("\(Int(diff * 100))% off target").font(EcilyDesign.Fonts.body(12)).foregroundColor(textTertiary)
+                    }
+                }
+                VStack(spacing: 20) {
+                    sliderRow(label: "Rate", value: $rate, range: 1...20, format: { "\(Int($0))%" })
+                    sliderRow(label: "Years", value: $years, range: 1...40, format: { "\(Int($0)) yr" })
+                }
+                .padding(.horizontal, 24)
+                Text("A = P × (1 + r)^t")
+                    .font(EcilyDesign.Fonts.display(13)).foregroundColor(textTertiary)
+                Button(isClose ? "Submit ✓" : "Submit Anyway") { submitRound() }
+                    .font(EcilyDesign.Fonts.body(17, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.darkBase)
+                    .frame(maxWidth: .infinity).padding(.vertical, 16)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(isClose ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold.opacity(0.6)))
+                    .padding(.horizontal, 24)
+                    .animation(.easeInOut(duration: 0.2), value: isClose)
+                Spacer().frame(height: 40)
+            }
+        }
+    }
+
+    private func sliderRow(label: String, value: Binding<Double>, range: ClosedRange<Double>, format: (Double) -> String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(label).font(EcilyDesign.Fonts.body(14, weight: .semibold)).foregroundColor(textSecondary)
+                Spacer()
+                Text(format(value.wrappedValue))
+                    .font(EcilyDesign.Fonts.display(16, weight: .black))
+                    .foregroundColor(EcilyDesign.Colors.gold).frame(width: 60, alignment: .trailing)
+            }
+            Slider(value: value, in: range, step: 1).tint(EcilyDesign.Colors.gold)
+        }
+    }
+
+    private var doneView: some View {
+        VStack(spacing: 24) {
+            Spacer()
+            Image(systemName: score >= 4 ? "dollarsign.circle.fill" : score >= 2 ? "chart.bar.fill" : "book.fill")
+                .font(EcilyDesign.Fonts.display(52, weight: .semibold))
+                .foregroundColor(score >= 4 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
+                .symbolRenderingMode(.hierarchical)
+            Text(score >= 4 ? "Compounding bows to you." : score >= 2 ? "You're getting the feel." : "The curve's tricky — run it back.")
+                .font(EcilyDesign.Fonts.display(28, weight: .black)).foregroundColor(textPrimary)
+            Text("\(score) of \(rounds.count) rounds correct")
+                .font(EcilyDesign.Fonts.body(16)).foregroundColor(textSecondary)
+            let xp = score >= 5 ? 100 : score >= 3 ? 75 : 50
+            let coins = score >= 5 ? 50 : score >= 3 ? 35 : 25
+            Text("+\(xp) XP  •  +\(coins) EC")
+                .font(EcilyDesign.Fonts.display(20, weight: .black))
+                .foregroundColor(EcilyDesign.Colors.gold)
+                .padding(.vertical, 16).frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold.opacity(0.1)))
+                .padding(.horizontal, 28)
+            Button("Done") { awardAndDismiss(xp: xp, coins: coins) }
+                .font(EcilyDesign.Fonts.body(17, weight: .bold))
+                .foregroundColor(EcilyDesign.Colors.darkBase)
+                .frame(maxWidth: .infinity).padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
+                .padding(.horizontal, 28)
+            Spacer()
+        }
+    }
+
+    private func submitRound() {
+        if isClose { score += 1 }
+        UIImpactFeedbackGenerator(style: isClose ? .medium : .light).impactOccurred()
+        if roundIndex + 1 < rounds.count { roundIndex += 1; rate = 5.0; years = 10.0 }
+        else { withAnimation { phase = .done } }
+    }
+
+    private func saveReward(xp: Int, coins: Int) {
+        guard !rewardSaved, var u = userVM.user else { return }
+        rewardSaved = true
+        u.xp += xp
+        u.ecilyCoins += coins
+        u.level = max(1, u.xp / AppConstants.xpPerLevel + 1)
+        Task { await userVM.saveUser(u) }
+    }
+
+    private func awardAndDismiss(xp: Int, coins: Int) {
+        saveReward(xp: xp, coins: coins)
+        dismiss()
     }
 }
 
@@ -730,20 +1324,26 @@ struct KnowledgePackReader: View {
 private struct ComingSoonGameView: View {
     let game: ShopItem
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {
         ZStack {
-            EcilyDesign.Colors.darkBase.ignoresSafeArea()
+            bg.ignoresSafeArea()
             VStack(spacing: 18) {
                 Image(systemName: game.icon)
-                    .font(.system(size: 48))
+                    .font(EcilyDesign.Fonts.display(48))
                     .foregroundColor(game.accent)
                 Text(game.name)
-                    .font(.system(size: 28, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
-                Text("Coming soon — stay tuned.")
+                    .font(EcilyDesign.Fonts.display(28, weight: .black))
+                    .foregroundColor(textPrimary)
+                Text("Cooking this one up. Back soon.")
                     .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(textSecondary)
                 Button("Done") { dismiss() }
                     .font(EcilyDesign.Fonts.body(15, weight: .semibold))
                     .foregroundColor(EcilyDesign.Colors.gold)

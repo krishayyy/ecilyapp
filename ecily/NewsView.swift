@@ -1,0 +1,223 @@
+//
+//  NewsView.swift
+//  ecily
+//
+
+import SwiftUI
+
+// MARK: - Market News Feed (embeddable)
+
+struct MarketNewsFeed: View {
+    var query: String
+    var maxArticles: Int = 5
+    var sectionLabel: String = "MARKET NEWS"
+
+    @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
+    @StateObject private var groq = GroqService()
+
+    @State private var news: [SimplifiedNews] = []
+    @State private var isLoading = false
+    @State private var hasLoaded = false
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
+            headerRow
+
+            if isLoading && news.isEmpty {
+                skeletonCards
+            } else if news.isEmpty && hasLoaded {
+                emptyLabel
+            } else {
+                ForEach(Array(news.enumerated()), id: \.element.id) { index, item in
+                    NewsArticleCard(item: item)
+                        .opacity(hasLoaded ? 1 : 0)
+                        .offset(y: hasLoaded ? 0 : 10)
+                        .animation(
+                            .spring(response: 0.45, dampingFraction: 0.82)
+                                .delay(Double(index) * 0.055),
+                            value: hasLoaded
+                        )
+                }
+            }
+        }
+        .task {
+            guard !hasLoaded else { return }
+            await loadNews()
+        }
+    }
+
+    // MARK: Sub-views
+
+    private var headerRow: some View {
+        HStack(spacing: 6) {
+            Text(sectionLabel)
+                .font(.system(size: 10, weight: .black, design: .rounded))
+                .foregroundColor(isDark
+                    ? Color.white.opacity(0.32)
+                    : Color(hex: "#1A1A1A").opacity(0.38))
+                .tracking(2)
+            Spacer()
+            if isLoading {
+                ProgressView()
+                    .scaleEffect(0.65)
+                    .tint(EcilyDesign.Colors.wallStreetGreen)
+            }
+        }
+    }
+
+    private var skeletonCards: some View {
+        VStack(spacing: 8) {
+            ForEach(0..<3, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isDark ? Color(hex: "#141414") : Color(hex: "#F0EFEA"))
+                    .frame(height: 82)
+            }
+        }
+    }
+
+    private var emptyLabel: some View {
+        HStack {
+            Spacer()
+            Text("No news right now — check back soon.")
+                .font(.system(size: 12, weight: .regular, design: .rounded))
+                .foregroundColor(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.33))
+            Spacer()
+        }
+        .padding(.vertical, 18)
+    }
+
+    // MARK: Load
+
+    private func loadNews() async {
+        isLoading = true
+        let articles = await stockService.fetchNews(query: query, count: maxArticles)
+        if !articles.isEmpty {
+            let simplified = await groq.simplifyNewsHeadlines(articles)
+            news = simplified
+        }
+        isLoading = false
+        withAnimation(.easeOut(duration: 0.2)) { hasLoaded = true }
+    }
+}
+
+// MARK: - Stock News Section (used inside StockDetailSheet)
+
+struct StockNewsSection: View {
+    let symbol: String
+    let name: String
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(colorScheme == .dark
+                    ? Color.white.opacity(0.05)
+                    : Color(hex: "#E4E2DC"))
+                .frame(height: 0.5)
+                .padding(.bottom, EcilyDesign.Spacing.lg)
+
+            MarketNewsFeed(
+                query: "\(symbol) \(name)",
+                maxArticles: 4,
+                sectionLabel: "IN THE NEWS"
+            )
+        }
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.md)
+    }
+}
+
+// MARK: - News Article Card
+
+struct NewsArticleCard: View {
+    let item: SimplifiedNews
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var isPressed = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bgColor: Color { isDark ? Color(hex: "#141414") : Color(hex: "#F5F4F0") }
+    private var borderColor: Color {
+        isDark ? Color.white.opacity(0.05) : Color(hex: "#E4E2DC")
+    }
+
+    var body: some View {
+        Button {
+            guard let url = URL(string: item.original.link) else { return }
+            EcilyEvent.newsArticleTapped(publisher: item.original.publisher)
+            UIApplication.shared.open(url)
+        } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                // Simplified headline — most prominent
+                Text(item.simple)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(isDark ? Color.white.opacity(0.92) : Color(hex: "#111111"))
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                // One-line teen context
+                Text(item.take)
+                    .font(.system(size: 12, weight: .regular, design: .rounded))
+                    .foregroundColor(isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.50))
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                // Meta: publisher · time · arrow
+                HStack(spacing: 5) {
+                    Text(item.original.publisher.uppercased())
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.75))
+                        .tracking(0.4)
+                        .lineLimit(1)
+
+                    Circle()
+                        .fill(isDark ? Color.white.opacity(0.18) : Color(hex: "#1A1A1A").opacity(0.22))
+                        .frame(width: 2.5, height: 2.5)
+
+                    Text(timeAgo(item.original.publishedAt))
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(isDark ? Color.white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.28))
+
+                    Spacer()
+
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundColor(isDark ? Color.white.opacity(0.18) : Color(hex: "#1A1A1A").opacity(0.22))
+                }
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(bgColor)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(borderColor, lineWidth: 0.5)
+                    )
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel("\(item.simple). \(item.take). From \(item.original.publisher).")
+        .accessibilityHint("Opens article in browser")
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.25, dampingFraction: 0.72), value: isPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded   { _ in isPressed = false }
+        )
+    }
+
+    private func timeAgo(_ date: Date) -> String {
+        let s = Int(Date().timeIntervalSince(date))
+        guard s > 0 else { return "recently" }
+        if s < 3600  { return "\(max(1, s / 60))m ago" }
+        if s < 86400 { return "\(s / 3600)h ago" }
+        if s < 172800 { return "yesterday" }
+        return "\(s / 86400)d ago"
+    }
+}

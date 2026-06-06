@@ -21,6 +21,14 @@ struct RootView: View {
             } else {
                 switch authVM.authState {
 
+                case .guest:
+                    GuestDemoView()
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.96)),
+                            removal: .opacity
+                        ))
+                        .zIndex(1)
+
                 case .unauthenticated:
                     OnboardingFlowView()
                         .transition(.asymmetric(
@@ -31,7 +39,6 @@ struct RootView: View {
 
                 case .authenticated:
                     if userVM.isLoadingUser {
-                        // ── Cinematic loading screen while Firebase resolves ──
                         EcilyLoadingView()
                             .transition(.opacity)
                             .zIndex(2)
@@ -66,15 +73,11 @@ struct RootView: View {
         // ── KEY FIX: load user data whenever Firebase gives us an authenticated UID ──
         // Without this, returning users who are already logged in get stuck on EcilyLoadingView
         // because loadUser() was only called from the sign-in buttons, never on app relaunch.
-        .onChange(of: authVM.currentUser) { _, newUser in
-            guard let uid = newUser?.uid else { return }
+        // Using .task(id:) lets SwiftUI cancel and re-fire the load correctly when the UID
+        // changes (and once on mount if currentUser is already set), with no unstructured Task.
+        .task(id: authVM.currentUser?.uid) {
+            guard let uid = authVM.currentUser?.uid else { return }
             if userVM.user == nil {
-                Task { await userVM.loadUser(uid: uid) }
-            }
-        }
-        .task {
-            // Also fire immediately in case currentUser is already set when the view mounts
-            if let uid = authVM.currentUser?.uid, userVM.user == nil {
                 await userVM.loadUser(uid: uid)
             }
         }
@@ -115,7 +118,7 @@ struct EcilyLoadingView: View {
             .ignoresSafeArea()
 
             // Particle field
-            SplashParticleFieldView()
+            SplashStarFieldView()
                 .opacity(particleOpacity)
                 .ignoresSafeArea()
 
@@ -210,13 +213,7 @@ struct EcilyLoadingView: View {
                 VStack(spacing: 14) {
                     Text("ecily")
                         .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(hex: "#FFE066"), EcilyDesign.Colors.gold],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .foregroundColor(Color(hex: "#F5C842"))
                         .shadow(color: EcilyDesign.Colors.gold.opacity(0.4), radius: 12)
 
                     // Animated loading dots
@@ -228,7 +225,7 @@ struct EcilyLoadingView: View {
                                 .scaleEffect(dotsPhase == i ? 1.5 : 0.7)
                                 .opacity(dotsPhase == i ? 1.0 : 0.25)
                                 .animation(
-                                    .spring(response: 0.3, dampingFraction: 0.55),
+                                    .spring(response: 0.3, dampingFraction: 0.72),
                                     value: dotsPhase
                                 )
                         }
@@ -238,11 +235,12 @@ struct EcilyLoadingView: View {
             }
         }
         .onAppear { animateIn() }
+        .task { await runDotLoop() }
     }
 
     private func animateIn() {
         // Coin appear
-        withAnimation(.spring(response: 0.7, dampingFraction: 0.62).delay(0.1)) {
+        withAnimation(.spring(response: 0.7, dampingFraction: 0.75).delay(0.1)) {
             coinScale = 1.0
             coinOpacity = 1.0
         }
@@ -256,7 +254,7 @@ struct EcilyLoadingView: View {
             outerRingTrim = 0.75
         }
         // Particles
-        withAnimation(.easeIn(duration: 0.6).delay(0.4)) {
+        withAnimation(.easeOut(duration: 0.5).delay(0.4)) {
             particleOpacity = 0.5
         }
         // Spin
@@ -271,17 +269,22 @@ struct EcilyLoadingView: View {
         withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.5)) {
             labelOpacity = 1.0
         }
-        // Dots pulse loop
-        startDotLoop()
+        // Dots pulse loop runs from the lifetime-bound .task in body.
     }
 
-    private func startDotLoop() {
+    /// Cancellable dot pulse loop tied to the view lifetime via `.task {}`.
+    /// SwiftUI cancels the Task when the view disappears, so the loop stops
+    /// firing automatically — replacing the old unbounded recursive
+    /// DispatchQueue.main.asyncAfter chain that kept running after teardown.
+    private func runDotLoop() async {
+        // Initial delay matching the original 0.7s before the first pulse.
+        if (try? await Task.sleep(nanoseconds: 700_000_000)) == nil { return }
         var index = 0
-        func step() {
+        while !Task.isCancelled {
             dotsPhase = index % dotCount
             index += 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) { step() }
+            // 0.38s cadence, matching the original timing.
+            if (try? await Task.sleep(nanoseconds: 380_000_000)) == nil { return }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { step() }
     }
 }

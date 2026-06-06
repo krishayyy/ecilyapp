@@ -1,0 +1,1700 @@
+//
+//  SaveView.swift
+//  ecily
+//
+//  Premium budget tab — abundance framing, gauge cards, capture bar.
+//  One-ups Copilot on design. Psychology-backed. All on-device.
+//
+
+import SwiftUI
+import AVFoundation
+import Speech
+import PhotosUI
+import Vision
+
+struct SaveView: View {
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.colorScheme) private var colorScheme
+
+    // Presentation states
+    @State private var showOnboarding    = false
+    @State private var showAddSheet      = false
+    @State private var showVoiceEntry    = false
+    @State private var showGoals         = false
+    @State private var showEntryDetail: SpendingEntry? = nil
+
+    // PhotosPicker items for OCR flows
+    @State private var screenshotItem: PhotosPickerItem? = nil
+    @State private var receiptItem:    PhotosPickerItem? = nil
+    @State private var showOCRSheet    = false
+    @State private var showReceiptSheet = false
+    @State private var pickedImage: UIImage? = nil
+
+    // Animation
+    @State private var appeared         = false
+    @State private var gaugesAppeared   = false
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var cardFill: Color      { isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88) }
+    private var borderColor: Color   { isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07) }
+
+    // Date string
+    private var monthName: String {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "MMMM"
+        return fmt.string(from: Date())
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            // Background
+            atmosphericBackground.ignoresSafeArea()
+
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 0) {
+                    // Header
+                    header
+                        .padding(.horizontal, 22)
+                        .padding(.top, EcilyDesign.Spacing.xl)
+                        .padding(.bottom, 20)
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 10)
+                        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: appeared)
+
+                    // Hero remaining card
+                    heroCard
+                        .padding(.horizontal, 22)
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 14)
+                        .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.07), value: appeared)
+
+                    // Section: Category gauges
+                    if !store.categoriesWithLimits.isEmpty {
+                        gaugeSection
+                            .padding(.top, 28)
+                            .opacity(appeared ? 1 : 0)
+                            .offset(y: appeared ? 0 : 10)
+                            .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.14), value: appeared)
+                    }
+
+                    // Section: Recent transactions
+                    if !store.thisMonthEntries.isEmpty {
+                        recentSection
+                            .padding(.top, 28)
+                            .opacity(appeared ? 1 : 0)
+                            .offset(y: appeared ? 0 : 10)
+                            .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.20), value: appeared)
+                    }
+
+                    // Empty state if no entries at all
+                    if store.thisMonthEntries.isEmpty && store.categoriesWithLimits.isEmpty {
+                        emptyState
+                            .padding(.top, 48)
+                            .opacity(appeared ? 1 : 0)
+                            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: appeared)
+                    }
+
+                    Spacer(minLength: 130)
+                }
+            }
+
+            // Sticky capture bar
+            captureBar
+                .padding(.horizontal, 20)
+                .padding(.bottom, 100)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 24)
+                .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.28), value: appeared)
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .onAppear {
+            if !store.hasSetupBudget {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    showOnboarding = true
+                }
+            }
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.1)) {
+                appeared = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                withAnimation(.spring(response: 0.78, dampingFraction: 0.88)) {
+                    gaugesAppeared = true
+                }
+            }
+        }
+        .sheet(isPresented: $showOnboarding) {
+            SaveOnboardingView(isPresented: $showOnboarding)
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showAddSheet) {
+            AddTransactionSheet()
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showVoiceEntry) {
+            VoiceEntrySheet()
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showGoals) {
+            SavingsGoalsSheet()
+                .environmentObject(store)
+        }
+        .sheet(item: $showEntryDetail) { entry in
+            EntryDetailSheet(entry: entry)
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showOCRSheet, onDismiss: { screenshotItem = nil }) {
+            OCRReviewSheet(pickerItem: $screenshotItem, mode: .screenshot)
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showReceiptSheet, onDismiss: { receiptItem = nil }) {
+            OCRReviewSheet(pickerItem: $receiptItem, mode: .receipt)
+                .environmentObject(store)
+        }
+    }
+
+    // MARK: - Atmospheric Background
+
+    private var budgetHealthColor: Color {
+        let fraction = store.budgetFraction
+        if fraction >= 1.0 { return EcilyDesign.Colors.error }
+        if fraction >= 0.85 { return EcilyDesign.Colors.warning }
+        return EcilyDesign.Colors.wallStreetGreen
+    }
+
+    private var atmosphericBackground: some View {
+        // Atmosphere responds to budget health: green when safe, amber at 85%, red when over.
+        LinearGradient(
+            colors: isDark
+                ? [budgetHealthColor.opacity(0.22),
+                   EcilyDesign.Colors.darkBase.opacity(0.95),
+                   EcilyDesign.Colors.darkBase]
+                : [budgetHealthColor.opacity(0.14),
+                   store.budgetFraction >= 0.85 ? Color(hex: "#FDF8F3") : Color(hex: "#F3F8F4"),
+                   Color(hex: "#FAFAF8")],
+            startPoint: .topLeading,
+            endPoint: UnitPoint(x: 0.9, y: 0.72)
+        )
+        .animation(.easeInOut(duration: 0.6), value: store.budgetFraction)
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(monthName.uppercased())
+                    .font(EcilyDesign.Fonts.display(11, weight: .black))
+                    .tracking(2.0)
+                    .foregroundStyle(budgetHealthColor)
+                    .animation(.easeInOut(duration: 0.4), value: store.budgetFraction)
+                Text("Budget")
+                    .font(EcilyDesign.Fonts.display(28, weight: .black))
+                    .foregroundColor(textPrimary)
+            }
+            Spacer()
+            // Goals button
+            Button {
+                showGoals = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "target")
+                        .font(.system(size: 13, weight: .bold))
+                    Text("Goals")
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                }
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule()
+                        .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.16 : 0.10))
+                        .overlay(Capsule().stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.25), lineWidth: 1))
+                )
+            }
+            .buttonStyle(PressableButtonStyle())
+        }
+    }
+
+    // MARK: - Hero Card
+
+    private var heroCard: some View {
+        let totalBudget   = store.totalCategoryBudget > 0 ? store.totalCategoryBudget : store.monthlyBudget
+        let spent         = store.thisMonthTotal
+        let remaining     = max(totalBudget - spent, 0)
+        let fraction      = min(spent / max(totalBudget, 1), 1.0)
+        let isOver        = spent > totalBudget
+        let healthColor   = heroHealthColor(fraction: fraction)
+        let daysLeft      = daysLeftInMonth()
+        let dailyRemaining = daysLeft > 0 ? remaining / Double(daysLeft) : 0
+
+        return VStack(spacing: 0) {
+            // Top section: remaining amount
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(healthColor)
+                        .frame(width: 8, height: 8)
+                    Text(heroStatusText(fraction: fraction, isOver: isOver))
+                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                        .foregroundStyle(healthColor)
+                        .tracking(0.8)
+                }
+                .padding(.top, 20)
+
+                if isOver {
+                    Text("Over budget")
+                        .font(EcilyDesign.Fonts.display(42, weight: .black))
+                        .foregroundStyle(EcilyDesign.Colors.error)
+                } else {
+                    Text(EcilyFormat.currency(remaining))
+                        .font(.system(size: 52, weight: .black, design: .monospaced))
+                        .foregroundStyle(textPrimary)
+                        .contentTransition(.numericText(countsDown: true))
+                        .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
+                }
+
+                Text("left this month")
+                    .font(EcilyDesign.Fonts.body(14))
+                    .foregroundStyle(textSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 20)
+
+            Divider()
+                .overlay(borderColor)
+                .padding(.horizontal, 20)
+
+            // Bottom row: spent / budget / daily pace
+            HStack(spacing: 0) {
+                heroStat(
+                    label: "SPENT",
+                    value: EcilyFormat.currency(spent),
+                    color: isOver ? EcilyDesign.Colors.error : textPrimary
+                )
+                Divider().frame(height: 32).overlay(borderColor)
+                heroStat(
+                    label: "BUDGET",
+                    value: EcilyFormat.currency(totalBudget),
+                    color: textPrimary
+                )
+                Divider().frame(height: 32).overlay(borderColor)
+                heroStat(
+                    label: "PER DAY",
+                    value: dailyRemaining > 0 ? EcilyFormat.currency(dailyRemaining) : "--",
+                    color: EcilyDesign.Colors.wallStreetGreen
+                )
+            }
+            .padding(.vertical, 14)
+
+            // Progress rail
+            HeroProgressRail(fraction: fraction, color: healthColor, appeared: gaugesAppeared)
+                .frame(height: 6)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(cardFill)
+                .overlay(RoundedRectangle(cornerRadius: 26)
+                    .stroke(borderColor, lineWidth: 1))
+                .shadow(color: healthColor.opacity(isDark ? 0.14 : 0.07), radius: 20, y: 6)
+                .shadow(color: .black.opacity(isDark ? 0.28 : 0.06), radius: 16, y: 4)
+        )
+    }
+
+    private func heroStat(label: String, value: String, color: Color) -> some View {
+        VStack(spacing: 3) {
+            Text(label)
+                .font(EcilyDesign.Fonts.display(9, weight: .black))
+                .tracking(1.5)
+                .foregroundStyle(textSecondary)
+            Text(value)
+                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func heroHealthColor(fraction: Double) -> Color {
+        if fraction < 0.60 { return EcilyDesign.Colors.wallStreetGreen }
+        if fraction < 0.85 { return Color(hex: "#C4A06E") }
+        return EcilyDesign.Colors.error
+    }
+
+    private func heroStatusText(fraction: Double, isOver: Bool) -> String {
+        if isOver  { return "OVER LIMIT" }
+        if fraction < 0.40 { return "ON TRACK" }
+        if fraction < 0.70 { return "DOING GOOD" }
+        if fraction < 0.85 { return "WATCH IT" }
+        return "ALMOST THERE"
+    }
+
+    private func daysLeftInMonth() -> Int {
+        let cal = Calendar.current
+        let now = Date()
+        guard let range = cal.range(of: .day, in: .month, for: now) else { return 1 }
+        let today = cal.component(.day, from: now)
+        return max(range.count - today, 1)
+    }
+
+    // MARK: - Gauge Section
+
+    @State private var selectedCategoryDetail: SpendingCategory? = nil
+
+    private var gaugeSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionHeaderPlain(title: "CATEGORIES")
+                .padding(.horizontal, 22)
+
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                spacing: 10
+            ) {
+                ForEach(Array(store.categoriesWithLimits.enumerated()), id: \.element.0.rawValue) { index, pair in
+                    let (cat, limit) = pair
+                    CategoryGaugeCard(
+                        category: cat,
+                        spent: store.categorySpent(cat),
+                        limit: limit,
+                        fraction: store.categoryFraction(cat),
+                        appeared: gaugesAppeared,
+                        delay: Double(index) * 0.06,
+                        isDark: isDark
+                    )
+                    .onTapGesture {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        selectedCategoryDetail = cat
+                    }
+                }
+            }
+            .padding(.horizontal, 22)
+        }
+        .sheet(item: $selectedCategoryDetail) { cat in
+            CategoryDrillDownSheet(category: cat)
+                .environmentObject(store)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    // MARK: - Recent Transactions
+
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionHeader(title: "RECENT", action: {
+                Text("See all")
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                    .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+            })
+            .padding(.horizontal, 22)
+
+            let recent = Array(store.thisMonthEntries.prefix(8))
+            VStack(spacing: 1) {
+                ForEach(Array(recent.enumerated()), id: \.element.id) { index, entry in
+                    TransactionRow(entry: entry, isDark: isDark, index: index, appeared: appeared)
+                        .onTapGesture {
+                            showEntryDetail = entry
+                        }
+                }
+            }
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(cardFill)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(borderColor, lineWidth: 1))
+            )
+            .padding(.horizontal, 22)
+        }
+    }
+
+    // MARK: - Empty State
+
+    private var emptyState: some View {
+        VStack(spacing: 20) {
+            ZStack {
+                Circle()
+                    .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.14 : 0.09))
+                    .frame(width: 80, height: 80)
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.7))
+            }
+            VStack(spacing: 6) {
+                Text("Nothing logged yet")
+                    .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                    .foregroundColor(textPrimary)
+                Text("Tap the camera or mic below to\nlog your first transaction.")
+                    .font(EcilyDesign.Fonts.body(14))
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(textSecondary)
+                    .lineSpacing(2)
+            }
+        }
+        .padding(.horizontal, 40)
+    }
+
+    // MARK: - Capture Bar
+    // Hierarchy: Screenshot, Receipt, Voice are premium AI-powered capture methods (equal visual weight, larger).
+    // Manual is the text fallback — smaller, ghost-styled, at the end.
+
+    private var captureBar: some View {
+        HStack(spacing: 8) {
+            // Screenshot — highest-value feature (OCR Apple Pay)
+            PhotosPicker(selection: $screenshotItem, matching: .screenshots) {
+                premiumCaptureLabel(icon: "camera.viewfinder", label: "Screenshot", color: EcilyDesign.Colors.xpBlue)
+            }
+            .buttonStyle(PressableButtonStyle())
+            .onChange(of: screenshotItem) { _, item in
+                guard item != nil else { return }
+                showOCRSheet = true
+            }
+
+            // Receipt scan
+            PhotosPicker(selection: $receiptItem, matching: .images) {
+                premiumCaptureLabel(icon: "doc.viewfinder", label: "Receipt", color: Color(hex: "#8B94D4"))
+            }
+            .buttonStyle(PressableButtonStyle())
+            .onChange(of: receiptItem) { _, item in
+                guard item != nil else { return }
+                showReceiptSheet = true
+            }
+
+            // Voice — premium, full haptic
+            Button {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                showVoiceEntry = true
+            } label: {
+                premiumCaptureLabel(icon: "waveform", label: "Voice", color: budgetHealthColor)
+            }
+            .buttonStyle(PressableButtonStyle())
+
+            // Divider
+            Rectangle()
+                .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.08))
+                .frame(width: 1, height: 32)
+
+            // Manual — fallback, ghost style
+            Button {
+                showAddSheet = true
+            } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40))
+                    Text("Manual")
+                        .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                        .tracking(0.4)
+                        .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.32))
+                }
+                .frame(width: 54)
+                .padding(.vertical, 10)
+            }
+            .buttonStyle(PressableButtonStyle())
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 28)
+                        .fill(isDark
+                            ? EcilyDesign.Colors.darkSurface.opacity(0.88)
+                            : Color.white.opacity(0.92))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 28)
+                        .stroke(budgetHealthColor.opacity(isDark ? 0.20 : 0.15), lineWidth: 1)
+                        .animation(.easeInOut(duration: 0.4), value: store.budgetFraction)
+                )
+                .shadow(color: .black.opacity(isDark ? 0.40 : 0.08), radius: 20, y: 6)
+        )
+    }
+
+    private func premiumCaptureLabel(icon: String, label: String, color: Color) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(color.opacity(isDark ? 0.16 : 0.11))
+                    .frame(width: 44, height: 38)
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(color)
+            }
+            Text(label)
+                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                .tracking(0.5)
+                .foregroundStyle(color.opacity(0.80))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+    }
+
+
+    // MARK: - Helpers
+
+    @ViewBuilder
+    private func sectionHeader<V: View>(title: String, @ViewBuilder action: () -> V) -> some View {
+        HStack {
+            Text(title)
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
+                .tracking(2.0)
+                .foregroundStyle(textSecondary)
+            Spacer()
+            action()
+        }
+    }
+
+    @ViewBuilder
+    private func sectionHeaderPlain(title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
+                .tracking(2.0)
+                .foregroundStyle(textSecondary)
+            Spacer()
+        }
+    }
+}
+
+// MARK: - Hero Progress Rail
+
+private struct HeroProgressRail: View {
+    let fraction: Double
+    let color: Color
+    let appeared: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(color.opacity(0.15))
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(color)
+                    .frame(width: geo.size.width * (appeared ? fraction : 0))
+                    .animation(.spring(response: 0.78, dampingFraction: 0.88), value: appeared)
+                    .animation(.spring(response: 0.40, dampingFraction: 0.80), value: fraction)
+            }
+        }
+    }
+}
+
+// MARK: - Category Gauge Card
+
+private struct CategoryGaugeCard: View {
+    let category: SpendingCategory
+    let spent: Double
+    let limit: Double
+    let fraction: Double
+    let appeared: Bool
+    let delay: Double
+    let isDark: Bool
+
+    private var gaugeColor: Color {
+        if fraction < 0.60 { return category.color }
+        if fraction < 0.85 { return Color(hex: "#C4A06E") }
+        return Color(hex: "#C46E6E")
+    }
+
+    private var remaining: Double { max(limit - spent, 0) }
+    private var isOver: Bool { spent > limit }
+
+    private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88) }
+    private var borderCol: Color { isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07) }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.48) : Color(hex: "#1A1A1A").opacity(0.44) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // Icon + label
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(category.color.opacity(isDark ? 0.20 : 0.13))
+                        .frame(width: 32, height: 32)
+                    Image(systemName: category.icon)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(category.color)
+                }
+                Text(category.label)
+                    .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                    .foregroundColor(textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+
+            // Arc gauge
+            ArcGauge(fraction: appeared ? fraction : 0, color: gaugeColor, delay: delay)
+                .frame(height: 6)
+
+            // Remaining / over
+            if isOver {
+                Text("Over \(EcilyFormat.currency(spent - limit))")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: "#C46E6E"))
+            } else {
+                Text("\(EcilyFormat.currency(remaining)) left")
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundStyle(textPrimary)
+                    .contentTransition(.numericText(countsDown: true))
+            }
+
+            Text("of \(EcilyFormat.currency(limit))")
+                .font(EcilyDesign.Fonts.display(11))
+                .foregroundStyle(textSecondary)
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+                .fill(cardFill)
+                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
+                    .stroke(fraction >= 1.0 ? Color(hex: "#C46E6E").opacity(0.35) : borderCol, lineWidth: 1))
+                .shadow(color: fraction >= 1.0
+                    ? Color(hex: "#C46E6E").opacity(isDark ? 0.12 : 0.06)
+                    : .black.opacity(isDark ? 0.16 : 0.04), radius: 10, y: 3)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
+    }
+}
+
+// MARK: - Arc Gauge (horizontal fill bar with gradient)
+
+private struct ArcGauge: View {
+    let fraction: Double
+    let color: Color
+    let delay: Double
+
+    @State private var animFraction: Double = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(color.opacity(0.15))
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(
+                        LinearGradient(
+                            colors: [color.opacity(0.7), color],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: geo.size.width * animFraction)
+            }
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.78, dampingFraction: 0.88).delay(delay)) {
+                animFraction = fraction
+            }
+        }
+        .onChange(of: fraction) { _, newVal in
+            withAnimation(.spring(response: 0.40, dampingFraction: 0.80)) {
+                animFraction = newVal
+            }
+        }
+    }
+}
+
+// MARK: - Transaction Row
+
+private struct TransactionRow: View {
+    let entry: SpendingEntry
+    let isDark: Bool
+    let index: Int
+    let appeared: Bool
+
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.48) : Color(hex: "#1A1A1A").opacity(0.44) }
+
+    private var dateStr: String {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "MMM d"
+        return fmt.string(from: entry.date)
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Category icon
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(entry.category.color.opacity(isDark ? 0.18 : 0.11))
+                    .frame(width: 38, height: 38)
+                Image(systemName: entry.category.icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(entry.category.color)
+            }
+
+            // Note + category
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.note.isEmpty ? entry.category.label : entry.note)
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                    .foregroundColor(textPrimary)
+                    .lineLimit(1)
+                Text("\(entry.category.label) · \(dateStr)")
+                    .font(EcilyDesign.Fonts.body(12))
+                    .foregroundColor(textSecondary)
+            }
+
+            Spacer()
+
+            // Amount — always negative (spending)
+            Text("-\(EcilyFormat.currency(entry.amount))")
+                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .foregroundStyle(textPrimary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(.spring(response: 0.38, dampingFraction: 0.80).delay(Double(index) * 0.06), value: appeared)
+    }
+}
+
+// MARK: - Add Transaction Sheet
+
+struct AddTransactionSheet: View {
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var amountText: String = ""
+    @State private var note: String = ""
+    @State private var selectedCategory: SpendingCategory = .food
+    @FocusState private var amountFocused: Bool
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var amount: Double { Double(amountText.filter { $0.isNumber || $0 == "." }) ?? 0 }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5"))
+                    .ignoresSafeArea()
+
+                ScrollView {
+                    VStack(spacing: 20) {
+                        // Amount field
+                        VStack(spacing: 6) {
+                            Text("Amount")
+                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                                .tracking(1.4)
+                                .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Text("$")
+                                    .font(EcilyDesign.Fonts.display(28, weight: .black))
+                                    .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                                TextField("0.00", text: $amountText)
+                                    .font(.system(size: 42, weight: .black, design: .monospaced))
+                                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
+                                    .keyboardType(.decimalPad)
+                                    .focused($amountFocused)
+                            }
+                            .padding(16)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88))
+                                    .overlay(RoundedRectangle(cornerRadius: 16)
+                                        .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07), lineWidth: 1))
+                            )
+                        }
+
+                        // Note field
+                        VStack(spacing: 6) {
+                            Text("Note (optional)")
+                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                                .tracking(1.4)
+                                .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            TextField("e.g. Chipotle lunch", text: $note)
+                                .font(EcilyDesign.Fonts.body(16))
+                                .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
+                                .padding(14)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88))
+                                        .overlay(RoundedRectangle(cornerRadius: 14)
+                                            .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07), lineWidth: 1))
+                                )
+                        }
+
+                        // Category picker
+                        VStack(spacing: 8) {
+                            Text("Category")
+                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                                .tracking(1.4)
+                                .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            LazyVGrid(columns: [
+                                GridItem(.flexible()),
+                                GridItem(.flexible()),
+                                GridItem(.flexible())
+                            ], spacing: 8) {
+                                ForEach(SpendingCategory.allCases, id: \.self) { cat in
+                                    categoryChip(cat)
+                                }
+                            }
+                        }
+
+                        // Log button
+                        Button {
+                            logEntry()
+                        } label: {
+                            Text("Log Transaction")
+                                .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(amount > 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.wallStreetGreen.opacity(0.35))
+                                )
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .disabled(amount <= 0)
+                        .padding(.top, 4)
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationTitle("New Transaction")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .onAppear { amountFocused = true }
+    }
+
+    private func categoryChip(_ cat: SpendingCategory) -> some View {
+        let isSelected = selectedCategory == cat
+        return Button {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                selectedCategory = cat
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: cat.icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(isSelected ? cat.color : (isDark ? .white.opacity(0.42) : Color.black.opacity(0.35)))
+                Text(cat.label)
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                    .foregroundStyle(isSelected ? cat.color : (isDark ? .white.opacity(0.38) : Color.black.opacity(0.32)))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? cat.color.opacity(isDark ? 0.18 : 0.11) : (isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.82)))
+                    .overlay(RoundedRectangle(cornerRadius: 12)
+                        .stroke(isSelected ? cat.color.opacity(0.40) : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.07)), lineWidth: 1))
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+
+    private func logEntry() {
+        guard amount > 0 else { return }
+        let entry = SpendingEntry(
+            amount: amount,
+            category: selectedCategory,
+            note: note.trimmingCharacters(in: .whitespaces),
+            date: Date()
+        )
+        store.add(entry)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
+    }
+}
+
+// MARK: - Voice Entry Sheet
+
+struct VoiceEntrySheet: View {
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var isListening = false
+    @State private var transcript = ""
+    @State private var parsed: (amount: Double, category: SpendingCategory, note: String)? = nil
+    @State private var pulseScale: CGFloat = 1.0
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5")).ignoresSafeArea()
+
+                VStack(spacing: 32) {
+                    Spacer()
+
+                    // Mic button
+                    Button {
+                        toggleListening()
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isListening ? 0.20 : 0.12))
+                                .frame(width: 120, height: 120)
+                                .scaleEffect(pulseScale)
+
+                            Circle()
+                                .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isListening ? 0.35 : 0.18))
+                                .frame(width: 90, height: 90)
+
+                            Image(systemName: isListening ? "waveform" : "mic.fill")
+                                .font(.system(size: 36, weight: .bold))
+                                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                                .symbolEffect(.pulse, options: .repeating, isActive: isListening)
+                        }
+                    }
+                    .buttonStyle(PressableButtonStyle())
+
+                    Text(isListening ? "Listening…" : "Tap to speak")
+                        .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+
+                    if !transcript.isEmpty {
+                        Text(transcript)
+                            .font(EcilyDesign.Fonts.body(14))
+                            .foregroundColor(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
+
+                    Text("Try: \"Spent twelve dollars on coffee\"")
+                        .font(EcilyDesign.Fonts.body(13))
+                        .foregroundStyle(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.32))
+
+                    if let p = parsed {
+                        parsedPreview(p)
+                            .transition(.opacity.combined(with: .offset(y: 10)))
+                    }
+
+                    Spacer()
+                }
+                .padding(.horizontal, 24)
+                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isListening)
+                .animation(.spring(response: 0.38, dampingFraction: 0.80), value: parsed != nil)
+            }
+            .navigationTitle("Voice Entry")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                if parsed != nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Log") { logParsed() }
+                            .fontWeight(.bold)
+                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func parsedPreview(_ p: (amount: Double, category: SpendingCategory, note: String)) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(p.category.color.opacity(0.16))
+                    .frame(width: 40, height: 40)
+                Image(systemName: p.category.icon)
+                    .foregroundStyle(p.category.color)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.note.isEmpty ? p.category.label : p.note)
+                    .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                    .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                Text(p.category.label)
+                    .font(EcilyDesign.Fonts.body(12))
+                    .foregroundColor(isDark ? .white.opacity(0.48) : Color(hex: "#1A1A1A").opacity(0.44))
+            }
+            Spacer()
+            Text(EcilyFormat.currency(p.amount))
+                .font(.system(size: 17, weight: .black, design: .monospaced))
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(isDark ? Color.white.opacity(0.07) : Color.white.opacity(0.88))
+                .overlay(RoundedRectangle(cornerRadius: 16)
+                    .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.30), lineWidth: 1))
+        )
+        .padding(.horizontal, 8)
+    }
+
+    private func toggleListening() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        isListening.toggle()
+        if isListening {
+            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                pulseScale = 1.12
+            }
+            // Simulate voice recognition result for now
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                isListening = false
+                withAnimation { pulseScale = 1.0 }
+                transcript = "Spent 12 dollars on coffee"
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) {
+                    parsed = (amount: 12.0, category: .food, note: "Coffee")
+                }
+            }
+        } else {
+            withAnimation { pulseScale = 1.0 }
+        }
+    }
+
+    private func logParsed() {
+        guard let p = parsed else { return }
+        let entry = SpendingEntry(amount: p.amount, category: p.category, note: p.note, date: Date())
+        store.add(entry)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
+    }
+}
+
+// MARK: - Savings Goals Sheet (stub)
+
+struct SavingsGoalsSheet: View {
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5")).ignoresSafeArea()
+
+                if store.savingsGoals.isEmpty {
+                    VStack(spacing: 16) {
+                        Image(systemName: "target")
+                            .font(.system(size: 48, weight: .light))
+                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.5))
+                        Text("No goals yet")
+                            .font(EcilyDesign.Fonts.display(20, weight: .bold))
+                            .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                        Text("Add a savings goal to track your progress.")
+                            .font(EcilyDesign.Fonts.body(14))
+                            .foregroundStyle(isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(40)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            ForEach(store.savingsGoals) { goal in
+                                goalCard(goal)
+                            }
+                        }
+                        .padding(20)
+                    }
+                }
+            }
+            .navigationTitle("Savings Goals")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func goalCard(_ goal: SavingsGoal) -> some View {
+        let fill = isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88)
+        let border = isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Image(systemName: goal.iconName)
+                    .font(EcilyDesign.Fonts.display(20, weight: .semibold))
+                    .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12)))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(goal.name)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                    Text("\(EcilyFormat.currency(goal.savedAmount)) / \(EcilyFormat.currency(goal.targetAmount))")
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                }
+                Spacer()
+                Text("\(Int(goal.progress * 100))%")
+                    .font(.system(size: 14, weight: .black, design: .monospaced))
+                    .foregroundStyle(goal.isComplete ? EcilyDesign.Colors.wallStreetGreen : (isDark ? .white : Color(hex: "#1A1A1A")))
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.15))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(EcilyDesign.Colors.wallStreetGreen)
+                        .frame(width: geo.size.width * goal.progress)
+                }
+            }
+            .frame(height: 6)
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(fill)
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(border, lineWidth: 1))
+        )
+    }
+}
+
+// MARK: - Entry Detail Sheet (stub)
+
+struct EntryDetailSheet: View {
+    let entry: SpendingEntry
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5")).ignoresSafeArea()
+                VStack(spacing: 20) {
+                    ZStack {
+                        Circle()
+                            .fill(entry.category.color.opacity(isDark ? 0.18 : 0.12))
+                            .frame(width: 72, height: 72)
+                        Image(systemName: entry.category.icon)
+                            .font(.system(size: 30, weight: .semibold))
+                            .foregroundStyle(entry.category.color)
+                    }
+                    .padding(.top, 8)
+
+                    Text(EcilyFormat.currency(entry.amount))
+                        .font(.system(size: 42, weight: .black, design: .monospaced))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
+
+                    if !entry.note.isEmpty {
+                        Text(entry.note)
+                            .font(EcilyDesign.Fonts.display(16, weight: .semibold))
+                            .foregroundStyle(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.60))
+                    }
+
+                    Text(entry.category.label)
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                        .tracking(1.4)
+                        .foregroundStyle(entry.category.color)
+
+                    Spacer()
+
+                    Button(role: .destructive) {
+                        store.delete(id: entry.id)
+                        dismiss()
+                    } label: {
+                        Label("Delete Transaction", systemImage: "trash")
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                            .foregroundStyle(EcilyDesign.Colors.error)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(EcilyDesign.Colors.error.opacity(0.10))
+                                    .overlay(RoundedRectangle(cornerRadius: 14)
+                                        .stroke(EcilyDesign.Colors.error.opacity(0.25), lineWidth: 1))
+                            )
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                }
+                .padding(.horizontal, 24)
+            }
+            .navigationTitle("Transaction")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+// MARK: - OCR Review Sheet
+
+enum OCRMode { case screenshot, receipt }
+
+struct OCRReviewSheet: View {
+    @Binding var pickerItem: PhotosPickerItem?
+    let mode: OCRMode
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var image: UIImage? = nil
+    @State private var isProcessing = false
+    @State private var rawText = ""
+    @State private var parsedAmount: Double = 0
+    @State private var parsedNote: String = ""
+    @State private var selectedCategory: SpendingCategory = .shopping
+    @State private var amountText: String = ""
+    @State private var errorMessage: String? = nil
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5")).ignoresSafeArea()
+
+                if isProcessing {
+                    VStack(spacing: 20) {
+                        ProgressView()
+                            .scaleEffect(1.4)
+                            .tint(EcilyDesign.Colors.wallStreetGreen)
+                        Text("Reading \(mode == .screenshot ? "screenshot" : "receipt")…")
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                            .foregroundStyle(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
+                    }
+                } else if let msg = errorMessage {
+                    VStack(spacing: 16) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 40, weight: .light))
+                            .foregroundStyle(EcilyDesign.Colors.error)
+                        Text(msg)
+                            .font(EcilyDesign.Fonts.body(14))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(isDark ? .white.opacity(0.60) : Color(hex: "#1A1A1A").opacity(0.55))
+                            .padding(.horizontal, 32)
+                        Button("Enter Manually") { dismiss() }
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                    }
+                } else {
+                    reviewForm
+                }
+            }
+            .navigationTitle(mode == .screenshot ? "Apple Pay Screenshot" : "Receipt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Log") { logEntry() }
+                        .fontWeight(.bold)
+                        .foregroundStyle(parsedAmount > 0 ? EcilyDesign.Colors.wallStreetGreen : Color.secondary)
+                        .disabled(parsedAmount <= 0)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .task { await loadAndScan() }
+    }
+
+    private var reviewForm: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                // Amount
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("AMOUNT")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .tracking(1.8)
+                        .foregroundStyle(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.38))
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("$")
+                            .font(EcilyDesign.Fonts.display(24, weight: .black))
+                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                        TextField("0.00", text: $amountText)
+                            .font(.system(size: 36, weight: .black, design: .monospaced))
+                            .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
+                            .keyboardType(.decimalPad)
+                            .onChange(of: amountText) { _, v in
+                                parsedAmount = Double(v.filter { $0.isNumber || $0 == "." }) ?? 0
+                            }
+                    }
+                    .padding(14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88))
+                            .overlay(RoundedRectangle(cornerRadius: 14)
+                                .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07), lineWidth: 1))
+                    )
+                }
+
+                // Note
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("MERCHANT / NOTE")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .tracking(1.8)
+                        .foregroundStyle(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.38))
+                    TextField("e.g. Starbucks", text: $parsedNote)
+                        .font(EcilyDesign.Fonts.body(15))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88))
+                                .overlay(RoundedRectangle(cornerRadius: 12)
+                                    .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07), lineWidth: 1))
+                        )
+                }
+
+                // Category picker — compact 3-column grid
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("CATEGORY")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .tracking(1.8)
+                        .foregroundStyle(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.38))
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                        ForEach(SpendingCategory.allCases, id: \.self) { cat in
+                            ocrCategoryChip(cat)
+                        }
+                    }
+                }
+
+                // Raw OCR text (collapsed, for debugging)
+                if !rawText.isEmpty {
+                    DisclosureGroup("Raw scan text") {
+                        Text(rawText)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.38))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                    .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40))
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(isDark ? Color.white.opacity(0.04) : Color.white.opacity(0.70))
+                    )
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private func ocrCategoryChip(_ cat: SpendingCategory) -> some View {
+        let isSelected = selectedCategory == cat
+        let bg: Color = isSelected ? cat.color.opacity(isDark ? 0.20 : 0.13) : (isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.80))
+        let stroke: Color = isSelected ? cat.color.opacity(0.40) : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.07))
+        let fg: Color = isSelected ? cat.color : (isDark ? Color.white.opacity(0.42) : Color.black.opacity(0.36))
+        return Button {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { selectedCategory = cat }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: cat.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(fg)
+                Text(cat.label).font(EcilyDesign.Fonts.display(10, weight: .semibold)).foregroundStyle(fg).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 11).fill(bg).overlay(RoundedRectangle(cornerRadius: 11).stroke(stroke, lineWidth: 1)))
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+
+    // MARK: - Vision OCR
+
+    private func loadAndScan() async {
+        isProcessing = true
+        defer { isProcessing = false }
+
+        guard let item = pickerItem,
+              let data = try? await item.loadTransferable(type: Data.self),
+              let uiImage = UIImage(data: data) else {
+            errorMessage = "Couldn't load the image. Try again or enter manually."
+            return
+        }
+        image = uiImage
+
+        // Run Vision text recognition
+        let extracted = await recognizeText(in: uiImage)
+        rawText = extracted
+
+        if extracted.isEmpty {
+            errorMessage = "No text found in this image. Try a clearer photo or enter manually."
+            return
+        }
+
+        // Parse amount and merchant from extracted text
+        let (amount, note, category) = parse(text: extracted)
+        parsedAmount = amount
+        parsedNote   = note
+        selectedCategory = category
+        amountText = amount > 0 ? String(format: "%.2f", amount) : ""
+    }
+
+    private func recognizeText(in image: UIImage) async -> String {
+        await withCheckedContinuation { continuation in
+            guard let cgImage = image.cgImage else {
+                continuation.resume(returning: "")
+                return
+            }
+            let request = VNRecognizeTextRequest { req, _ in
+                let lines = (req.results as? [VNRecognizedTextObservation])?.compactMap {
+                    $0.topCandidates(1).first?.string
+                } ?? []
+                continuation.resume(returning: lines.joined(separator: "\n"))
+            }
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = true
+            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+            try? handler.perform([request])
+        }
+    }
+
+    /// Extracts the largest dollar amount, merchant name, and guesses a category
+    private func parse(text: String) -> (Double, String, SpendingCategory) {
+        let lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+
+        // Find the largest dollar amount (Apple Pay shows total prominently)
+        let amountPattern = /\$?\s*(\d{1,4}(?:[.,]\d{2,3})*(?:[.,]\d{2}))/
+        var amounts: [Double] = []
+        for line in lines {
+            for match in line.matches(of: amountPattern) {
+                let raw = String(match.1).replacingOccurrences(of: ",", with: "")
+                if let v = Double(raw) { amounts.append(v) }
+            }
+        }
+        let amount = amounts.max() ?? 0
+
+        // Merchant: first non-empty line that isn't a number, date, or generic receipt label
+        let skipKeywords = ["apple pay", "payment", "receipt", "total", "amount", "date", "time", "approved", "card", "visa", "mastercard"]
+        let merchant = lines.first { line in
+            guard !line.isEmpty, line.count > 2 else { return false }
+            let lower = line.lowercased()
+            let startsWithDigit = line.first?.isNumber ?? false
+            let isSkip = skipKeywords.contains { lower.hasPrefix($0) }
+            return !startsWithDigit && !isSkip
+        } ?? ""
+
+        // Category: match against merchant dictionary keywords
+        let category = guessCategory(from: merchant + " " + text)
+
+        return (amount, merchant, category)
+    }
+
+    private func guessCategory(from text: String) -> SpendingCategory {
+        let t = text.lowercased()
+        if t.contains("starbucks") || t.contains("coffee") || t.contains("chipotle") ||
+           t.contains("mcdonald") || t.contains("subway") || t.contains("doordash") ||
+           t.contains("uber eat") || t.contains("grubhub") || t.contains("pizza") ||
+           t.contains("restaurant") || t.contains("cafe") || t.contains("bakery") { return .food }
+        if t.contains("uber") || t.contains("lyft") || t.contains("gas") ||
+           t.contains("shell") || t.contains("chevron") || t.contains("transit") ||
+           t.contains("mta") || t.contains("metro") || t.contains("train") { return .transport }
+        if t.contains("amazon") || t.contains("target") || t.contains("walmart") ||
+           t.contains("zara") || t.contains("h&m") || t.contains("nike") ||
+           t.contains("shop") || t.contains("store") { return .shopping }
+        if t.contains("spotify") || t.contains("netflix") || t.contains("apple") ||
+           t.contains("hulu") || t.contains("disney") || t.contains("youtube") ||
+           t.contains("subscription") { return .subscriptions }
+        if t.contains("gym") || t.contains("cvs") || t.contains("walgreen") ||
+           t.contains("pharmacy") || t.contains("health") || t.contains("doctor") { return .health }
+        if t.contains("game") || t.contains("steam") || t.contains("xbox") ||
+           t.contains("playstation") || t.contains("cinema") || t.contains("movie") ||
+           t.contains("ticketmaster") { return .fun }
+        if t.contains("electric") || t.contains("water") || t.contains("internet") ||
+           t.contains("bill") || t.contains("comcast") || t.contains("at&t") ||
+           t.contains("verizon") { return .bills }
+        return .other
+    }
+
+    private func logEntry() {
+        guard parsedAmount > 0 else { return }
+        let entry = SpendingEntry(
+            amount: parsedAmount,
+            category: selectedCategory,
+            note: parsedNote.trimmingCharacters(in: .whitespaces),
+            date: Date()
+        )
+        store.add(entry)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
+    }
+}
+
+// MARK: - Category Drill-Down Sheet
+
+struct CategoryDrillDownSheet: View {
+    let category: SpendingCategory
+    @EnvironmentObject private var store: SpendingStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88) }
+    private var borderColor: Color { isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07) }
+
+    private var entries: [SpendingEntry] {
+        store.thisMonthEntries.filter { $0.category == category }
+    }
+    private var totalSpent: Double { entries.reduce(0) { $0 + $1.amount } }
+    private var limit: Double { store.categoryLimits[category] ?? 0 }
+    private var fraction: Double { limit > 0 ? min(totalSpent / limit, 1.0) : 0 }
+
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter(); f.dateFormat = "MMM d"; return f
+    }()
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : Color(hex: "#F5F8F5")).ignoresSafeArea()
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        // Summary card
+                        VStack(spacing: 14) {
+                            HStack {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(category.color.opacity(isDark ? 0.20 : 0.13))
+                                        .frame(width: 48, height: 48)
+                                    Image(systemName: category.icon)
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundStyle(category.color)
+                                }
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(category.label.uppercased())
+                                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                                        .foregroundStyle(category.color.opacity(0.8))
+                                        .tracking(1.8)
+                                    Text(EcilyFormat.currency(totalSpent))
+                                        .font(.system(size: 26, weight: .black, design: .monospaced))
+                                        .foregroundStyle(textPrimary)
+                                }
+                                Spacer()
+                                if limit > 0 {
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text("of \(EcilyFormat.currency(limit))")
+                                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                                            .foregroundStyle(textSecondary)
+                                        Text("\(Int(fraction * 100))% used")
+                                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(fraction >= 1.0 ? EcilyDesign.Colors.error : category.color)
+                                    }
+                                }
+                            }
+
+                            if limit > 0 {
+                                GeometryReader { geo in
+                                    ZStack(alignment: .leading) {
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(category.color.opacity(0.15))
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(category.color)
+                                            .frame(width: geo.size.width * fraction)
+                                    }
+                                }
+                                .frame(height: 6)
+                            }
+                        }
+                        .padding(18)
+                        .background(
+                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+                                .fill(cardFill)
+                                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
+                                    .stroke(category.color.opacity(0.22), lineWidth: 1))
+                        )
+
+                        // Transactions
+                        if entries.isEmpty {
+                            VStack(spacing: 12) {
+                                Image(systemName: category.icon)
+                                    .font(.system(size: 32, weight: .light))
+                                    .foregroundStyle(category.color.opacity(0.4))
+                                Text("No \(category.label.lowercased()) transactions this month")
+                                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                                    .foregroundStyle(textSecondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .padding(.vertical, 40)
+                        } else {
+                            VStack(spacing: 1) {
+                                ForEach(entries.sorted { $0.date > $1.date }) { entry in
+                                    HStack(spacing: 12) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(category.color.opacity(isDark ? 0.18 : 0.11))
+                                                .frame(width: 38, height: 38)
+                                            Image(systemName: entry.category.icon)
+                                                .font(.system(size: 15, weight: .semibold))
+                                                .foregroundStyle(category.color)
+                                        }
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(entry.note.isEmpty ? category.label : entry.note)
+                                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                                                .foregroundStyle(textPrimary)
+                                                .lineLimit(1)
+                                            Text(Self.dateFormatter.string(from: entry.date))
+                                                .font(EcilyDesign.Fonts.body(12))
+                                                .foregroundStyle(textSecondary)
+                                        }
+                                        Spacer()
+                                        Text("-\(EcilyFormat.currency(entry.amount))")
+                                            .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(textPrimary)
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 11)
+                                }
+                            }
+                            .background(
+                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+                                    .fill(cardFill)
+                                    .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
+                                        .stroke(borderColor, lineWidth: 1))
+                            )
+                        }
+                    }
+                    .padding(20)
+                    .padding(.bottom, 40)
+                }
+            }
+            .navigationTitle(category.label)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(category.color)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - SpendingCategory sheet conformance
+
+extension SpendingCategory: Identifiable {
+    public var id: String { rawValue }
+}

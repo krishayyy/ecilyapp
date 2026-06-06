@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import Firebase
+import FirebaseCore
 import GoogleSignIn
 // NOTE: Add FirebaseCrashlytics via SPM (File > Add Package Dependencies >
 // https://github.com/firebase/firebase-ios-sdk) then uncomment:
@@ -26,6 +26,8 @@ struct EcilyApp: App {
     @StateObject private var networkMonitor:   NetworkMonitor
     @StateObject private var classroomService: ClassroomService
     @StateObject private var groq:             GroqService
+    @StateObject private var spendingStore:    SpendingStore
+    @StateObject private var weeklyStore:      WeeklyChallengesStore
 
     init() {
         // 1) Configure Firebase FIRST — every service below depends on this.
@@ -39,6 +41,8 @@ struct EcilyApp: App {
         _networkMonitor   = StateObject(wrappedValue: NetworkMonitor())
         _classroomService = StateObject(wrappedValue: ClassroomService())
         _groq             = StateObject(wrappedValue: GroqService())
+        _spendingStore    = StateObject(wrappedValue: SpendingStore())
+        _weeklyStore      = StateObject(wrappedValue: WeeklyChallengesStore())
 
         // 3) Side-effects that don't block launch.
         Task {
@@ -56,6 +60,8 @@ struct EcilyApp: App {
                 .environmentObject(networkMonitor)
                 .environmentObject(classroomService)
                 .environmentObject(groq)
+                .environmentObject(spendingStore)
+                .environmentObject(weeklyStore)
                 .onOpenURL { url in
                     GIDSignIn.sharedInstance.handle(url)
                 }

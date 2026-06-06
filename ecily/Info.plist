@@ -13,5 +13,11 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ecily uses your microphone so you can log transactions by speaking. Say something like "Spent $12 on lunch" and Ecily will add it to your budget automatically.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Ecily uses speech recognition to understand your spoken budget entries. Your voice data is processed on-device and is not stored or shared.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ecily can scan your Apple Pay screenshots and receipts to automatically log transactions to your budget tracker. Your photos are processed on-device and never uploaded.</string>
 </dict>
 </plist>

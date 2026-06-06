@@ -1,200 +1,171 @@
 import SwiftUI
-import SceneKit
 
 struct SplashCinematicView: View {
     @Binding var isComplete: Bool
-    @State private var scale: CGFloat = 0.3
-    @State private var opacity: Double = 0
-    @State private var textOpacity: Double = 0
-    @State private var textScale: CGFloat = 0.8
-    @State private var coinRotation: Double = 0
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var cilyScale: CGFloat = 0.4
+    @State private var cilyOpacity: Double = 0
+    @State private var cilyY: CGFloat = -100
+    @State private var cilyExpression: CilyExpression = .happy
+
+    @State private var glowOpacity: Double = 0
     @State private var glowRadius: CGFloat = 0
-    @State private var particlesVisible = false
+
+    @State private var letterOffsets: [CGFloat] = [24, 24, 24, 24, 24]
+    @State private var letterOpacities: [Double] = [0, 0, 0, 0, 0]
+
+    @State private var taglineOpacity: Double = 0
+    @State private var starsVisible = false
+
+    private let letters = ["E", "C", "I", "L", "Y"]
 
     var body: some View {
         ZStack {
-            Color(hex: "#050508").ignoresSafeArea()
+            Color(hex: "#03030A").ignoresSafeArea()
 
-            if particlesVisible {
-                SplashParticleFieldView()
-                    .opacity(0.6)
-            }
-
+            // Atmospheric glow behind Cily
             RadialGradient(
                 colors: [
-                    Color(hex: "#F5C842").opacity(0.3),
-                    Color(hex: "#050508").opacity(0)
+                    Color(hex: "#F5C842").opacity(glowOpacity * 0.22),
+                    Color(hex: "#D4A017").opacity(glowOpacity * 0.08),
+                    .clear
                 ],
-                center: .center,
+                center: UnitPoint(x: 0.5, y: 0.38),
                 startRadius: 0,
-                endRadius: 200
+                endRadius: 260
             )
-            .blur(radius: glowRadius)
-            .opacity(opacity)
+            .blur(radius: 30)
+            .ignoresSafeArea()
+
+            // Star field
+            if starsVisible {
+                SplashStarFieldView()
+                    .transition(.opacity)
+                    .opacity(0.55)
+            }
 
             VStack(spacing: 0) {
-                ZStack {
-                    Circle()
-                        .stroke(
-                            AngularGradient(
-                                colors: [
-                                    Color(hex: "#F5C842"),
-                                    Color(hex: "#FFE066"),
-                                    Color(hex: "#D4A017"),
-                                    Color(hex: "#F5C842")
-                                ],
-                                center: .center
-                            ),
-                            lineWidth: 3
-                        )
-                        .frame(width: 140, height: 140)
-                        .rotationEffect(.degrees(coinRotation))
-                        .shadow(color: Color(hex: "#F5C842").opacity(0.8), radius: 20)
+                Spacer()
 
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color(hex: "#FFE066"),
-                                    Color(hex: "#F5C842"),
-                                    Color(hex: "#D4A017")
-                                ],
-                                center: UnitPoint(x: 0.35, y: 0.35),
-                                startRadius: 0,
-                                endRadius: 60
-                            )
-                        )
-                        .frame(width: 120, height: 120)
+                // Cily — the star of the show
+                CilyMascotView(size: 118, expression: cilyExpression)
+                    .scaleEffect(cilyScale)
+                    .opacity(cilyOpacity)
+                    .offset(y: cilyY)
+                    .shadow(
+                        color: Color(hex: "#F5C842").opacity(glowOpacity * 0.55),
+                        radius: glowRadius, x: 0, y: 8
+                    )
 
-                    ForEach(0..<12, id: \.self) { i in
-                        Rectangle()
-                            .fill(Color(hex: "#D4A017").opacity(0.6))
-                            .frame(width: i % 3 == 0 ? 3 : 1.5, height: i % 3 == 0 ? 10 : 6)
-                            .offset(y: -48)
-                            .rotationEffect(.degrees(Double(i) * 30))
-                    }
+                Spacer().frame(height: 44)
 
-                    VStack(spacing: 6) {
-                        HStack(spacing: 16) {
-                            Circle()
-                                .fill(Color(hex: "#3A2000"))
-                                .frame(width: 10, height: 10)
-                            Circle()
-                                .fill(Color(hex: "#3A2000"))
-                                .frame(width: 10, height: 10)
-                        }
-                        Path { path in
-                            path.move(to: CGPoint(x: 0, y: 0))
-                            path.addQuadCurve(
-                                to: CGPoint(x: 20, y: 0),
-                                control: CGPoint(x: 10, y: 8)
-                            )
-                        }
-                        .stroke(Color(hex: "#3A2000"), lineWidth: 2.5)
-                        .frame(width: 20, height: 10)
-                    }
-
-                    ForEach(0..<8, id: \.self) { i in
-                        Text(["ᚠ","ᚢ","ᚦ","ᚨ","ᚱ","ᚲ","ᚷ","ᚹ"][i])
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(Color(hex: "#D4A017").opacity(0.7))
-                            .offset(y: -54)
-                            .rotationEffect(.degrees(Double(i) * 45 + coinRotation * 0.3))
+                // Staggered "ECILY" letters
+                HStack(spacing: 2) {
+                    ForEach(Array(letters.enumerated()), id: \.offset) { i, letter in
+                        Text(letter)
+                            .font(.system(size: 54, weight: .black, design: .rounded))
+                            .foregroundStyle(Color(hex: "#F5C842"))
+                            .opacity(letterOpacities[i])
+                            .offset(y: letterOffsets[i])
                     }
                 }
-                .scaleEffect(scale)
-                .opacity(opacity)
-                .shadow(color: Color(hex: "#F5C842").opacity(0.5), radius: glowRadius)
+                .shadow(color: Color(hex: "#F5C842").opacity(glowOpacity * 0.45), radius: 24)
 
-                Spacer().frame(height: 48)
+                Spacer().frame(height: 10)
 
-                VStack(spacing: 8) {
-                    Text("ECILY")
-                        .font(.system(size: 52, weight: .black, design: .rounded))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(hex: "#FFE066"),
-                                    Color(hex: "#F5C842"),
-                                    Color(hex: "#D4A017")
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .shadow(color: Color(hex: "#F5C842").opacity(0.6), radius: 20)
-                        .scaleEffect(textScale)
+                Text("Your money. Your future.")
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.40))
+                    .tracking(2)
+                    .opacity(taglineOpacity)
 
-                    Text("learn finance easy")
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .tracking(4)
-                        .scaleEffect(textScale)
-                }
-                .opacity(textOpacity)
+                Spacer()
+                Spacer()
             }
         }
-        .onAppear { startAnimation() }
+        .onAppear { runSequence() }
     }
 
-    private func startAnimation() {
-        withAnimation(.spring(response: 0.8, dampingFraction: 0.6).delay(0.3)) {
-            scale = 1.0
-            opacity = 1.0
+    private func runSequence() {
+        // Stars fade in immediately
+        withAnimation(.easeOut(duration: 0.6)) { starsVisible = true }
+
+        // Cily drops in with dramatic spring overshoot
+        withAnimation(.spring(response: 0.52, dampingFraction: 0.66).delay(0.25)) {
+            cilyScale = 1.0
+            cilyOpacity = 1.0
+            cilyY = 0
         }
-        withAnimation(.easeOut(duration: 1.2).delay(0.5)) {
-            glowRadius = 40
+
+        // Glow blooms on landing
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.62)) {
+            glowOpacity = 1.0
+            glowRadius = 55
         }
-        withAnimation(.linear(duration: 3).delay(0.3).repeatForever(autoreverses: false)) {
-            coinRotation = 360
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            withAnimation(.easeIn(duration: 0.5)) {
-                particlesVisible = true
+
+        // Cily celebrates on landing
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.68)) {
+                cilyExpression = .celebrating
             }
         }
-        withAnimation(.spring(response: 0.7, dampingFraction: 0.7).delay(0.9)) {
-            textOpacity = 1.0
-            textScale = 1.0
+
+        // Letters stagger in
+        for i in 0..<5 {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.70).delay(0.75 + Double(i) * 0.065)) {
+                letterOpacities[i] = 1.0
+                letterOffsets[i] = 0
+            }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-            withAnimation(.easeInOut(duration: 0.5)) {
+
+        // Tagline fades in
+        withAnimation(.easeOut(duration: 0.55).delay(1.18)) {
+            taglineOpacity = 1.0
+        }
+
+        // Cily settles to happy
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                cilyExpression = .happy
+            }
+        }
+
+        // Complete
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.3) {
+            withAnimation(.easeInOut(duration: 0.45)) {
                 isComplete = false
             }
         }
     }
 }
 
-// MARK: - Splash Particle Field (renamed to avoid conflict with HomeView's Particle)
+// MARK: - Star Field
 
-struct SplashParticleFieldView: View {
-    @State private var particles: [SplashParticle] = (0..<60).map { _ in SplashParticle() }
+struct SplashStarFieldView: View {
+    private let stars: [SplashStar] = (0..<70).map { _ in SplashStar() }
 
     var body: some View {
         GeometryReader { geo in
-            ForEach(particles) { particle in
+            ForEach(stars) { star in
                 Circle()
-                    .fill(Color(hex: "#F5C842").opacity(particle.opacity))
-                    .frame(width: particle.size, height: particle.size)
+                    .fill(Color.white.opacity(star.opacity))
+                    .frame(width: star.size, height: star.size)
                     .position(
-                        x: particle.x * geo.size.width,
-                        y: particle.y * geo.size.height
+                        x: star.x * geo.size.width,
+                        y: star.y * geo.size.height
                     )
-                    .animation(
-                        .linear(duration: particle.speed)
-                        .repeatForever(autoreverses: false),
-                        value: particle.y
-                    )
+                    .blur(radius: star.size > 2 ? 0.5 : 0)
             }
         }
+        .ignoresSafeArea()
     }
 }
 
-struct SplashParticle: Identifiable {
+struct SplashStar: Identifiable {
     let id = UUID()
-    let x: CGFloat = CGFloat.random(in: 0...1)
-    let y: CGFloat = CGFloat.random(in: 0...1)
-    let size: CGFloat = CGFloat.random(in: 1...3)
-    let opacity: Double = Double.random(in: 0.1...0.5)
-    let speed: Double = Double.random(in: 3...8)
+    let x       = CGFloat.random(in: 0...1)
+    let y       = CGFloat.random(in: 0...1)
+    let size    = CGFloat.random(in: 0.8...2.8)
+    let opacity = Double.random(in: 0.08...0.55)
 }

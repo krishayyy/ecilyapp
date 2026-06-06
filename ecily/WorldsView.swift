@@ -4,112 +4,112 @@
 
 import SwiftUI
 
+// MARK: - Worlds View
+
 struct WorldsView: View {
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var groq: GroqService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var selectedWorld: World? = nil
     @State private var appeared = false
+    @State private var showBudgetCity = false
 
-    private var totalXP: Int {
-        Curriculum.worlds.reduce(0) { acc, world in
-            guard let user = userVM.user else { return acc }
-            let completed = world.lessons.filter { user.completedLessons.contains($0.id) }.count
-            return acc + completed * AppConstants.xpPerLesson
-        }
-    }
+    private var accent: Color { userVM.accentColor }
+    private var isDark: Bool  { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
         ZStack {
-            Color(hex: "#050508").ignoresSafeArea()
+            // Atmospheric background
+            ZStack {
+                isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
+                LinearGradient(
+                    colors: [
+                        accent.opacity(isDark ? 0.50 : 0.42),
+                        accent.opacity(isDark ? 0.16 : 0.18),
+                        .clear
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: UnitPoint(x: 0.85, y: 0.72)
+                )
+            }
+            .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // Header
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("YOUR JOURNEY")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.4))
-                            .tracking(2)
-
-                        HStack(alignment: .center, spacing: 12) {
-                            Text("Worlds")
-                                .font(.system(size: 34, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-
-                            // Level badge
-                            if let user = userVM.user {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "bolt.fill")
-                                        .font(.system(size: 10, weight: .black))
-                                        .foregroundColor(EcilyDesign.Colors.gold)
-                                    Text("Lvl \(user.level)")
-                                        .font(.system(size: 11, weight: .black, design: .rounded))
-                                        .foregroundColor(EcilyDesign.Colors.gold)
-                                }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(
-                                    Capsule()
-                                        .fill(EcilyDesign.Colors.gold.opacity(0.12))
-                                        .overlay(Capsule().stroke(EcilyDesign.Colors.gold.opacity(0.3), lineWidth: 1))
-                                )
-                            }
-
-                            Spacer()
-
-                            // Total XP badge
-                            HStack(spacing: 4) {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 10, weight: .black))
-                                    .foregroundColor(EcilyDesign.Colors.xpBlue)
-                                Text("\(totalXP) XP")
-                                    .font(.system(size: 11, weight: .black, design: .rounded))
-                                    .foregroundColor(EcilyDesign.Colors.xpBlue)
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule()
-                                    .fill(EcilyDesign.Colors.xpBlue.opacity(0.12))
-                                    .overlay(Capsule().stroke(EcilyDesign.Colors.xpBlue.opacity(0.3), lineWidth: 1))
-                            )
-                        }
-
-                        Text("Pick any world. Learn at your own pace.")
-                            .font(.system(size: 13, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.5))
-                            .padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Worlds")
+                            .font(EcilyDesign.Fonts.display(46, weight: .bold))
+                            .foregroundStyle(textPrimary)
+                            .tracking(-0.5)
+                        Text("Pick a world. Level up your money.")
+                            .font(EcilyDesign.Fonts.display(15, weight: .light))
+                            .foregroundStyle(textSecondary)
+                            .tracking(0.2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 28)
                     .padding(.top, 60)
                     .padding(.bottom, 28)
 
-                    // Worlds list
-                    VStack(spacing: 16) {
+                    VStack(spacing: 14) {
                         ForEach(Array(Curriculum.worlds.enumerated()), id: \.offset) { index, world in
                             WorldCard(
                                 world: world,
                                 progress: worldProgress(world),
-                                index: index
+                                index: index,
+                                isDark: isDark,
+                                textPrimary: textPrimary,
+                                textSecondary: textSecondary
                             ) {
-                                selectedWorld = world
+                                if world.id == "budget_city" {
+                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    showBudgetCity = true
+                                } else {
+                                    withAnimation(.spring(response: 0.50, dampingFraction: 0.82)) {
+                                        selectedWorld = world
+                                    }
+                                }
                             }
                             .opacity(appeared ? 1 : 0)
-                            .offset(y: appeared ? 0 : 30)
+                            .offset(y: appeared ? 0 : 24)
                             .animation(
-                                .spring(response: 0.6, dampingFraction: 0.8).delay(Double(index) * 0.07),
+                                .spring(response: 0.55, dampingFraction: 0.82).delay(Double(index) * 0.07),
                                 value: appeared
                             )
                         }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 100)
+                    .padding(.bottom, 110)
                 }
+            }
+
+            // Cinematic world portal — same ZStack hierarchy for full transition control
+            if let world = selectedWorld {
+                WorldDetailView(
+                    world: world,
+                    onDismiss: {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                            selectedWorld = nil
+                        }
+                    }
+                )
+                .environmentObject(userVM)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+                .zIndex(10)
+                .transition(.asymmetric(
+                    insertion: .scale(scale: 0.93, anchor: .center).combined(with: .opacity),
+                    removal:   .scale(scale: 1.04, anchor: .center).combined(with: .opacity)
+                ))
             }
         }
         .onAppear { appeared = true }
-        .sheet(item: $selectedWorld) { world in
-            WorldDetailView(world: world)
+        .fullScreenCover(isPresented: $showBudgetCity) {
+            BudgetCityTrailView()
+                .environmentObject(userVM)
+                .environmentObject(groq)
         }
     }
 
@@ -126,159 +126,139 @@ struct WorldCard: View {
     let world: World
     let progress: Double
     let index: Int
+    let isDark: Bool
+    let textPrimary: Color
+    let textSecondary: Color
     let onTap: () -> Void
 
     @State private var progressAnimated: Double = 0
-    @State private var glowing = false
-    @State private var shimmerOffset: CGFloat = -1.0
+    @State private var haloPulse: Bool = false
 
     private var completedCount: Int { Int(progress * Double(world.lessons.count)) }
     private var isMastered: Bool { progress >= 1.0 }
+    private var hasProgress: Bool { progress > 0 }
 
     var body: some View {
         Button(action: {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             onTap()
         }) {
-            ZStack {
-                // Card background gradient
-                RoundedRectangle(cornerRadius: 24)
-                    .fill(
-                        LinearGradient(
-                            colors: [world.backgroundColor, world.backgroundColor.opacity(0.5)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 24)
-                            .stroke(
-                                LinearGradient(
-                                    colors: [world.accentColor.opacity(0.5), world.accentColor.opacity(0.1)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                    )
-                    .shadow(color: world.accentColor.opacity(glowing ? 0.25 : 0.1), radius: glowing ? 20 : 10)
-
-                // Shimmer overlay
-                RoundedRectangle(cornerRadius: 24)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.0),
-                                Color.white.opacity(0.05),
-                                Color.white.opacity(0.0)
-                            ],
-                            startPoint: UnitPoint(x: shimmerOffset, y: 0),
-                            endPoint: UnitPoint(x: shimmerOffset + 0.6, y: 1)
-                        )
-                    )
-                    .allowsHitTesting(false)
-
-                HStack(spacing: 16) {
-                    // World icon with glow ring
-                    ZStack {
-                        Circle()
-                            .stroke(world.accentColor.opacity(glowing ? 0.45 : 0.2), lineWidth: 2)
+            HStack(spacing: 16) {
+                ZStack {
+                    if hasProgress {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(world.accentColor.opacity(haloPulse ? (isDark ? 0.28 : 0.18) : (isDark ? 0.10 : 0.06)))
                             .frame(width: 78, height: 78)
-                            .blur(radius: glowing ? 3 : 1)
-
-                        Circle()
-                            .fill(world.accentColor.opacity(0.15))
-                            .frame(width: 70, height: 70)
-                            .overlay(
-                                Circle()
-                                    .stroke(world.accentColor.opacity(0.3), lineWidth: 1)
-                            )
-
-                        Image(systemName: world.icon)
-                            .font(.system(size: 28, weight: .semibold))
-                            .foregroundColor(world.accentColor)
-                            .symbolRenderingMode(.hierarchical)
+                            .blur(radius: 12)
+                            .animation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true), value: haloPulse)
                     }
-
-                    // Info
-                    VStack(alignment: .leading, spacing: 7) {
-                        HStack(spacing: 8) {
-                            Text(world.name)
-                                .font(.system(size: 17, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-
-                            if isMastered {
-                                Text("MASTERED")
-                                    .font(.system(size: 9, weight: .black, design: .rounded))
-                                    .foregroundColor(EcilyDesign.Colors.gold)
-                                    .tracking(1)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 3)
-                                    .background(
-                                        Capsule()
-                                            .fill(EcilyDesign.Colors.gold.opacity(0.15))
-                                            .overlay(Capsule().stroke(EcilyDesign.Colors.gold.opacity(0.4), lineWidth: 1))
-                                    )
-                            }
-                        }
-
-                        Text(world.subtitle)
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.45))
-
-                        // Progress bar (8pt, rounded caps, shadow)
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(Color.white.opacity(0.08))
-                                    .frame(height: 8)
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [world.accentColor, world.secondaryColor],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
-                                    .frame(width: geo.size.width * progressAnimated, height: 8)
-                                    .shadow(color: world.accentColor.opacity(0.6), radius: 4)
-                            }
-                        }
-                        .frame(height: 8)
-
-                        Text("\(completedCount) of \(world.lessons.count) lessons")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundColor(world.accentColor.opacity(0.8))
-                    }
-
-                    Spacer()
-
-                    // XP badge
-                    VStack(spacing: 4) {
-                        Text("\(world.totalXP)")
-                            .font(.system(size: 14, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
-                        Text("XP")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
-                            .foregroundColor(world.accentColor)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(Color.white.opacity(0.3))
-                    }
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(world.accentColor.opacity(isDark ? 0.18 : 0.10))
+                        .frame(width: 62, height: 62)
+                    Image(systemName: world.icon)
+                        .font(EcilyDesign.Fonts.display(26, weight: .medium))
+                        .foregroundStyle(world.accentColor)
+                        .symbolRenderingMode(.hierarchical)
                 }
-                .padding(22)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        Text(world.name)
+                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                            .foregroundStyle(textPrimary)
+                        if isMastered {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(EcilyDesign.Fonts.display(13))
+                                .foregroundStyle(world.accentColor)
+                        }
+                    }
+                    Text(world.subtitle)
+                        .font(EcilyDesign.Fonts.display(13, weight: .regular))
+                        .foregroundStyle(textSecondary)
+                        .lineLimit(1)
+
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(world.accentColor.opacity(0.12))
+                                .frame(height: 3)
+                            Capsule()
+                                .fill(world.accentColor)
+                                .frame(width: geo.size.width * progressAnimated, height: 3)
+                        }
+                    }
+                    .frame(height: 3)
+                    .padding(.top, 4)
+                }
+
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("\(completedCount)/\(world.lessons.count)")
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(hasProgress ? world.accentColor : textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .foregroundStyle(textSecondary.opacity(0.5))
+                }
+                .padding(.trailing, 18)
             }
+            .padding(18)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90))
+                    if isDark {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(world.accentColor.opacity(0.04))
+                    }
+                    TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
+                        let t = timeline.date.timeIntervalSinceReferenceDate
+                        let phase  = (sin(t * 0.35 + Double(index) * 0.8)  + 1) / 2
+                        let phase2 = (cos(t * 0.27 + Double(index) * 1.3) + 1) / 2
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        world.accentColor.opacity(isDark ? 0.22 : 0.14),
+                                        world.accentColor.opacity(0)
+                                    ],
+                                    center: UnitPoint(x: 0.1 + 0.8 * phase, y: 0.2 + 0.6 * phase2),
+                                    startRadius: 0,
+                                    endRadius: 180
+                                )
+                            )
+                            .blendMode(isDark ? .plusLighter : .multiply)
+                            .opacity(isMastered ? 0.85 : 0.55)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .allowsHitTesting(false)
+                }
+                .shadow(
+                    color: isDark ? .clear : world.accentColor.opacity(0.10),
+                    radius: 16, y: 4
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(
+                            isDark
+                                ? world.accentColor.opacity(0.18)
+                                : Color(hex: "#E8E6E0"),
+                            lineWidth: 1
+                        )
+                )
+            )
         }
+        .accessibilityLabel("\(world.name). \(world.subtitle). \(completedCount) of \(world.lessons.count) lessons complete.")
+        .accessibilityHint("Opens lesson list")
+        .accessibilityAddTraits(.isButton)
         .buttonStyle(PressableButtonStyle())
         .onAppear {
-            withAnimation(.easeOut(duration: 1.0).delay(Double(index) * 0.1 + 0.3)) {
+            withAnimation(.spring(response: 1.0, dampingFraction: 0.85).delay(Double(index) * 0.08 + 0.25)) {
                 progressAnimated = progress
             }
-            withAnimation(.easeInOut(duration: 2.5 + Double(index) * 0.3).repeatForever(autoreverses: true)) {
-                glowing = true
-            }
-            withAnimation(.linear(duration: 3.5).repeatForever(autoreverses: false).delay(Double(index) * 0.4)) {
-                shimmerOffset = 1.4
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.18) {
+                haloPulse = true
             }
         }
     }
@@ -289,91 +269,125 @@ struct WorldCard: View {
 struct WorldDetailView: View {
     @EnvironmentObject var userVM: UserViewModel
     let world: World
-    @Environment(\.dismiss) var dismiss
+    let onDismiss: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
     @State private var selectedLesson: Lesson? = nil
-    @State private var showLesson = false
+    @State private var nextAutoLesson: Lesson? = nil
+    @State private var personalizedIntro: String? = nil
+    @State private var headerIn = false
+    @State private var contentIn = false
 
-    private func worldDescription(_ world: World) -> String {
-        switch world.name {
-        case _ where world.name.localizedCaseInsensitiveContains("budget"):
-            return "Master the art of telling your money where to go before it disappears. Build habits that last."
-        case _ where world.name.localizedCaseInsensitiveContains("invest"):
-            return "Grow your wealth over time. Understand markets, indexes, and compound interest."
-        case _ where world.name.localizedCaseInsensitiveContains("credit"):
-            return "Your credit score is your financial reputation. Learn to build and protect it."
-        case _ where world.name.localizedCaseInsensitiveContains("tax"):
-            return "Taxes are inevitable — but understanding them puts money back in your pocket."
-        case _ where world.name.localizedCaseInsensitiveContains("job"):
-            return "Land your first job, negotiate pay, and understand your paycheck."
-        case _ where world.name.localizedCaseInsensitiveContains("real estate"):
-            return "Real estate is the world's oldest wealth builder. Learn how property works."
-        default:
-            return "Deep dive into key personal finance concepts that set you up for life."
-        }
-    }
+    private var isDark: Bool { colorScheme == .dark }
+    private var sheetBg: Color   { isDark ? world.backgroundColor : EcilyDesign.Colors.lightBase }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {
         ZStack {
-            world.backgroundColor.ignoresSafeArea()
+            sheetBg.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // Header gradient — 250pt tall
+                    // Cinematic header — deeper gradient, hero icon springs into place
                     ZStack(alignment: .bottomLeading) {
                         LinearGradient(
-                            colors: [world.accentColor.opacity(0.25), world.backgroundColor],
+                            colors: [
+                                world.accentColor.opacity(isDark ? 0.68 : 0.88),
+                                world.accentColor.opacity(isDark ? 0.32 : 0.52),
+                                sheetBg
+                            ],
                             startPoint: .top,
                             endPoint: .bottom
                         )
-                        .frame(height: 250)
+                        .frame(height: 320)
 
                         HStack(alignment: .bottom) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Image(systemName: world.icon)
-                                    .font(.system(size: 44, weight: .semibold))
-                                    .foregroundColor(world.accentColor)
-                                    .symbolRenderingMode(.hierarchical)
-                                    .shadow(color: world.accentColor.opacity(0.5), radius: 12)
+                            VStack(alignment: .leading, spacing: 10) {
+                                // Hero icon — enters at 1.45× and springs to 1.0 with low damping for bounce
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .fill(world.accentColor.opacity(isDark ? 0.22 : 0.15))
+                                        .frame(width: 72, height: 72)
+                                    Image(systemName: world.icon)
+                                        .font(EcilyDesign.Fonts.display(36, weight: .semibold))
+                                        .foregroundColor(world.accentColor)
+                                        .symbolRenderingMode(.hierarchical)
+                                }
+                                .scaleEffect(headerIn ? 1.0 : 1.45)
+                                .opacity(headerIn ? 1 : 0)
+                                .animation(.spring(response: 0.58, dampingFraction: 0.70), value: headerIn)
+
                                 Text(world.name)
-                                    .font(.system(size: 30, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .font(EcilyDesign.Fonts.display(30, weight: .bold))
+                                    .foregroundColor(isDark ? .white : Color(hex: "#0F0F0F"))
+                                    .offset(y: headerIn ? 0 : 20)
+                                    .opacity(headerIn ? 1 : 0)
+                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.08), value: headerIn)
+
                                 Text(world.subtitle)
-                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                     .foregroundColor(world.accentColor)
-                                Text(worldDescription(world))
-                                    .font(.system(size: 13, weight: .regular, design: .rounded))
-                                    .foregroundColor(Color.white.opacity(0.55))
+                                    .offset(y: headerIn ? 0 : 14)
+                                    .opacity(headerIn ? 1 : 0)
+                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.13), value: headerIn)
+
+                                Text(personalizedIntro ?? worldDescription(world))
+                                    .font(EcilyDesign.Fonts.display(13, weight: .regular))
+                                    .foregroundColor(isDark
+                                        ? Color.white.opacity(0.50)
+                                        : Color(hex: "#1A1A1A").opacity(0.60))
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.top, 2)
+                                    .offset(y: headerIn ? 0 : 10)
+                                    .opacity(headerIn ? 1 : 0)
+                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.18), value: headerIn)
+                                    .animation(.easeInOut(duration: 0.4), value: personalizedIntro)
                             }
+
                             Spacer()
-                            Button { dismiss() } label: {
+
+                            Button { onDismiss() } label: {
                                 Image(systemName: "xmark")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .frame(width: 36, height: 36)
-                                    .background(Color.white.opacity(0.1))
+                                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                                    .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                                    .frame(width: 34, height: 34)
+                                    .background(isDark
+                                        ? Color.white.opacity(0.12)
+                                        : Color.black.opacity(0.08))
                                     .clipShape(Circle())
                             }
+                            .accessibilityLabel("Close world")
+                            .scaleEffect(headerIn ? 1 : 0.6)
+                            .opacity(headerIn ? 1 : 0)
+                            .animation(.spring(response: 0.40, dampingFraction: 0.68).delay(0.22), value: headerIn)
                         }
                         .padding(24)
+                        .padding(.top, 60)
                     }
 
-                    // Lessons
-                    VStack(spacing: 12) {
+                    // Lesson rows — stagger fly-in from below
+                    VStack(spacing: 10) {
                         ForEach(Array(world.lessons.enumerated()), id: \.offset) { index, lesson in
                             let isCompleted = userVM.user?.completedLessons.contains(lesson.id) ?? false
-                            let isLocked = index > 0 && !(userVM.user?.completedLessons.contains(world.lessons[index - 1].id) ?? false)
                             LessonRowCard(
                                 lesson: lesson,
                                 world: world,
                                 index: index,
                                 isCompleted: isCompleted,
-                                isLocked: isLocked
+                                isLocked: false,
+                                isDark: isDark,
+                                textPrimary: textPrimary,
+                                textSecondary: textSecondary
                             ) {
                                 selectedLesson = lesson
-                                showLesson = true
                             }
+                            .opacity(contentIn ? 1 : 0)
+                            .offset(y: contentIn ? 0 : 32)
+                            .animation(
+                                .spring(response: 0.52, dampingFraction: 0.80)
+                                    .delay(Double(index) * 0.07 + 0.28),
+                                value: contentIn
+                            )
                         }
                     }
                     .padding(.horizontal, 20)
@@ -381,11 +395,89 @@ struct WorldDetailView: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $showLesson) {
-            if let lesson = selectedLesson {
-                LessonView(world: world, lesson: lesson)
+        .fullScreenCover(item: $selectedLesson) { lesson in
+            if let scenario = LessonView.immersiveScenario(for: lesson, world: world) {
+                ImmersiveLessonView(
+                    scenario: scenario,
+                    world: world,
+                    nextLessonTitle: nextLessonAfter(lesson)?.title,
+                    onComplete: { xp, coins in
+                        Task {
+                            await userVM.markLessonComplete(
+                                lessonID: lesson.id, worldID: world.id,
+                                xp: xp, coins: coins
+                            )
+                            EcilyEvent.lessonCompleted(
+                                worldID: world.id, lessonID: lesson.id,
+                                xp: xp, accuracy: 100
+                            )
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        }
+                        nextAutoLesson = nextLessonAfter(lesson)
+                        selectedLesson = nil
+                    }
+                )
+                .environmentObject(userVM)
+            } else {
+                LessonCinematicContainer(
+                    world: world,
+                    lesson: lesson,
+                    onWillNavigateNext: { nextAutoLesson = nextLessonAfter(lesson) }
+                )
+                .environmentObject(userVM)
             }
         }
+        .onChange(of: selectedLesson?.id) { _, newID in
+            guard newID == nil, let next = nextAutoLesson else { return }
+            nextAutoLesson = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                selectedLesson = next
+            }
+        }
+        .onAppear {
+            headerIn = true
+            contentIn = true
+            Task {
+                if let user = userVM.user {
+                    personalizedIntro = await PersonalizationEngine.shared.worldIntro(world: world, user: user)
+                }
+            }
+        }
+    }
+
+    private func nextLessonAfter(_ lesson: Lesson) -> Lesson? {
+        guard let idx = world.lessons.firstIndex(where: { $0.id == lesson.id }),
+              idx + 1 < world.lessons.count else { return nil }
+        return world.lessons[idx + 1]
+    }
+
+    private func worldDescription(_ world: World) -> String {
+        switch world.name {
+        case _ where world.name.localizedCaseInsensitiveContains("budget"):
+            return "Tell your money where to go so it stops ghosting you by the 20th. We'll build habits that actually stick."
+        case _ where world.name.localizedCaseInsensitiveContains("invest"):
+            return "This is how money makes money while you sleep. Markets, index funds, and the magic of compounding — minus the jargon."
+        case _ where world.name.localizedCaseInsensitiveContains("credit"):
+            return "Your credit score is basically your money reputation. Let's build it up and keep it that way."
+        case _ where world.name.localizedCaseInsensitiveContains("tax"):
+            return "Taxes aren't going anywhere — but knowing how they work keeps more cash in your pocket."
+        case _ where world.name.localizedCaseInsensitiveContains("job"):
+            return "Land the first job, ask for the bigger number, and actually understand what your paycheck is doing."
+        case _ where world.name.localizedCaseInsensitiveContains("real estate"):
+            return "Property's been making people rich for centuries. Here's how it actually works."
+        default:
+            return "The money stuff nobody taught you in school — but really should have."
+        }
+    }
+}
+
+// MARK: - Sheet wrapper for callers that present WorldDetailView via .sheet
+
+struct WorldDetailViewSheetWrapper: View {
+    let world: World
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        WorldDetailView(world: world, onDismiss: { dismiss() })
     }
 }
 
@@ -397,7 +489,21 @@ struct LessonRowCard: View {
     let index: Int
     let isCompleted: Bool
     let isLocked: Bool
+    var isDark: Bool = true
+    var textPrimary: Color = .white
+    var textSecondary: Color = Color.white.opacity(0.40)
     let onTap: () -> Void
+
+    private var rowBg: Color {
+        isDark
+            ? Color.white.opacity(isCompleted ? 0.07 : 0.04)
+            : (isCompleted ? Color.white : Color(hex: "#F7F6F2"))
+    }
+    private var rowBorder: Color {
+        isCompleted
+            ? world.accentColor.opacity(0.30)
+            : (isDark ? Color.white.opacity(0.06) : Color(hex: "#E4E2DC"))
+    }
 
     var body: some View {
         Button(action: {
@@ -405,84 +511,59 @@ struct LessonRowCard: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             onTap()
         }) {
-            HStack(spacing: 0) {
-                // Left accent bar for completed lessons
-                if isCompleted {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(world.accentColor)
-                        .frame(width: 4)
-                        .padding(.vertical, 12)
-                        .padding(.leading, 4)
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            isCompleted
+                                ? world.accentColor.opacity(0.18)
+                                : world.accentColor.opacity(0.10)
+                        )
+                        .frame(width: 44, height: 44)
+                        .overlay(
+                            Circle().stroke(
+                                isCompleted ? world.accentColor : world.accentColor.opacity(0.30),
+                                lineWidth: 1.5
+                            )
+                        )
+                    if isCompleted {
+                        Image(systemName: "checkmark")
+                            .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                            .foregroundColor(world.accentColor)
+                    } else {
+                        Text("\(index + 1)")
+                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                            .foregroundColor(world.accentColor)
+                    }
                 }
 
-                HStack(spacing: 16) {
-                    // Number / check circle
-                    ZStack {
-                        Circle()
-                            .fill(
-                                isCompleted
-                                    ? world.accentColor.opacity(0.2)
-                                    : isLocked
-                                        ? Color.white.opacity(0.04)
-                                        : world.accentColor.opacity(0.1)
-                            )
-                            .frame(width: 44, height: 44)
-                            .overlay(
-                                Circle()
-                                    .stroke(
-                                        isCompleted ? world.accentColor : isLocked ? Color.white.opacity(0.06) : world.accentColor.opacity(0.3),
-                                        lineWidth: 1.5
-                                    )
-                            )
-
-                        if isCompleted {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 15, weight: .black))
-                                .foregroundColor(world.accentColor)
-                        } else if isLocked {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundColor(Color.white.opacity(0.2))
-                        } else {
-                            Text("\(index + 1)")
-                                .font(.system(size: 15, weight: .black, design: .rounded))
-                                .foregroundColor(world.accentColor)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(lesson.title)
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .foregroundColor(isLocked ? Color.white.opacity(0.3) : .white)
-                        Text(lesson.subtitle)
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundColor(Color.white.opacity(isLocked ? 0.15 : 0.4))
-                    }
-
-                    Spacer()
-
-                    if !isLocked {
-                        VStack(alignment: .trailing, spacing: 3) {
-                            Label("+\(lesson.xpReward)", systemImage: "bolt.fill")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundColor(EcilyDesign.Colors.xpBlue)
-                            Text("\(lesson.duration)m")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundColor(Color.white.opacity(0.3))
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(lesson.title)
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                        .foregroundColor(textPrimary)
+                    Text(lesson.subtitle)
+                        .font(EcilyDesign.Fonts.display(12, weight: .regular))
+                        .foregroundColor(textSecondary)
                 }
-                .padding(16)
+
+                Spacer()
+
+                VStack(alignment: .trailing, spacing: 3) {
+                    Label("+\(lesson.xpReward)", systemImage: "bolt.fill")
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .foregroundColor(EcilyDesign.Colors.xpBlue)
+                    Text("\(lesson.duration)m")
+                        .font(EcilyDesign.Fonts.display(11, weight: .regular))
+                        .foregroundColor(textSecondary.opacity(0.7))
+                }
             }
+            .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(Color.white.opacity(isLocked ? 0.02 : 0.05))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(rowBg)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18)
-                            .stroke(
-                                isCompleted ? world.accentColor.opacity(0.2) : Color.white.opacity(0.05),
-                                lineWidth: 1
-                            )
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(rowBorder, lineWidth: 1)
                     )
             )
         }

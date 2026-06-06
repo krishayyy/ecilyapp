@@ -85,7 +85,7 @@ private struct DataRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundColor(EcilyDesign.Colors.gold)
                     .frame(width: 22)
                 Text(category)
@@ -168,15 +168,8 @@ struct PrivacyPolicyView: View {
                 icon: "chart.bar.fill",
                 category: "Learning Progress",
                 examples: "Completed lessons, quiz scores, XP, Ecily Coins, streak, world progress, last active date",
-                why: "To track your progress, award achievements, maintain your streak, and (for students) share class-level completion data with your teacher.",
+                why: "To track your progress, award achievements, maintain your streak, and personalize what Cily recommends next.",
                 retention: "Kept for the lifetime of your account. Exported on request within 30 days."
-            )
-            DataRow(
-                icon: "person.3.fill",
-                category: "Classroom Data",
-                examples: "Enrolled class code, teacher name, student list (teacher only)",
-                why: "Students: to link your account to a teacher dashboard. Teachers: to display your class roster and Jump$tart curriculum coverage.",
-                retention: "Removed immediately when you leave a class. Deleted with account."
             )
             DataRow(
                 icon: "chart.line.uptrend.xyaxis",
@@ -215,12 +208,8 @@ struct PrivacyPolicyView: View {
                 .padding(.horizontal, 4)
 
             LegalCard(
-                title: "Teachers",
-                text: "If you are a student in a classroom, your teacher can see: your name, lesson completion %, XP level, streak count, and which Jump$tart standards you have completed. Your AI coach conversations, money situation, and personal financial goals are NEVER visible to teachers."
-            )
-            LegalCard(
                 title: "Service Providers",
-                text: "Firebase (Google) stores your account and progress data. Groq Inc. processes AI coach messages. Both are bound by data processing agreements and prohibited from using your data for any other purpose. We do not share data with anyone else."
+                text: "Firebase (Google) stores your account and progress data. Groq Inc. processes AI coach messages. Both are bound by data processing agreements and prohibited from using your data for any other purpose. We do not share your learning progress with schools or teachers."
             )
             LegalCard(
                 title: "Legal Requirements",
@@ -283,7 +272,7 @@ struct TermsOfServiceView: View {
             )
             LegalCard(
                 title: "2. Eligibility",
-                text: "Ecily is designed for users aged 13 and older. Students under 18 must have parental consent. Teachers must use a verified email and may not share classroom codes outside their enrolled class."
+                text: "Ecily is designed for users aged 13 and older. Users under 18 should use Ecily with a parent or legal guardian's permission."
             )
             LegalCard(
                 title: "3. Educational Content Only",
@@ -306,25 +295,21 @@ struct TermsOfServiceView: View {
                 text: "Ecily Coins (EC) are virtual, have no real-world monetary value, cannot be exchanged for real money, and are non-transferable. We may modify or discontinue virtual currency at any time."
             )
             LegalCard(
-                title: "8. Classroom Features",
-                text: "Teachers are responsible for appropriate use within their class. Student progress data is visible to the assigned teacher only. Classroom codes must not be posted publicly or shared outside the enrolled class."
-            )
-            LegalCard(
-                title: "9. Intellectual Property",
+                title: "8. Intellectual Property",
                 text: "All content, branding, curriculum, and code in Ecily is owned by or licensed to Ecily Inc. You may not copy, distribute, or create derivative works without written permission."
             )
             LegalCard(
-                title: "10. Limitation of Liability",
+                title: "9. Limitation of Liability",
                 text: "Ecily is provided 'as is.' We do not guarantee uninterrupted or error-free access. To the fullest extent permitted by law, Ecily Inc. is not liable for indirect, incidental, or consequential damages from your use of the App.",
                 accentColor: EcilyDesign.Colors.warning
             )
             LegalCard(
-                title: "11. Termination",
+                title: "10. Termination",
                 text: "We may suspend or terminate your account for violations of these Terms. You may delete your account at any time from Settings -> Account -> Delete Account. All personal data is permanently removed within 30 days.",
                 accentColor: EcilyDesign.Colors.error
             )
             LegalCard(
-                title: "12. Changes to Terms",
+                title: "11. Changes to Terms",
                 text: "We may update these Terms. We will notify you via in-app notification at least 7 days before material changes take effect. Continued use after changes constitutes acceptance."
             )
             LegalCard(

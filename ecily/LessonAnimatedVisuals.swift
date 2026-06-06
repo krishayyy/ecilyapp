@@ -55,7 +55,7 @@ struct AnimatedCompoundGrowthView: View {
                     AxisValueLabel {
                         if let v = value.as(Int.self) {
                             Text("Yr \(v)")
-                                .font(.system(size: 9, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(9, weight: .medium))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -66,7 +66,7 @@ struct AnimatedCompoundGrowthView: View {
                     AxisValueLabel {
                         if let v = value.as(Double.self) {
                             Text("$\(Int(v))")
-                                .font(.system(size: 9, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(9, weight: .medium))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -98,7 +98,7 @@ struct AnimatedCompoundGrowthView: View {
                 Rectangle().fill(color).frame(width: 16, height: 2)
             }
             Text(label)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .medium))
                 .foregroundColor(.white.opacity(0.5))
         }
     }
@@ -163,7 +163,7 @@ struct AnimatedBudgetPieView: View {
                     HStack(spacing: 5) {
                         Circle().fill(seg.color).frame(width: 8, height: 8)
                         Text(seg.label)
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(11, weight: .medium))
                             .foregroundColor(.white.opacity(0.65))
                     }
                 }
@@ -200,7 +200,7 @@ struct AnimatedPaycheckView: View {
 
                 HStack(spacing: 10) {
                     Text(item.0)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundColor(.white.opacity(0.65))
                         .frame(width: 120, alignment: .leading)
 
@@ -221,7 +221,7 @@ struct AnimatedPaycheckView: View {
                     .frame(height: 22)
 
                     Text(isGross ? "+100%" : "\(Int(item.1 * 100))%")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
                         .foregroundColor(item.2)
                         .frame(width: 40, alignment: .trailing)
                 }
@@ -232,12 +232,12 @@ struct AnimatedPaycheckView: View {
 
             HStack(spacing: 10) {
                 Text("Take-Home Pay")
-                    .font(.system(size: 13, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(13, weight: .black))
                     .foregroundColor(.white)
                     .frame(width: 120, alignment: .leading)
                 Spacer()
                 Text("~\(Int(netPercent * 100))%")
-                    .font(.system(size: 13, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(13, weight: .black))
                     .foregroundColor(accentColor)
             }
         }
@@ -289,11 +289,11 @@ struct AnimatedCreditScoreArcView: View {
                 // Score number
                 VStack(spacing: 2) {
                     Text("\(Int(minScore + (maxScore - minScore) * sweepFraction * scoreProgress))")
-                        .font(.system(size: 36, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(36, weight: .black))
                         .foregroundColor(.white)
                         .monospacedDigit()
                     Text("CREDIT SCORE")
-                        .font(.system(size: 9, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .black))
                         .foregroundColor(.white.opacity(0.4))
                         .tracking(2)
                 }
@@ -302,7 +302,7 @@ struct AnimatedCreditScoreArcView: View {
             HStack(spacing: 0) {
                 ForEach(["Poor\n300", "Fair\n580", "Good\n670", "Very Good\n740", "Excellent\n800"], id: \.self) { label in
                     Text(label)
-                        .font(.system(size: 8, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(8, weight: .medium))
                         .foregroundColor(.white.opacity(0.3))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -342,11 +342,15 @@ struct AnimatedStockLineView: View {
     let accentColor: Color
     @State private var trimEnd: Double = 0
 
-    // Simulated S&P 500-style trend with volatility
+    // Realistic S&P 500 shape: volatile, two major crashes, long-run uptrend
     private let points: [CGFloat] = [
-        0.5, 0.48, 0.52, 0.50, 0.55, 0.53, 0.58, 0.56, 0.62, 0.60,
-        0.65, 0.63, 0.70, 0.68, 0.72, 0.69, 0.75, 0.73, 0.78, 0.76,
-        0.82, 0.79, 0.85, 0.83, 0.88, 0.86, 0.90, 0.88, 0.93, 0.91
+        0.38, 0.41, 0.39, 0.43, 0.40, 0.45, 0.42, 0.47, 0.44, 0.49,
+        0.46, 0.43, 0.39, 0.34, 0.29, 0.24, 0.21, 0.26, 0.23, 0.28,
+        0.32, 0.36, 0.34, 0.39, 0.37, 0.43, 0.41, 0.47, 0.45, 0.51,
+        0.49, 0.55, 0.53, 0.58, 0.55, 0.61, 0.59, 0.64, 0.62, 0.66,
+        0.63, 0.58, 0.52, 0.46, 0.43, 0.49, 0.54, 0.58, 0.62, 0.67,
+        0.71, 0.75, 0.72, 0.77, 0.74, 0.79, 0.76, 0.82, 0.79, 0.84,
+        0.81, 0.86, 0.84, 0.89, 0.87, 0.91, 0.89, 0.93, 0.91, 0.95
     ]
 
     var body: some View {
@@ -385,15 +389,15 @@ struct AnimatedStockLineView: View {
 
             HStack {
                 Text("Time →")
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(9, weight: .medium))
                     .foregroundColor(.white.opacity(0.3))
                 Spacer()
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(EcilyDesign.Fonts.display(9, weight: .bold))
                         .foregroundColor(accentColor)
                     Text("+\(Int(90 * trimEnd))%")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
                         .foregroundColor(accentColor)
                         .monospacedDigit()
                 }
@@ -425,7 +429,7 @@ struct AnimatedTaxBreakdownView: View {
             ForEach(Array(brackets.enumerated()), id: \.offset) { idx, b in
                 HStack(spacing: 10) {
                     Text(b.0)
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .medium))
                         .foregroundColor(.white.opacity(0.5))
                         .frame(width: 110, alignment: .leading)
                         .multilineTextAlignment(.leading)
@@ -438,7 +442,7 @@ struct AnimatedTaxBreakdownView: View {
                     .frame(height: 20)
 
                     Text("\(Int(b.1 * 100))%")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
                         .foregroundColor(b.2)
                         .frame(width: 30, alignment: .trailing)
                 }
@@ -446,7 +450,7 @@ struct AnimatedTaxBreakdownView: View {
             }
 
             Text("Marginal rate ≠ what you pay on ALL income")
-                .font(.system(size: 9, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(9, weight: .medium))
                 .foregroundColor(.white.opacity(0.35))
                 .padding(.top, 6)
         }
@@ -486,7 +490,7 @@ struct AnimatedDebtTrapView: View {
                     AxisValueLabel {
                         if let i = v.as(Int.self) {
                             Text("Mo \(i)")
-                                .font(.system(size: 9))
+                                .font(EcilyDesign.Fonts.display(9))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -497,7 +501,7 @@ struct AnimatedDebtTrapView: View {
                     AxisValueLabel {
                         if let d = v.as(Double.self) {
                             Text("$\(Int(d))")
-                                .font(.system(size: 9))
+                                .font(EcilyDesign.Fonts.display(9))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -506,7 +510,7 @@ struct AnimatedDebtTrapView: View {
             .frame(height: 150)
 
             Text("$1,000 debt at 24% APR — minimum payments only")
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .medium))
                 .foregroundColor(.white.opacity(0.4))
         }
         .onAppear {
@@ -528,11 +532,11 @@ struct AnimatedSavingsGoalView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Emergency Fund Goal")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(.white)
                     Spacer()
                     Text("$\(Int(1500 * animProgress)) / $3,000")
-                        .font(.system(size: 12, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(12, weight: .black))
                         .foregroundColor(accentColor)
                         .monospacedDigit()
                 }
@@ -553,11 +557,11 @@ struct AnimatedSavingsGoalView: View {
                 statChip(label: "Month 1", value: "$150", color: accentColor)
                 Image(systemName: "arrow.right")
                     .foregroundColor(.white.opacity(0.2))
-                    .font(.system(size: 12))
+                    .font(EcilyDesign.Fonts.display(12))
                 statChip(label: "Month 12", value: "$1,800", color: accentColor)
                 Image(systemName: "arrow.right")
                     .foregroundColor(.white.opacity(0.2))
-                    .font(.system(size: 12))
+                    .font(EcilyDesign.Fonts.display(12))
                 statChip(label: "Month 20", value: "Goal!", color: accentColor)
             }
         }
@@ -571,10 +575,10 @@ struct AnimatedSavingsGoalView: View {
     private func statChip(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 12, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .black))
                 .foregroundColor(color)
             Text(label)
-                .font(.system(size: 9, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(9, weight: .medium))
                 .foregroundColor(.white.opacity(0.35))
         }
     }
@@ -591,8 +595,8 @@ struct AnimatedNeedsWantsView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            categoryColumn(title: "NEEDS", emoji: "✅", items: needs, color: Color(hex: "#22C55E"))
-            categoryColumn(title: "WANTS", emoji: "❌", items: wants, color: Color(hex: "#F59E0B"))
+            categoryColumn(title: "NEEDS", icon: "checkmark.circle.fill", items: needs, color: Color(hex: "#22C55E"))
+            categoryColumn(title: "WANTS", icon: "xmark.circle.fill", items: wants, color: Color(hex: "#F59E0B"))
         }
         .opacity(animProgress)
         .onAppear {
@@ -602,12 +606,14 @@ struct AnimatedNeedsWantsView: View {
         }
     }
 
-    private func categoryColumn(title: String, emoji: String, items: [String], color: Color) -> some View {
+    private func categoryColumn(title: String, icon: String, items: [String], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                Text(emoji)
+                Image(systemName: icon)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(color)
                 Text(title)
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundColor(color)
                     .tracking(2)
             }
@@ -615,7 +621,7 @@ struct AnimatedNeedsWantsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
                     Text(item)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundColor(.white.opacity(0.7))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -652,10 +658,10 @@ struct AnimatedInterestRateView: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.0)
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
                             .foregroundColor(.white.opacity(0.75))
                         Text(r.3)
-                            .font(.system(size: 9, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(9))
                             .foregroundColor(.white.opacity(0.35))
                     }
                     .frame(width: 110, alignment: .leading)
@@ -670,7 +676,7 @@ struct AnimatedInterestRateView: View {
                     .frame(height: 18)
 
                     Text("\(Int(r.1 * 100))%")
-                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundColor(r.2)
                         .frame(width: 40, alignment: .trailing)
                 }
@@ -722,7 +728,7 @@ struct LessonVisualView: View {
             }
 
             Text(caption)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(11, weight: .medium))
                 .foregroundColor(.white.opacity(0.35))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)
@@ -761,7 +767,7 @@ struct AnimatedInflationView: View {
                     AxisValueLabel {
                         if let i = v.as(Int.self) {
                             Text("Yr \(i)")
-                                .font(.system(size: 9))
+                                .font(EcilyDesign.Fonts.display(9))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -772,7 +778,7 @@ struct AnimatedInflationView: View {
                     AxisValueLabel {
                         if let d = v.as(Double.self) {
                             Text("$\(Int(d))")
-                                .font(.system(size: 9))
+                                .font(EcilyDesign.Fonts.display(9))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                     }
@@ -784,13 +790,13 @@ struct AnimatedInflationView: View {
                 HStack(spacing: 5) {
                     Rectangle().fill(accentColor).frame(width: 16, height: 2)
                     Text("Invested (7%)")
-                        .font(.system(size: 10))
+                        .font(EcilyDesign.Fonts.display(10))
                         .foregroundColor(.white.opacity(0.5))
                 }
                 HStack(spacing: 5) {
                     Rectangle().fill(Color(hex: "#EF4444")).frame(width: 16, height: 2)
                     Text("Cash (-3% inflation)")
-                        .font(.system(size: 10))
+                        .font(EcilyDesign.Fonts.display(10))
                         .foregroundColor(.white.opacity(0.5))
                 }
             }

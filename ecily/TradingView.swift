@@ -3,6 +3,7 @@
 //  ecily
 //
 //  Bloomberg Terminal x Robinhood — premium paper trading interface.
+//  Design: Emil Kowalski spring-first philosophy applied to SwiftUI.
 
 import SwiftUI
 import Charts
@@ -25,63 +26,141 @@ private let discoverCategories: [DiscoverCategory] = [
     DiscoverCategory(name: "Consumer", symbols: ["AMZN","WMT","TGT","COST","MCD","SBUX","NKE","DIS","HD"])
 ]
 
+// Note: stockDomains, stockDescriptions, stockSectors moved to StockMetadata.swift
+
+// MARK: - Terminal Card Style Helper (file-private, used across the file)
+
+private func tradingCard(_ isDark: Bool) -> some View {
+    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+        .fill(isDark ? Color(hex: "#1A1A26") : Color.white)
+        .overlay(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+                .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
+        )
+        .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
+}
+
 // MARK: - Root Trading View
 
 struct TradingView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @EnvironmentObject private var socialService: SocialService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var selectedTab: TradeTab = .portfolio
+    @Namespace private var tabNamespace
+
+    private var isDark: Bool { colorScheme == .dark }
 
     enum TradeTab: String, CaseIterable {
         case portfolio = "Portfolio"
         case discover  = "Discover"
         case watchlist = "Watchlist"
+        case league    = "League"
     }
 
     var body: some View {
         ZStack {
-            Color(hex: "#050508").ignoresSafeArea()
+            (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
             VStack(spacing: 0) {
                 terminalTabBar
                     .padding(.horizontal, EcilyDesign.Spacing.md)
                     .padding(.top, EcilyDesign.Spacing.md)
                     .padding(.bottom, EcilyDesign.Spacing.sm)
+
                 ZStack {
                     switch selectedTab {
-                    case .portfolio:  PortfolioTab()
-                    case .discover:   DiscoverTab()
-                    case .watchlist:  WatchlistTab()
+                    case .portfolio:
+                        PortfolioTab(onGoToDiscover: {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { selectedTab = .discover }
+                        })
+                            .transition(.asymmetric(
+                                insertion: .opacity.combined(with: .offset(y: 6)),
+                                removal: .opacity
+                            ))
+                    case .discover:
+                        DiscoverTab()
+                            .transition(.asymmetric(
+                                insertion: .opacity.combined(with: .offset(y: 6)),
+                                removal: .opacity
+                            ))
+                    case .watchlist:
+                        WatchlistTab()
+                            .transition(.asymmetric(
+                                insertion: .opacity.combined(with: .offset(y: 6)),
+                                removal: .opacity
+                            ))
+                    case .league:
+                        LeagueView()
+                            .transition(.asymmetric(
+                                insertion: .opacity.combined(with: .offset(y: 6)),
+                                removal: .opacity
+                            ))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: selectedTab)
             }
         }
         .task { await stockService.fetchPopular() }
     }
 
+    // MARK: Tab Bar — matchedGeometryEffect sliding indicator
+
     private var terminalTabBar: some View {
         HStack(spacing: 0) {
             ForEach(TradeTab.allCases, id: \.self) { tab in
+                let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { selectedTab = tab }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                        selectedTab = tab
+                    }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 } label: {
-                    VStack(spacing: 5) {
-                        Text(tab.rawValue.uppercased())
-                            .font(.system(size: 11, weight: selectedTab == tab ? .bold : .medium, design: .monospaced))
-                            .foregroundColor(selectedTab == tab ? EcilyDesign.Colors.wallStreetGreen : Color.white.opacity(0.35))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                        Rectangle()
-                            .fill(selectedTab == tab ? EcilyDesign.Colors.wallStreetGreen : Color.clear)
-                            .frame(height: 2)
+                    VStack(spacing: 0) {
+                        ZStack(alignment: .topTrailing) {
+                            Text(tab.rawValue.uppercased())
+                                .font(.system(size: 11, weight: isSelected ? .bold : .medium, design: .rounded))
+                                .foregroundColor(
+                                    isSelected
+                                        ? EcilyDesign.Colors.wallStreetGreen
+                                        : (isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.40))
+                                )
+                                .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isSelected)
+
+                            // Pending badge — only on League tab
+                            if tab == .league && socialService.pendingCount > 0 {
+                                Circle()
+                                    .fill(Color(hex: "#FF3B30"))
+                                    .frame(width: 7, height: 7)
+                                    .offset(x: 5, y: -3)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+
+                        // Sliding underline via matchedGeometryEffect
+                        ZStack {
+                            if isSelected {
+                                Capsule()
+                                    .fill(EcilyDesign.Colors.wallStreetGreen)
+                                    .frame(height: 2)
+                                    .matchedGeometryEffect(id: "tabIndicator", in: tabNamespace)
+                            } else {
+                                Color.clear.frame(height: 2)
+                            }
+                        }
                     }
                 }
+                .buttonStyle(.plain)
             }
         }
-        .background(Color(hex: "#0A0A0F"))
+        .background(isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color(hex: "#1A1A26")).frame(height: 1)
+            Rectangle()
+                .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                .frame(height: 1)
         }
     }
 }
@@ -89,18 +168,41 @@ struct TradingView: View {
 // MARK: - Portfolio Tab
 
 private struct PortfolioTab: View {
+    let onGoToDiscover: () -> Void
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
-    @State private var animatedValue: Double = 0
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var appeared = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color    { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color  { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var textTertiary: Color   { isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28) }
 
     var body: some View {
         ScrollView {
             if let user = userVM.user {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    portfolioHero(user: user)
-                    PortfolioChartCard(holdings: user.portfolio.holdings)
+                    PortfolioChartCard(
+                        holdings: user.portfolio.holdings,
+                        totalValue: user.portfolio.totalValue,
+                        cashBalance: user.portfolio.balance,
+                        startingValue: AppConstants.startingPortfolioValue,
+                        snapshots: user.portfolio.snapshots
+                    )
+                    .opacity(appeared ? 1 : 0)
+                    .scaleEffect(appeared ? 1.0 : 0.97)
+                    .offset(y: appeared ? 0 : 8)
+                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: appeared)
+
                     statRow(user: user)
+
                     holdingsSection(user: user)
+
+                    PlaylistsSection()
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 8)
+                        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.28), value: appeared)
                 }
                 .padding(.horizontal, EcilyDesign.Spacing.md)
                 .padding(.top, EcilyDesign.Spacing.sm)
@@ -108,77 +210,62 @@ private struct PortfolioTab: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-    }
-
-    private func portfolioHero(user: EcilyUser) -> some View {
-        let gain = user.portfolio.totalValue - AppConstants.startingPortfolioValue
-        let pct = AppConstants.startingPortfolioValue > 0 ? (gain / AppConstants.startingPortfolioValue) * 100 : 0
-        let isUp = gain >= 0
-
-        return VStack(spacing: 6) {
-            Text("TOTAL VALUE")
-                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.35))
-                .tracking(1.5)
-            Text(String(format: "$%.2f", user.portfolio.totalValue))
-                .font(.system(size: 42, weight: .bold, design: .monospaced))
-                .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            HStack(spacing: 6) {
-                Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 12, weight: .bold))
-                Text(String(format: "%@$%.2f  (%@%.2f%%)",
-                            isUp ? "+" : "", gain,
-                            isUp ? "+" : "", pct))
-                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
-            }
-            .foregroundColor(isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+        .onAppear {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { appeared = true }
         }
-        .padding(.top, EcilyDesign.Spacing.md)
-        .frame(maxWidth: .infinity)
+        .task {
+            guard var u = userVM.user, !u.portfolio.holdings.isEmpty else { return }
+            await stockService.refreshHoldings(in: &u.portfolio)
+            await userVM.savePortfolioOnly(u.portfolio)
+        }
     }
 
     private func statRow(user: EcilyUser) -> some View {
         let invested = user.portfolio.holdings.reduce(0.0) { $0 + $1.currentValue }
-        let gain = user.portfolio.totalValue - AppConstants.startingPortfolioValue
-        let pct = AppConstants.startingPortfolioValue > 0 ? (gain / AppConstants.startingPortfolioValue) * 100 : 0
+        let gain     = user.portfolio.totalValue - AppConstants.startingPortfolioValue
+        let pct      = AppConstants.startingPortfolioValue > 0 ? (gain / AppConstants.startingPortfolioValue) * 100 : 0
+        let divider  = isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.08)
 
-        return HStack(spacing: EcilyDesign.Spacing.sm) {
-            terminalStatChip(label: "BUYING POWER",
-                             value: String(format: "$%.2f", user.portfolio.balance),
-                             valueColor: .white)
-            terminalStatChip(label: "INVESTED",
-                             value: String(format: "$%.2f", invested),
-                             valueColor: EcilyDesign.Colors.xpBlue)
-            terminalStatChip(label: "ALL-TIME",
-                             value: String(format: "%@%.2f%%", gain >= 0 ? "+" : "", pct),
-                             valueColor: gain >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+        return HStack(spacing: 0) {
+            statItem(
+                label: "CASH",
+                value: EcilyFormat.currency(user.portfolio.balance),
+                color: textPrimary
+            )
+            Rectangle().fill(divider).frame(width: 1, height: 28)
+            statItem(
+                label: "INVESTED",
+                value: EcilyFormat.currency(invested),
+                color: EcilyDesign.Colors.xpBlue
+            )
+            Rectangle().fill(divider).frame(width: 1, height: 28)
+            statItem(
+                label: "RETURN",
+                value: String(format: "%@%.2f%%", gain >= 0 ? "+" : "", pct),
+                color: gain >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
+            )
         }
+        .padding(.vertical, 14)
+        .background(tradingCard(isDark))
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: appeared)
     }
 
-    private func terminalStatChip(label: String, value: String, valueColor: Color) -> some View {
+    private func statItem(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.35))
+                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .foregroundColor(textSecondary)
                 .tracking(0.8)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
             Text(value)
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                .foregroundColor(valueColor)
+                .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                .foregroundColor(color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, EcilyDesign.Spacing.sm)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
     }
 
     @ViewBuilder
@@ -186,8 +273,8 @@ private struct PortfolioTab: View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
             HStack {
                 Text("POSITIONS")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.45))
+                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    .foregroundColor(textSecondary)
                     .tracking(1.5)
                 Spacer()
                 if !user.portfolio.holdings.isEmpty {
@@ -195,43 +282,70 @@ private struct PortfolioTab: View {
                         Task {
                             guard var u = userVM.user else { return }
                             await stockService.refreshHoldings(in: &u.portfolio)
-                            await userVM.saveUser(u)
+                            await userVM.savePortfolioOnly(u.portfolio)
                         }
                     } label: {
                         Label("REFRESH", systemImage: "arrow.clockwise")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                             .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                     }
                 }
             }
             .padding(.top, EcilyDesign.Spacing.xs)
+            .opacity(appeared ? 1 : 0)
+            .animation(.spring(response: 0.35, dampingFraction: 0.8).delay(0.22), value: appeared)
 
             if user.portfolio.holdings.isEmpty {
                 emptyHoldings
             } else {
-                ForEach(user.portfolio.holdings) { h in
-                    HoldingRow(holding: h)
+                ForEach(Array(user.portfolio.holdings.enumerated()), id: \.element.id) { index, holding in
+                    HoldingRow(holding: holding, index: index)
                 }
             }
         }
     }
 
     private var emptyHoldings: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 20) {
             Image(systemName: "chart.xyaxis.line")
-                .font(.system(size: 36))
-                .foregroundColor(Color.white.opacity(0.1))
-            Text("NO OPEN POSITIONS")
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.3))
-                .tracking(1.2)
-            Text("Navigate to Discover to execute your first trade")
-                .font(.system(size: 12, weight: .regular, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.2))
-                .multilineTextAlignment(.center)
+                .font(EcilyDesign.Fonts.display(40))
+                .foregroundColor(textTertiary)
+            VStack(spacing: 6) {
+                Text("NO OPEN POSITIONS")
+                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .foregroundColor(textSecondary)
+                    .tracking(1.2)
+                Text("Start with any amount. Paper money, real learning.")
+                    .font(EcilyDesign.Fonts.display(12, weight: .regular))
+                    .foregroundColor(textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+            Button {
+                onGoToDiscover()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                    Text("BROWSE STOCKS")
+                        .font(EcilyDesign.Fonts.display(13, weight: .black))
+                }
+                .foregroundColor(Color(hex: "#050508"))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(
+                    Capsule()
+                        .fill(EcilyDesign.Colors.wallStreetGreen)
+                        .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(0.35), radius: 10, y: 4)
+                )
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.horizontal, 32)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 52)
+        .padding(.vertical, 48)
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: appeared)
     }
 }
 
@@ -239,36 +353,77 @@ private struct PortfolioTab: View {
 
 struct PortfolioChartCard: View {
     let holdings: [Portfolio.Holding]
+    let totalValue: Double      // cash + invested (full account value)
+    let cashBalance: Double     // cash only — added to chart points
+    let startingValue: Double   // original starting balance for % calc
+    let snapshots: [PortfolioSnapshot]
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
+    @Namespace private var rangeNamespace
 
-    @State private var selectedRange: ChartRange = .day
+    @State private var selectedRange: ChartRange = .week
     @State private var chartPoints: [ChartPoint] = []
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
 
-    private var firstClose: Double { chartPoints.first?.close ?? 0 }
-    private var lastClose: Double { chartPoints.last?.close ?? 0 }
-    private var change: Double { lastClose - firstClose }
-    private var changePct: Double { firstClose > 0 ? (change / firstClose) * 100 : 0 }
-    private var isUp: Bool { change >= 0 }
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+
+    private var firstClose: Double  { chartPoints.first?.close ?? startingValue }
+    private var lastClose: Double   { chartPoints.last?.close ?? totalValue }
+    // Header dollar: scrubbing → chart point; idle → full account value
+    private var displayValue: Double { draggedPoint?.close ?? totalValue }
+    // Header %: scrubbing → change from range start; idle → range-relative (or all-time for 5Y)
+    private var changePct: Double {
+        if let dp = draggedPoint {
+            return firstClose > 0 ? ((dp.close - firstClose) / firstClose) * 100 : 0
+        }
+        // For non-5Y ranges with loaded chart data, show range-relative return
+        if chartPoints.count >= 2 && selectedRange != .fiveYear {
+            return firstClose > 0 ? ((lastClose - firstClose) / firstClose) * 100 : 0
+        }
+        return startingValue > 0 ? ((totalValue - startingValue) / startingValue) * 100 : 0
+    }
+
+    private var rangeLabel: String {
+        switch selectedRange {
+        case .day:        return "TODAY"
+        case .week:       return "THIS WEEK"
+        case .month:      return "THIS MONTH"
+        case .threeMonth: return "3 MONTHS"
+        case .year:       return "1 YEAR"
+        case .fiveYear:   return "ALL TIME"
+        }
+    }
+    private var isUp: Bool { changePct >= 0 }
     private var lineColor: Color { isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
+
+    private var chartYMin: Double {
+        let lo = chartPoints.min(by: { $0.close < $1.close })?.close ?? totalValue
+        return min(lo, startingValue) * 0.97
+    }
+    private var chartYMax: Double {
+        let hi = chartPoints.max(by: { $0.close < $1.close })?.close ?? totalValue
+        return max(hi, startingValue) * 1.03
+    }
 
     var body: some View {
         VStack(spacing: EcilyDesign.Spacing.sm) {
             chartHeader
-            chartCanvas.frame(height: 180)
-            RangePicker(selectedRange: $selectedRange, onChange: triggerLoad)
+            chartCanvas
+                .frame(height: 180)
+                .clipped()
+            rangePicker
         }
         .padding(EcilyDesign.Spacing.md)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
+        .background(tradingCard(isDark))
+        .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous))
         .task { await doLoad() }
     }
+
+    // MARK: Chart header
 
     @ViewBuilder
     private var chartHeader: some View {
@@ -276,34 +431,60 @@ struct PortfolioChartCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(format: "$%.2f", dp.close))
-                        .font(.system(size: 28, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(28, weight: .bold))
+                        .foregroundColor(textPrimary)
+                        .contentTransition(.numericText())
                     Text(formatDate(dp.timestamp))
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.45))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                        .foregroundColor(textSecondary)
                 }
                 Spacer()
             }
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 14, weight: .bold))
-                Text(String(format: "%@%.2f%%", isUp ? "+" : "", changePct))
-                    .font(.system(size: 28, weight: .bold, design: .monospaced))
-                Text(selectedRange.rawValue)
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.4))
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(EcilyFormat.currency(displayValue))
+                        .font(EcilyDesign.Fonts.display(34, weight: .bold))
+                        .foregroundColor(textPrimary)
+                        .contentTransition(.numericText())
+                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: displayValue)
+                    HStack(spacing: 5) {
+                        Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
+                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                        Text(String(format: "%@%.2f%%", isUp ? "+" : "", changePct))
+                            .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                            .contentTransition(.numericText())
+                        Text(rangeLabel)
+                            .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                            .foregroundColor(textSecondary)
+                    }
+                    .foregroundColor(lineColor)
+                }
                 Spacer()
             }
-            .foregroundColor(lineColor)
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         }
     }
+
+    // MARK: Chart canvas
 
     @ViewBuilder
     private var chartCanvas: some View {
         ZStack {
             if chartPoints.count >= 2 {
                 Chart {
+                    // $10K starting baseline — only visible when domain includes it
+                    if chartYMin < AppConstants.startingPortfolioValue && AppConstants.startingPortfolioValue < chartYMax {
+                        RuleMark(y: .value("Start", AppConstants.startingPortfolioValue))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.20) : Color.black.opacity(0.15))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 5]))
+                            .annotation(position: .trailing, alignment: .center) {
+                                Text("$10K")
+                                    .font(EcilyDesign.Fonts.display(8, weight: .medium))
+                                    .foregroundColor(isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.35))
+                            }
+                    }
                     ForEach(chartPoints) { pt in
                         LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
                             .foregroundStyle(lineColor)
@@ -311,13 +492,13 @@ struct PortfolioChartCard: View {
                             .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                         AreaMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
                             .foregroundStyle(LinearGradient(
-                                colors: [lineColor.opacity(0.25), Color.clear],
+                                colors: [lineColor.opacity(0.18), Color.clear],
                                 startPoint: .top, endPoint: .bottom))
                             .interpolationMethod(.catmullRom)
                     }
                     if let dp = draggedPoint {
                         RuleMark(x: .value("T", dp.timestamp))
-                            .foregroundStyle(Color.white.opacity(0.25))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.18))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         PointMark(x: .value("T", dp.timestamp), y: .value("V", dp.close))
                             .foregroundStyle(lineColor)
@@ -325,7 +506,20 @@ struct PortfolioChartCard: View {
                     }
                 }
                 .chartXAxis(.hidden)
-                .chartYAxis(.hidden)
+                .chartYAxis {
+                    AxisMarks(values: .automatic(desiredCount: 2)) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
+                        AxisValueLabel {
+                            if let v = value.as(Double.self) {
+                                Text(EcilyFormat.currency(v, compact: true))
+                                    .font(EcilyDesign.Fonts.display(9, weight: .medium))
+                                    .foregroundColor(textSecondary)
+                            }
+                        }
+                    }
+                }
+                .chartYScale(domain: chartYMin...chartYMax)
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
@@ -340,11 +534,11 @@ struct PortfolioChartCard: View {
             } else if !isChartLoading {
                 VStack(spacing: 8) {
                     Image(systemName: "chart.line.flattrend.xyaxis")
-                        .font(.system(size: 24))
-                        .foregroundColor(Color.white.opacity(0.12))
+                        .font(EcilyDesign.Fonts.display(24))
+                        .foregroundColor(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10))
                     Text("AWAITING DATA")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.2))
+                        .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                        .foregroundColor(textSecondary)
                         .tracking(1.2)
                 }
             }
@@ -354,8 +548,47 @@ struct PortfolioChartCard: View {
         }
     }
 
+    // MARK: Range picker — matchedGeometryEffect sliding pill
+
+    private var rangePicker: some View {
+        HStack(spacing: 2) {
+            ForEach(ChartRange.allCases) { range in
+                let isSel = range == selectedRange
+                Button {
+                    guard range != selectedRange else { return }
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                        selectedRange = range
+                    }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    triggerLoad()
+                } label: {
+                    ZStack {
+                        if isSel {
+                            Capsule()
+                                .fill(EcilyDesign.Colors.wallStreetGreen)
+                                .matchedGeometryEffect(id: "chartRangePill", in: rangeNamespace)
+                        }
+                        Text(range.rawValue)
+                            .font(.system(size: 11, weight: isSel ? .black : .medium, design: .rounded))
+                            .foregroundColor(
+                                isSel
+                                    ? Color(hex: "#050508")
+                                    : (isDark ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.45))
+                            )
+                            .padding(.vertical, 7)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: Scrub / revert
+
     private func scrub(at location: CGPoint, proxy: ChartProxy, geo: GeometryProxy) {
-        let plot = geo[proxy.plotAreaFrame]
+        guard let plotFrame = proxy.plotFrame else { return }
+        let plot = geo[plotFrame]
         let x = location.x - plot.origin.x
         guard x >= 0, x <= plot.size.width else { return }
         guard let date: Date = proxy.value(atX: x) else { return }
@@ -363,7 +596,9 @@ struct PortfolioChartCard: View {
             abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date))
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
-            draggedPoint = nearest
+            withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
+                draggedPoint = nearest
+            }
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         }
     }
@@ -385,7 +620,7 @@ struct PortfolioChartCard: View {
         isChartLoading = true
         defer { isChartLoading = false }
         do {
-            let pts = try await stockService.fetchPortfolioChart(holdings: holdings, range: selectedRange)
+            let pts = try await stockService.fetchPortfolioChart(holdings: holdings, cashBalance: cashBalance, range: selectedRange, snapshots: snapshots)
             await MainActor.run {
                 withAnimation(.easeInOut(duration: 0.35)) {
                     chartPoints = pts
@@ -397,16 +632,26 @@ struct PortfolioChartCard: View {
         }
     }
 
-    private func formatDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        switch selectedRange {
-        case .day:              f.dateFormat = "h:mm a"
-        case .week:             f.dateFormat = "EEE h:mm a"
-        case .month, .threeMonth: f.dateFormat = "MMM d"
-        case .year:             f.dateFormat = "MMM d, yyyy"
-        case .fiveYear:         f.dateFormat = "MMM yyyy"
+    private static let dateFormatters: [String: DateFormatter] = {
+        var d = [String: DateFormatter]()
+        for fmt in ["h:mm a", "EEE h:mm a", "MMM d", "MMM d, yyyy", "MMM yyyy"] {
+            let f = DateFormatter()
+            f.dateFormat = fmt
+            d[fmt] = f
         }
-        return f.string(from: date)
+        return d
+    }()
+
+    private func formatDate(_ date: Date) -> String {
+        let format: String
+        switch selectedRange {
+        case .day:                format = "h:mm a"
+        case .week:               format = "EEE h:mm a"
+        case .month, .threeMonth: format = "MMM d"
+        case .year:               format = "MMM d, yyyy"
+        case .fiveYear:           format = "MMM yyyy"
+        }
+        return Self.dateFormatters[format]?.string(from: date) ?? ""
     }
 }
 
@@ -415,19 +660,24 @@ struct PortfolioChartCard: View {
 private struct DiscoverTab: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var searchText = ""
     @State private var searchResults: [TickerSearchResult] = []
     @State private var isSearching = false
     @State private var selectedCategory = "Trending"
     @State private var searchTask: Task<Void, Never>?
     @FocusState private var searchFocused: Bool
+    @Namespace private var categoryNamespace
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
         VStack(spacing: 0) {
             searchBar
                 .padding(.horizontal, EcilyDesign.Spacing.md)
                 .padding(.bottom, EcilyDesign.Spacing.sm)
-                .background(Color(hex: "#0A0A0F"))
+                .background(isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
             if searchText.isEmpty { browseList } else { searchList }
         }
     }
@@ -435,14 +685,14 @@ private struct DiscoverTab: View {
     private var searchBar: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(Color.white.opacity(0.35))
+                .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                .foregroundColor(textSecondary)
             TextField("", text: $searchText,
                       prompt: Text("SEARCH SYMBOL OR COMPANY")
-                          .font(.system(size: 12, weight: .medium, design: .monospaced))
-                          .foregroundColor(Color.white.opacity(0.25)))
-                .font(.system(size: 14, weight: .semibold, design: .monospaced))
-                .foregroundColor(.white)
+                          .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                          .foregroundColor(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28)))
+                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                 .tint(EcilyDesign.Colors.wallStreetGreen)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.characters)
@@ -452,24 +702,21 @@ private struct DiscoverTab: View {
             if !searchText.isEmpty {
                 Button { searchText = ""; searchResults = [] } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(Color.white.opacity(0.3))
-                        .font(.system(size: 14))
+                        .foregroundColor(textSecondary)
+                        .font(EcilyDesign.Fonts.display(14))
                 }
+                .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
+        .background(tradingCard(isDark))
     }
 
     private var browseList: some View {
         ScrollView {
             VStack(spacing: EcilyDesign.Spacing.md) {
+                // Category pills first — teen opened this to browse stocks
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(discoverCategories, id: \.name) { cat in
@@ -478,16 +725,29 @@ private struct DiscoverTab: View {
                     }
                     .padding(.horizontal, EcilyDesign.Spacing.md)
                 }
+                .padding(.top, EcilyDesign.Spacing.sm)
+
                 LazyVStack(spacing: 6) {
                     let symbols = discoverCategories.first(where: { $0.name == selectedCategory })?.symbols ?? []
-                    let quotes = symbols.compactMap { stockService.quotes[$0] }
+                    let quotes  = symbols.compactMap { stockService.quotes[$0] }
                     if stockService.isLoading && quotes.isEmpty {
                         ProgressView().tint(EcilyDesign.Colors.wallStreetGreen).padding(.top, 60)
                     } else {
-                        ForEach(quotes) { q in StockListRow(quote: q) }
+                        ForEach(Array(quotes.enumerated()), id: \.element.id) { index, q in
+                            StockListRow(quote: q, listIndex: index)
+                        }
                     }
                 }
                 .padding(.horizontal, EcilyDesign.Spacing.md)
+
+                // Trending playlists from the community
+                TrendingPlaylistsRow()
+                    .padding(.top, EcilyDesign.Spacing.xs)
+
+                // Market news — below the stocks so it doesn't block browsing
+                MarketNewsFeed(query: "stock market finance investing")
+                    .padding(.horizontal, EcilyDesign.Spacing.md)
+                    .padding(.top, EcilyDesign.Spacing.sm)
             }
             .padding(.bottom, kTabBarInset)
         }
@@ -502,16 +762,18 @@ private struct DiscoverTab: View {
                 } else if searchResults.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
-                            .font(.system(size: 28))
-                            .foregroundColor(Color.white.opacity(0.1))
+                            .font(EcilyDesign.Fonts.display(28))
+                            .foregroundColor(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
                         Text("NO RESULTS FOR \"\(searchText)\"")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                            .foregroundColor(Color.white.opacity(0.25))
+                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                            .foregroundColor(textSecondary)
                             .tracking(0.8)
                     }
                     .padding(.top, 48)
                 } else {
-                    ForEach(searchResults) { r in SearchResultRow(result: r) }
+                    ForEach(Array(searchResults.enumerated()), id: \.element.id) { index, r in
+                        SearchResultRow(result: r, listIndex: index)
+                    }
                 }
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -524,15 +786,32 @@ private struct DiscoverTab: View {
     private func categoryPill(_ name: String) -> some View {
         let isSel = selectedCategory == name
         return Button {
-            withAnimation(.spring(response: 0.25)) { selectedCategory = name }
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                selectedCategory = name
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
-            Text(name.uppercased())
-                .font(.system(size: 11, weight: isSel ? .bold : .semibold, design: .monospaced))
-                .foregroundColor(isSel ? Color(hex: "#050508") : Color.white.opacity(0.5))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(isSel ? EcilyDesign.Colors.wallStreetGreen : Color(hex: "#1A1A26")))
+            ZStack {
+                if isSel {
+                    Capsule()
+                        .fill(EcilyDesign.Colors.wallStreetGreen)
+                        .matchedGeometryEffect(id: "categoryPill", in: categoryNamespace)
+                } else {
+                    Capsule()
+                        .fill(isDark ? Color(hex: "#1A1A26") : Color(hex: "#F0EFEA"))
+                }
+                Text(name.uppercased())
+                    .font(.system(size: 11, weight: isSel ? .bold : .semibold, design: .rounded))
+                    .foregroundColor(
+                        isSel
+                            ? Color(hex: "#050508")
+                            : (isDark ? Color.white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.55))
+                    )
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+            }
         }
+        .buttonStyle(PressableButtonStyle())
     }
 
     private func debouncedSearch(_ query: String) {
@@ -555,16 +834,19 @@ private struct DiscoverTab: View {
 private struct WatchlistTab: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
                 if let user = userVM.user, !user.watchlist.isEmpty {
-                    ForEach(user.watchlist, id: \.self) { sym in
+                    ForEach(Array(user.watchlist.enumerated()), id: \.element) { index, sym in
                         if let q = stockService.quotes[sym] {
-                            StockListRow(quote: q)
+                            StockListRow(quote: q, listIndex: index)
                         } else {
-                            WatchlistStubRow(symbol: sym)
+                            WatchlistStubRow(symbol: sym, listIndex: index)
                         }
                     }
                 } else {
@@ -586,15 +868,15 @@ private struct WatchlistTab: View {
     private var watchlistEmpty: some View {
         VStack(spacing: 12) {
             Image(systemName: "star.fill")
-                .font(.system(size: 32))
+                .font(EcilyDesign.Fonts.display(32))
                 .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.2))
             Text("WATCHLIST EMPTY")
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.3))
+                .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                .foregroundColor(isDark ? Color.white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.35))
                 .tracking(1.2)
             Text("Tap the star on any instrument to add it here")
-                .font(.system(size: 12, weight: .regular, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.2))
+                .font(EcilyDesign.Fonts.display(12, weight: .regular))
+                .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.28))
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -606,37 +888,81 @@ private struct WatchlistTab: View {
 
 private struct WatchlistStubRow: View {
     let symbol: String
+    let listIndex: Int
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var appeared = false
+
+    private var isDark: Bool { colorScheme == .dark }
+
     var body: some View {
         HStack {
             SymbolBadge(symbol: symbol)
             VStack(alignment: .leading, spacing: 2) {
                 Text(symbol)
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white)
-                Text("LOADING")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.3))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                Text(stockDescriptions[symbol] ?? "Loading...")
+                    .font(EcilyDesign.Fonts.display(11, weight: .regular))
+                    .foregroundColor(isDark ? Color.white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.35))
+                    .lineLimit(1)
             }
             Spacer()
             ProgressView().tint(EcilyDesign.Colors.wallStreetGreen.opacity(0.6))
         }
         .padding(EcilyDesign.Spacing.md)
-        .background(terminalCard)
+        .background(tradingCard(isDark))
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(
+            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            value: appeared
+        )
+        .onAppear { appeared = true }
     }
 }
 
-private struct SymbolBadge: View {
+struct SymbolBadge: View {
     let symbol: String
-    var body: some View {
-        let letter = symbol.first.map(String.init) ?? "?"
+
+    private var logoURL: URL? {
+        guard let domain = stockDomains[symbol] else { return nil }
+        return URL(string: "https://logo.clearbit.com/\(domain)?size=80")
+    }
+
+    private var fallbackBg: Color {
         let hue = Double(symbol.unicodeScalars.first?.value ?? 65) / 128.0
-        let bg = Color(hue: hue.truncatingRemainder(dividingBy: 1.0), saturation: 0.5, brightness: 0.38)
+        // Use moderate brightness so the letter badge is readable on both light and dark.
+        return Color(hue: hue.truncatingRemainder(dividingBy: 1.0), saturation: 0.38, brightness: 0.52)
+    }
+
+    var body: some View {
+        Group {
+            if let url = logoURL {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let img):
+                        img.resizable()
+                            .scaledToFill()
+                            .frame(width: 40, height: 40)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    default:
+                        letterBadge
+                    }
+                }
+            } else {
+                letterBadge
+            }
+        }
+        .frame(width: 40, height: 40)
+    }
+
+    private var letterBadge: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(bg)
+            RoundedRectangle(cornerRadius: 10)
+                .fill(fallbackBg)
                 .frame(width: 40, height: 40)
-            Text(letter)
-                .font(.system(size: 16, weight: .black, design: .monospaced))
+            Text(symbol.prefix(1).uppercased())
+                .font(EcilyDesign.Fonts.display(16, weight: .black))
                 .foregroundColor(.white)
         }
     }
@@ -644,9 +970,15 @@ private struct SymbolBadge: View {
 
 struct HoldingRow: View {
     let holding: Portfolio.Holding
+    var index: Int = 0
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var sheetQuote: StockQuote?
+    @State private var isPressed = false
+    @State private var appeared = false
+
+    private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         Button {
@@ -664,97 +996,155 @@ struct HoldingRow: View {
         } label: {
             HStack(spacing: 12) {
                 SymbolBadge(symbol: holding.symbol)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(holding.symbol)
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
-                    Text(String(format: "%.4g SHS", holding.shares))
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.35))
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                    Text(stockDescriptions[holding.symbol] ?? String(format: "%.4g shares", holding.shares))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                        .foregroundColor(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(String(format: "$%.2f", holding.currentValue))
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                        .contentTransition(.numericText())
                     let up = holding.gainLoss >= 0
                     Text(String(format: "%@$%.2f", up ? "+" : "", holding.gainLoss))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                         .foregroundColor(up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                        .contentTransition(.numericText())
                 }
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundColor(Color.white.opacity(0.2))
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                    .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.25))
             }
             .padding(EcilyDesign.Spacing.md)
-            .background(terminalCard)
+            .background(tradingCard(isDark))
         }
-        .buttonStyle(PressableButtonStyle())
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded   { _ in isPressed = false }
+        )
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(
+            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(index) * 0.05),
+            value: appeared
+        )
+        .onAppear { appeared = true }
         .sheet(item: $sheetQuote) { q in
             StockDetailSheet(quote: q)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
         }
     }
 }
 
 private struct StockListRow: View {
     let quote: StockQuote
+    var listIndex: Int = 0
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showSheet = false
+    @State private var isPressed = false
+    @State private var appeared = false
+
+    private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         Button { showSheet = true } label: {
             HStack(spacing: 12) {
                 SymbolBadge(symbol: quote.symbol)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(quote.symbol)
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
-                    Text(quote.name)
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                    Text(stockDescriptions[quote.symbol] ?? quote.name)
+                        .font(EcilyDesign.Fonts.display(11, weight: .regular))
+                        .foregroundColor(isDark ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.45))
                         .lineLimit(1)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(quote.priceString)
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                        .contentTransition(.numericText())
                     Text(quote.changePercentString)
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                         .foregroundColor(quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                        .contentTransition(.numericText())
                 }
                 Button {
                     Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
                 } label: {
                     let watched = userVM.user?.watchlist.contains(quote.symbol) ?? false
                     Image(systemName: watched ? "star.fill" : "star")
-                        .font(.system(size: 13))
-                        .foregroundColor(watched ? EcilyDesign.Colors.wallStreetGreen : Color.white.opacity(0.25))
+                        .font(EcilyDesign.Fonts.display(13))
+                        .foregroundColor(watched ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28)))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Toggle watchlist")
                 .padding(.leading, 4)
             }
             .padding(EcilyDesign.Spacing.md)
-            .background(terminalCard)
+            .background(tradingCard(isDark))
         }
-        .buttonStyle(PressableButtonStyle())
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded   { _ in isPressed = false }
+        )
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(
+            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            value: appeared
+        )
+        .onAppear { appeared = true }
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            let watched = userVM.user?.watchlist.contains(quote.symbol) ?? false
+            Button {
+                Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            } label: {
+                Label(
+                    watched ? "Unwatch" : "Watch",
+                    systemImage: watched ? "star.slash.fill" : "star.fill"
+                )
+            }
+            .tint(watched ? .gray : EcilyDesign.Colors.wallStreetGreen)
+        }
         .sheet(isPresented: $showSheet) {
             StockDetailSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
         }
     }
 }
 
 private struct SearchResultRow: View {
     let result: TickerSearchResult
+    var listIndex: Int = 0
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
     @State private var sheetQuote: StockQuote?
     @State private var isLoading = false
+    @State private var isPressed = false
+    @State private var appeared = false
+
+    private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         Button {
@@ -770,11 +1160,11 @@ private struct SearchResultRow: View {
                 SymbolBadge(symbol: result.symbol)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(result.symbol)
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                     Text(result.name)
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .font(EcilyDesign.Fonts.display(11, weight: .regular))
+                        .foregroundColor(isDark ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.45))
                         .lineLimit(1)
                 }
                 Spacer()
@@ -782,44 +1172,58 @@ private struct SearchResultRow: View {
                     ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
                 } else {
                     Text(result.exchange)
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.35))
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                        .foregroundColor(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.40))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(Color(hex: "#12121A")))
+                        .background(Capsule().fill(isDark ? Color(hex: "#12121A") : Color(hex: "#F0EFEA")))
                 }
             }
             .padding(EcilyDesign.Spacing.md)
-            .background(terminalCard)
+            .background(tradingCard(isDark))
         }
-        .buttonStyle(PressableButtonStyle())
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded   { _ in isPressed = false }
+        )
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .animation(
+            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            value: appeared
+        )
+        .onAppear { appeared = true }
         .sheet(item: $sheetQuote) { q in
             StockDetailSheet(quote: q)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
         }
     }
 }
 
-// MARK: - Terminal Card Style Helper
-
-private var terminalCard: some View {
-    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-        .fill(Color(hex: "#1A1A26"))
-        .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-            .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-}
-
-// MARK: - Stock Detail Sheet (Full Premium)
+// MARK: - Stock Detail Sheet
 
 struct StockDetailSheet: View {
     let quote: StockQuote
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
-    @State private var showBuy = false
-    @State private var showSell = false
+    @EnvironmentObject private var playlistService: PlaylistService
+
+    @State private var showBuy            = false
+    @State private var showSell           = false
+    @State private var showAddToPlaylist  = false
+    @State private var contentAppeared    = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     private var isWatched: Bool { userVM.user?.watchlist.contains(quote.symbol) ?? false }
     private var ownedShares: Double {
@@ -829,20 +1233,63 @@ struct StockDetailSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(hex: "#050508").ignoresSafeArea()
+                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                // Atmospheric direction tint — subtle emotional cue
+                LinearGradient(
+                    stops: [
+                        .init(color: (quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                                .opacity(isDark ? 0.09 : 0.05), location: 0),
+                        .init(color: .clear, location: 0.40)
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
                 ScrollView {
                     VStack(spacing: 0) {
                         priceHero
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: contentAppeared)
+
                         SymbolChartCard(symbol: quote.symbol, isUp: quote.isUp)
                             .padding(.horizontal, EcilyDesign.Spacing.md)
                             .padding(.top, EcilyDesign.Spacing.md)
-                        companyInfoRow
-                        if ownedShares > 0.0001 { positionCard }
-                        askCilyRow
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.08), value: contentAppeared)
+
+                        aboutCard
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: contentAppeared)
+
+                        statsCard
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: contentAppeared)
+
+                        if ownedShares > 0.0001 {
+                            positionCard
+                                .opacity(contentAppeared ? 1 : 0)
+                                .offset(y: contentAppeared ? 0 : 8)
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.20), value: contentAppeared)
+                        }
+
+                        askCilyCard
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: contentAppeared)
+
+                        StockNewsSection(symbol: quote.symbol, name: quote.name)
+                            .opacity(contentAppeared ? 1 : 0)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.30), value: contentAppeared)
+
                         Spacer(minLength: 120)
                     }
                     .padding(.bottom, kTabBarInset)
                 }
+
                 VStack {
                     Spacer()
                     tradeBar
@@ -853,45 +1300,74 @@ struct StockDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("CLOSE") { dismiss() }
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
+                    Menu {
+                        Button {
+                            Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
+                        } label: {
+                            Label(
+                                isWatched ? "Remove from Watchlist" : "Add to Watchlist",
+                                systemImage: isWatched ? "star.fill" : "star"
+                            )
+                        }
+                        Button {
+                            showAddToPlaylist = true
+                        } label: {
+                            Label("Add to Playlist", systemImage: "music.note.list")
+                        }
                     } label: {
-                        Image(systemName: isWatched ? "star.fill" : "star")
-                            .foregroundColor(isWatched ? EcilyDesign.Colors.wallStreetGreen : Color.white.opacity(0.4))
+                        Image(systemName: "ellipsis.circle")
+                            .foregroundColor(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
                     }
                 }
             }
+        }
+        .onAppear {
+            withAnimation { contentAppeared = true }
         }
         .sheet(isPresented: $showBuy) {
             BuyOrderSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showSell) {
             SellOrderSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showAddToPlaylist) {
+            AddToPlaylistSheet(symbol: quote.symbol)
+                .environmentObject(playlistService)
+                .environmentObject(userVM)
+                .presentationDragIndicator(.visible)
+                .presentationDetents([.medium, .large])
         }
     }
+
+    // MARK: Price hero
 
     private var priceHero: some View {
         VStack(spacing: 6) {
             Text(quote.symbol)
-                .font(.system(size: 13, weight: .black, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.5))
+                .font(EcilyDesign.Fonts.display(13, weight: .black))
+                .foregroundColor(textSecondary)
                 .tracking(2)
             Text(String(format: "$%.2f", quote.price))
-                .font(.system(size: 48, weight: .black, design: .monospaced))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(48, weight: .black))
+                .foregroundColor(textPrimary)
+                .contentTransition(.numericText())
+                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: quote.price)
             HStack(spacing: 8) {
                 Image(systemName: quote.isUp ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
                 Text("\(quote.changeString)  \(quote.changePercentString)")
-                    .font(.system(size: 16, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                    .contentTransition(.numericText())
             }
             .foregroundColor(quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
             .padding(.horizontal, 14)
@@ -905,36 +1381,82 @@ struct StockDetailSheet: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var companyInfoRow: some View {
-        HStack(spacing: 0) {
-            infoCell(label: "COMPANY", value: quote.name)
-            Divider().background(Color(hex: "#2A2A3A")).frame(height: 40)
-            infoCell(label: "PREV CLOSE", value: String(format: "$%.2f", quote.previousClose))
+    // MARK: About card — logo, sector chip, teen description
+
+    private var aboutCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                SymbolBadge(symbol: quote.symbol)
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(quote.name)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(textPrimary)
+                        .lineLimit(2)
+                    if let sector = stockSectors[quote.symbol] {
+                        Text(sector.uppercased())
+                            .font(EcilyDesign.Fonts.display(9, weight: .black))
+                            .foregroundColor(EcilyDesign.Colors.xpBlue)
+                            .tracking(0.8)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(EcilyDesign.Colors.xpBlue.opacity(0.12)))
+                    }
+                }
+                Spacer()
+            }
+            if let desc = stockDescriptions[quote.symbol] {
+                Text(desc)
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                    .foregroundColor(isDark ? .white.opacity(0.72) : Color(hex: "#1A1A1A").opacity(0.68))
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .padding(EcilyDesign.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tradingCard(isDark))
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.top, EcilyDesign.Spacing.md)
     }
 
-    private func infoCell(label: String, value: String) -> some View {
+    // MARK: Key stats strip — prev close, today's change, day %
+
+    private var statsCard: some View {
+        let divider = isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.08)
+        let up = quote.change >= 0
+        let changeColor = up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
+        return HStack(spacing: 0) {
+            statCell(label: "PREV CLOSE", value: String(format: "$%.2f", quote.previousClose))
+            Rectangle().fill(divider).frame(width: 1, height: 32)
+            statCell(label: "TODAY",
+                     value: String(format: "%@$%.2f", up ? "+" : "", quote.change),
+                     color: changeColor)
+            Rectangle().fill(divider).frame(width: 1, height: 32)
+            statCell(label: "DAY %",
+                     value: quote.changePercentString,
+                     color: changeColor)
+        }
+        .padding(.vertical, 14)
+        .background(tradingCard(isDark))
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.sm)
+    }
+
+    private func statCell(label: String, value: String, color: Color? = nil) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.35))
+                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                .foregroundColor(textSecondary)
                 .tracking(0.8)
             Text(value)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                .foregroundColor(color ?? textPrimary)
+                .contentTransition(.numericText())
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, EcilyDesign.Spacing.sm)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
     }
 
     private var positionCard: some View {
@@ -942,8 +1464,8 @@ struct StockDetailSheet: View {
         return VStack(spacing: 0) {
             HStack {
                 Text("OPEN POSITION")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.35))
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                    .foregroundColor(textSecondary)
                     .tracking(1.2)
                 Spacer()
             }
@@ -951,11 +1473,11 @@ struct StockDetailSheet: View {
             .padding(.top, EcilyDesign.Spacing.md)
 
             HStack(spacing: 0) {
-                positionCell(label: "SHARES", value: String(format: "%.4g", holding?.shares ?? 0))
-                positionCell(label: "AVG COST", value: String(format: "$%.2f", holding?.avgBuyPrice ?? 0))
+                positionCell(label: "SHARES",    value: String(format: "%.4g", holding?.shares ?? 0))
+                positionCell(label: "AVG COST",  value: String(format: "$%.2f", holding?.avgBuyPrice ?? 0))
                 let gl = holding?.gainLoss ?? 0
                 let up = gl >= 0
-                positionCell(label: "UNREAL P&L",
+                positionCell(label: "PROFIT / LOSS",
                              value: String(format: "%@$%.2f", up ? "+" : "", gl),
                              valueColor: up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
             }
@@ -963,32 +1485,30 @@ struct StockDetailSheet: View {
             .padding(.top, 8)
             .padding(.bottom, EcilyDesign.Spacing.md)
         }
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
+        .background(tradingCard(isDark))
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.top, EcilyDesign.Spacing.md)
     }
 
-    private func positionCell(label: String, value: String, valueColor: Color = .white) -> some View {
+    private func positionCell(label: String, value: String, valueColor: Color? = nil) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.3))
+                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                .foregroundColor(textSecondary)
                 .tracking(0.6)
             Text(value)
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                .foregroundColor(valueColor)
+                .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                .foregroundColor(valueColor ?? textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var askCilyRow: some View {
+    // MARK: Ask Cily card — premium, fully wired via MainTabView observer
+
+    private var askCilyCard: some View {
         Button {
             NotificationCenter.default.post(
                 name: Notification.Name("AskCilyAboutStock"),
@@ -997,30 +1517,51 @@ struct StockDetailSheet: View {
             )
             dismiss()
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 13))
-                Text("ASK CILY ABOUT \(quote.symbol)")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .tracking(0.6)
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(EcilyDesign.Colors.xpBlue.opacity(isDark ? 0.20 : 0.14))
+                        .frame(width: 46, height: 46)
+                    Image(systemName: "sparkles")
+                        .font(EcilyDesign.Fonts.display(18, weight: .semibold))
+                        .foregroundColor(EcilyDesign.Colors.xpBlue)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("ASK CILY ABOUT \(quote.symbol.replacingOccurrences(of: ".", with: "-"))")
+                        .font(EcilyDesign.Fonts.display(13, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.xpBlue)
+                        .tracking(0.5)
+                    Text("Get a teen-friendly breakdown of this stock")
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                        .foregroundColor(isDark ? .white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.45))
+                }
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                    .foregroundColor(EcilyDesign.Colors.xpBlue.opacity(0.55))
             }
-            .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
+            .padding(EcilyDesign.Spacing.md)
             .background(
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.full)
-                    .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
+                RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+                    .fill(EcilyDesign.Colors.xpBlue.opacity(isDark ? 0.08 : 0.05))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+                            .strokeBorder(EcilyDesign.Colors.xpBlue.opacity(0.28), lineWidth: 1)
+                    )
             )
         }
+        .buttonStyle(PressableButtonStyle())
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.top, EcilyDesign.Spacing.lg)
     }
 
+    // MARK: Trade bar — press-scale buttons
+
     private var tradeBar: some View {
         HStack(spacing: 12) {
-            Button { showBuy = true } label: {
+            PressScaleButton(onTap: { showBuy = true }) {
                 Text("BUY \(quote.symbol)")
-                    .font(.system(size: 14, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                     .foregroundColor(Color(hex: "#050508"))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
@@ -1030,17 +1571,18 @@ struct StockDetailSheet: View {
                     )
             }
             if ownedShares > 0.0001 {
-                Button { showSell = true } label: {
-                    Text("SELL")
-                        .font(.system(size: 14, weight: .black, design: .monospaced))
-                        .foregroundColor(.white)
+                PressScaleButton(onTap: { showSell = true }) {
+                    Text("SELL \(quote.symbol)")
+                        .font(EcilyDesign.Fonts.display(14, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
-                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .fill(Color(hex: "#1A1A26"))
-                                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                    .stroke(EcilyDesign.Colors.error.opacity(0.6), lineWidth: 1.5))
+                            ZStack {
+                                tradingCard(isDark)
+                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                    .stroke(EcilyDesign.Colors.error.opacity(0.6), lineWidth: 1.5)
+                            }
                         )
                 }
             }
@@ -1048,12 +1590,38 @@ struct StockDetailSheet: View {
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.sm)
         .background(
-            Color(hex: "#0A0A0F")
+            (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
                 .overlay(alignment: .top) {
-                    Rectangle().fill(Color(hex: "#1A1A26")).frame(height: 1)
+                    Rectangle()
+                        .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                        .frame(height: 1)
                 }
         )
         .ignoresSafeArea(edges: .bottom)
+    }
+}
+
+// MARK: - Generic Press-Scale Button
+
+/// Provides tight spring press feedback (scale 0.97) without ButtonStyle conflicts.
+private struct PressScaleButton<Label: View>: View {
+    let onTap: () -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var pressed = false
+
+    var body: some View {
+        label()
+            .scaleEffect(pressed ? 0.97 : 1.0)
+            .animation(.spring(response: 0.2, dampingFraction: 0.7), value: pressed)
+            .contentShape(Rectangle())
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in pressed = true }
+                    .onEnded   { _ in
+                        pressed = false
+                        onTap()
+                    }
+            )
     }
 }
 
@@ -1064,29 +1632,44 @@ struct BuyOrderSheet: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var sharesText = ""
-    @State private var confirming = false
-    @State private var isTrading = false
+    @State private var dollarText = ""
+    @State private var buyInDollars = true    // teens think in dollars, not shares
+    @State private var confirming  = false
+    @State private var isTrading   = false
     @State private var tradeError: String?
     @State private var tradeSuccess = false
+    @State private var showConfetti = false
+    @State private var sectionAppeared = false
     @FocusState private var fieldFocused: Bool
 
-    private var shares: Double { Double(sharesText) ?? 0 }
-    private var totalCost: Double { shares * quote.price }
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+
+    // In dollar mode: shares = dollars ÷ price. In share mode: shares = typed value.
+    private var dollars: Double     { Double(dollarText) ?? 0 }
+    private var shares: Double      {
+        buyInDollars ? dollars / max(quote.price, 0.01) : (Double(sharesText) ?? 0)
+    }
+    private var totalCost: Double   { shares * quote.price }
     private var buyingPower: Double { userVM.user?.portfolio.balance ?? 0 }
-    private var canConfirm: Bool { shares > 0 && totalCost <= buyingPower }
+    private var canConfirm: Bool    { shares > 0 && totalCost <= buyingPower }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(hex: "#050508").ignoresSafeArea()
+                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
                 if tradeSuccess {
                     successOverlay
                 } else {
                     VStack(spacing: 0) {
-                        orderForm.padding(.horizontal, EcilyDesign.Spacing.md)
+                        orderForm
+                            .padding(.horizontal, EcilyDesign.Spacing.md)
                         Spacer()
+
                         bottomBar
                     }
                 }
@@ -1096,107 +1679,225 @@ struct BuyOrderSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("CANCEL") { dismiss() }
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.5))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                        .foregroundColor(textSecondary)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("BUY \(quote.symbol)")
-                        .font(.system(size: 13, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(13, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                 }
+            }
+        }
+        .overlay(alignment: .top) {
+            if showConfetti {
+                ConfettiView()
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                sectionAppeared = true
             }
         }
     }
 
     private var orderForm: some View {
         VStack(spacing: EcilyDesign.Spacing.lg) {
+            // Section 1 — mode toggle + input
             VStack(spacing: EcilyDesign.Spacing.sm) {
-                Text("SHARES")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.35))
-                    .tracking(1.2)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // $ / SHARES pill toggle
+                HStack(spacing: 0) {
+                    ForEach(["$  DOLLARS", "SH  SHARES"], id: \.self) { mode in
+                        let isActive = (mode == "$  DOLLARS") == buyInDollars
+                        Button {
+                            guard isActive == false else { return }
+                            withAnimation(.spring(response: 0.26, dampingFraction: 0.78)) {
+                                buyInDollars = (mode == "$  DOLLARS")
+                                // clear the other field when switching
+                                sharesText = ""; dollarText = ""
+                            }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        } label: {
+                            Text(mode)
+                                .font(.system(size: 11, weight: isActive ? .black : .semibold, design: .rounded))
+                                .foregroundColor(isActive ? Color(hex: "#050508") : textSecondary)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 7)
+                                .background(
+                                    Capsule().fill(isActive ? EcilyDesign.Colors.wallStreetGreen : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(3)
+                .background(Capsule().fill(isDark ? Color(hex: "#1A1A26") : Color(hex: "#EEECEA")))
+
+                // Big input — adapts to mode
+                if buyInDollars {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("$")
+                            .font(EcilyDesign.Fonts.display(32, weight: .black))
+                            .foregroundColor(dollars > 0 ? EcilyDesign.Colors.wallStreetGreen : textSecondary)
+                        TextField("0", text: $dollarText)
+                            .font(EcilyDesign.Fonts.display(52, weight: .black))
+                            .foregroundColor(dollars > 0 ? textPrimary : textSecondary)
+                            .tint(EcilyDesign.Colors.wallStreetGreen)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.center)
+                            .focused($fieldFocused)
+                    }
+                    if shares > 0 {
+                        Text(String(format: "≈ %.4g SHARES", shares))
+                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                            .foregroundColor(canConfirm ? textSecondary : EcilyDesign.Colors.error)
+                            .contentTransition(.numericText())
+                            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
+                    }
+                } else {
                     TextField("0.000", text: $sharesText)
-                        .font(.system(size: 52, weight: .black, design: .monospaced))
-                        .foregroundColor(shares > 0 ? .white : Color.white.opacity(0.2))
+                        .font(EcilyDesign.Fonts.display(52, weight: .black))
+                        .foregroundColor(shares > 0 ? textPrimary : textSecondary)
                         .tint(EcilyDesign.Colors.wallStreetGreen)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.center)
                         .focused($fieldFocused)
+                    if shares > 0 {
+                        Text(String(format: "TOTAL  $%.2f", totalCost))
+                            .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                            .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                            .contentTransition(.numericText())
+                            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
+                    }
                 }
-                if shares > 0 {
-                    Text(String(format: "TOTAL  $%.2f", totalCost))
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
-                        .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                if !canConfirm && (shares > 0) {
+                    Text("Not enough buying power")
+                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                        .foregroundColor(EcilyDesign.Colors.error)
+                        .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
                 }
             }
             .padding(.top, EcilyDesign.Spacing.xl)
+            .opacity(sectionAppeared ? 1 : 0)
+            .offset(y: sectionAppeared ? 0 : 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: sectionAppeared)
 
+            // Section 2 — quick amounts
             quickSharesRow
+                .opacity(sectionAppeared ? 1 : 0)
+                .offset(y: sectionAppeared ? 0 : 8)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.10), value: sectionAppeared)
 
+            // Section 3 — order detail
             VStack(spacing: 8) {
-                orderDetailRow(label: "PRICE", value: quote.priceString)
-                orderDetailRow(label: "ESTIMATED TOTAL", value: String(format: "$%.2f", totalCost))
-                Divider().background(Color(hex: "#2A2A3A"))
+                orderDetailRow(label: "PRICE",            value: quote.priceString)
+                orderDetailRow(label: "ESTIMATED TOTAL",  value: String(format: "$%.2f", totalCost))
+                Divider()
                 orderDetailRow(label: "BUYING POWER AFTER",
                                value: String(format: "$%.2f", buyingPower - totalCost),
-                               valueColor: canConfirm ? .white : EcilyDesign.Colors.error)
+                               valueColor: canConfirm ? textPrimary : EcilyDesign.Colors.error)
             }
             .padding(EcilyDesign.Spacing.md)
-            .background(
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .fill(Color(hex: "#1A1A26"))
-                    .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                        .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-            )
+            .background(tradingCard(isDark))
+            .opacity(sectionAppeared ? 1 : 0)
+            .offset(y: sectionAppeared ? 0 : 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: sectionAppeared)
 
             if let err = tradeError {
                 Text(err)
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                     .foregroundColor(EcilyDesign.Colors.error)
                     .multilineTextAlignment(.center)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
             }
         }
     }
 
+    // Quick-amount chips — dollar values in $ mode, share counts in SH mode
     private var quickSharesRow: some View {
         HStack(spacing: EcilyDesign.Spacing.sm) {
-            ForEach([0.1, 0.5, 1.0, 5.0], id: \.self) { amt in
-                Button { sharesText = amt == amt.rounded() ? String(Int(amt)) : String(amt) } label: {
-                    Text(amt == amt.rounded() ? "\(Int(amt)) SH" : "\(amt) SH")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+            if buyInDollars {
+                ForEach([10.0, 25.0, 50.0, 100.0], id: \.self) { amt in
+                    Button {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                            dollarText = amt == amt.rounded() ? String(Int(amt)) : String(amt)
+                        }
+                    } label: {
+                        Text("$\(Int(amt))")
+                            .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                            .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                    .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
+                Button {
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                        dollarText = String(format: "%.2f", buyingPower)
+                    }
+                } label: {
+                    Text("MAX")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
-                        )
+                        .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12)))
                 }
-            }
-            Button {
-                let maxShares = buyingPower / max(quote.price, 0.01)
-                sharesText = String(format: "%.3f", maxShares)
-            } label: {
-                Text("MAX")
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
-                    .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12)))
+                .buttonStyle(PressableButtonStyle())
+            } else {
+                ForEach([0.1, 0.5, 1.0, 5.0], id: \.self) { amt in
+                    Button {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                            sharesText = amt == amt.rounded() ? String(Int(amt)) : String(amt)
+                        }
+                    } label: {
+                        Text(amt == amt.rounded() ? "\(Int(amt)) SH" : "\(amt) SH")
+                            .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                            .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                    .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
+                Button {
+                    let maxShares = buyingPower / max(quote.price, 0.01)
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                        sharesText = String(format: "%.3f", maxShares)
+                    }
+                } label: {
+                    Text("MAX")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
+                        .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12)))
+                }
+                .buttonStyle(PressableButtonStyle())
             }
         }
     }
 
-    private func orderDetailRow(label: String, value: String, valueColor: Color = .white) -> some View {
+    private func orderDetailRow(label: String, value: String, valueColor: Color? = nil) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.4))
+                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .foregroundColor(textSecondary)
             Spacer()
             Text(value)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundColor(valueColor)
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .foregroundColor(valueColor ?? textPrimary)
+                .contentTransition(.numericText())
         }
     }
 
@@ -1205,32 +1906,32 @@ struct BuyOrderSheet: View {
             if confirming {
                 VStack(spacing: 8) {
                     Text("CONFIRM ORDER")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.45))
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        .foregroundColor(textSecondary)
                         .tracking(1)
-                    Text("Buy \(sharesText) shares of \(quote.symbol) for \(String(format: "$%.2f", totalCost))")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                    Text("Buy \(String(format: "%.4g", shares)) shares of \(quote.symbol) for \(String(format: "$%.2f", totalCost))")
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                        .foregroundColor(textPrimary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
-                        Button { confirming = false } label: {
+                        PressScaleButton(onTap: { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } }) {
                             Text("BACK")
-                                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                .foregroundColor(Color.white.opacity(0.6))
+                                .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                                .foregroundColor(textSecondary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(
                                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                        .stroke(Color(hex: "#2A2A3A"), lineWidth: 1)
+                                        .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
                                 )
                         }
-                        Button { executeBuy() } label: {
+                        PressScaleButton(onTap: executeBuy) {
                             ZStack {
                                 if isTrading {
                                     ProgressView().tint(Color(hex: "#050508"))
                                 } else {
                                     Text("EXECUTE BUY")
-                                        .font(.system(size: 13, weight: .black, design: .monospaced))
+                                        .font(EcilyDesign.Fonts.display(13, weight: .black))
                                         .foregroundColor(Color(hex: "#050508"))
                                 }
                             }
@@ -1242,16 +1943,20 @@ struct BuyOrderSheet: View {
                         .disabled(isTrading)
                     }
                 }
+                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity))
             } else {
-                Button { confirming = true } label: {
+                PressScaleButton(onTap: {
+                    guard canConfirm else { return }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = true }
+                }) {
                     Text("REVIEW ORDER")
-                        .font(.system(size: 15, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(15, weight: .black))
                         .foregroundColor(Color(hex: "#050508"))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .fill(canConfirm ? EcilyDesign.Colors.wallStreetGreen : Color.white.opacity(0.15))
+                                .fill(canConfirm ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.15) : Color(hex: "#E8E6E0")))
                         )
                 }
                 .disabled(!canConfirm)
@@ -1259,8 +1964,15 @@ struct BuyOrderSheet: View {
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.sm)
-        .background(Color(hex: "#0A0A0F")
-            .overlay(alignment: .top) { Rectangle().fill(Color(hex: "#1A1A26")).frame(height: 1) })
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: confirming)
+        .background(
+            (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                        .frame(height: 1)
+                }
+        )
         .ignoresSafeArea(edges: .bottom)
     }
 
@@ -1272,40 +1984,49 @@ struct BuyOrderSheet: View {
                     .fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12))
                     .frame(width: 100, height: 100)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 44, weight: .black))
+                    .font(EcilyDesign.Fonts.display(44, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                    .scaleEffect(tradeSuccess ? 1.0 : 0.94)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.75), value: tradeSuccess)
             }
             Text("ORDER EXECUTED")
-                .font(.system(size: 18, weight: .black, design: .monospaced))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(18, weight: .black))
+                .foregroundColor(textPrimary)
                 .tracking(2)
-            Text("Bought \(sharesText) shares of \(quote.symbol)")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.5))
+            Text("Bought \(String(format: "%.4g", shares)) shares of \(quote.symbol)")
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundColor(textSecondary)
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .transition(.asymmetric(
+            insertion: .opacity.combined(with: .scale(scale: 0.94)),
+            removal: .opacity
+        ))
     }
 
     private func executeBuy() {
-        guard var user = userVM.user else { return }
         isTrading = true
         tradeError = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         Task {
             do {
-                try await stockService.buy(symbol: quote.symbol, shares: shares, portfolio: &user.portfolio)
-                await userVM.saveUser(user)
+                // Fetch a live price immediately before executing so the
+                // transaction uses a fresh quote, not a potentially stale one.
+                let liveQuote = try await stockService.fetchQuote(symbol: quote.symbol)
+                try await userVM.portfolioBuy(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
+                EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "buy", shares: shares)
                 await MainActor.run {
-                    withAnimation(.spring(response: 0.4)) { tradeSuccess = true }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { tradeSuccess = true }
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    showConfetti = true
                 }
-                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                try? await Task.sleep(nanoseconds: 2_200_000_000)
                 dismiss()
             } catch {
                 await MainActor.run {
-                    tradeError = error.localizedDescription
+                    withAnimation { tradeError = error.localizedDescription }
                     confirming = false
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
                 }
@@ -1322,16 +2043,23 @@ struct SellOrderSheet: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var sharesText = ""
-    @State private var confirming = false
-    @State private var isTrading = false
+    @State private var confirming  = false
+    @State private var isTrading   = false
     @State private var tradeError: String?
     @State private var tradeSuccess = false
+    @State private var showConfetti = false
+    @State private var sectionAppeared = false
     @FocusState private var fieldFocused: Bool
 
-    private var shares: Double { Double(sharesText) ?? 0 }
-    private var proceeds: Double { shares * quote.price }
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+
+    private var shares: Double      { Double(sharesText) ?? 0 }
+    private var proceeds: Double    { shares * quote.price }
     private var ownedShares: Double {
         userVM.user?.portfolio.holdings.first(where: { $0.symbol == quote.symbol })?.shares ?? 0
     }
@@ -1340,7 +2068,7 @@ struct SellOrderSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(hex: "#050508").ignoresSafeArea()
+                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
                 if tradeSuccess {
                     successOverlay
                 } else {
@@ -1356,14 +2084,27 @@ struct SellOrderSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("CANCEL") { dismiss() }
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.5))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                        .foregroundColor(textSecondary)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("SELL \(quote.symbol)")
-                        .font(.system(size: 13, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(13, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.error)
                 }
+            }
+        }
+        .overlay(alignment: .top) {
+            if showConfetti {
+                ConfettiView()
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                sectionAppeared = true
             }
         }
     }
@@ -1372,31 +2113,38 @@ struct SellOrderSheet: View {
         VStack(spacing: EcilyDesign.Spacing.lg) {
             VStack(spacing: EcilyDesign.Spacing.sm) {
                 Text("SHARES TO SELL")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.35))
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                    .foregroundColor(textSecondary)
                     .tracking(1.2)
                 TextField("0.000", text: $sharesText)
-                    .font(.system(size: 52, weight: .black, design: .monospaced))
-                    .foregroundColor(shares > 0 ? .white : Color.white.opacity(0.2))
+                    .font(EcilyDesign.Fonts.display(52, weight: .black))
+                    .foregroundColor(shares > 0 ? textPrimary : textSecondary)
                     .tint(EcilyDesign.Colors.error)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
                     .focused($fieldFocused)
                 if shares > 0 {
                     Text(String(format: "PROCEEDS  $%.2f", proceeds))
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
                         .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                        .contentTransition(.numericText())
+                        .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
                 }
             }
             .padding(.top, EcilyDesign.Spacing.xl)
+            .opacity(sectionAppeared ? 1 : 0)
+            .offset(y: sectionAppeared ? 0 : 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: sectionAppeared)
 
             HStack(spacing: EcilyDesign.Spacing.sm) {
                 ForEach([0.25, 0.5, 0.75], id: \.self) { pct in
                     Button {
-                        sharesText = String(format: "%.3f", ownedShares * pct)
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                            sharesText = String(format: "%.3f", ownedShares * pct)
+                        }
                     } label: {
                         Text("\(Int(pct * 100))%")
-                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
                             .foregroundColor(EcilyDesign.Colors.error)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
@@ -1405,35 +2153,43 @@ struct SellOrderSheet: View {
                                     .stroke(EcilyDesign.Colors.error.opacity(0.3), lineWidth: 1)
                             )
                     }
+                    .buttonStyle(PressableButtonStyle())
                 }
-                Button { sharesText = String(format: "%.3f", ownedShares) } label: {
+                Button {
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                        sharesText = String(format: "%.3f", ownedShares)
+                    }
+                } label: {
                     Text("ALL")
-                        .font(.system(size: 12, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.display(12, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.error)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(Capsule().fill(EcilyDesign.Colors.error.opacity(0.12)))
                 }
+                .buttonStyle(PressableButtonStyle())
             }
+            .opacity(sectionAppeared ? 1 : 0)
+            .offset(y: sectionAppeared ? 0 : 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.10), value: sectionAppeared)
 
             VStack(spacing: 8) {
-                orderDetailRow(label: "OWNED", value: String(format: "%.4g SHS", ownedShares))
-                orderDetailRow(label: "MARKET PRICE", value: quote.priceString)
-                orderDetailRow(label: "ESTIMATED PROCEEDS", value: String(format: "$%.2f", proceeds))
+                orderDetailRow(label: "OWNED",                value: String(format: "%.4g SHS", ownedShares))
+                orderDetailRow(label: "MARKET PRICE",         value: quote.priceString)
+                orderDetailRow(label: "ESTIMATED PROCEEDS",   value: String(format: "$%.2f", proceeds))
             }
             .padding(EcilyDesign.Spacing.md)
-            .background(
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .fill(Color(hex: "#1A1A26"))
-                    .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                        .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-            )
+            .background(tradingCard(isDark))
+            .opacity(sectionAppeared ? 1 : 0)
+            .offset(y: sectionAppeared ? 0 : 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: sectionAppeared)
 
             if let err = tradeError {
                 Text(err)
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                     .foregroundColor(EcilyDesign.Colors.error)
                     .multilineTextAlignment(.center)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
             }
         }
     }
@@ -1441,12 +2197,13 @@ struct SellOrderSheet: View {
     private func orderDetailRow(label: String, value: String) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundColor(Color.white.opacity(0.4))
+                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .foregroundColor(textSecondary)
             Spacer()
             Text(value)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .foregroundColor(textPrimary)
+                .contentTransition(.numericText())
         }
     }
 
@@ -1455,32 +2212,32 @@ struct SellOrderSheet: View {
             if confirming {
                 VStack(spacing: 8) {
                     Text("CONFIRM SELL ORDER")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.45))
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        .foregroundColor(textSecondary)
                         .tracking(1)
                     Text("Sell \(sharesText) shares of \(quote.symbol) at market")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                        .foregroundColor(textPrimary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
-                        Button { confirming = false } label: {
+                        PressScaleButton(onTap: { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } }) {
                             Text("BACK")
-                                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                .foregroundColor(Color.white.opacity(0.6))
+                                .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                                .foregroundColor(textSecondary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(
                                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                        .stroke(Color(hex: "#2A2A3A"), lineWidth: 1)
+                                        .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
                                 )
                         }
-                        Button { executeSell() } label: {
+                        PressScaleButton(onTap: executeSell) {
                             ZStack {
                                 if isTrading {
                                     ProgressView().tint(.white)
                                 } else {
                                     Text("EXECUTE SELL")
-                                        .font(.system(size: 13, weight: .black, design: .monospaced))
+                                        .font(EcilyDesign.Fonts.display(13, weight: .black))
                                         .foregroundColor(.white)
                                 }
                             }
@@ -1492,16 +2249,20 @@ struct SellOrderSheet: View {
                         .disabled(isTrading)
                     }
                 }
+                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity))
             } else {
-                Button { confirming = true } label: {
+                PressScaleButton(onTap: {
+                    guard canConfirm else { return }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = true }
+                }) {
                     Text("REVIEW SELL ORDER")
-                        .font(.system(size: 15, weight: .black, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(15, weight: .black))
+                        .foregroundColor(canConfirm ? .white : (isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35)))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .fill(canConfirm ? EcilyDesign.Colors.error : Color.white.opacity(0.12))
+                                .fill(canConfirm ? EcilyDesign.Colors.error : (isDark ? Color.white.opacity(0.12) : Color(hex: "#E8E6E0")))
                         )
                 }
                 .disabled(!canConfirm)
@@ -1509,8 +2270,15 @@ struct SellOrderSheet: View {
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.sm)
-        .background(Color(hex: "#0A0A0F")
-            .overlay(alignment: .top) { Rectangle().fill(Color(hex: "#1A1A26")).frame(height: 1) })
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: confirming)
+        .background(
+            (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                        .frame(height: 1)
+                }
+        )
         .ignoresSafeArea(edges: .bottom)
     }
 
@@ -1522,40 +2290,47 @@ struct SellOrderSheet: View {
                     .fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.1))
                     .frame(width: 100, height: 100)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 44, weight: .black))
+                    .font(EcilyDesign.Fonts.display(44, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                    .scaleEffect(tradeSuccess ? 1.0 : 0.94)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.75), value: tradeSuccess)
             }
             Text("ORDER EXECUTED")
-                .font(.system(size: 18, weight: .black, design: .monospaced))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(18, weight: .black))
+                .foregroundColor(textPrimary)
                 .tracking(2)
             Text("Sold \(sharesText) shares of \(quote.symbol)")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.5))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundColor(textSecondary)
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .transition(.asymmetric(
+            insertion: .opacity.combined(with: .scale(scale: 0.94)),
+            removal: .opacity
+        ))
     }
 
     private func executeSell() {
-        guard var user = userVM.user else { return }
         isTrading = true
         tradeError = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         Task {
             do {
-                try await stockService.sell(symbol: quote.symbol, shares: shares, portfolio: &user.portfolio)
-                await userVM.saveUser(user)
+                let liveQuote = try await stockService.fetchQuote(symbol: quote.symbol)
+                try await userVM.portfolioSell(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
+                EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "sell", shares: shares)
                 await MainActor.run {
-                    withAnimation(.spring(response: 0.4)) { tradeSuccess = true }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { tradeSuccess = true }
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    showConfetti = true
                 }
-                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                try? await Task.sleep(nanoseconds: 2_200_000_000)
                 dismiss()
             } catch {
                 await MainActor.run {
-                    tradeError = error.localizedDescription
+                    withAnimation { tradeError = error.localizedDescription }
                     confirming = false
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
                 }
@@ -1571,6 +2346,8 @@ struct SymbolChartCard: View {
     let symbol: String
     let isUp: Bool
     @EnvironmentObject private var stockService: StockService
+    @Environment(\.colorScheme) private var colorScheme
+    @Namespace private var rangeNamespace
 
     @State private var selectedRange: ChartRange = .day
     @State private var chartPoints: [ChartPoint] = []
@@ -1578,26 +2355,39 @@ struct SymbolChartCard: View {
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
 
-    private var firstClose: Double { chartPoints.first?.close ?? 0 }
-    private var lastClose: Double { chartPoints.last?.close ?? 0 }
-    private var change: Double { lastClose - firstClose }
-    private var changePct: Double { firstClose > 0 ? (change / firstClose) * 100 : 0 }
-    private var rangeIsUp: Bool { change >= 0 }
-    private var lineColor: Color { rangeIsUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+
+    private var firstClose: Double  { chartPoints.first?.close ?? 0 }
+    private var lastClose: Double   { chartPoints.last?.close ?? 0 }
+    private var change: Double      { lastClose - firstClose }
+    private var changePct: Double   { firstClose > 0 ? (change / firstClose) * 100 : 0 }
+    private var rangeIsUp: Bool     { change >= 0 }
+    private var lineColor: Color    { rangeIsUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
+
+    // Y-axis domain — always spans from first close to ensure the full move is visible
+    private var chartYMin: Double {
+        let lo = chartPoints.map(\.close).min() ?? firstClose
+        return min(lo * 0.94, firstClose * 0.96)
+    }
+    private var chartYMax: Double {
+        let hi = chartPoints.map(\.close).max() ?? firstClose
+        return max(hi * 1.06, firstClose * 1.04)
+    }
 
     var body: some View {
         VStack(spacing: EcilyDesign.Spacing.sm) {
             chartHeader
-            chartCanvas.frame(height: 200)
-            RangePicker(selectedRange: $selectedRange, onChange: triggerLoad)
+            chartCanvas
+                .frame(height: 200)
+                .clipShape(Rectangle())
+            rangePicker
         }
         .padding(EcilyDesign.Spacing.md)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .fill(Color(hex: "#1A1A26"))
-                .overlay(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .stroke(Color(hex: "#2A2A3A"), lineWidth: 1))
-        )
+        .background(tradingCard(isDark))
+        .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous))
+        .compositingGroup()
         .task { await doLoad() }
     }
 
@@ -1607,29 +2397,39 @@ struct SymbolChartCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(format: "$%.2f", dp.close))
-                        .font(.system(size: 22, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                        .foregroundColor(textPrimary)
+                        .contentTransition(.numericText())
                     Text(formatDate(dp.timestamp))
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .font(EcilyDesign.Fonts.display(10, weight: .medium))
+                        .foregroundColor(textSecondary)
                 }
                 Spacer()
                 Image(systemName: "hand.draw")
-                    .font(.system(size: 12))
-                    .foregroundColor(Color.white.opacity(0.2))
+                    .font(EcilyDesign.Fonts.display(12))
+                    .foregroundColor(textSecondary)
             }
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         } else if chartPoints.count >= 2 {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 12, weight: .bold))
-                Text(String(format: "%@%.2f%%", rangeIsUp ? "+" : "", changePct))
-                    .font(.system(size: 22, weight: .bold, design: .monospaced))
-                Text(selectedRange.rawValue)
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.35))
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "$%.2f", lastClose))
+                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                        .foregroundColor(textPrimary)
+                        .contentTransition(.numericText())
+                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: lastClose)
+                    HStack(spacing: 5) {
+                        Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
+                            .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        Text(String(format: "%@%.2f%%  \(selectedRange.rawValue)", rangeIsUp ? "+" : "", changePct))
+                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                            .contentTransition(.numericText())
+                    }
+                    .foregroundColor(lineColor)
+                }
                 Spacer()
             }
-            .foregroundColor(lineColor)
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         }
     }
 
@@ -1651,7 +2451,7 @@ struct SymbolChartCard: View {
                     }
                     if let dp = draggedPoint {
                         RuleMark(x: .value("T", dp.timestamp))
-                            .foregroundStyle(Color.white.opacity(0.25))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.15))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         PointMark(x: .value("T", dp.timestamp), y: .value("V", dp.close))
                             .foregroundStyle(lineColor)
@@ -1659,7 +2459,20 @@ struct SymbolChartCard: View {
                     }
                 }
                 .chartXAxis(.hidden)
-                .chartYAxis(.hidden)
+                .chartYScale(domain: chartYMin...chartYMax)
+                .chartYAxis {
+                    AxisMarks(values: .automatic(desiredCount: 2)) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
+                        AxisValueLabel {
+                            if let v = value.as(Double.self) {
+                                Text(EcilyFormat.currency(v, compact: true))
+                                    .font(EcilyDesign.Fonts.display(9, weight: .medium))
+                                    .foregroundColor(textSecondary)
+                            }
+                        }
+                    }
+                }
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
@@ -1673,11 +2486,11 @@ struct SymbolChartCard: View {
             } else if !isChartLoading {
                 VStack(spacing: 8) {
                     Image(systemName: "chart.line.flattrend.xyaxis")
-                        .font(.system(size: 28))
-                        .foregroundColor(Color.white.opacity(0.1))
+                        .font(EcilyDesign.Fonts.display(28))
+                        .foregroundColor(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
                     Text("AWAITING MARKET DATA")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.2))
+                        .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                        .foregroundColor(textSecondary)
                         .tracking(1.2)
                 }
             }
@@ -1687,8 +2500,43 @@ struct SymbolChartCard: View {
         }
     }
 
+    private var rangePicker: some View {
+        HStack(spacing: 2) {
+            ForEach(ChartRange.allCases) { range in
+                let isSel = range == selectedRange
+                Button {
+                    guard range != selectedRange else { return }
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                        selectedRange = range
+                    }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    triggerLoad()
+                } label: {
+                    ZStack {
+                        if isSel {
+                            Capsule()
+                                .fill(EcilyDesign.Colors.wallStreetGreen)
+                                .matchedGeometryEffect(id: "symbolRangePill", in: rangeNamespace)
+                        }
+                        Text(range.rawValue)
+                            .font(.system(size: 11, weight: isSel ? .black : .medium, design: .rounded))
+                            .foregroundColor(
+                                isSel
+                                    ? Color(hex: "#050508")
+                                    : (isDark ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.45))
+                            )
+                            .padding(.vertical, 7)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private func scrub(at location: CGPoint, proxy: ChartProxy, geo: GeometryProxy) {
-        let plot = geo[proxy.plotAreaFrame]
+        guard let plotFrame = proxy.plotFrame else { return }
+        let plot = geo[plotFrame]
         let x = location.x - plot.origin.x
         guard x >= 0, x <= plot.size.width else { return }
         guard let date: Date = proxy.value(atX: x) else { return }
@@ -1696,7 +2544,9 @@ struct SymbolChartCard: View {
             abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date))
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
-            draggedPoint = nearest
+            withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
+                draggedPoint = nearest
+            }
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         }
     }
@@ -1730,46 +2580,25 @@ struct SymbolChartCard: View {
         }
     }
 
+    private static let dateFormatters: [String: DateFormatter] = {
+        var d = [String: DateFormatter]()
+        for fmt in ["h:mm a", "EEE h:mm a", "MMM d", "MMM d, yyyy", "MMM yyyy"] {
+            let f = DateFormatter()
+            f.dateFormat = fmt
+            d[fmt] = f
+        }
+        return d
+    }()
+
     private func formatDate(_ date: Date) -> String {
-        let f = DateFormatter()
+        let format: String
         switch selectedRange {
-        case .day:              f.dateFormat = "h:mm a"
-        case .week:             f.dateFormat = "EEE h:mm a"
-        case .month, .threeMonth: f.dateFormat = "MMM d"
-        case .year:             f.dateFormat = "MMM d, yyyy"
-        case .fiveYear:         f.dateFormat = "MMM yyyy"
+        case .day:                format = "h:mm a"
+        case .week:               format = "EEE h:mm a"
+        case .month, .threeMonth: format = "MMM d"
+        case .year:               format = "MMM d, yyyy"
+        case .fiveYear:           format = "MMM yyyy"
         }
-        return f.string(from: date)
-    }
-}
-
-// MARK: - Range Picker
-
-struct RangePicker: View {
-    @Binding var selectedRange: ChartRange
-    var onChange: () -> Void
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(ChartRange.allCases) { range in
-                let isSel = range == selectedRange
-                Button {
-                    guard range != selectedRange else { return }
-                    withAnimation(.spring(response: 0.28)) { selectedRange = range }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    onChange()
-                } label: {
-                    Text(range.rawValue)
-                        .font(.system(size: 11, weight: isSel ? .black : .medium, design: .monospaced))
-                        .foregroundColor(isSel ? Color(hex: "#050508") : Color.white.opacity(0.4))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                        .background(
-                            isSel ? Capsule().fill(EcilyDesign.Colors.wallStreetGreen) : nil
-                        )
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        return Self.dateFormatters[format]?.string(from: date) ?? ""
     }
 }

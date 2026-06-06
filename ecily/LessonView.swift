@@ -14,8 +14,31 @@ import StoreKit
 struct LessonView: View {
     @EnvironmentObject var userVM: UserViewModel
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     let world: World
     let lesson: Lesson
+    let onWillNavigateNext: (() -> Void)?
+
+    init(world: World, lesson: Lesson, onWillNavigateNext: (() -> Void)? = nil) {
+        self.world = world
+        self.lesson = lesson
+        self.onWillNavigateNext = onWillNavigateNext
+    }
+
+    private var nextLesson: Lesson? {
+        guard let idx = world.lessons.firstIndex(where: { $0.id == lesson.id }),
+              idx + 1 < world.lessons.count else { return nil }
+        return world.lessons[idx + 1]
+    }
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var bg: Color       { isDark ? EcilyDesign.Colors.darkBase    : EcilyDesign.Colors.lightBase }
+    private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
+    private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
+    private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
     @State private var phase: LessonPhase = .cinematic
     @State private var currentSlide = 0
@@ -24,24 +47,46 @@ struct LessonView: View {
     @State private var isAnswerRevealed = false
     @State private var correctAnswers = 0
     @State private var showConfetti = false
+    @State private var showQuizCelebration = false
     @State private var slideDirection: Int = 1
     @State private var hearts = 3
     @State private var showWrong = false
     @State private var showSimulator = false
+    @State private var showGameOver = false
+    @State private var quizEpoch = 0   // Bumps on retry to force QuizPhaseView re-creation (fresh shuffle + clean state)
+    @State private var showCilyChat = false
+    @EnvironmentObject private var weeklyStore: WeeklyChallengesStore
+    @StateObject private var engine = PersonalizationEngine.shared
 
     enum LessonPhase: Equatable {
         case cinematic, learning, quiz, reward
     }
 
-    // Quiz from bank (with fallback to embedded quiz)
+    // Quiz from AI engine (with fallback to bank, then embedded quiz)
     private var activeQuiz: [QuizQuestion] {
+        if let ai = engine.currentLessonContent?.quizQuestions, !ai.isEmpty {
+            return ai.map {
+                QuizQuestion(id: UUID().uuidString, question: $0.question,
+                             options: $0.options, correctIndex: $0.correctIndex,
+                             explanation: $0.explanation, difficulty: .medium)
+            }
+        }
         let bank = LessonQuizBank.quiz(for: lesson.id)
         return bank.isEmpty ? lesson.quiz : bank
     }
 
-    // Dynamically generated slides
+    // Dynamically generated slides — AI-personalized when available, static fallback
     private var generatedSlides: [DynamicSlide] {
-        LessonSlideEngine.build(lesson: lesson, world: world, ageGroup: userVM.user?.ageGroup ?? .midTeen)
+        let name = userVM.user?.name.components(separatedBy: " ").first ?? ""
+        return LessonSlideEngine.build(
+            lesson: lesson, world: world,
+            ageGroup: userVM.user?.ageGroup ?? .midTeen,
+            firstName: name,
+            personalized: engine.currentLessonContent,
+            explanationStyle: userVM.user?.explanationStyle ?? .normal,
+            primaryGoal: userVM.user?.goals.first?.rawValue,
+            moneySituation: userVM.user?.moneySituation
+        )
     }
 
     private var totalSegments: Int {
@@ -57,11 +102,56 @@ struct LessonView: View {
         }
     }
 
+    /// Best-effort text representation of what the student is looking at right now.
+    /// Used to give Cily context when chat opens from inside a lesson.
+    private var currentSlideTextForContext: String {
+        switch phase {
+        case .learning:
+            if currentSlide < generatedSlides.count {
+                return describeSlide(generatedSlides[currentSlide])
+            }
+            return lesson.title
+        case .quiz:
+            if currentQuiz < activeQuiz.count {
+                return "Quiz question: \(activeQuiz[currentQuiz].question)"
+            }
+            return lesson.title
+        default:
+            return lesson.title
+        }
+    }
+
+    /// Convert a DynamicSlide enum case into a readable string for Cily's context.
+    private func describeSlide(_ slide: DynamicSlide) -> String {
+        switch slide {
+        case .hook(let t, let fact, _, _):
+            return "Hook — \(t): \(fact)"
+        case .whyItMatters(let r):
+            return "Why it matters: \(r)"
+        case .concept(let t, let body, _):
+            return "\(t) — \(body)"
+        case .visual(_, let caption):
+            return "Visual: \(caption)"
+        case .example(let label, let body):
+            return "\(label): \(body)"
+        case .mythBuster(let myth, let truth):
+            return "Myth: \(myth) — Truth: \(truth)"
+        case .reflection(let q, _, _, _):
+            return "Reflection question: \(q)"
+        case .keyTakeaway(let body, _, _):
+            return "Key takeaway: \(body)"
+        case .actionStep(let steps):
+            return "Action steps: \(steps.joined(separator: "; "))"
+        case .interactivePrompt(_, let label):
+            return "Interactive prompt: \(label)"
+        }
+    }
+
     var body: some View {
         ZStack {
-            world.backgroundColor.ignoresSafeArea()
+            world.lessonBackground(isDark: isDark).ignoresSafeArea()
             RadialGradient(
-                colors: [world.accentColor.opacity(0.12), .clear],
+                colors: [world.accentColor.opacity(isDark ? 0.12 : 0.08), .clear],
                 center: .center, startRadius: 0, endRadius: 300
             )
             .ignoresSafeArea()
@@ -82,7 +172,9 @@ struct LessonView: View {
                     currentSlide: $currentSlide,
                     direction: slideDirection,
                     slides: generatedSlides,
-                    showSimulator: $showSimulator
+                    showSimulator: $showSimulator,
+                    hearts: $hearts,
+                    onAskCily: { UIImpactFeedbackGenerator(style: .medium).impactOccurred(); showCilyChat = true }
                 ) { advanceLearning() }
                 .transition(slideTransition)
 
@@ -95,21 +187,42 @@ struct LessonView: View {
                     isAnswerRevealed: $isAnswerRevealed,
                     correctAnswers: $correctAnswers,
                     hearts: $hearts,
-                    showWrong: $showWrong
-                ) { advanceQuiz() }
+                    showWrong: $showWrong,
+                    onNext: { advanceQuiz() },
+                    onAskCily: { UIImpactFeedbackGenerator(style: .medium).impactOccurred(); showCilyChat = true },
+                    onCorrectAnswer: {
+                        showQuizCelebration = true
+                        weeklyStore.bump(.quizAccuracy)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                            showQuizCelebration = false
+                        }
+                    }
+                )
+                .id(quizEpoch)   // Retry bumps quizEpoch → fresh @State (shuffles options + clears consecutiveCorrect)
                 .transition(slideTransition)
 
             case .reward:
                 RewardPhaseView(
                     world: world, lesson: lesson,
+                    nextLesson: nextLesson,
                     correctAnswers: correctAnswers,
                     totalQuestions: activeQuiz.count,
-                    showConfetti: $showConfetti
+                    showConfetti: $showConfetti,
+                    onWillNavigateNext: onWillNavigateNext
                 ) {
+                    weeklyStore.bump(.completeLessons)
+                    if let streak = userVM.user?.streak { weeklyStore.setExact(.streakDays, value: streak) }
                     Task {
                         await userVM.markLessonComplete(
                             lessonID: lesson.id, worldID: world.id,
                             xp: lesson.xpReward, coins: lesson.coinReward
+                        )
+                        let acc = activeQuiz.isEmpty
+                            ? 100
+                            : Int(Double(correctAnswers) / Double(activeQuiz.count) * 100)
+                        EcilyEvent.lessonCompleted(
+                            worldID: world.id, lessonID: lesson.id,
+                            xp: lesson.xpReward, accuracy: acc
                         )
                         let notif = UINotificationFeedbackGenerator()
                         notif.notificationOccurred(.success)
@@ -121,13 +234,18 @@ struct LessonView: View {
                         let accuracy = activeQuiz.isEmpty
                             ? 100
                             : Int(Double(correctAnswers) / Double(activeQuiz.count) * 100)
+                        // Only prompt for review after 3+ lessons at 80%+ accuracy.
+                        // Apple rejects apps that request reviews too eagerly.
+                        let completedCount = userVM.user?.completedLessons.count ?? 0
+                        let reviewMilestones = [3, 10, 25]
                         if accuracy >= 80,
-                           let scene = await UIApplication.shared.connectedScenes
+                           reviewMilestones.contains(completedCount),
+                           let scene = UIApplication.shared.connectedScenes
                                .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
                             SKStoreReviewController.requestReview(in: scene)
                         }
+                        dismiss()
                     }
-                    dismiss()
                 }
                 .transition(slideTransition)
             }
@@ -146,23 +264,126 @@ struct LessonView: View {
                 }
             }
 
+            // Loading pill — shown during cinematic while AI personalizes content
+            if phase == .cinematic && engine.isLoadingLesson {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 8) {
+                        ProgressView().tint(world.accentColor)
+                        Text("Cily is making this lesson yours…")
+                            .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                            .foregroundColor(isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.65))
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(Capsule().fill(isDark ? Color.black.opacity(0.45) : Color.white.opacity(0.80)))
+                    .shadow(color: .black.opacity(isDark ? 0 : 0.08), radius: 8, y: 2)
+                    .padding(.bottom, 40)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
+                .animation(.easeInOut(duration: 0.4), value: engine.isLoadingLesson)
+            }
+
             if showConfetti {
                 ConfettiView().ignoresSafeArea().allowsHitTesting(false)
             }
+            if showQuizCelebration {
+                ConfettiView(burst: true).ignoresSafeArea().allowsHitTesting(false)
+            }
             if showWrong {
-                Color.red.opacity(0.08).ignoresSafeArea().allowsHitTesting(false)
+                Color.red.opacity(0.13).ignoresSafeArea().allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+            if showGameOver {
+                gameOverOverlay
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: phase)
+        .onChange(of: hearts) { _, newVal in
+            if newVal == 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                        showGameOver = true
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $showSimulator) {
-            InteractiveTypeSheet(type: lesson.interactiveType, world: world)
+            InteractiveTypeSheet(type: lesson.interactiveType ?? .quickPractice, world: world, lessonID: lesson.id)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showCilyChat) {
+            LessonCilyChatSheet(
+                worldName: world.name,
+                lessonTitle: lesson.title,
+                currentSlideText: currentSlideTextForContext
+            )
+            .environmentObject(userVM)
+            .presentationDragIndicator(.visible)
+        }
+        .onChange(of: showSimulator) { _, shown in
+            if shown {
+                let t = lesson.interactiveType ?? .quickPractice
+                EcilyEvent.simulatorOpened(type: t.rawValue, worldID: world.id)
+            }
         }
         .onAppear {
+            EcilyEvent.lessonStarted(worldID: world.id, lessonID: lesson.id)
             Task { await userVM.setCurrentLesson(lessonID: lesson.id, worldID: world.id) }
+            Task {
+                if let user = userVM.user {
+                    await engine.loadLessonContent(lesson: lesson, world: world, user: user)
+                }
+            }
         }
         .onDisappear {
             Task { await userVM.setCurrentLesson(lessonID: nil, worldID: nil) }
         }
+    }
+
+    private var gameOverOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.75).ignoresSafeArea()
+            VStack(spacing: 24) {
+                Image(systemName: "heart.slash.fill")
+                    .font(EcilyDesign.Fonts.display(48, weight: .semibold))
+                    .foregroundColor(EcilyDesign.Colors.error)
+                    .symbolRenderingMode(.hierarchical)
+                Text("Out of hearts")
+                    .font(EcilyDesign.Fonts.display(24, weight: .bold))
+                    .foregroundColor(.white)
+                Text("No worries — let's try the quiz again.")
+                    .font(EcilyDesign.Fonts.display(15, weight: .regular))
+                    .foregroundColor(.white.opacity(0.55))
+                    // Note: gameOverOverlay sits on a dark scrim (Color.black.opacity(0.75)) — white text is correct in both modes
+                    .multilineTextAlignment(.center)
+                Button {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                        hearts = 3
+                        currentQuiz = 0
+                        correctAnswers = 0      // Bug: was carrying over from failed run → wrong final accuracy
+                        selectedAnswer = nil
+                        isAnswerRevealed = false
+                        showGameOver = false
+                        quizEpoch += 1          // Force QuizPhaseView reshuffle even if currentQuiz stays at 0
+                    }
+                } label: {
+                    Text("Try Again")
+                        .font(EcilyDesign.Fonts.display(16, weight: .semibold))
+                        .foregroundColor(world.backgroundColor)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(world.accentColor)
+                        )
+                }
+                .padding(.horizontal, 32)
+                .padding(.top, 8)
+            }
+            .padding(32)
+        }
+        .transition(.opacity)
     }
 
     private var slideTransition: AnyTransition {
@@ -211,16 +432,22 @@ private struct SegmentedLessonHUD: View {
     let hearts: Int
     let onClose: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
     var body: some View {
         HStack(spacing: 10) {
             Button(action: onClose) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(Color.white.opacity(0.5))
+                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .foregroundColor(textSecondary)
                     .frame(width: 34, height: 34)
-                    .background(Color.white.opacity(0.08))
+                    .background(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
                     .clipShape(Circle())
             }
+            .accessibilityLabel("Close lesson")
 
             HStack(spacing: 4) {
                 ForEach(0..<max(totalSegments, 1), id: \.self) { i in
@@ -228,7 +455,8 @@ private struct SegmentedLessonHUD: View {
                         .fill(i < currentSegment
                               ? LinearGradient(colors: [world.accentColor, world.secondaryColor],
                                                startPoint: .leading, endPoint: .trailing)
-                              : LinearGradient(colors: [Color.white.opacity(0.12), Color.white.opacity(0.12)],
+                              : LinearGradient(colors: [isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10),
+                                                        isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10)],
                                                startPoint: .leading, endPoint: .trailing))
                         .frame(height: 5)
                         .overlay(alignment: .leading) {
@@ -250,17 +478,17 @@ private struct SegmentedLessonHUD: View {
             }
 
             Text("\(min(currentSegment + 1, totalSegments)) / \(totalSegments)")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.4))
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .foregroundColor(textTertiary)
                 .monospacedDigit()
                 .frame(minWidth: 36, alignment: .trailing)
 
             HStack(spacing: 3) {
                 ForEach(0..<3, id: \.self) { i in
                     Image(systemName: i < hearts ? "heart.fill" : "heart")
-                        .font(.system(size: 11))
-                        .foregroundColor(i < hearts ? EcilyDesign.Colors.error : Color.white.opacity(0.2))
-                        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: hearts)
+                        .font(EcilyDesign.Fonts.display(11))
+                        .foregroundColor(i < hearts ? EcilyDesign.Colors.error : textTertiary)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.72), value: hearts)
                 }
             }
         }
@@ -269,7 +497,7 @@ private struct SegmentedLessonHUD: View {
         .padding(.bottom, 12)
         .background(
             LinearGradient(
-                colors: [world.backgroundColor, world.backgroundColor.opacity(0)],
+                colors: [world.lessonBackground(isDark: isDark), world.lessonBackground(isDark: isDark).opacity(0)],
                 startPoint: .top, endPoint: .bottom
             )
             .ignoresSafeArea()
@@ -284,10 +512,16 @@ struct CinematicIntroView: View {
     let lesson: Lesson
     let onComplete: () -> Void
 
-    @State private var titleScale: CGFloat = 0.7
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
+
+    @State private var titleScale: CGFloat = 0.94
     @State private var titleOpacity: Double = 0
     @State private var subtitleOpacity: Double = 0
-    @State private var iconScale: CGFloat = 0.3
+    @State private var iconScale: CGFloat = 0.92
+    @State private var iconOffset: CGFloat = 14
     @State private var iconOpacity: Double = 0
     @State private var bgOpacity: Double = 0
     @State private var btnOpacity: Double = 0
@@ -317,34 +551,35 @@ struct CinematicIntroView: View {
                         )
 
                     Image(systemName: world.icon)
-                        .font(.system(size: 40, weight: .semibold))
+                        .font(EcilyDesign.Fonts.display(40, weight: .semibold))
                         .foregroundColor(world.accentColor)
                         .symbolRenderingMode(.hierarchical)
-                        .shadow(color: world.accentColor.opacity(0.8), radius: 12)
+                        .shadow(color: world.accentColor.opacity(0.18), radius: 6)
                 }
                 .scaleEffect(iconScale)
+                .offset(y: iconOffset)
                 .opacity(iconOpacity)
                 .padding(.bottom, 32)
 
-                Text("CHAPTER \(lesson.id.components(separatedBy: "_").last?.uppercased() ?? "1")")
-                    .font(.system(size: 11, weight: .black, design: .rounded))
-                    .foregroundColor(world.accentColor)
-                    .tracking(3)
+                Text(lesson.id.components(separatedBy: "_").last?.uppercased() ?? "")
+                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                    .foregroundColor(world.accentColor.opacity(0.7))
+                    .tracking(2)
                     .opacity(subtitleOpacity)
 
                 Text(lesson.title)
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(EcilyDesign.Fonts.display(34, weight: .black))
+                    .foregroundColor(textPrimary)
                     .multilineTextAlignment(.center)
-                    .shadow(color: world.accentColor.opacity(0.4), radius: 20)
+                    .shadow(color: world.accentColor.opacity(isDark ? 0.4 : 0.15), radius: 20)
                     .scaleEffect(titleScale)
                     .opacity(titleOpacity)
                     .padding(.horizontal, 32)
                     .padding(.top, 8)
 
                 Text(lesson.subtitle)
-                    .font(.system(size: 16, weight: .medium, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.5))
+                    .font(EcilyDesign.Fonts.display(16, weight: .medium))
+                    .foregroundColor(textSecondary)
                     .multilineTextAlignment(.center)
                     .opacity(subtitleOpacity)
                     .padding(.top, 8)
@@ -356,23 +591,17 @@ struct CinematicIntroView: View {
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                     onComplete()
                 }) {
-                    HStack(spacing: 12) {
-                        Text("Start Learning")
-                            .font(.system(size: 18, weight: .black, design: .rounded))
+                    HStack(spacing: 10) {
+                        Text("Start")
+                            .font(EcilyDesign.Fonts.display(18, weight: .bold))
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 15, weight: .black))
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                     }
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        LinearGradient(
-                            colors: [world.accentColor, world.secondaryColor],
-                            startPoint: .leading, endPoint: .trailing
-                        )
-                    )
-                    .cornerRadius(18)
-                    .shadow(color: world.accentColor.opacity(0.5), radius: 16, y: 6)
+                    .frame(height: 56)
+                    .background(RoundedRectangle(cornerRadius: 18).fill(world.accentColor))
+                    .shadow(color: world.accentColor.opacity(0.22), radius: 10, y: 4)
                 }
                 .padding(.horizontal, 32)
                 .padding(.bottom, 60)
@@ -381,9 +610,9 @@ struct CinematicIntroView: View {
             }
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.8))                                     { bgOpacity = 1 }
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.6).delay(0.3))    { iconScale = 1; iconOpacity = 1 }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.6))    { titleScale = 1; titleOpacity = 1 }
+            withAnimation(.easeOut(duration: 0.8))                                             { bgOpacity = 1 }
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.76).delay(0.3))          { iconScale = 1; iconOffset = 0; iconOpacity = 1 }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.76).delay(0.6))          { titleScale = 1; titleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(0.9))                         { subtitleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(1.2))                         { btnOpacity = 1 }
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true).delay(0.5)) { glowPulse = true }
@@ -395,14 +624,16 @@ struct CinematicIntroView: View {
 
 struct WorldCinematicBackground: View {
     let world: World
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var buildingOffset: CGFloat = 100
     @State private var glowPulse = false
 
     var body: some View {
         ZStack {
-            world.backgroundColor.ignoresSafeArea()
+            world.lessonBackground(isDark: isDark).ignoresSafeArea()
             RadialGradient(
-                colors: [world.accentColor.opacity(glowPulse ? 0.2 : 0.1), .clear],
+                colors: [world.accentColor.opacity(glowPulse ? (isDark ? 0.20 : 0.12) : (isDark ? 0.10 : 0.06)), .clear],
                 center: .center, startRadius: 0, endRadius: 300
             )
             .ignoresSafeArea()
@@ -410,7 +641,7 @@ struct WorldCinematicBackground: View {
 
             switch world.sceneType {
             case .wallStreet:
-                NYCSkylineView(accentColor: world.accentColor).offset(y: buildingOffset)
+                NYCSkylineView(accentColor: world.accentColor, isDark: isDark).offset(y: buildingOffset)
             case .cryptoZone:
                 CryptoGridView(accentColor: world.accentColor)
             default:
@@ -428,6 +659,7 @@ struct WorldCinematicBackground: View {
 
 struct NYCSkylineView: View {
     let accentColor: Color
+    let isDark: Bool
     private let buildings: [(CGFloat, CGFloat)] = [
         (30, 180), (45, 250), (25, 150), (55, 320), (35, 200),
         (40, 280), (20, 120), (60, 350), (30, 160), (50, 290),
@@ -440,21 +672,23 @@ struct NYCSkylineView: View {
                     ForEach(Array(buildings.enumerated()), id: \.offset) { _, b in
                         Rectangle()
                             .fill(LinearGradient(
-                                colors: [Color(hex: "#0D1B3E"), Color(hex: "#050F1A")],
+                                colors: isDark
+                                    ? [Color(hex: "#0D1B3E"), Color(hex: "#050F1A")]
+                                    : [Color(hex: "#7A8FA0"), Color(hex: "#5A7080")],
                                 startPoint: .top, endPoint: .bottom
                             ))
                             .frame(width: b.0, height: b.1)
-                            .overlay(WindowsOverlay(color: accentColor))
+                            .overlay(WindowsOverlay(color: accentColor, isDark: isDark))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .bottom)
 
                 Text("▲ AAPL +2.3%  ▼ META -0.8%  ▲ NVDA +5.1%  ▲ TSLA +1.4%  ▼ GOOGL -0.3%  ▲ MSFT +1.9%  ")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
                     .foregroundColor(accentColor)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity).frame(height: 24)
-                    .background(Color(hex: "#050F0A").opacity(0.9))
+                    .background(isDark ? Color(hex: "#050F0A").opacity(0.9) : Color(hex: "#0F1A28").opacity(0.88))
                     .offset(y: -24)
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
@@ -465,6 +699,7 @@ struct NYCSkylineView: View {
 
 struct WindowsOverlay: View {
     let color: Color
+    let isDark: Bool
     var body: some View {
         GeometryReader { geo in
             let cols = max(1, Int(geo.size.width / 8))
@@ -474,7 +709,9 @@ struct WindowsOverlay: View {
                     HStack(spacing: 4) {
                         ForEach(0..<cols, id: \.self) { col in
                             let isLit = (row * 7 + col * 13) % 3 != 0
-                            let opacity = isLit ? Double((row * 3 + col * 5) % 5) * 0.15 + 0.4 : 0.0
+                            // Daytime: very dim windows; night: bright glow
+                            let base: Double = isDark ? 0.4 : 0.12
+                            let opacity = isLit ? Double((row * 3 + col * 5) % 5) * 0.1 + base : 0.0
                             Rectangle().fill(color.opacity(opacity)).frame(width: 3, height: 4)
                         }
                     }
@@ -552,7 +789,12 @@ struct LearningPhaseView: View {
     let direction: Int
     let slides: [DynamicSlide]
     @Binding var showSimulator: Bool
+    @Binding var hearts: Int
+    let onAskCily: () -> Void
     let onNext: () -> Void
+
+    @State private var simulatorOpened = false
+    @State private var reflectionAnswered = false
 
     var body: some View {
         ZStack {
@@ -567,44 +809,104 @@ struct LearningPhaseView: View {
 
             VStack {
                 Spacer()
-                if case .interactivePrompt(let iType, let label) = currentDynamicSlide {
-                    Button(action: { showSimulator = true }) {
+
+                let isInteractive = { if case .interactivePrompt = currentDynamicSlide { return true }; return false }()
+                let isReflection  = { if case .reflection = currentDynamicSlide { return true }; return false }()
+                let blocked = (isInteractive && !simulatorOpened) || (isReflection && !reflectionAnswered)
+
+                // Simulator CTA — only shown on interactive prompt slide
+                if case .interactivePrompt(_, let label) = currentDynamicSlide {
+                    Button(action: {
+                        showSimulator = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            simulatorOpened = true
+                        }
+                    }) {
                         HStack(spacing: 8) {
-                            Image(systemName: "play.fill").font(.system(size: 13, weight: .bold))
-                            Text(label).font(.system(size: 15, weight: .black, design: .rounded))
+                            Image(systemName: "play.fill").font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                            Text(label).font(EcilyDesign.Fonts.display(15, weight: .bold))
                         }
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity).frame(height: 52)
-                        .background(LinearGradient(colors: [world.accentColor, world.secondaryColor], startPoint: .leading, endPoint: .trailing))
-                        .cornerRadius(16)
-                        .shadow(color: world.accentColor.opacity(0.4), radius: 10, y: 4)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(world.accentColor))
+                        .shadow(color: world.accentColor.opacity(0.22), radius: 8, y: 3)
                     }
                     .buttonStyle(PressableButtonStyle())
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
                 }
 
-                Button(action: {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    onNext()
-                }) {
-                    Text(isLastSlide ? "Let's Quiz  →" : "Got It  →")
-                        .font(.system(size: 18, weight: .black, design: .rounded))
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity).frame(height: 58)
-                        .background(LinearGradient(colors: [world.accentColor, world.secondaryColor], startPoint: .leading, endPoint: .trailing))
-                        .cornerRadius(18)
-                        .shadow(color: world.accentColor.opacity(0.4), radius: 12, y: 4)
+                // Ask Cily — always visible so students can get help at any slide
+                Button(action: onAskCily) {
+                    HStack(spacing: 6) {
+                        CilyMascotView(size: 20, expression: .hype)
+                        Text("Ask Cily")
+                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                            .foregroundColor(world.accentColor)
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(world.accentColor.opacity(0.6))
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(world.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(world.accentColor.opacity(0.22), lineWidth: 1))
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
                 .buttonStyle(PressableButtonStyle())
+                .padding(.horizontal, 20)
+                .padding(.bottom, blocked ? 40 : 8)
+
+                // Main continue button — hidden on interactive prompt until simulator opened,
+                // hidden on reflection until answered (then reveals so user taps Next themselves)
+                if !blocked {
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        simulatorOpened = false
+                        reflectionAnswered = false
+                        onNext()
+                    }) {
+                        Text(isLastSlide ? "Quiz time →" : "Makes sense →")
+                            .font(EcilyDesign.Fonts.display(17, weight: .bold))
+                            .foregroundColor(.black)
+                            .frame(maxWidth: .infinity).frame(height: 56)
+                            .background(RoundedRectangle(cornerRadius: 18).fill(world.accentColor))
+                            .shadow(color: world.accentColor.opacity(0.2), radius: 8, y: 3)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 40)
+                    .buttonStyle(PressableButtonStyle())
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: simulatorOpened)
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reflectionAnswered)
         }
+        // Swipe-to-advance gesture
+        .gesture(
+            DragGesture(minimumDistance: 40)
+                .onEnded { val in
+                    let blocked = { if case .interactivePrompt = currentDynamicSlide { return !simulatorOpened }
+                                    if case .reflection = currentDynamicSlide { return true }
+                                    return false }()
+                    if val.translation.width < -40 && !blocked {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        simulatorOpened = false
+                        reflectionAnswered = false
+                        onNext()
+                    } else if val.translation.width > 40 && currentSlide > 0 {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                            currentSlide -= 1
+                        }
+                    }
+                }
+        )
     }
 
     private var currentDynamicSlide: DynamicSlide {
-        guard currentSlide < slides.count else { return slides.last ?? .keyTakeaway(body: "Keep it up!", emoji: "⭐") }
+        guard currentSlide < slides.count else {
+            return slides.last ?? .keyTakeaway(body: "Keep it up!", icon: "star.fill", ageGroup: .midTeen)
+        }
         return slides[currentSlide]
     }
 
@@ -613,18 +915,404 @@ struct LearningPhaseView: View {
     @ViewBuilder
     private var slideContent: some View {
         switch currentDynamicSlide {
-        case .hook(let title, let hookFact, _):
-            HookSlideView(world: world, title: title, hookFact: hookFact)
-        case .concept(let title, let bodyText):
-            ConceptSlideView(world: world, title: title, content: bodyText)
+        case .hook(let title, let hookFact, _, let ageGroup):
+            HookSlideView(world: world, title: title, hookFact: hookFact, ageGroup: ageGroup)
+        case .whyItMatters(let reason):
+            WhyItMattersSlideView(world: world, reason: reason)
+        case .concept(let title, let bodyText, let firstName):
+            ConceptSlideView(world: world, title: title, content: bodyText, firstName: firstName)
         case .visual(let vType, let caption):
             LessonVisualView(visualType: vType, accentColor: world.accentColor, caption: caption)
         case .example(let label, let bodyText):
             ExampleSlideView(world: world, label: label, content: bodyText)
-        case .keyTakeaway(let bodyText, let emoji):
-            TakeawaySlideView(world: world, content: bodyText, emoji: emoji)
+        case .mythBuster(let myth, let truth):
+            MythBusterSlideView(world: world, myth: myth, truth: truth)
+        case .reflection(let question, let options, let correctIndex, let reaction):
+            ReflectionSlideView(world: world, question: question, options: options, correctIndex: correctIndex, reaction: reaction, onAnswered: {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    reflectionAnswered = true
+                }
+            }, onWrong: {
+                hearts = max(0, hearts - 1)
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            })
+        case .keyTakeaway(let bodyText, let icon, let ageGroup):
+            TakeawaySlideView(world: world, content: bodyText, icon: icon, ageGroup: ageGroup)
+        case .actionStep(let steps):
+            ActionStepSlideView(world: world, steps: steps)
         case .interactivePrompt(_, let label):
             InteractivePromptSlideView(world: world, label: label)
+        }
+    }
+}
+
+// MARK: - Why It Matters Slide
+
+private struct WhyItMattersSlideView: View {
+    let world: World
+    let reason: String
+    @State private var headerIn = false
+    @State private var iconPulse = false
+    @State private var iconRotate = false
+    @State private var cardIn = false
+    @State private var glowPulse = false
+    @State private var footerIn = false
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
+    private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(world.accentColor.opacity(glowPulse ? 0.35 : 0.12))
+                        .frame(width: 26, height: 26)
+                        .scaleEffect(glowPulse ? 1.25 : 1.0)
+                    Image(systemName: "scope")
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                        .foregroundColor(world.accentColor)
+                        .rotationEffect(.degrees(iconRotate ? 360 : 0))
+                        .scaleEffect(iconPulse ? 1.0 : 0.4)
+                }
+                Text("WHY THIS MATTERS")
+                    .font(EcilyDesign.Fonts.display(11, weight: .black))
+                    .foregroundColor(world.accentColor)
+                    .tracking(2.2)
+                Spacer()
+            }
+            .opacity(headerIn ? 1 : 0)
+            .offset(y: headerIn ? 0 : -10)
+
+            Text(reason)
+                .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                .foregroundColor(textPrimary)
+                .lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 22)
+                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(cardFill)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(
+                                    world.accentColor.opacity(glowPulse ? 0.55 : 0.25),
+                                    lineWidth: glowPulse ? 1.5 : 1
+                                )
+                        )
+                        .shadow(
+                            color: world.accentColor.opacity(glowPulse ? 0.25 : 0.05),
+                            radius: glowPulse ? 22 : 8, y: 4
+                        )
+                )
+                .opacity(cardIn ? 1 : 0)
+                .scaleEffect(cardIn ? 1.0 : 0.94)
+                .offset(y: cardIn ? 0 : 18)
+
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(world.accentColor)
+                    .frame(width: 4, height: 4)
+                    .scaleEffect(glowPulse ? 1.6 : 1.0)
+                Text("Personal relevance, before any teaching")
+                    .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                    .foregroundColor(textPrimary.opacity(0.5))
+                Spacer()
+            }
+            .opacity(footerIn ? 1 : 0)
+            .offset(y: footerIn ? 0 : 6)
+        }
+        .onAppear {
+            // Choreographed sequence
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { headerIn = true }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.72).delay(0.1)) { iconPulse = true }
+            withAnimation(.easeInOut(duration: 1.2).delay(0.1)) { iconRotate = true }
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.18)) { cardIn = true }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.42)) { footerIn = true }
+            withAnimation(
+                .easeInOut(duration: 1.6).delay(0.5).repeatForever(autoreverses: true)
+            ) { glowPulse = true }
+        }
+    }
+}
+
+// MARK: - Myth Buster Slide
+
+private struct MythBusterSlideView: View {
+    let world: World
+    let myth: String
+    let truth: String
+    @State private var headerIn = false
+    @State private var mythIn = false
+    @State private var mythShake = false
+    @State private var struckThrough = false
+    @State private var xWiggle = false
+    @State private var truthIn = false
+    @State private var checkPop = false
+    @State private var truthGlow = false
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
+    private var mythBg: Color { isDark ? Color(hex: "#3A1818").opacity(0.4) : Color(hex: "#FFE8E8") }
+    private var truthBg: Color { isDark ? Color(hex: "#15301F").opacity(0.5) : Color(hex: "#E6F4EB") }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.bubble.fill")
+                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .foregroundColor(world.accentColor)
+                    .symbolEffect(.pulse, options: .repeating, isActive: headerIn)
+                Text("MYTH BUSTER")
+                    .font(EcilyDesign.Fonts.display(11, weight: .black))
+                    .foregroundColor(world.accentColor)
+                    .tracking(2.2)
+                Spacer()
+            }
+            .opacity(headerIn ? 1 : 0)
+            .offset(y: headerIn ? 0 : -8)
+
+            // Myth card — shakes, then text gets struck through
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                        .foregroundColor(Color(hex: "#E55050"))
+                        .rotationEffect(.degrees(xWiggle ? -8 : 8))
+                        .animation(
+                            .spring(response: 0.18, dampingFraction: 0.65)
+                                .repeatCount(3, autoreverses: true),
+                            value: xWiggle
+                        )
+                    Text("THE MYTH")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .foregroundColor(Color(hex: "#E55050"))
+                        .tracking(1.6)
+                }
+                Text(myth)
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(textPrimary.opacity(struckThrough ? 0.55 : 0.85))
+                    .strikethrough(struckThrough, color: Color(hex: "#E55050"))
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16).fill(mythBg))
+            .scaleEffect(mythIn ? 1.0 : 0.92)
+            .opacity(mythIn ? 1 : 0)
+            .offset(x: mythShake ? -6 : 0)
+            .animation(
+                .spring(response: 0.12, dampingFraction: 0.65)
+                    .repeatCount(4, autoreverses: true),
+                value: mythShake
+            )
+
+            // Truth card — rises with bounce + green glow
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                        .foregroundColor(Color(hex: "#2DB37B"))
+                        .scaleEffect(checkPop ? 1.0 : 0.4)
+                        .symbolEffect(.bounce, value: checkPop)
+                    Text("THE TRUTH")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .foregroundColor(Color(hex: "#2DB37B"))
+                        .tracking(1.6)
+                }
+                Text(truth)
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(textPrimary)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(truthBg)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color(hex: "#2DB37B").opacity(truthGlow ? 0.55 : 0.0), lineWidth: 1.5)
+                    )
+                    .shadow(
+                        color: Color(hex: "#2DB37B").opacity(truthGlow ? 0.30 : 0.0),
+                        radius: truthGlow ? 22 : 0, y: 4
+                    )
+            )
+            .scaleEffect(truthIn ? 1.0 : 0.88)
+            .opacity(truthIn ? 1 : 0)
+            .offset(y: truthIn ? 0 : 24)
+        }
+        .onAppear {
+            // 1. Header
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) { headerIn = true }
+            // 2. Myth card drops in
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.72).delay(0.15)) { mythIn = true }
+            // 3. Myth shakes briefly
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                mythShake.toggle()
+                xWiggle.toggle()
+                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            }
+            // 4. Strike through the myth
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+                withAnimation(.easeInOut(duration: 0.35)) { struckThrough = true }
+            }
+            // 5. Truth rises up
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) {
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.65)) { truthIn = true }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            }
+            // 6. Check icon pops
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) { checkPop = true }
+            }
+            // 7. Truth glow pulse (continuous)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+                    truthGlow = true
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Action Step Slide ("do this today")
+
+private struct ActionStepSlideView: View {
+    let world: World
+    let steps: [String]
+    @State private var headerIn = false
+    @State private var boltZap = false
+    @State private var boltGlow = false
+    @State private var subtitleIn = false
+    @State private var visibleSteps = 0
+    @State private var numberPops: [Bool] = []
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
+    private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle()
+                            .fill(world.accentColor.opacity(boltGlow ? 0.4 : 0.12))
+                            .frame(width: 28, height: 28)
+                            .scaleEffect(boltGlow ? 1.3 : 1.0)
+                        Image(systemName: "bolt.fill")
+                            .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                            .foregroundColor(world.accentColor)
+                            .rotationEffect(.degrees(boltZap ? -8 : 8))
+                            .scaleEffect(boltZap ? 1.18 : 1.0)
+                    }
+                    Text("DO THIS TODAY")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
+                        .foregroundColor(world.accentColor)
+                        .tracking(2.2)
+                    Spacer()
+                }
+                .opacity(headerIn ? 1 : 0)
+                .offset(y: headerIn ? 0 : -10)
+
+                Text("Knowledge without action is just trivia.")
+                    .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                    .foregroundColor(textPrimary.opacity(0.55))
+                    .opacity(subtitleIn ? 1 : 0)
+                    .offset(y: subtitleIn ? 0 : 4)
+            }
+
+            VStack(spacing: 10) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { idx, step in
+                    let isVisible = idx < visibleSteps
+                    let isPopped = idx < numberPops.count ? numberPops[idx] : false
+                    HStack(alignment: .top, spacing: 14) {
+                        // Step number circle — pops with bounce
+                        ZStack {
+                            Circle()
+                                .fill(world.accentColor.opacity(0.25))
+                                .frame(width: 36, height: 36)
+                                .scaleEffect(isPopped ? 1.6 : 1.0)
+                                .opacity(isPopped ? 0 : 0.5)
+                            Circle()
+                                .fill(world.accentColor)
+                                .frame(width: 28, height: 28)
+                            Text("\(idx + 1)")
+                                .font(EcilyDesign.Fonts.display(14, weight: .black))
+                                .foregroundColor(.black)
+                                .scaleEffect(isVisible ? 1.0 : 0.4)
+                        }
+                        .scaleEffect(isVisible ? 1.0 : 0.6)
+                        Text(step)
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                            .foregroundColor(textPrimary)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 3)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(cardFill)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(world.accentColor.opacity(isVisible ? 0.30 : 0), lineWidth: 1)
+                            )
+                    )
+                    .opacity(isVisible ? 1 : 0)
+                    .scaleEffect(isVisible ? 1.0 : 0.94)
+                    .offset(x: isVisible ? 0 : -24)
+                }
+            }
+        }
+        .onAppear {
+            numberPops = Array(repeating: false, count: steps.count)
+
+            // Header drops in
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) { headerIn = true }
+
+            // Bolt zaps
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                withAnimation(.spring(response: 0.15, dampingFraction: 0.65).repeatCount(3, autoreverses: true)) {
+                    boltZap = true
+                }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+            // Bolt continuous glow
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) {
+                    boltGlow = true
+                }
+            }
+            // Subtitle
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.15)) { subtitleIn = true }
+
+            // Stagger each step in with springy slide + number pop
+            for idx in 0..<steps.count {
+                let delay = 0.35 + Double(idx) * 0.18
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    withAnimation(.spring(response: 0.55, dampingFraction: 0.65)) {
+                        visibleSteps = idx + 1
+                    }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+
+                    // Number pop ring
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.easeOut(duration: 0.55)) {
+                            if idx < numberPops.count { numberPops[idx] = true }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -633,37 +1321,46 @@ private struct HookSlideView: View {
     let world: World
     let title: String
     let hookFact: String
+    let ageGroup: AgeGroup
     @State private var appeared = false
-    @State private var pulseRing = false
     @State private var visibleWords: Int = 0
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+
     private var words: [String] { hookFact.components(separatedBy: " ") }
+
+    private var hookLabel: String {
+        switch ageGroup {
+        case .youngTeen: return "WAIT—"
+        case .midTeen:   return "REAL TALK:"
+        case .olderTeen: return "HERE'S WHAT THEY DON'T TEACH:"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 24) {
             ZStack {
-                // Pulsing ring behind icon
+                Circle().fill(world.accentColor.opacity(0.1)).frame(width: 90, height: 90).blur(radius: 10)
                 Circle()
-                    .stroke(world.accentColor.opacity(0.2), lineWidth: 2)
-                    .frame(width: 100, height: 100)
-                    .scaleEffect(pulseRing ? 1.15 : 1.0)
-                    .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulseRing)
-
-                Circle().fill(world.accentColor.opacity(0.1)).frame(width: 90, height: 90).blur(radius: 12)
-                Circle().fill(world.accentColor.opacity(0.08)).frame(width: 70, height: 70)
+                    .fill(world.accentColor.opacity(0.08))
+                    .frame(width: 70, height: 70)
+                    .overlay(Circle().stroke(world.accentColor.opacity(0.2), lineWidth: 1))
                 Image(systemName: world.icon)
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(EcilyDesign.Fonts.display(32, weight: .semibold))
                     .foregroundColor(world.accentColor)
                     .symbolRenderingMode(.hierarchical)
             }
-            .scaleEffect(appeared ? 1 : 0.6)
+            .scaleEffect(appeared ? 1 : 0.92)
+            .offset(y: appeared ? 0 : 8)
             .opacity(appeared ? 1 : 0)
 
             VStack(spacing: 8) {
-                Text("DID YOU KNOW?")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                Text(hookLabel)
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
                     .foregroundColor(world.accentColor)
-                    .tracking(3)
+                    .tracking(2)
                     .opacity(appeared ? 1 : 0)
 
                 // Word-by-word animated text
@@ -671,8 +1368,8 @@ private struct HookSlideView: View {
                 FlowLayout(alignment: .center, spacing: 4) {
                     ForEach(Array(wordArray.enumerated()), id: \.offset) { i, word in
                         Text(word)
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                            .foregroundColor(textPrimary)
                             .opacity(i < visibleWords ? 1 : 0)
                             .animation(.easeOut(duration: 0.15).delay(Double(i) * 0.05), value: visibleWords)
                     }
@@ -683,7 +1380,6 @@ private struct HookSlideView: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.1)) { appeared = true }
-            pulseRing = true
             // Animate words after icon appears
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { t in
@@ -764,14 +1460,18 @@ private struct ConceptSlideView: View {
     let world: World
     let title: String
     let content: String
+    let firstName: String
+
+    private var label: String {
+        firstName.isEmpty ? "for you" : "for you, \(firstName.lowercased())"
+    }
 
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Text(title.uppercased())
-                    .font(.system(size: 10, weight: .black, design: .rounded))
-                    .foregroundColor(world.accentColor)
-                    .tracking(2)
+                Text(label)
+                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                    .foregroundColor(world.accentColor.opacity(0.8))
                 Spacer()
             }
             CilySpeechBubble(world: world, expression: .hype, text: content)
@@ -784,32 +1484,33 @@ private struct ExampleSlideView: View {
     let label: String
     let content: String
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white.opacity(0.92) : Color(hex: "#1A1A1A") }
+    private var cardFill: Color    { isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.04) }
+
     var body: some View {
         VStack(spacing: 12) {
             HStack {
                 Text(label)
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundColor(world.accentColor)
                     .tracking(2)
                 Spacer()
             }
 
-            HStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: 3).fill(world.accentColor).frame(width: 3).padding(.vertical, 4)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(content)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white).lineSpacing(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 16)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(content)
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(textPrimary).lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 16).padding(.vertical, 16)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.white.opacity(0.05))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(world.accentColor.opacity(0.18), lineWidth: 1))
+                    .fill(cardFill)
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(world.accentColor.opacity(0.35), lineWidth: 1.5))
             )
-            .clipShape(RoundedRectangle(cornerRadius: 16))
         }
     }
 }
@@ -817,27 +1518,43 @@ private struct ExampleSlideView: View {
 private struct TakeawaySlideView: View {
     let world: World
     let content: String
-    let emoji: String
+    let icon: String
+    let ageGroup: AgeGroup
     @State private var appeared = false
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { isDark ? .white.opacity(0.92) : Color(hex: "#1A1A1A") }
+    private var cardFill: Color    { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.04) }
+
+    private var label: String {
+        switch ageGroup {
+        case .youngTeen: return "REMEMBER THIS"
+        case .midTeen:   return "THE MOVE:"
+        case .olderTeen: return "BOTTOM LINE:"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(emoji).font(.system(size: 52)).scaleEffect(appeared ? 1 : 0.5).opacity(appeared ? 1 : 0)
+            Image(systemName: icon)
+                .font(EcilyDesign.Fonts.display(44, weight: .semibold))
+                .foregroundStyle(world.accentColor)
+                .shadow(color: world.accentColor.opacity(0.28), radius: 14)
+                .scaleEffect(appeared ? 1 : 0.94)
+                .opacity(appeared ? 1 : 0)
 
             VStack(spacing: 8) {
-                Text("KEY TAKEAWAY")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                Text(label)
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
                     .foregroundColor(world.accentColor).tracking(2)
                 Text(content)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white).multilineTextAlignment(.center).lineSpacing(5)
+                    .font(EcilyDesign.Fonts.display(16, weight: .semibold))
+                    .foregroundColor(textPrimary).multilineTextAlignment(.center).lineSpacing(5)
             }
             .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(world.accentColor.opacity(0.08))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(world.accentColor.opacity(0.25), lineWidth: 1))
-            )
+            .background(cardFill, in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(world.accentColor.opacity(0.25), lineWidth: 1))
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
         }
         .onAppear {
@@ -850,25 +1567,166 @@ private struct InteractivePromptSlideView: View {
     let world: World
     let label: String
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var cardFill: Color      { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.04) }
+
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "hand.tap.fill")
-                .font(.system(size: 40, weight: .semibold))
+                .font(EcilyDesign.Fonts.display(40, weight: .semibold))
                 .foregroundColor(world.accentColor)
             Text("Now try it yourself")
-                .font(.system(size: 18, weight: .black, design: .rounded))
-                .foregroundColor(.white)
-            Text("Use the interactive \(label.lowercased()) to practice what you just learned.")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                .foregroundColor(textPrimary)
+            Text("Use the \(label.lowercased()) below to practice what you just learned. Can't advance until you try it.")
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundColor(textSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(24)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(world.accentColor.opacity(0.06))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(world.accentColor.opacity(0.2), lineWidth: 1))
-        )
+        .background(cardFill, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(world.accentColor.opacity(0.2), lineWidth: 1))
+    }
+}
+
+// MARK: - Reflection Slide (retrieval practice)
+
+private struct ReflectionSlideView: View {
+    let world: World
+    let question: String
+    let options: [String]
+    let correctIndex: Int
+    let reaction: String
+    let onAnswered: () -> Void
+    var onWrong: (() -> Void)? = nil   // deducts a heart
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var surface: Color       { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+
+    // Shuffled at view init so answer order varies each time
+    @State private var shuffledOptions: [(text: String, originalIndex: Int)] = []
+    @State private var shuffledCorrectPos: Int = 0
+    @State private var selectedIndex: Int? = nil
+    @State private var appeared = false
+    @State private var reactionVisible = false
+
+    var body: some View {
+        VStack(spacing: 24) {
+            // Cily mascot
+            CilyMascotView(size: 64, expression: selectedIndex == nil ? .thinking : (selectedIndex == correctIndex ? .celebrating : .worried))
+                .scaleEffect(appeared ? 1 : 0.7)
+                .opacity(appeared ? 1 : 0)
+
+            // Question
+            Text(question)
+                .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                .foregroundColor(textPrimary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(3)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 12)
+
+            // Option chips
+            VStack(spacing: 10) {
+                ForEach(shuffledOptions, id: \.originalIndex) { option in
+                    reflectionChip(i: option.originalIndex, text: option.text)
+                }
+            }
+            .opacity(appeared ? 1 : 0)
+
+            // Cily's reaction
+            if reactionVisible {
+                Text(reaction)
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                    .foregroundColor(world.accentColor)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .padding(.horizontal, 8)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .onAppear {
+            // Shuffle once on appear
+            let indexed = options.enumerated().map { (text: $1, originalIndex: $0) }
+            let shuffled = indexed.shuffled()
+            shuffledOptions = shuffled
+            shuffledCorrectPos = shuffled.firstIndex(where: { $0.originalIndex == correctIndex }) ?? correctIndex
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.1)) { appeared = true }
+        }
+    }
+
+    @ViewBuilder
+    private func reflectionChip(i: Int, text: String) -> some View {
+        let isSelected = selectedIndex == i
+        let isCorrect  = i == shuffledCorrectPos
+        let isRevealed = selectedIndex != nil
+
+        Button(action: {
+            guard selectedIndex == nil else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                selectedIndex = i
+            }
+            if i == shuffledCorrectPos {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } else {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                onWrong?()   // deduct heart
+            }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.3)) {
+                reactionVisible = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                onAnswered()
+            }
+        }) {
+            HStack {
+                Text(text)
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(
+                        isRevealed && isCorrect ? Color(hex: "#5EA88A") :
+                        isRevealed && isSelected ? Color(hex: "#C46E6E") :
+                        .primary
+                    )
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                if isRevealed && isCorrect {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(Color(hex: "#5EA88A"))
+                } else if isRevealed && isSelected && !isCorrect {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(Color(hex: "#C46E6E"))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(
+                        isRevealed && isCorrect ? Color(hex: "#5EA88A").opacity(0.12) :
+                        isRevealed && isSelected ? Color(hex: "#C46E6E").opacity(0.10) :
+                        surface
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(
+                                isRevealed && isCorrect ? Color(hex: "#5EA88A").opacity(0.5) :
+                                isRevealed && isSelected ? Color(hex: "#C46E6E").opacity(0.4) :
+                                isSelected ? world.accentColor.opacity(0.5) :
+                                Color(.separator),
+                                lineWidth: 1.2
+                            )
+                    )
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(selectedIndex != nil)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: selectedIndex)
     }
 }
 
@@ -877,6 +1735,11 @@ private struct InteractivePromptSlideView: View {
 private struct PremiumStateInsightCard: View {
     let state: USState
     let world: World
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     private var fact: String {
         let facts = state.aiCoachFacts
@@ -903,19 +1766,19 @@ private struct PremiumStateInsightCard: View {
                     .frame(width: 40, height: 40)
                     .overlay(Circle().stroke(world.accentColor.opacity(0.3), lineWidth: 1))
                 Image(systemName: "mappin.and.ellipse")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(EcilyDesign.Fonts.display(16, weight: .bold))
                     .foregroundColor(world.accentColor)
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("In \(state.displayName)")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundColor(world.accentColor)
                     .tracking(2)
                     .textCase(.uppercase)
                 Text(fact)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.88))
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                    .foregroundColor(textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(3)
             }
@@ -946,17 +1809,23 @@ struct CilySpeechBubble: View {
     let expression: CilyExpression
     let text: String
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
+    private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.white.opacity(0.07))
+                    .fill(cardBg)
                     .overlay(RoundedRectangle(cornerRadius: 20)
                         .stroke(world.accentColor.opacity(0.2), lineWidth: 1))
 
                 Text(text)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(EcilyDesign.Fonts.display(16, weight: .semibold))
+                    .foregroundColor(textPrimary)
                     .lineSpacing(4)
                     .padding(20)
 
@@ -966,7 +1835,7 @@ struct CilySpeechBubble: View {
                     path.addLine(to: CGPoint(x: 30, y: 16))
                     path.closeSubpath()
                 }
-                .fill(Color.white.opacity(0.07))
+                .fill(cardBg)
                 .frame(width: 50, height: 16)
                 .offset(x: 30, y: 1)
                 .rotationEffect(.degrees(180))
@@ -989,6 +1858,11 @@ struct SlideVisualCard: View {
     let world: World
     let lesson: Lesson
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20)
@@ -998,21 +1872,21 @@ struct SlideVisualCard: View {
 
             HStack(spacing: 20) {
                 Image(systemName: world.icon)
-                    .font(.system(size: 44, weight: .semibold))
+                    .font(EcilyDesign.Fonts.display(44, weight: .semibold))
                     .foregroundColor(world.accentColor)
                     .symbolRenderingMode(.hierarchical)
                     .shadow(color: world.accentColor.opacity(0.5), radius: 16)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(lesson.title)
-                        .font(.system(size: 16, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(16, weight: .black))
+                        .foregroundColor(textPrimary)
                     Label("+\(lesson.xpReward) XP on completion", systemImage: "bolt.fill")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                     Label("\(lesson.duration) min read", systemImage: "clock")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.4))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                        .foregroundColor(textTertiary)
                 }
                 Spacer()
             }
@@ -1034,13 +1908,36 @@ struct QuizPhaseView: View {
     @Binding var hearts: Int
     @Binding var showWrong: Bool
     let onNext: () -> Void
+    let onAskCily: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+
+    // Shuffled options per question — keyed by currentQuiz index
+    @State private var shuffledOptions: [String] = []
+    @State private var shuffledCorrectIndex: Int = 0
 
     @State private var celebrateScale: CGFloat = 1.0
     @State private var correctCardIndex: Int? = nil
     @State private var wrongCardIndex: Int? = nil
+    @State private var consecutiveCorrect = 0
+    @State private var heartPulse = false
 
     var question: QuizQuestion { quiz[currentQuiz] }
-    var isCorrect: Bool { selectedAnswer == question.correctIndex }
+    var isCorrect: Bool { selectedAnswer == shuffledCorrectIndex }
+
+    private func refreshShuffle() {
+        guard currentQuiz < quiz.count else { return }
+        let q = quiz[currentQuiz]
+        let indexed = q.options.enumerated().map { ($0, $1) }
+        let shuffled = indexed.shuffled()
+        shuffledOptions = shuffled.map { $0.1 }
+        shuffledCorrectIndex = shuffled.firstIndex(where: { $0.0 == q.correctIndex }) ?? q.correctIndex
+    }
+
+    var onCorrectAnswer: (() -> Void)? = nil
 
     var cilyExpression: CilyExpression {
         guard isAnswerRevealed else { return .thinking }
@@ -1056,15 +1953,17 @@ struct QuizPhaseView: View {
                     // Quiz progress capsules
                     HStack(spacing: 6) {
                         Text("Question \(currentQuiz + 1) of \(quiz.count)")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.5))
+                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                            .foregroundColor(textSecondary)
                         Spacer()
                         HStack(spacing: 4) {
                             ForEach(0..<quiz.count, id: \.self) { i in
                                 Capsule()
                                     .fill(i <= currentQuiz
                                           ? LinearGradient(colors: [world.accentColor, world.secondaryColor], startPoint: .leading, endPoint: .trailing)
-                                          : LinearGradient(colors: [Color.white.opacity(0.12), Color.white.opacity(0.12)], startPoint: .leading, endPoint: .trailing))
+                                          : LinearGradient(colors: [isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10),
+                                                                     isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10)],
+                                                           startPoint: .leading, endPoint: .trailing))
                                     .frame(width: 24, height: 6)
                                     .animation(.spring(response: 0.3, dampingFraction: 0.7), value: currentQuiz)
                             }
@@ -1077,8 +1976,8 @@ struct QuizPhaseView: View {
                             .scaleEffect(celebrateScale)
 
                         Text(question.question)
-                            .font(.system(size: 21, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
+                            .font(EcilyDesign.Fonts.display(21, weight: .black))
+                            .foregroundColor(textPrimary)
                             .multilineTextAlignment(.center)
                             .lineSpacing(3)
                             .padding(.horizontal, 4)
@@ -1086,12 +1985,12 @@ struct QuizPhaseView: View {
                     .padding(.horizontal, 20)
 
                     VStack(spacing: 10) {
-                        ForEach(Array(question.options.enumerated()), id: \.offset) { index, option in
+                        ForEach(Array(shuffledOptions.enumerated()), id: \.element) { index, option in
                             EnhancedAnswerButton(
                                 text: option, index: index,
                                 selected: selectedAnswer == index,
                                 isRevealed: isAnswerRevealed,
-                                isCorrect: index == question.correctIndex,
+                                isCorrect: index == shuffledCorrectIndex,
                                 world: world,
                                 showParticles: correctCardIndex == index,
                                 shakeCard: wrongCardIndex == index
@@ -1103,7 +2002,22 @@ struct QuizPhaseView: View {
                     }
                     .padding(.horizontal, 20)
 
-                    Spacer().frame(height: isAnswerRevealed ? 260 : 120)
+                    if !isAnswerRevealed {
+                        Button(action: onAskCily) {
+                            HStack(spacing: 5) {
+                                Image(systemName: "bubble.left.fill")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text("Ask Cily for a hint")
+                                    .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                            }
+                            .foregroundColor(world.accentColor.opacity(0.75))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
+                        .padding(.horizontal, 20)
+                    }
+
+                    Spacer().frame(height: isAnswerRevealed ? 270 : 100)
                 }
             }
 
@@ -1120,38 +2034,72 @@ struct QuizPhaseView: View {
                         onNext: {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             onNext()
-                        }
+                        },
+                        onAskCily: { onAskCily() }
                     )
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .onAppear { refreshShuffle() }
+        .onChange(of: currentQuiz) { _, _ in refreshShuffle() }
     }
 
     private func handleAnswer(_ index: Int) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         selectedAnswer = index
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-            isAnswerRevealed = true
-        }
-        if index == question.correctIndex {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { isAnswerRevealed = true }
+
+        if index == shuffledCorrectIndex {
             correctAnswers += 1
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            consecutiveCorrect += 1
+
+            // Progressive haptics — harder the longer the streak
+            let hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle = consecutiveCorrect >= 3 ? .heavy : .medium
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                UIImpactFeedbackGenerator(style: hapticStyle).impactOccurred()
+                if consecutiveCorrect >= 3 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    }
+                }
+            }
+
             correctCardIndex = index
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { celebrateScale = 1.18 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { celebrateScale = 1.0 }
-            }
+            // Cily springs up then settles
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.68)) { celebrateScale = 1.30 }
+            withAnimation(.spring(response: 0.40, dampingFraction: 0.76).delay(0.22)) { celebrateScale = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { correctCardIndex = nil }
+
+            // Full-screen confetti burst
+            onCorrectAnswer?()
+
         } else {
+            consecutiveCorrect = 0
             hearts = max(0, hearts - 1)
+
+            // Double haptic for wrong
             UINotificationFeedbackGenerator().notificationOccurred(.error)
-            wrongCardIndex = index
-            withAnimation(.easeInOut(duration: 0.15)) { showWrong = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                withAnimation { showWrong = false }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { wrongCardIndex = nil }
+
+            wrongCardIndex = index
+            withAnimation(.easeInOut(duration: 0.12)) { showWrong = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                withAnimation(.easeOut(duration: 0.2)) { showWrong = false }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { wrongCardIndex = nil }
+
+            // Urgent pulse when down to last heart
+            if hearts == 1 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    withAnimation(.spring(response: 0.2, dampingFraction: 0.68)) { heartPulse = true }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.72).delay(0.2)) { heartPulse = false }
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                }
+            }
         }
     }
 }
@@ -1169,24 +2117,34 @@ private struct EnhancedAnswerButton: View {
     let shakeCard: Bool
     let onTap: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
+    private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+
     @State private var shakeOffset: CGFloat = 0
     @State private var greenGlow: Bool = false
     @State private var particles: [ConfettiParticle] = []
 
     private let letters = ["A", "B", "C", "D"]
 
+    // Whether this card is a "loser" — revealed, not correct, not the one the user picked
+    private var isEliminated: Bool { isRevealed && !isCorrect && !selected }
+
     var bgColor: Color {
-        if !isRevealed { return selected ? world.accentColor.opacity(0.15) : Color(hex: "#1A1A2E").opacity(0.9) }
-        if isCorrect { return Color(hex: "#22C55E").opacity(0.2) }
-        if selected { return Color(hex: "#EF4444").opacity(0.15) }
-        return Color.white.opacity(0.04)
+        if !isRevealed { return selected ? world.accentColor.opacity(0.15) : surface }
+        if isCorrect   { return Color(hex: "#22C55E").opacity(0.2) }
+        if selected    { return Color(hex: "#EF4444").opacity(0.15) }
+        return surface  // eliminated: keep normal surface, overall opacity dims the card
     }
 
     var borderColor: Color {
-        if !isRevealed { return selected ? world.accentColor.opacity(0.6) : Color.white.opacity(0.08) }
-        if isCorrect { return Color(hex: "#22C55E") }
-        if selected { return Color(hex: "#EF4444") }
-        return Color.white.opacity(0.05)
+        if !isRevealed { return selected ? world.accentColor.opacity(0.6) : border }
+        if isCorrect   { return Color(hex: "#22C55E") }
+        if selected    { return Color(hex: "#EF4444") }
+        return border
     }
 
     var cardScale: CGFloat {
@@ -1214,24 +2172,24 @@ private struct EnhancedAnswerButton: View {
 
                         if isRevealed && isCorrect {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 13, weight: .black))
+                                .font(EcilyDesign.Fonts.display(13, weight: .black))
                                 .foregroundColor(Color(hex: "#22C55E"))
                         } else if isRevealed && selected && !isCorrect {
                             Image(systemName: "xmark")
-                                .font(.system(size: 13, weight: .black))
+                                .font(EcilyDesign.Fonts.display(13, weight: .black))
                                 .foregroundColor(Color(hex: "#EF4444"))
                         } else {
                             Text(letters[min(index, 3)])
-                                .font(.system(size: 13, weight: .black, design: .rounded))
-                                .foregroundColor(selected ? world.accentColor : Color.white.opacity(0.5))
+                                .font(EcilyDesign.Fonts.display(13, weight: .black))
+                                .foregroundColor(selected ? world.accentColor : textSecondary)
                         }
                     }
 
                     Text(text)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundColor(
                             isRevealed && isCorrect ? Color(hex: "#22C55E") :
-                            isRevealed && selected  ? Color(hex: "#EF4444") : .white
+                            isRevealed && selected  ? Color(hex: "#EF4444") : textPrimary
                         )
                         .multilineTextAlignment(.leading)
 
@@ -1241,11 +2199,11 @@ private struct EnhancedAnswerButton: View {
                     if isRevealed && isCorrect {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(Color(hex: "#22C55E"))
-                            .font(.system(size: 18))
+                            .font(EcilyDesign.Fonts.display(18))
                     } else if isRevealed && selected && !isCorrect {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundColor(Color(hex: "#EF4444"))
-                            .font(.system(size: 18))
+                            .font(EcilyDesign.Fonts.display(18))
                     }
                 }
                 .padding(16)
@@ -1259,8 +2217,9 @@ private struct EnhancedAnswerButton: View {
             .buttonStyle(PlainButtonStyle())
             .scaleEffect(cardScale)
             .offset(x: shakeOffset)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isRevealed)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: selected)
+            .opacity(isEliminated ? 0.38 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isRevealed)
+            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: selected)
 
             // Confetti particles for correct answer
             ForEach(particles) { p in
@@ -1280,22 +2239,20 @@ private struct EnhancedAnswerButton: View {
     }
 
     private func triggerCorrectEffect() {
-        // Scale pulse
-        // Green glow
-        withAnimation(.easeOut(duration: 0.1)) { greenGlow = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            withAnimation(.easeOut(duration: 0.2)) { greenGlow = false }
+        withAnimation(.spring(response: 0.15, dampingFraction: 0.70)) { greenGlow = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            withAnimation(.easeOut(duration: 0.25)) { greenGlow = false }
         }
-        // Spawn 3 particles
-        particles = (0..<3).map { _ in ConfettiParticle() }
-        withAnimation(.easeOut(duration: 0.6)) {
+        // 12 particles, wide spread
+        particles = (0..<12).map { _ in ConfettiParticle() }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
             for i in particles.indices {
-                particles[i].y = -CGFloat.random(in: 40...80)
-                particles[i].x = CGFloat.random(in: -30...30)
+                particles[i].y = -CGFloat.random(in: 50...110)
+                particles[i].x = CGFloat.random(in: -55...55)
                 particles[i].opacity = 0
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { particles = [] }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { particles = [] }
     }
 
     private func triggerShakeEffect() {
@@ -1327,70 +2284,175 @@ private struct QuizExplanationPanel: View {
     let currentQuiz: Int
     let totalQuiz: Int
     let onNext: () -> Void
+    let onAskCily: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+
+    private var accent: Color    { isCorrect ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
+    private var headerText: String { isCorrect ? "NAILED IT" : "NOT QUITE" }
+    private var ctaLabel: String {
+        currentQuiz >= totalQuiz - 1
+            ? (isCorrect ? "See Results" : "Keep Going")
+            : (isCorrect ? "Next Question" : "Keep Going")
+    }
+
+    @State private var appeared   = false
+    @State private var xpVisible  = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // Handle bar
-            Capsule()
-                .fill(Color.white.opacity(0.15))
-                .frame(width: 36, height: 4)
-                .padding(.top, 10)
-                .padding(.bottom, 14)
+            // Colored top rule — the first thing eyes land on
+            accent
+                .frame(height: 3)
+                .clipShape(RoundedCorner(radius: 3, corners: [.topLeft, .topRight]))
 
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(isCorrect ? Color(hex: "#22C55E") : Color(hex: "#EF4444"))
-                    Text(isCorrect ? "✓ CORRECT" : "✗ INCORRECT")
-                        .font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundColor(isCorrect ? Color(hex: "#22C55E") : Color(hex: "#EF4444"))
-                        .tracking(1)
+            VStack(spacing: 0) {
+                // ── Header ──────────────────────────────────────────────
+                HStack(alignment: .center, spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .fill(accent.opacity(isDark ? 0.18 : 0.13))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: isCorrect ? "checkmark" : "xmark")
+                            .font(.system(size: 18, weight: .black, design: .rounded))
+                            .foregroundColor(accent)
+                    }
+                    .scaleEffect(appeared ? 1 : 0.72)
+                    .animation(.spring(response: 0.32, dampingFraction: 0.68).delay(0.04), value: appeared)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(headerText)
+                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .foregroundColor(accent)
+                            .tracking(0.4)
+
+                        if isCorrect {
+                            Text("Keep this streak alive")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .foregroundColor(accent.opacity(0.65))
+                        } else {
+                            Text("You'll get it next time")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .foregroundColor(accent.opacity(0.65))
+                        }
+                    }
+                    .offset(x: appeared ? 0 : -8)
+                    .animation(.spring(response: 0.38, dampingFraction: 0.78).delay(0.06), value: appeared)
+
                     Spacer()
-                }
 
+                    // XP pill springs in only on correct
+                    if isCorrect {
+                        HStack(spacing: 3) {
+                            Image(systemName: "bolt.fill")
+                                .font(.system(size: 10, weight: .bold))
+                            Text("+XP")
+                                .font(.system(size: 12, weight: .black, design: .rounded))
+                        }
+                        .foregroundColor(EcilyDesign.Colors.gold)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule()
+                                .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.16 : 0.12))
+                                .overlay(Capsule().strokeBorder(EcilyDesign.Colors.gold.opacity(0.30), lineWidth: 1))
+                        )
+                        .scaleEffect(xpVisible ? 1.0 : 0.72)
+                        .opacity(xpVisible ? 1 : 0)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.65).delay(0.18), value: xpVisible)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+
+                // ── Divider ─────────────────────────────────────────────
+                Rectangle()
+                    .fill(accent.opacity(isDark ? 0.14 : 0.10))
+                    .frame(height: 1)
+                    .padding(.horizontal, 20)
+
+                // ── Explanation ──────────────────────────────────────────
                 Text(explanation)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.75))
-                    .lineSpacing(3)
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .foregroundColor(isDark ? Color.white.opacity(0.80) : Color(hex: "#1A1A1A").opacity(0.78))
+                    .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 20)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 20)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 6)
+                    .animation(.spring(response: 0.40, dampingFraction: 0.82).delay(0.10), value: appeared)
 
-            Spacer(minLength: 12)
+                // ── Actions ──────────────────────────────────────────────
+                HStack(spacing: 12) {
+                    // Ask Cily — secondary action
+                    Button(action: onAskCily) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "bubble.left.fill")
+                                .font(.system(size: 11, weight: .semibold))
+                            Text("Ask Cily")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                        }
+                        .foregroundColor(isDark ? Color.white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.60))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .strokeBorder(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.08), lineWidth: 1)
+                                )
+                        )
+                    }
+                    .buttonStyle(PressableButtonStyle())
 
-            Button(action: onNext) {
-                HStack(spacing: 8) {
-                    Text(currentQuiz < totalQuiz - 1 ? "Continue" : "See Results")
-                        .font(.system(size: 17, weight: .black, design: .rounded))
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .black))
+                    // Primary CTA
+                    Button(action: onNext) {
+                        HStack(spacing: 6) {
+                            Text(ctaLabel)
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 13, weight: .bold))
+                        }
+                        .foregroundColor(isDark ? Color(hex: "#050508") : .white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(accent)
+                                .shadow(color: accent.opacity(0.35), radius: 10, y: 4)
+                        )
+                    }
+                    .buttonStyle(PressableButtonStyle())
                 }
-                .foregroundColor(.black)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(
-                    isCorrect
-                        ? LinearGradient(colors: [Color(hex: "#22C55E"), Color(hex: "#16A34A")], startPoint: .leading, endPoint: .trailing)
-                        : LinearGradient(colors: [world.accentColor, world.secondaryColor], startPoint: .leading, endPoint: .trailing)
-                )
-                .cornerRadius(16)
-                .shadow(color: (isCorrect ? Color(hex: "#22C55E") : world.accentColor).opacity(0.4), radius: 10, y: 4)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 40)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 36)
-            .buttonStyle(PressableButtonStyle())
         }
-        .frame(height: 220)
         .background(
-            EcilyDesign.Colors.darkSurface
-                .clipShape(RoundedCorner(radius: 20, corners: [.topLeft, .topRight]))
+            RoundedCorner(radius: 28, corners: [.topLeft, .topRight])
+                .fill(isDark
+                    ? Color(hex: "#0E0E0E").opacity(0.97)
+                    : Color.white.opacity(0.99))
+                .overlay(
+                    RoundedCorner(radius: 28, corners: [.topLeft, .topRight])
+                        .stroke(accent.opacity(isDark ? 0.18 : 0.12), lineWidth: 1)
+                )
         )
-        .overlay(
-            RoundedCorner(radius: 20, corners: [.topLeft, .topRight])
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-        )
+        .shadow(color: accent.opacity(0.12), radius: 24, y: -4)
         .ignoresSafeArea(edges: .bottom)
+        .onAppear {
+            withAnimation { appeared = true }
+            if isCorrect {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+                    withAnimation { xpVisible = true }
+                }
+            }
+        }
     }
 }
 
@@ -1408,17 +2470,31 @@ private struct RoundedCorner: Shape {
 struct RewardPhaseView: View {
     let world: World
     let lesson: Lesson
+    let nextLesson: Lesson?
     let correctAnswers: Int
     let totalQuestions: Int
     @Binding var showConfetti: Bool
+    let onWillNavigateNext: (() -> Void)?
     let onComplete: () -> Void
 
-    @State private var titleScale: CGFloat = 0.5
+    @EnvironmentObject var userVM: UserViewModel
+    @ObservedObject private var engine = PersonalizationEngine.shared
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+    private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
+    @State private var titleScale: CGFloat = 0.88
     @State private var titleOpacity: Double = 0
     @State private var cardsOpacity: Double = 0
     @State private var cardsOffset: CGFloat = 40
-    @State private var cilyScale: CGFloat = 0.3
+    @State private var cilyScale: CGFloat = 0.85
     @State private var xpCounterValue = 0
+    @State private var starsVisible: [Bool] = [false, false, false]
+    @State private var cardsVisible: [Bool] = [false, false, false]
+    @State private var shimmerOn: Bool = false
 
     var accuracy: Int {
         guard totalQuestions > 0 else { return 100 }
@@ -1432,14 +2508,14 @@ struct RewardPhaseView: View {
     }
 
     var titleText: String {
-        if accuracy >= 80 { return "CRUSHED IT!" }
-        if accuracy >= 50 { return "NICE WORK!" }
-        return "KEEP GOING!"
+        if accuracy >= 80 { return "LOCKED IN." }
+        if accuracy >= 50 { return "BUILDING." }
+        return "NOT THERE YET."
     }
 
     var body: some View {
         ZStack {
-            world.backgroundColor.ignoresSafeArea()
+            world.lessonBackground(isDark: isDark).ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer()
@@ -1450,85 +2526,214 @@ struct RewardPhaseView: View {
 
                 VStack(spacing: 8) {
                     Text(titleText)
-                        .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .font(EcilyDesign.Fonts.display(34, weight: .black))
+                        .foregroundColor(textPrimary)
                         .shadow(color: world.accentColor.opacity(0.5), radius: 20)
                         .scaleEffect(titleScale)
                         .opacity(titleOpacity)
 
-                    // Stars
-                    HStack(spacing: 6) {
+                    // Stars — each pops in individually
+                    HStack(spacing: 8) {
                         ForEach(0..<3, id: \.self) { i in
                             Image(systemName: i < stars ? "star.fill" : "star")
-                                .font(.system(size: 24))
-                                .foregroundColor(i < stars ? EcilyDesign.Colors.gold : Color.white.opacity(0.2))
-                                .shadow(color: i < stars ? EcilyDesign.Colors.gold.opacity(0.6) : .clear, radius: 6)
+                                .font(EcilyDesign.Fonts.display(28, weight: .bold))
+                                .foregroundColor(i < stars ? EcilyDesign.Colors.gold : textTertiary)
+                                .shadow(color: i < stars ? EcilyDesign.Colors.gold.opacity(0.25) : .clear, radius: 4)
+                                .scaleEffect(starsVisible[i] ? 1.0 : 0.2)
+                                .opacity(starsVisible[i] ? 1.0 : 0.0)
                         }
                     }
-                    .opacity(titleOpacity)
 
                     Text(lesson.title + " complete")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.5))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                        .foregroundColor(textSecondary)
                         .opacity(titleOpacity)
                 }
-                .padding(.bottom, 28)
+                .padding(.bottom, engine.completionMsg != nil ? 16 : 28)
+
+                // Cily goal-connection message — shows message or a loading pulse while generating
+                Group {
+                    if let msg = engine.completionMsg {
+                        HStack(spacing: 8) {
+                            CilyMascotView(size: 22, expression: .celebrating)
+                            Text(msg)
+                                .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                                .foregroundStyle(textPrimary.opacity(0.85))
+                                .multilineTextAlignment(.leading)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(Capsule().fill(world.accentColor.opacity(0.18)))
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    } else {
+                        // Pulse placeholder while AI message generates
+                        HStack(spacing: 8) {
+                            CilyMascotView(size: 22, expression: .thinking)
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(world.accentColor.opacity(0.18))
+                                .frame(width: 180, height: 12)
+                                .opacity(shimmerOn ? 1.0 : 0.38)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(Capsule().fill(world.accentColor.opacity(0.10)))
+                        .transition(.opacity)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+                .opacity(cardsOpacity)
+                .animation(.easeInOut(duration: 0.4), value: engine.completionMsg != nil)
 
                 HStack(spacing: 10) {
                     RewardStatCard(icon: "bolt.fill",
                                    value: "+\(xpCounterValue)",
                                    label: "XP Earned",
                                    color: EcilyDesign.Colors.xpBlue)
+                        .scaleEffect(cardsVisible[0] ? 1.0 : 0.85)
+                        .opacity(cardsVisible[0] ? 1.0 : 0.0)
+                        .offset(y: cardsVisible[0] ? 0 : 20)
                     RewardStatCard(icon: "target",
                                    value: "\(accuracy)%",
                                    label: "Accuracy",
                                    color: accuracy >= 80 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.warning)
+                        .scaleEffect(cardsVisible[1] ? 1.0 : 0.85)
+                        .opacity(cardsVisible[1] ? 1.0 : 0.0)
+                        .offset(y: cardsVisible[1] ? 0 : 20)
                     RewardStatCard(icon: "dollarsign.circle.fill",
                                    value: "+\(lesson.coinReward)",
                                    label: "EC Coins",
                                    color: EcilyDesign.Colors.gold)
+                        .scaleEffect(cardsVisible[2] ? 1.0 : 0.85)
+                        .opacity(cardsVisible[2] ? 1.0 : 0.0)
+                        .offset(y: cardsVisible[2] ? 0 : 20)
                 }
                 .padding(.horizontal, 20)
-                .opacity(cardsOpacity)
-                .offset(y: cardsOffset)
 
                 Spacer()
 
-                Button(action: {
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                    onComplete()
-                }) {
-                    Text("Back to World")
-                        .font(.system(size: 18, weight: .black, design: .rounded))
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 58)
-                        .background(LinearGradient(
-                            colors: [world.accentColor, world.secondaryColor],
-                            startPoint: .leading, endPoint: .trailing
-                        ))
-                        .cornerRadius(18)
-                        .shadow(color: world.accentColor.opacity(0.5), radius: 16, y: 6)
+                VStack(spacing: 12) {
+                    // Primary CTA — "Keep Going" if next lesson exists, else "Done"
+                    if let next = nextLesson, let onNext = onWillNavigateNext {
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                            onNext()
+                            onComplete()
+                        }) {
+                            HStack(spacing: 8) {
+                                Text("Keep Going")
+                                    .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                                Image(systemName: "arrow.right")
+                                    .font(.system(size: 15, weight: .bold))
+                            }
+                            .foregroundColor(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 56)
+                            .background(RoundedRectangle(cornerRadius: 18).fill(world.accentColor))
+                            .shadow(color: world.accentColor.opacity(0.25), radius: 12, y: 4)
+                        }
+                        .buttonStyle(PressableButtonStyle())
+
+                        Text("Next: \(next.title)")
+                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                            .foregroundColor(textTertiary)
+
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            onComplete()
+                        }) {
+                            Text("Done for now")
+                                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                                .foregroundColor(textSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                            onComplete()
+                        }) {
+                            Text("Done")
+                                .font(EcilyDesign.Fonts.display(18, weight: .bold))
+                                .foregroundColor(.black)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 56)
+                                .background(RoundedRectangle(cornerRadius: 18).fill(world.accentColor))
+                                .shadow(color: world.accentColor.opacity(0.2), radius: 10, y: 4)
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                    }
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 60)
-                .buttonStyle(PressableButtonStyle())
                 .opacity(cardsOpacity)
+                .offset(y: cardsOpacity < 1 ? cardsOffset : 0)
+
+                // Financial disclaimer — required for App Store finance category
+                Text("For educational purposes only. Not financial advice.")
+                    .font(EcilyDesign.Fonts.display(11, weight: .regular))
+                    .foregroundColor(textTertiary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 52)
+                    .opacity(cardsOpacity)
             }
         }
-        .onAppear { animateIn() }
+        .onAppear {
+            animateIn()
+            Task {
+                if let user = userVM.user {
+                    await engine.recordLessonCompletion(
+                        lesson: lesson, world: world, user: user,
+                        accuracy: accuracy, userVM: userVM
+                    )
+                }
+            }
+        }
     }
 
     private func animateIn() {
-        withAnimation(.spring(response: 0.6, dampingFraction: 0.6).delay(0.1))  { cilyScale = 1 }
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.4))  { titleScale = 1; titleOpacity = 1 }
-        withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.6))  { cardsOpacity = 1; cardsOffset = 0 }
+        // Cily: spring up then settle — no bounce below 0.65
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.68).delay(0.05)) { cilyScale = 1.12 }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.76).delay(0.38)) { cilyScale = 1.0 }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+        // Title pop
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.68).delay(0.35)) {
+            titleScale = 1.06; titleOpacity = 1
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.78).delay(0.55)) { titleScale = 1.0 }
+
+        // Shimmer on loading state
+        withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true).delay(0.6)) {
+            shimmerOn = true
+        }
+
+        // Stars one by one with haptic each
+        for i in 0..<3 {
+            let delay = 0.55 + Double(i) * 0.18
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.70)) { starsVisible[i] = true }
+                UIImpactFeedbackGenerator(style: i == 2 ? .heavy : .light).impactOccurred()
+            }
+        }
+
+        // Cards section (message + stat cards + CTA buttons) fades in together
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.80) {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.80)) {
+                cardsOpacity = 1
+                cardsOffset = 0
+            }
+        }
+
+        // Stat cards staggered
+        for i in 0..<3 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85 + Double(i) * 0.12) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) { cardsVisible[i] = true }
+            }
+        }
+
+        // XP count-up starting at 0.9s
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
             let target = lesson.xpReward
-            let steps = 20
+            let steps = 24
             for i in 0...steps {
-                DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * (0.8 / Double(steps))) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * (0.9 / Double(steps))) {
                     xpCounterValue = Int(Double(target) * Double(i) / Double(steps))
                 }
             }
@@ -1544,18 +2749,23 @@ struct RewardStatCard: View {
     let label: String
     let color: Color
 
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color  { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textTertiary: Color { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
+
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 20, weight: .bold))
+                .font(EcilyDesign.Fonts.display(20, weight: .bold))
                 .foregroundColor(color)
-                .shadow(color: color.opacity(0.6), radius: 8)
+                .shadow(color: color.opacity(0.20), radius: 5)
             Text(value)
-                .font(.system(size: 22, weight: .black, design: .rounded))
-                .foregroundColor(.white)
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
+                .foregroundColor(textPrimary)
             Text(label)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.4))
+                .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                .foregroundColor(textTertiary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
@@ -1572,52 +2782,76 @@ struct RewardStatCard: View {
 private struct InteractiveTypeSheet: View {
     let type: InteractiveType?
     let world: World
+    var lessonID: String = ""
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var sheetBg: Color   { isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {
-        switch type {
-        case .dragAndDrop:
-            NeedsWantsActivityView()
-        case .paycheck:
-            PaycheckCalculatorView()
-        case .compoundInterest:
-            CompoundInterestView()
-        case .creditSimulator:
-            CreditScoreSimulatorView()
-        case .debtCalculator:
-            LoanAmortizationView()
-        default:
-            comingSoonView
+        // Immersive simulators are intentionally always-dark — same pattern Apple uses
+        // for Now Playing, AirPods modal, etc. Locks the whole sheet to dark regardless of system mode.
+        Group {
+            switch type {
+            case .dragAndDrop:
+                NeedsWantsActivityView()
+            case .paycheck:
+                PaycheckCalculatorView()
+            case .compoundInterest:
+                CompoundInterestView()
+            case .creditSimulator:
+                CreditScoreSimulatorView()
+            case .debtCalculator:
+                LoanAmortizationView()
+            case .budgetSlider:
+                BudgetSliderView()
+            case .stockTrade:
+                StockTradeSimulatorView()
+            case .taxCalculator:
+                TaxCalculatorView()
+            case .resumeBuilder:
+                ResumeBuilderView()
+            case .mockInterview:
+                MockInterviewView()
+            case .quickPractice:
+                QuickPracticeView(lessonID: lessonID, accentColor: world.accentColor)
+            case .none:
+                QuickPracticeView(lessonID: lessonID, accentColor: world.accentColor)
+            }
         }
+        .preferredColorScheme(.dark)
     }
 
     private var comingSoonView: some View {
         ZStack {
-            Color(hex: "#0A0A0F").ignoresSafeArea()
+            sheetBg.ignoresSafeArea()
             VStack(spacing: 24) {
                 HStack {
                     Spacer()
                     Button(action: { dismiss() }) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(.white.opacity(0.5))
+                            .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                            .foregroundColor(textSecondary)
                             .frame(width: 34, height: 34)
-                            .background(Color.white.opacity(0.08))
+                            .background(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
                             .clipShape(Circle())
                     }
+                    .accessibilityLabel("Close simulator")
                     .padding(.trailing, 20)
                     .padding(.top, 20)
                 }
-                Image(systemName: "play.rectangle.fill")
-                    .font(.system(size: 56, weight: .semibold))
+                Image(systemName: "gamecontroller.fill")
+                    .font(EcilyDesign.Fonts.display(56, weight: .semibold))
                     .foregroundColor(world.accentColor)
                     .shadow(color: world.accentColor.opacity(0.5), radius: 20)
-                Text(typeLabel(type))
-                    .font(.system(size: 24, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
-                Text("Interactive simulator coming soon.\nYou'll be able to practice what you learned in real time.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                Text("Practice Mode")
+                    .font(EcilyDesign.Fonts.display(24, weight: .black))
+                    .foregroundColor(textPrimary)
+                Text("Finish more lessons to unlock this challenge.\nKeep going — you're building real skills.")
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
+                    .foregroundColor(textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
                 Spacer()
@@ -1637,7 +2871,8 @@ private struct InteractiveTypeSheet: View {
         case .debtCalculator:    return "Debt Calculator"
         case .compoundInterest:  return "Compound Interest"
         case .dragAndDrop:       return "Interactive Exercise"
-        case nil:                return "Simulator"
+        case .quickPractice:     return "Quick Practice"
+        case nil:                return "Quick Practice"
         }
     }
 }
@@ -1645,7 +2880,8 @@ private struct InteractiveTypeSheet: View {
 // MARK: - Confetti
 
 struct ConfettiView: View {
-    @State private var pieces: [ConfettiPiece] = (0..<80).map { _ in ConfettiPiece() }
+    var burst: Bool = false
+    @State private var pieces: [ConfettiPiece] = []
 
     var body: some View {
         GeometryReader { geo in
@@ -1654,13 +2890,21 @@ struct ConfettiView: View {
                     .fill(piece.color)
                     .frame(width: piece.size, height: piece.size * 0.6)
                     .rotationEffect(.degrees(piece.rotation))
-                    .position(x: piece.x * geo.size.width, y: -20)
+                    .position(
+                        x: burst ? geo.size.width * 0.5 : piece.x * geo.size.width,
+                        y: burst ? geo.size.height * 0.45 : -20
+                    )
                     .modifier(FallingModifier(
                         screenHeight: geo.size.height,
-                        duration: piece.duration,
-                        delay: piece.delay
+                        duration: burst ? piece.duration * 0.65 : piece.duration,
+                        delay: burst ? piece.delay * 0.3 : piece.delay,
+                        burst: burst,
+                        burstX: piece.burstX
                     ))
             }
+        }
+        .onAppear {
+            pieces = (0..<(burst ? 55 : 80)).map { _ in ConfettiPiece() }
         }
     }
 }
@@ -1669,14 +2913,24 @@ struct FallingModifier: ViewModifier {
     let screenHeight: CGFloat
     let duration: Double
     let delay: Double
-    @State private var y: CGFloat = -50
+    var burst: Bool = false
+    var burstX: CGFloat = 0
+    @State private var y: CGFloat = 0
+    @State private var x: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
-            .offset(y: y)
+            .offset(x: x, y: y)
             .onAppear {
-                withAnimation(.linear(duration: duration).delay(delay)) {
-                    y = screenHeight + 100
+                if burst {
+                    withAnimation(.spring(response: 0.55, dampingFraction: 0.62).delay(delay)) {
+                        x = burstX
+                        y = screenHeight * 0.5
+                    }
+                } else {
+                    withAnimation(.linear(duration: duration).delay(delay)) {
+                        y = screenHeight + 100
+                    }
                 }
             }
     }
@@ -1685,6 +2939,7 @@ struct FallingModifier: ViewModifier {
 struct ConfettiPiece: Identifiable {
     let id       = UUID()
     let x        = CGFloat.random(in: 0...1)
+    let burstX   = CGFloat.random(in: -160...160)
     let size     = CGFloat.random(in: 8...14)
     let rotation = Double.random(in: 0...360)
     let duration = Double.random(in: 1.5...3.0)
@@ -1709,5 +2964,269 @@ struct StateInsightCard: View {
 
     var body: some View {
         PremiumStateInsightCard(state: state, world: world)
+    }
+}
+
+// MARK: - Ask Cily Floating Button (in-lesson)
+
+/// Pulsing floating Cily button. Lives in the bottom-right corner during a lesson
+/// so students can get unstuck without leaving the lesson context.
+struct AskCilyFloatingButton: View {
+    let accent: Color
+    let onTap: () -> Void
+    @State private var pulse: Bool = false
+
+    var body: some View {
+        Button(action: onTap) {
+            ZStack {
+                Circle()
+                    .fill(accent.opacity(0.25))
+                    .frame(width: 56, height: 56)
+                    .scaleEffect(pulse ? 1.18 : 1.0)
+                    .opacity(pulse ? 0 : 0.6)
+                Circle()
+                    .fill(accent)
+                    .frame(width: 52, height: 52)
+                    .shadow(color: accent.opacity(0.4), radius: 12, y: 4)
+                VStack(spacing: 0) {
+                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.white)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
+                pulse = true
+            }
+        }
+        .accessibilityLabel("Ask Cily")
+    }
+}
+
+// MARK: - Lesson-Context Cily Chat Sheet
+
+/// Modal chat with Cily that knows exactly what slide/lesson the student is on.
+/// Sets `groq.activeLessonContext` so the system prompt is enriched with lesson info.
+struct LessonCilyChatSheet: View {
+    let worldName: String
+    let lessonTitle: String
+    let currentSlideText: String
+
+    @EnvironmentObject private var userVM: UserViewModel
+    @StateObject private var groq = GroqService()
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var input: String = ""
+    @FocusState private var inputFocused: Bool
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                (isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase)
+                    .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    // Context bar — shows what Cily knows you're working on
+                    HStack(spacing: 8) {
+                        Image(systemName: "book.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(EcilyDesign.Colors.gold)
+                        Text("\(worldName) · \(lessonTitle)")
+                            .font(EcilyDesign.Fonts.body(12, weight: .semibold))
+                            .foregroundColor(isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.65))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(EcilyDesign.Colors.gold.opacity(isDark ? 0.08 : 0.10))
+
+                    // Messages
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 10) {
+                                if groq.messages.isEmpty {
+                                    emptyState
+                                }
+                                ForEach(groq.messages) { msg in
+                                    chatBubble(msg)
+                                        .id(msg.id)
+                                }
+                                if groq.isTyping {
+                                    HStack(spacing: 6) {
+                                        ProgressView().controlSize(.mini)
+                                        Text("Cily is thinking…")
+                                            .font(EcilyDesign.Fonts.body(12))
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(.leading, 16)
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 16)
+                        }
+                        .onChange(of: groq.messages.count) { _, _ in
+                            if let last = groq.messages.last {
+                                withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                            }
+                        }
+                    }
+
+                    // Composer
+                    composer
+                }
+            }
+            .navigationTitle("Ask Cily")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .onAppear {
+            groq.activeLessonContext = GroqService.LessonContext(
+                worldName: worldName,
+                lessonTitle: lessonTitle,
+                currentSlideContent: currentSlideText
+            )
+        }
+        .onDisappear {
+            groq.activeLessonContext = nil
+            groq.cancelRequest()
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("I see what you're on. Ask me anything about it — I'll keep the answer focused on this lesson.")
+                .font(EcilyDesign.Fonts.body(14))
+                .foregroundColor(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
+                .padding(.vertical, 8)
+
+            ForEach(suggestedPrompts, id: \.self) { prompt in
+                Button {
+                    send(prompt)
+                } label: {
+                    HStack {
+                        Text(prompt)
+                            .font(EcilyDesign.Fonts.body(13, weight: .semibold))
+                            .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                            .multilineTextAlignment(.leading)
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var suggestedPrompts: [String] {
+        let text = currentSlideText.lowercased()
+        if text.contains("quiz") || text.contains("question:") {
+            return [
+                "Give me a hint without spoiling it",
+                "Why would someone pick the wrong answer?",
+                "Walk me through the reasoning"
+            ]
+        } else if text.contains("example") || text.contains("you earn") || text.contains("you work") {
+            return [
+                "Show me with different numbers",
+                "What if my situation is different?",
+                "What's the fastest way to apply this?"
+            ]
+        } else if text.contains("myth") {
+            return [
+                "Why do people believe this?",
+                "How common is this mistake?",
+                "What should I do instead?"
+            ]
+        } else if text.contains("takeaway") || text.contains("remember") {
+            return [
+                "How do I actually use this today?",
+                "What's the most common mistake here?",
+                "Connect this to my goal"
+            ]
+        } else {
+            return [
+                "Break this down further",
+                "Give me a concrete example",
+                "How does this affect my situation?"
+            ]
+        }
+    }
+
+    private func chatBubble(_ msg: ChatMessage) -> some View {
+        HStack {
+            if msg.isUser { Spacer(minLength: 40) }
+            Text(msg.content)
+                .font(EcilyDesign.Fonts.body(14))
+                .foregroundColor(msg.isUser
+                                 ? .white
+                                 : (isDark ? .white : Color(hex: "#1A1A1A")))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(msg.isUser
+                              ? EcilyDesign.Colors.gold
+                              : (isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                )
+            if !msg.isUser { Spacer(minLength: 40) }
+        }
+    }
+
+    private var composer: some View {
+        HStack(spacing: 10) {
+            TextField("Ask about this slide…", text: $input, axis: .vertical)
+                .focused($inputFocused)
+                .lineLimit(1...4)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05))
+                )
+            Button {
+                send(input)
+                input = ""
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(
+                        input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            ? Color.gray.opacity(0.3)
+                            : EcilyDesign.Colors.gold
+                    ))
+            }
+            .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || groq.isTyping)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
+    }
+
+    private func send(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        groq.send(trimmed, user: userVM.user)
     }
 }

@@ -9,6 +9,7 @@
 import Foundation
 import SwiftUI
 import Combine
+import FirebaseAuth
 
 struct ChatMessage: Identifiable {
     let id = UUID()
@@ -21,18 +22,31 @@ struct ChatMessage: Identifiable {
     var isUser: Bool { role == .user }
 }
 
+// MARK: - News Simplification
+
+struct SimplifiedNews: Identifiable {
+    let id: String
+    let original: NewsArticle
+    let simple: String   // teen-friendly headline
+    let take: String     // one-sentence context
+}
+
 // MARK: - Groq Error
 
 enum GroqError: LocalizedError {
     case cancelled
     case decodingFailed
     case emptyResponse
+    case unauthenticated
+    case rateLimited
 
     var errorDescription: String? {
         switch self {
         case .cancelled:       return "Request cancelled."
         case .decodingFailed:  return "Couldn't parse Cily's response."
         case .emptyResponse:   return "Cily returned an empty response."
+        case .unauthenticated: return "Sign in to chat with Cily."
+        case .rateLimited:     return "You've reached the hourly limit for Cily. Try again in a bit."
         }
     }
 }
@@ -44,6 +58,17 @@ class GroqService: ObservableObject {
     @Published var messages: [ChatMessage] = []
     @Published var isTyping = false
     @Published var lastReply: String = ""
+
+    /// Set when the user opens Cily from inside a lesson. Cleared when chat closes.
+    /// When set, the system prompt includes this context so Cily knows exactly
+    /// what the student is working on and can answer in that frame.
+    @Published var activeLessonContext: LessonContext? = nil
+
+    struct LessonContext {
+        let worldName: String
+        let lessonTitle: String
+        let currentSlideContent: String   // text of slide the student is looking at
+    }
 
     private var history: [[String: String]] = []
     private var currentTask: Task<Void, Never>?
@@ -117,6 +142,52 @@ class GroqService: ObservableObject {
         history = []
     }
 
+    // MARK: - Personalized Lesson Intro
+
+    /// Returns a single sentence (≤15 words) connecting the lesson to the user's specific situation.
+    /// Lightweight call (~150 tokens). Falls back silently if Groq is unavailable.
+    func generateLessonIntro(lessonTitle: String, missionTitle: String, user: EcilyUser) async -> String? {
+        let situationLabel: String
+        switch user.moneySituation {
+        case .noIncomeYet:    situationLabel = "no income yet"
+        case .allowanceGifts: situationLabel = "gets an allowance or gifts"
+        case .partTimeJob:    situationLabel = "has a part-time job"
+        case .fullTimeJob:    situationLabel = "works full-time"
+        }
+        let goalsLabel = user.goals.isEmpty ? "building financial skills" : user.goals.prefix(2).map(\.rawValue).joined(separator: " and ")
+
+        let prompt = """
+        A \(user.age)-year-old student who \(situationLabel) (focused on \(goalsLabel)) is about to do the "\(lessonTitle)" lesson.
+        Write ONE sentence (max 15 words) that connects this lesson to their specific situation.
+        Casual teen voice. No "Hey!" or emojis. No quotes around the sentence. Just the sentence.
+        """
+
+        do {
+            let reply = try await callGroqFunction(
+                messages: [["role": "user", "content": prompt]],
+                systemPrompt: nil,
+                maxTokens: 60,
+                temperature: 0.70
+            )
+            let cleaned = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleaned.isEmpty ? nil : cleaned
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: - Post-Lesson Coach Context
+
+    /// Injects a lesson completion event into the coach's conversation history so
+    /// the AI Coach naturally knows what the user just did when they open the coach tab.
+    func notifyLessonComplete(lessonTitle: String, buildingName: String, won: Bool) {
+        let outcome = won ? "made the right financial decision" : "got it wrong but learned why"
+        let contextLine = "[The student just completed the \"\(lessonTitle)\" lesson at \(buildingName) and \(outcome).]"
+        // Inject as a hidden system context message — not shown in chat UI
+        history.append(["role": "user", "content": contextLine])
+        history.append(["role": "assistant", "content": "Got it — I'll keep that in mind when you have questions."])
+    }
+
     // MARK: - Personalized Course Generation
 
     /// Called once after onboarding. Returns (orderedWorldIDs, welcomeMessage).
@@ -125,59 +196,27 @@ class GroqService: ObservableObject {
                            "first_job", "crypto_zone", "real_estate", "money_mindset"]
 
         let prompt = """
-        You are a financial education AI. Based on this student's profile, rank the 8 learning worlds from MOST to LEAST relevant for them right now.
+        Rank these 8 worlds from most to least relevant for this student right now.
 
-        Worlds (use these exact IDs only):
-        budget_city, wall_street, tax_town, credit_city, first_job, crypto_zone, real_estate, money_mindset
+        Worlds (exact IDs): budget_city, wall_street, tax_town, credit_city, first_job, crypto_zone, real_estate, money_mindset
 
-        Student profile:
-        - Name: \(user.name.split(separator: " ").first.map(String.init) ?? "there")
-        - Age: \(user.age), State: \(user.state.displayName)
-        - Money situation: \(user.moneySituation.rawValue)
-        - Goals: \(user.goals.isEmpty ? "none specified" : user.goals.map(\.rawValue).joined(separator: ", "))
-        - Learning style: \(user.explanationStyle.rawValue)
-        - Role: \(user.role.rawValue)
+        Student: \(user.age)yo in \(user.state.displayName), \(user.moneySituation.rawValue). Goals: \(user.goals.isEmpty ? "none" : user.goals.map(\.rawValue).joined(separator: ", ")).
 
-        Respond with ONLY valid JSON, no markdown, no explanation:
-        {"order":["id1","id2","id3","id4","id5","id6","id7","id8"],"message":"One warm encouraging sentence (under 20 words) about their personalized path."}
+        Also write one sentence (under 18 words) for their home screen — second person, specific to their situation, no praise, no filler. Start with "You" or a dollar amount.
+
+        JSON only: {"order":["id1","id2","id3","id4","id5","id6","id7","id8"],"message":"..."}
         """
 
-        var req = URLRequest(url: URL(string: AppConstants.groqAPIURL)!)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("Bearer \(AppConstants.groqAPIKey)", forHTTPHeaderField: "Authorization")
-        req.timeoutInterval = 15
-
-        let body: [String: Any] = [
-            "model": AppConstants.groqModel,
-            "messages": [
-                ["role": "user", "content": prompt]
-            ],
-            "max_tokens": 180,
-            "temperature": 0.4
-        ]
-
-        guard let httpBody = try? JSONSerialization.data(withJSONObject: body) else {
-            return (allWorldIDs, "Your personalized finance journey is ready.")
-        }
-        req.httpBody = httpBody
-
-        guard let (data, _) = try? await URLSession.shared.data(for: req),
-              let raw = String(data: data, encoding: .utf8) else {
-            return (allWorldIDs, "Your personalized finance journey is ready.")
+        guard let content = try? await callGroqFunction(
+            messages: [["role": "user", "content": prompt]],
+            systemPrompt: nil,
+            maxTokens: 200,
+            temperature: 0.3
+        ) else {
+            return (allWorldIDs, "You've got the right starting point — build from here.")
         }
 
-        // Extract the JSON content from the Groq response envelope
-        struct Resp: Decodable {
-            struct Choice: Decodable {
-                struct Msg: Decodable { let content: String }
-                let message: Msg
-            }
-            let choices: [Choice]
-        }
-        guard let envelope = try? JSONDecoder().decode(Resp.self, from: data),
-              let content = envelope.choices.first?.message.content,
-              let jsonData = content.data(using: .utf8) else {
+        guard let jsonData = content.data(using: .utf8) else {
             return (allWorldIDs, "Your personalized finance journey is ready.")
         }
 
@@ -186,13 +225,93 @@ class GroqService: ObservableObject {
             let message: String
         }
         guard let parsed = try? JSONDecoder().decode(PathResponse.self, from: jsonData) else {
-            return (allWorldIDs, "Your personalized finance journey is ready.")
+            return (allWorldIDs, "You've got the right starting point — build from here.")
         }
 
         // Only keep valid IDs, append any missing ones at the end
         let validOrder = parsed.order.filter { allWorldIDs.contains($0) }
         let missing = allWorldIDs.filter { !validOrder.contains($0) }
         return (validOrder + missing, parsed.message)
+    }
+
+    // MARK: - Personalized Episode Content
+
+    struct PersonalizedEpisodeContent: Codable {
+        let opening: String      // "Marcus, you just moved to Austin."
+        let stakes: String       // "Rent runs $1,100 here. You've got $800."
+        let prompt: String       // "Due tomorrow. Your boy just texted — Jordans dropped."
+        let correct: String      // "Smart. Tight but the roof's yours."
+        let wrong: String        // "Austin eviction filings take 3 days. Yours just started."
+        let cliffhanger: String  // "$150 in Austin. Grocery run is going to hurt."
+    }
+
+    @Published var episodeCache: [String: PersonalizedEpisodeContent] = [:]
+    private var generatingEpisodes: Set<String> = []
+
+    func isGenerating(_ episodeID: String) -> Bool { generatingEpisodes.contains(episodeID) }
+    func content(for episodeID: String) -> PersonalizedEpisodeContent? { episodeCache[episodeID] }
+
+    /// Pre-fetch current + next episode content in the background.
+    /// Call on trail appear — player will never wait.
+    func preFetchBudgetCity(store: BudgetStoryStore, user: EcilyUser?) async {
+        let remaining = BudgetStory.episodes.filter { !store.completedEpisodes.contains($0.id) }
+        let toFetch = Array(remaining.prefix(2))
+        let cash = store.cash
+        let savings = store.savings
+        await withTaskGroup(of: Void.self) { group in
+            for ep in toFetch where episodeCache[ep.id] == nil && !generatingEpisodes.contains(ep.id) {
+                group.addTask { await self.generatePersonalizedEpisode(ep, user: user, cash: cash, savings: savings) }
+            }
+        }
+    }
+
+    /// Generate personalized content for a single episode and store in cache.
+    func generatePersonalizedEpisode(_ episode: BudgetEpisode, user: EcilyUser?,
+                                     cash: Double = 800, savings: Double = 0) async {
+        guard !generatingEpisodes.contains(episode.id),
+              episodeCache[episode.id] == nil else { return }
+
+        generatingEpisodes.insert(episode.id)
+        defer { generatingEpisodes.remove(episode.id) }
+
+        let name      = user?.name.components(separatedBy: " ").first ?? "you"
+        let state     = user?.state.displayName ?? "your state"
+        let age       = user?.age ?? 17
+        let style     = user?.explanationStyle.rawValue ?? "Normal"
+        let situation = user?.moneySituation.rawValue ?? "learning"
+
+        let systemPrompt = """
+        You are Cily, a sharp financial coach for teens. Return ONLY valid JSON — no extra text, no markdown.
+        Max 15 words per field. Use the teen's real name, state, and local cost context.
+        Tone: direct, real, no fluff. Style: \(style.lowercased()). Make it feel like it's happening to them.
+        """
+
+        let userMessage = """
+        {"name":"\(name)","state":"\(state)","age":\(age),"situation":"\(situation)",\
+        "cash":\(Int(cash)),"savings":\(Int(savings)),"episode":"\(episode.title)",\
+        "lesson":"\(episode.lessonName)","chapter":\(episode.chapter)}
+        Return JSON: {"opening":"...","stakes":"...","prompt":"...","correct":"...","wrong":"...","cliffhanger":"..."}
+        """
+
+        guard let raw = try? await callGroqFunction(
+            messages: [["role": "user", "content": userMessage]],
+            systemPrompt: systemPrompt,
+            maxTokens: 220,
+            temperature: 0.65
+        ) else { return }
+
+        // Strip markdown fences if model wraps anyway
+        let cleaned = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "```json", with: "")
+            .replacingOccurrences(of: "```", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard let data = cleaned.data(using: .utf8),
+              let parsed = try? JSONDecoder().decode(PersonalizedEpisodeContent.self, from: data)
+        else { return }
+
+        episodeCache[episode.id] = parsed
     }
 
     // MARK: - Internal Send
@@ -215,7 +334,14 @@ class GroqService: ObservableObject {
             if history.count > 24 { history.removeFirst(2) }
         } catch GroqError.cancelled {
             // silently cancel — user tapped stop
+        } catch GroqError.rateLimited {
+            messages.append(ChatMessage(role: .assistant,
+                content: "You've hit the hourly limit for Cily — she needs a quick break! Try again in a bit."))
+        } catch GroqError.unauthenticated {
+            messages.append(ChatMessage(role: .assistant,
+                content: "Sign in to chat with Cily!"))
         } catch {
+            print("[Groq] Send error: \(error)")
             messages.append(ChatMessage(role: .assistant,
                 content: "Having trouble connecting right now — try again in a sec!"))
         }
@@ -329,66 +455,177 @@ class GroqService: ObservableObject {
             """
         }
 
+        // ── Lesson context (set when chat is opened from within a lesson) ──
+        let lessonBlock: String
+        if let ctx = activeLessonContext {
+            lessonBlock = """
+            CURRENT LESSON CONTEXT — the student is right now in the middle of a lesson:
+            • World: \(ctx.worldName)
+            • Lesson: \(ctx.lessonTitle)
+            • What's on their screen: \"\(ctx.currentSlideContent)\"
+
+            Treat this as the conversational anchor. Reference the lesson directly when
+            it helps. If they ask something off-topic, briefly answer but tie it back to
+            what they're learning. Do not act like a generic chatbot — you are tutoring
+            them through THIS specific moment.
+            """
+        } else {
+            lessonBlock = ""
+        }
+
         // ── Combine all blocks ─────────────────────────────────────────────
         prompt += "\n\n---\n"
-        prompt += [styleBlock, ageBlock, stateBlock, situationBlock, goalsBlock, standardsBlock]
+        prompt += [styleBlock, ageBlock, stateBlock, situationBlock, goalsBlock, standardsBlock, lessonBlock]
             .filter { !$0.isEmpty }
             .joined(separator: "\n\n")
 
         return prompt
     }
 
-    // MARK: - API Call
+    // MARK: - API Call (via Firebase Cloud Function)
 
     private func callAPI(user: EcilyUser?, overrideMessage: String?, reExplainOnly: Bool) async throws -> String {
-        var req = URLRequest(url: URL(string: AppConstants.groqAPIURL)!)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("Bearer \(AppConstants.groqAPIKey)", forHTTPHeaderField: "Authorization")
-        req.timeoutInterval = 20
-
         let sysPrompt = buildSystemPrompt(user: user)
 
-        var msgs: [[String: String]] = [["role": "system", "content": sysPrompt]]
-
+        var msgs: [[String: String]]
         if reExplainOnly, let override = overrideMessage {
-            // Single-turn re-explain — no history pollution
-            msgs.append(["role": "user", "content": override])
+            msgs = [["role": "user", "content": override]]
         } else {
-            msgs.append(contentsOf: history.suffix(12))
+            msgs = Array(history.suffix(12))
             if let override = overrideMessage {
                 msgs.append(["role": "user", "content": override])
             }
         }
 
-        let body: [String: Any] = [
-            "model": AppConstants.groqModel,
-            "messages": msgs,
-            "max_tokens": reExplainOnly ? 320 : 280,
-            "temperature": 0.75
-        ]
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return try await callGroqFunction(
+            messages: msgs,
+            systemPrompt: sysPrompt,
+            maxTokens: 400,
+            temperature: 0.75
+        )
+    }
 
-        if Task.isCancelled { throw GroqError.cancelled }
+    // MARK: - News Simplification (batch — one Groq call for all headlines)
 
-        let (data, _) = try await URLSession.shared.data(for: req)
+    /// Translates news headlines into teen-friendly language via the Cloudflare Worker.
+    /// Falls back to original titles if the user is not signed in or on any error.
+    func simplifyNewsHeadlines(_ articles: [NewsArticle]) async -> [SimplifiedNews] {
+        guard !articles.isEmpty else { return [] }
 
-        if Task.isCancelled { throw GroqError.cancelled }
-
-        struct Resp: Decodable {
-            struct Choice: Decodable {
-                struct Msg: Decodable { let content: String }
-                let message: Msg
-            }
-            let choices: [Choice]
+        let fallback = articles.map {
+            SimplifiedNews(id: $0.id, original: $0, simple: $0.title, take: "Via \($0.publisher).")
         }
 
-        guard let r = try? JSONDecoder().decode(Resp.self, from: data) else {
+        guard let currentUser = Auth.auth().currentUser,
+              let idToken = try? await currentUser.getIDToken() else { return fallback }
+
+        let numbered = articles.enumerated()
+            .map { "\($0.offset + 1). \($0.element.title)" }
+            .joined(separator: "\n")
+
+        let prompt = """
+        Translate these financial news headlines into plain language for teens (ages 13-19). No jargon, no ticker symbols, no unexplained numbers.
+
+        For each headline respond with:
+        - "simple": max 12 words, plain English summary of what happened
+        - "take": max 18 words, one sentence on why a teen might care
+
+        Headlines:
+        \(numbered)
+
+        Reply ONLY with a JSON array in the same order, no markdown:
+        [{"simple":"...","take":"..."},...]
+        """
+
+        let payload: [String: Any] = ["data": [
+            "messages": [["role": "user", "content": prompt]] as [[String: String]],
+            "maxTokens": 700,
+            "temperature": 0.35
+        ] as [String: Any]]
+
+        guard let endpoint = URL(string: AppConstants.groqFunctionURL) else { return fallback }
+        var req = URLRequest(url: endpoint)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(idToken)", forHTTPHeaderField: "Authorization")
+        req.timeoutInterval = 25
+        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        guard let (data, _) = try? await URLSession.shared.data(for: req) else { return fallback }
+
+        struct FnResponse: Decodable {
+            struct R: Decodable { let content: String }
+            let result: R
+        }
+        struct ParsedItem: Decodable { let simple: String; let take: String }
+
+        guard let fn  = try? JSONDecoder().decode(FnResponse.self, from: data),
+              let raw = fn.result.content.data(using: .utf8),
+              let parsed = try? JSONDecoder().decode([ParsedItem].self, from: raw)
+        else { return fallback }
+
+        return zip(articles, parsed).map { a, p in
+            SimplifiedNews(id: a.id, original: a, simple: p.simple, take: p.take)
+        }
+    }
+
+    /// Routes through the Firebase Cloud Function — key never touches the client binary.
+    private func callGroqFunction(
+        messages: [[String: String]],
+        systemPrompt: String?,
+        maxTokens: Int = 280,
+        temperature: Double = 0.75
+    ) async throws -> String {
+        // Firebase Auth ID token — proves the user is signed in; function rejects without it
+        guard let currentUser = Auth.auth().currentUser else { throw GroqError.unauthenticated }
+        let idToken = try await currentUser.getIDToken()
+
+        var data: [String: Any] = [
+            "messages":    messages,
+            "maxTokens":   maxTokens,
+            "temperature": temperature
+        ]
+        if let sp = systemPrompt, !sp.isEmpty { data["systemPrompt"] = sp }
+
+        // Firebase callable protocol: POST body = {"data": {...}}
+        let payload: [String: Any] = ["data": data]
+
+        guard let endpoint = URL(string: AppConstants.groqFunctionURL) else {
             throw GroqError.decodingFailed
         }
-        guard let content = r.choices.first?.message.content else {
-            throw GroqError.emptyResponse
+        var req = URLRequest(url: endpoint)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(idToken)", forHTTPHeaderField: "Authorization")
+        req.timeoutInterval = 30
+        req.httpBody = try JSONSerialization.data(withJSONObject: payload)
+
+        if Task.isCancelled { throw GroqError.cancelled }
+
+        let (responseData, response) = try await URLSession.shared.data(for: req)
+
+        if Task.isCancelled { throw GroqError.cancelled }
+
+        if let http = response as? HTTPURLResponse {
+            if http.statusCode == 429 { throw GroqError.rateLimited }
+            if !(200...299).contains(http.statusCode) {
+                print("[Groq] HTTP \(http.statusCode): \(String(data: responseData, encoding: .utf8) ?? "")")
+                throw GroqError.decodingFailed
+            }
         }
-        return content
+
+        // Firebase callable response: {"result": {"content": "..."}}
+        struct FunctionResponse: Decodable {
+            struct Result: Decodable { let content: String }
+            let result: Result
+        }
+
+        guard let r = try? JSONDecoder().decode(FunctionResponse.self, from: responseData),
+              !r.result.content.isEmpty else {
+            print("[Groq] Decode failed. Raw: \(String(data: responseData, encoding: .utf8) ?? "")")
+            throw GroqError.decodingFailed
+        }
+
+        return r.result.content
     }
 }

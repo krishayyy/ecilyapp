@@ -7,29 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		77377CE52FA2DC53002DBA3F /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 77377CE42FA2DC53002DBA3F /* GoogleSignIn */; };
-		77377CE72FA2DC53002DBA3F /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 77377CE62FA2DC53002DBA3F /* GoogleSignInSwift */; };
-		77377CEB2FA2E04B002DBA3F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 77377CEA2FA2E04B002DBA3F /* FirebaseAuth */; };
-		77377CED2FA2E052002DBA3F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 77377CEC2FA2E052002DBA3F /* FirebaseCore */; };
-		77377CEF2FA2E058002DBA3F /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 77377CEE2FA2E058002DBA3F /* FirebaseFirestore */; };
-		77377D012FA2FD72002DBA3F /* EcilyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77377D002FA2FD72002DBA3F /* EcilyApp.swift */; };
-		779613552FA7235E0036A7A7 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 779613542FA7235E0036A7A7 /* FirebaseDatabase */; };
-		7796149D2FA82C900036A7A7 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7796149C2FA82C900036A7A7 /* FirebaseCrashlytics */; };
+		778111CD2FBBD8AF00E72188 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 778111CC2FBBD8AF00E72188 /* FirebaseDatabase */; };
+		778111CF2FBBD8B200E72188 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 778111CE2FBBD8B200E72188 /* FirebaseFirestore */; };
+		778111D12FBBD8C100E72188 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 778111D02FBBD8C100E72188 /* FirebaseAnalytics */; };
+		778111D32FBBD8C400E72188 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 778111D22FBBD8C400E72188 /* FirebaseAuth */; };
+		778111D52FBBD8C800E72188 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 778111D42FBBD8C800E72188 /* FirebaseCore */; };
+		778111D62FBBD8C800E72188 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 778111D72FBBD8C800E72188 /* GoogleSignIn */; };
+		778111D82FBBD8C800E72188 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 778111D92FBBD8C800E72188 /* GoogleSignInSwift */; };
+		778F14522FC28C97006395BF /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 778F14512FC28C97006395BF /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		77377CC62FA2D79E002DBA3F /* ecily.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ecily.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		77377D002FA2FD72002DBA3F /* EcilyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EcilyApp.swift; sourceTree = "<group>"; };
-		7796135A2FA7DC970036A7A7 /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
-		779613C92FA7EA760036A7A7 /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
-		779614122FA824650036A7A7 /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
+		77E539172FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
+		77E539452FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
+		77E539732FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		771516BD2FA3159B005DD943 /* Exceptions for "ecily" folder in "ecily" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				ClassroomService.swift,
 				Info.plist,
+				TeacherDashboardView.swift,
 			);
 			target = 77377CC52FA2D79E002DBA3F /* ecily */;
 		};
@@ -51,13 +52,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				779613552FA7235E0036A7A7 /* FirebaseDatabase in Frameworks */,
-				77377CE52FA2DC53002DBA3F /* GoogleSignIn in Frameworks */,
-				77377CEB2FA2E04B002DBA3F /* FirebaseAuth in Frameworks */,
-				7796149D2FA82C900036A7A7 /* FirebaseCrashlytics in Frameworks */,
-				77377CED2FA2E052002DBA3F /* FirebaseCore in Frameworks */,
-				77377CEF2FA2E058002DBA3F /* FirebaseFirestore in Frameworks */,
-				77377CE72FA2DC53002DBA3F /* GoogleSignInSwift in Frameworks */,
+				778111CD2FBBD8AF00E72188 /* FirebaseDatabase in Frameworks */,
+				778111D52FBBD8C800E72188 /* FirebaseCore in Frameworks */,
+				778111CF2FBBD8B200E72188 /* FirebaseFirestore in Frameworks */,
+				778111D12FBBD8C100E72188 /* FirebaseAnalytics in Frameworks */,
+				778111D32FBBD8C400E72188 /* FirebaseAuth in Frameworks */,
+				778F14522FC28C97006395BF /* FirebaseCrashlytics in Frameworks */,
+				778111D62FBBD8C800E72188 /* GoogleSignIn in Frameworks */,
+				778111D82FBBD8C800E72188 /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,7 +69,6 @@
 		77377CBD2FA2D79E002DBA3F = {
 			isa = PBXGroup;
 			children = (
-				77377D002FA2FD72002DBA3F /* EcilyApp.swift */,
 				77377CC82FA2D79E002DBA3F /* ecily */,
 				77377CE92FA2E04B002DBA3F /* Frameworks */,
 				77377CC72FA2D79E002DBA3F /* Products */,
@@ -89,21 +90,21 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		7796135E2FA7DC970036A7A7 /* Products */ = {
+		77E539A02FB417E100DBA3AA /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		779613E52FA7EA760036A7A7 /* Products */ = {
+		77E539A22FB417E100DBA3AA /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		779614142FA824650036A7A7 /* Products */ = {
+		77E539A42FB417E100DBA3AA /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
@@ -130,13 +131,14 @@
 			);
 			name = ecily;
 			packageProductDependencies = (
-				77377CE42FA2DC53002DBA3F /* GoogleSignIn */,
-				77377CE62FA2DC53002DBA3F /* GoogleSignInSwift */,
-				77377CEA2FA2E04B002DBA3F /* FirebaseAuth */,
-				77377CEC2FA2E052002DBA3F /* FirebaseCore */,
-				77377CEE2FA2E058002DBA3F /* FirebaseFirestore */,
-				779613542FA7235E0036A7A7 /* FirebaseDatabase */,
-				7796149C2FA82C900036A7A7 /* FirebaseCrashlytics */,
+				778111CC2FBBD8AF00E72188 /* FirebaseDatabase */,
+				778111CE2FBBD8B200E72188 /* FirebaseFirestore */,
+				778111D02FBBD8C100E72188 /* FirebaseAnalytics */,
+				778111D22FBBD8C400E72188 /* FirebaseAuth */,
+				778111D42FBBD8C800E72188 /* FirebaseCore */,
+				778111D72FBBD8C800E72188 /* GoogleSignIn */,
+				778111D92FBBD8C800E72188 /* GoogleSignInSwift */,
+				778F14512FC28C97006395BF /* FirebaseCrashlytics */,
 			);
 			productName = ecily;
 			productReference = 77377CC62FA2D79E002DBA3F /* ecily.app */;
@@ -167,24 +169,24 @@
 			mainGroup = 77377CBD2FA2D79E002DBA3F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				77377CE32FA2DC53002DBA3F /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
-				77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				7781104F2FBBB47500E72188 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 77377CC72FA2D79E002DBA3F /* Products */;
 			projectDirPath = "";
 			projectReferences = (
 				{
-					ProductGroup = 779613E52FA7EA760036A7A7 /* Products */;
-					ProjectRef = 779613C92FA7EA760036A7A7 /* ecily.xcodeproj */;
+					ProductGroup = 77E539A22FB417E100DBA3AA /* Products */;
+					ProjectRef = 77E539172FB417E100DBA3AA /* ecily.xcodeproj */;
 				},
 				{
-					ProductGroup = 779614142FA824650036A7A7 /* Products */;
-					ProjectRef = 779614122FA824650036A7A7 /* ecily.xcodeproj */;
+					ProductGroup = 77E539A42FB417E100DBA3AA /* Products */;
+					ProjectRef = 77E539732FB417E100DBA3AA /* ecily.xcodeproj */;
 				},
 				{
-					ProductGroup = 7796135E2FA7DC970036A7A7 /* Products */;
-					ProjectRef = 7796135A2FA7DC970036A7A7 /* ecily.xcodeproj */;
+					ProductGroup = 77E539A02FB417E100DBA3AA /* Products */;
+					ProjectRef = 77E539452FB417E100DBA3AA /* ecily.xcodeproj */;
 				},
 			);
 			projectRoot = "";
@@ -209,7 +211,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				77377D012FA2FD72002DBA3F /* EcilyApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -251,7 +252,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 4L2CAJYL5W;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -315,7 +316,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 4L2CAJYL5W;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -435,15 +436,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		77377CE32FA2DC53002DBA3F /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 9.1.0;
-			};
-		};
-		77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+		7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
 			requirement = {
@@ -451,42 +444,55 @@
 				minimumVersion = 12.12.1;
 			};
 		};
+		7781104F2FBBB47500E72188 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		77377CE42FA2DC53002DBA3F /* GoogleSignIn */ = {
+		778111CC2FBBD8AF00E72188 /* FirebaseDatabase */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 77377CE32FA2DC53002DBA3F /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
-			productName = GoogleSignIn;
-		};
-		77377CE62FA2DC53002DBA3F /* GoogleSignInSwift */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 77377CE32FA2DC53002DBA3F /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
-			productName = GoogleSignInSwift;
-		};
-		77377CEA2FA2E04B002DBA3F /* FirebaseAuth */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAuth;
-		};
-		77377CEC2FA2E052002DBA3F /* FirebaseCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseCore;
-		};
-		77377CEE2FA2E058002DBA3F /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
-		};
-		779613542FA7235E0036A7A7 /* FirebaseDatabase */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseDatabase;
 		};
-		7796149C2FA82C900036A7A7 /* FirebaseCrashlytics */ = {
+		778111CE2FBBD8B200E72188 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 77377CE82FA2DC74002DBA3F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		778111D02FBBD8C100E72188 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		778111D22FBBD8C400E72188 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		778111D42FBBD8C800E72188 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		778111D72FBBD8C800E72188 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104F2FBBB47500E72188 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		778111D92FBBD8C800E72188 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104F2FBBB47500E72188 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+		778F14512FC28C97006395BF /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7781104E2FBBB0AA00E72188 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */

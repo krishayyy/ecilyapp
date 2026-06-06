@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseFirestore
+import CoreImage
 
 // MARK: - Teacher Dashboard View
 
@@ -190,7 +191,7 @@ struct TeacherSetupView: View {
                                 } else {
                                     HStack(spacing: 8) {
                                         Image(systemName: "plus.circle.fill")
-                                            .font(.system(size: 16, weight: .semibold))
+                                            .font(EcilyDesign.Fonts.display(16, weight: .semibold))
                                         Text("Create My Class")
                                             .font(EcilyDesign.Fonts.body(16, weight: .bold))
                                     }
@@ -285,7 +286,7 @@ private struct DashboardTab: View {
     private func teacherStat(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .bold))
+                .font(EcilyDesign.Fonts.display(16, weight: .bold))
                 .foregroundColor(color)
             Text(value)
                 .font(EcilyDesign.Fonts.body(14, weight: .black))
@@ -354,7 +355,7 @@ private struct StudentsTab: View {
                             preview: SharePreview("Class Progress \(dateString).csv")
                         ) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                 .foregroundColor(EcilyDesign.Colors.gold)
                                 .padding(.leading, 8)
                         }
@@ -389,6 +390,7 @@ private struct StudentsTab: View {
         .sheet(item: $selectedStudent) { student in
             StudentDetailSheet(student: student)
                 .environmentObject(classroomService)
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -481,7 +483,7 @@ private struct CodeTab: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "plus.circle.fill")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                             Text("Add Another Class / Period")
                                 .font(EcilyDesign.Fonts.body(14, weight: .semibold))
                         }
@@ -494,24 +496,25 @@ private struct CodeTab: View {
                         )
                     }
 
-                    // QR placeholder
+                    // QR code
                     VStack(spacing: EcilyDesign.Spacing.sm) {
-                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                            .fill(EcilyDesign.Colors.darkCard)
-                            .frame(width: 180, height: 180)
-                            .overlay(
-                                VStack(spacing: 8) {
-                                    Image(systemName: "qrcode")
-                                        .font(.system(size: 64))
-                                        .foregroundColor(.white.opacity(0.15))
-                                    Text("QR Code")
-                                        .font(EcilyDesign.Fonts.body(12))
-                                        .foregroundColor(.white.opacity(0.2))
-                                }
-                            )
-                        Text("QR code sharing coming soon")
+                        if let code = classroomService.classroom?.code,
+                           let img = qrImage(from: code) {
+                            Image(uiImage: img)
+                                .interpolation(.none)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 180, height: 180)
+                                .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md))
+                        } else {
+                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+                                .fill(EcilyDesign.Colors.darkCard)
+                                .frame(width: 180, height: 180)
+                                .overlay(Image(systemName: "qrcode").font(EcilyDesign.Fonts.display(64)).foregroundColor(.white.opacity(0.15)))
+                        }
+                        Text("Scan to join class")
                             .font(EcilyDesign.Fonts.body(12))
-                            .foregroundColor(.white.opacity(0.25))
+                            .foregroundColor(.white.opacity(0.45))
                     }
 
                     ShareLink(
@@ -521,7 +524,7 @@ private struct CodeTab: View {
                     ) {
                         HStack(spacing: 8) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                             Text("Share Code")
                                 .font(EcilyDesign.Fonts.body(15, weight: .semibold))
                         }
@@ -542,6 +545,7 @@ private struct CodeTab: View {
         .sheet(isPresented: $showAddClass) {
             TeacherSetupView()
                 .environmentObject(classroomService)
+                .presentationDragIndicator(.visible)
         }
     }
 }
@@ -560,11 +564,11 @@ private struct ClassroomSwitcher: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(room.courseName)
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .bold))
                                 .foregroundColor(classroomService.classroom?.code == room.code ? .black : .white)
                                 .lineLimit(1)
                             Text("\(room.studentCount) students")
-                                .font(.system(size: 10, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10))
                                 .foregroundColor(classroomService.classroom?.code == room.code ? .black.opacity(0.6) : .white.opacity(0.4))
                         }
                         .padding(.horizontal, 12)
@@ -618,7 +622,7 @@ struct TeacherCodeCard: View {
 
                 VStack(spacing: compact ? EcilyDesign.Spacing.sm : EcilyDesign.Spacing.md) {
                     Text(formattedCode)
-                        .font(.system(size: compact ? 32 : 44, weight: .black, design: .monospaced))
+                        .font(.system(size: compact ? 32 : 44, weight: .black, design: .rounded))
                         .foregroundColor(EcilyDesign.Colors.gold)
                         .tracking(compact ? 6 : 10)
 
@@ -631,7 +635,7 @@ struct TeacherCodeCard: View {
                     Button(action: copyCode) {
                         HStack(spacing: 6) {
                             Image(systemName: copied ? "checkmark" : "doc.on.doc.fill")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                             Text(copied ? "Copied!" : "Copy Code")
                                 .font(EcilyDesign.Fonts.body(13, weight: .semibold))
                         }
@@ -779,7 +783,7 @@ private struct StudentRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 HStack(spacing: 3) {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 10))
+                        .font(EcilyDesign.Fonts.display(10))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                     Text("Lv\(student.level)")
                         .font(EcilyDesign.Fonts.body(11, weight: .bold))
@@ -788,7 +792,7 @@ private struct StudentRow: View {
 
                 HStack(spacing: 3) {
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 10))
+                        .font(EcilyDesign.Fonts.display(10))
                         .foregroundColor(EcilyDesign.Colors.streakFire)
                     Text("\(student.streak)d")
                         .font(EcilyDesign.Fonts.body(11))
@@ -801,7 +805,7 @@ private struct StudentRow: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 11))
+                .font(EcilyDesign.Fonts.display(11))
                 .foregroundColor(.white.opacity(0.2))
         }
         .padding(EcilyDesign.Spacing.md)
@@ -926,7 +930,7 @@ struct StudentDetailSheet: View {
                         })
                         HStack(spacing: 8) {
                             Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 14))
+                                .font(EcilyDesign.Fonts.display(14))
                                 .foregroundColor(done ? EcilyDesign.Colors.wallStreetGreen : .white.opacity(0.2))
                             Text(standard.competencyStatement)
                                 .font(EcilyDesign.Fonts.body(12))
@@ -963,7 +967,7 @@ struct StudentDetailSheet: View {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack {
                             Image(systemName: world.icon)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                 .foregroundColor(world.accentColor)
                             Spacer()
                             Text("\(completed)/\(world.lessons.count)")
@@ -1000,7 +1004,7 @@ struct StudentDetailSheet: View {
     private func badgeChip(icon: String, text: String, color: Color) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(EcilyDesign.Fonts.display(11))
                 .foregroundColor(color)
             Text(text)
                 .font(EcilyDesign.Fonts.body(12, weight: .semibold))
@@ -1014,6 +1018,18 @@ struct StudentDetailSheet: View {
                 .overlay(Capsule().stroke(color.opacity(0.25), lineWidth: 1))
         )
     }
+}
+
+// MARK: - QR Code Helper
+
+private func qrImage(from code: String) -> UIImage? {
+    guard let data = code.data(using: .utf8),
+          let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+    filter.setValue(data, forKey: "inputMessage")
+    filter.setValue("H", forKey: "inputCorrectionLevel")
+    guard let ciImage = filter.outputImage else { return nil }
+    let scaled = ciImage.transformed(by: CGAffineTransform(scaleX: 10, y: 10))
+    return UIImage(ciImage: scaled)
 }
 
 // MARK: - Curriculum Tab
@@ -1031,10 +1047,10 @@ struct CurriculumTab: View {
                     // Header
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Full Curriculum")
-                            .font(.system(size: 28, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(28, weight: .black))
                             .foregroundColor(.white)
                         Text("\(JumpStartStandards.allStandards.count) Jump$tart standards across 8 worlds")
-                            .font(.system(size: 14, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14))
                             .foregroundColor(.white.opacity(0.5))
                     }
                     .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -1043,7 +1059,7 @@ struct CurriculumTab: View {
                     // Worlds section
                     VStack(alignment: .leading, spacing: 8) {
                         Text("WORLDS")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(11, weight: .black))
                             .foregroundColor(.white.opacity(0.4))
                             .padding(.horizontal, EcilyDesign.Spacing.md)
 
@@ -1063,7 +1079,7 @@ struct CurriculumTab: View {
                     // Standards by topic
                     VStack(alignment: .leading, spacing: 8) {
                         Text("JUMP$TART STANDARDS BY TOPIC")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(11, weight: .black))
                             .foregroundColor(.white.opacity(0.4))
                             .padding(.horizontal, EcilyDesign.Spacing.md)
                             .padding(.top, EcilyDesign.Spacing.md)
@@ -1091,24 +1107,23 @@ private struct WorldRow: View {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(LinearGradient(colors: [world.accentColor, world.secondaryColor],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .fill(world.accentColor)
                             .frame(width: 42, height: 42)
                         Image(systemName: world.icon)
-                            .font(.system(size: 18, weight: .bold))
+                            .font(EcilyDesign.Fonts.display(18, weight: .bold))
                             .foregroundColor(.white)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(world.name)
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
                             .foregroundColor(.white)
                         Text("\(world.lessons.count) lessons · \(world.subtitle)")
-                            .font(.system(size: 12, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12))
                             .foregroundColor(.white.opacity(0.5))
                     }
                     Spacer()
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(.white.opacity(0.3))
                 }
                 .padding(EcilyDesign.Spacing.md)
@@ -1120,16 +1135,16 @@ private struct WorldRow: View {
                     ForEach(Array(world.lessons.enumerated()), id: \.offset) { idx, lesson in
                         HStack(spacing: 10) {
                             Text("\(idx + 1).")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(EcilyDesign.Fonts.display(11, weight: .bold))
                                 .foregroundColor(world.accentColor)
                                 .frame(width: 22, alignment: .leading)
                             Text(lesson.title)
-                                .font(.system(size: 13, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(13))
                                 .foregroundColor(.white.opacity(0.85))
                                 .lineLimit(2)
                             Spacer()
                             Text("\(lesson.xpReward) XP")
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                                 .foregroundColor(.white.opacity(0.35))
                         }
                         .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -1161,17 +1176,17 @@ private struct TopicSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(topic.shortCode)
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundColor(.black)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(EcilyDesign.Colors.gold))
                 Text(topicDisplayName(topic))
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(.white)
                 Spacer()
                 Text("\(standards.count)")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                     .foregroundColor(.white.opacity(0.4))
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -1180,11 +1195,11 @@ private struct TopicSection: View {
                 ForEach(standards) { std in
                     HStack(alignment: .top, spacing: 8) {
                         Text(std.id)
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
                             .foregroundColor(EcilyDesign.Colors.gold)
                             .frame(width: 56, alignment: .leading)
                         Text(std.competencyStatement)
-                            .font(.system(size: 12, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12))
                             .foregroundColor(.white.opacity(0.78))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -1212,4 +1227,5 @@ private struct TopicSection: View {
         case .financialDecisionMaking:return "Financial Decision Making"
         }
     }
+
 }

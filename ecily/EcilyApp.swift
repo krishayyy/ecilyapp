@@ -8,9 +8,7 @@
 import SwiftUI
 import FirebaseCore
 import GoogleSignIn
-// NOTE: Add FirebaseCrashlytics via SPM (File > Add Package Dependencies >
-// https://github.com/firebase/firebase-ios-sdk) then uncomment:
-// import FirebaseCrashlytics
+import FirebaseCrashlytics
 
 @main
 struct EcilyApp: App {
@@ -24,27 +22,30 @@ struct EcilyApp: App {
     @StateObject private var userVM:           UserViewModel
     @StateObject private var stockService:     StockService
     @StateObject private var networkMonitor:   NetworkMonitor
-    @StateObject private var classroomService: ClassroomService
     @StateObject private var groq:             GroqService
+    @StateObject private var socialService:    SocialService
+    @StateObject private var spendingStore:    SpendingStore
+    @StateObject private var weeklyStore:      WeeklyChallengesStore
+    @StateObject private var playlistService:  PlaylistService
 
     init() {
         // 1) Configure Firebase FIRST — every service below depends on this.
         FirebaseApp.configure()
-        // Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
 
         // 2) NOW it's safe to construct ViewModels that touch Firebase.
         _authVM           = StateObject(wrappedValue: AuthViewModel())
         _userVM           = StateObject(wrappedValue: UserViewModel())
         _stockService     = StateObject(wrappedValue: StockService())
         _networkMonitor   = StateObject(wrappedValue: NetworkMonitor())
-        _classroomService = StateObject(wrappedValue: ClassroomService())
         _groq             = StateObject(wrappedValue: GroqService())
-
-        // 3) Side-effects that don't block launch.
-        Task {
-            await NotificationManager.shared.requestPermission()
-            NotificationManager.shared.clearBadge()
-        }
+        _socialService    = StateObject(wrappedValue: SocialService())
+        _spendingStore    = StateObject(wrappedValue: SpendingStore())
+        _weeklyStore      = StateObject(wrappedValue: WeeklyChallengesStore())
+        _playlistService  = StateObject(wrappedValue: PlaylistService())
+        // NOTE: notification permission request is deferred to `.task` on RootView
+        // — running unstructured Tasks from a SwiftUI App init() can run before the
+        // view tree mounts and leaks across re-inits.
     }
 
     var body: some Scene {
@@ -54,10 +55,39 @@ struct EcilyApp: App {
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .environmentObject(networkMonitor)
-                .environmentObject(classroomService)
                 .environmentObject(groq)
+                .environmentObject(socialService)
+                .environmentObject(spendingStore)
+                .environmentObject(weeklyStore)
+                .environmentObject(playlistService)
                 .onOpenURL { url in
                     GIDSignIn.sharedInstance.handle(url)
+                }
+                .task {
+                    // Cold launch side-effects: notification permission + social bootstrap.
+                    _ = await NotificationManager.shared.requestPermission()
+                    NotificationManager.shared.clearBadge()
+                    // userVM.user is nil on cold launch until Firestore resolves.
+                    // Poll briefly so returning users get bootstrap without waiting for onChange.
+                    if userVM.isLoadingUser {
+                        for _ in 0..<20 {
+                            try? await Task.sleep(nanoseconds: 150_000_000) // 150ms × 20 = 3s max
+                            if !userVM.isLoadingUser { break }
+                        }
+                    }
+                    if let uid = userVM.user?.uid {
+                        socialService.bootstrap(uid: uid)
+                        playlistService.bootstrap(uid: uid)
+                    }
+                }
+                .onChange(of: userVM.user?.uid) { _, newUID in
+                    if let uid = newUID {
+                        socialService.bootstrap(uid: uid)
+                        playlistService.bootstrap(uid: uid)
+                    } else {
+                        socialService.teardown()
+                        playlistService.teardown()
+                    }
                 }
         }
     }

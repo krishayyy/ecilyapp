@@ -8,12 +8,13 @@ import Combine
 import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
+import FirebaseAnalytics
 import GoogleSignIn
 import AuthenticationServices
 import CryptoKit
 
 enum AuthState {
-    case loading, authenticated, unauthenticated
+    case loading, authenticated, unauthenticated, guest
 }
 
 @MainActor
@@ -24,25 +25,35 @@ class AuthViewModel: NSObject, ObservableObject {
 
     private var currentNonce: String?
     private var authStateHandle: AuthStateDidChangeListenerHandle?
+    private var loadingTimeoutTask: Task<Void, Never>?
+    private var appleDelegate: AppleSignInDelegate?
 
     override init() {
         super.init()
         authStateHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             // ── FIX: was DispatchQueue.main.async which deadlocks on @MainActor in iOS 26 ──
             Task { @MainActor [weak self] in
-                self?.currentUser = user
-                self?.authState = user != nil ? .authenticated : .unauthenticated
+                guard let self else { return }
+                // Firebase responded — cancel the loading-timeout safety net so it
+                // can't race the listener and flip state back to .unauthenticated.
+                self.loadingTimeoutTask?.cancel()
+                self.loadingTimeoutTask = nil
+                self.currentUser = user
+                self.authState = user != nil ? .authenticated : .unauthenticated
             }
         }
         // Safety net: if Firebase hasn't responded in 4 seconds, default to unauthenticated
-        // so the user never stares at a loading screen indefinitely
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
-            guard let self, self.authState == .loading else { return }
+        // so the user never stares at a loading screen indefinitely. Cancellable so the
+        // real auth callback wins when both fire close together.
+        loadingTimeoutTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled, let self, self.authState == .loading else { return }
             self.authState = .unauthenticated
         }
     }
 
     deinit {
+        loadingTimeoutTask?.cancel()
         if let handle = authStateHandle {
             Auth.auth().removeStateDidChangeListener(handle)
         }
@@ -72,6 +83,7 @@ class AuthViewModel: NSObject, ObservableObject {
             accessToken: result.user.accessToken.tokenString
         )
         try await Auth.auth().signIn(with: credential)
+        EcilyEvent.signIn(method: "google")
     }
 
     // MARK: - Apple Sign In
@@ -84,12 +96,15 @@ class AuthViewModel: NSObject, ObservableObject {
         request.nonce = sha256(nonce)
 
         let authorization = try await withCheckedThrowingContinuation { continuation in
+            // Retain the delegate on self instead of via objc_setAssociatedObject so
+            // its lifetime is explicit and we don't leak controllers per sign-in attempt.
             let delegate = AppleSignInDelegate(continuation: continuation)
+            self.appleDelegate = delegate
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = delegate
             controller.performRequests()
-            objc_setAssociatedObject(controller, "delegate", delegate, .OBJC_ASSOCIATION_RETAIN)
         }
+        appleDelegate = nil
 
         guard let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential,
               let appleIDToken = appleIDCredential.identityToken,
@@ -104,6 +119,16 @@ class AuthViewModel: NSObject, ObservableObject {
             fullName: appleIDCredential.fullName
         )
         try await Auth.auth().signIn(with: credential)
+        EcilyEvent.signIn(method: "apple")
+    }
+
+    // MARK: - Guest Mode
+    func startGuestMode() {
+        authState = .guest
+    }
+
+    func exitGuestMode() {
+        authState = .unauthenticated
     }
 
     // MARK: - Sign Out
@@ -133,7 +158,7 @@ class AuthViewModel: NSObject, ObservableObject {
         precondition(length > 0)
         var randomBytes = [UInt8](repeating: 0, count: length)
         _ = SecRandomCopyBytes(kSecRandomDefault, randomBytes.count, &randomBytes)
-        let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
         return String(randomBytes.map { charset[Int($0) % charset.count] })
     }
 
@@ -167,7 +192,11 @@ enum AuthError: LocalizedError {
 // MARK: - Apple Sign In Delegate
 
 private class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate {
-    let continuation: CheckedContinuation<ASAuthorization, Error>
+    private let continuation: CheckedContinuation<ASAuthorization, Error>
+    // Guard against the documented-but-rare case where Apple fires both success
+    // and failure callbacks for the same request — resuming a continuation twice
+    // is a hard crash.
+    private var didResume = false
 
     init(continuation: CheckedContinuation<ASAuthorization, Error>) {
         self.continuation = continuation
@@ -175,11 +204,15 @@ private class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate {
 
     func authorizationController(controller: ASAuthorizationController,
                                  didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard !didResume else { return }
+        didResume = true
         continuation.resume(returning: authorization)
     }
 
     func authorizationController(controller: ASAuthorizationController,
                                  didCompleteWithError error: Error) {
+        guard !didResume else { return }
+        didResume = true
         continuation.resume(throwing: error)
     }
 }
