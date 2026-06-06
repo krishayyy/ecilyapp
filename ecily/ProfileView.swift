@@ -44,7 +44,7 @@ struct ProfileView: View {
             .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: EcilyDesign.Spacing.lg) {
+                VStack(spacing: EcilyDesign.Spacing.section + 6) {
                     profileHero
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 12)
@@ -333,8 +333,8 @@ struct ProfileView: View {
     // MARK: - Rank Section
 
     private var rankSection: some View {
-        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
-            sectionHeader("RANK & PROGRESS")
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
+            sectionHeader("WHERE YOU STAND")
 
             if let user {
                 let xpInLevel = user.xp % AppConstants.xpPerLevel
@@ -444,8 +444,8 @@ struct ProfileView: View {
     @State private var selectedWorldToNavigate: World? = nil
 
     private var worldProgressSection: some View {
-        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
-            sectionHeader("WORLDS")
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
+            sectionHeader("YOUR WORLDS")
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(Curriculum.worlds, id: \.id) { world in
@@ -530,7 +530,7 @@ struct ProfileView: View {
     // MARK: - Settings
 
     private var settingsSection: some View {
-        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
             sectionHeader("SETTINGS")
 
             VStack(spacing: 0) {
@@ -553,8 +553,9 @@ struct ProfileView: View {
 
                 settingsRow(
                     icon: "text.bubble.fill",
-                    label: "Explanation Style: \(user?.explanationStyle.rawValue.capitalized ?? "Normal")",
-                    color: EcilyDesign.Colors.xpBlue
+                    label: "How Cily Explains Things",
+                    color: EcilyDesign.Colors.xpBlue,
+                    badge: user.map { styleBadge($0.explanationStyle) }
                 ) {
                     showExplanationPicker = true
                 }
@@ -617,7 +618,8 @@ struct ProfileView: View {
                 }
             }
         }
-        .padding(EcilyDesign.Spacing.md)
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.vertical, EcilyDesign.Spacing.md + 2)
     }
 
     private func appearanceToggle(user: EcilyUser) -> some View {
@@ -630,9 +632,14 @@ struct ProfileView: View {
                     .font(EcilyDesign.Fonts.display(14))
                     .foregroundColor(EcilyDesign.Colors.gold)
             }
-            Text(user.colorScheme == .dark ? "Dark Mode" : "Light Mode")
-                .font(EcilyDesign.Fonts.body(15))
-                .foregroundColor(textPrimary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Appearance")
+                    .font(EcilyDesign.Fonts.body(15))
+                    .foregroundColor(textPrimary)
+                Text(user.colorScheme == .dark ? "Dark" : "Light")
+                    .font(EcilyDesign.Fonts.body(11))
+                    .foregroundColor(textSecondary)
+            }
             Spacer()
             Toggle("", isOn: Binding(
                 get: { user.colorScheme == .dark },
@@ -645,8 +652,10 @@ struct ProfileView: View {
                 }
             ))
             .tint(EcilyDesign.Colors.gold)
+            .accessibilityLabel("Appearance, \(user.colorScheme == .dark ? "Dark" : "Light")")
         }
-        .padding(EcilyDesign.Spacing.md)
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.vertical, EcilyDesign.Spacing.md + 2)
     }
 
     private func styleLabel(_ s: ExplanationStyle) -> String {
@@ -654,6 +663,15 @@ struct ProfileView: View {
         case .simple: return "Keep it simple — short and zero jargon"
         case .normal: return "Just right — chill and clear"
         case .deep:   return "Go deep — give me all the details"
+        }
+    }
+
+    // Short, human badge for the settings row — no teacher words.
+    private func styleBadge(_ s: ExplanationStyle) -> String {
+        switch s {
+        case .simple: return "Quick"
+        case .normal: return "Balanced"
+        case .deep:   return "In Depth"
         }
     }
 
@@ -690,7 +708,8 @@ struct ProfileView: View {
                     .font(EcilyDesign.Fonts.display(12))
                     .foregroundColor(textSecondary.opacity(0.5))
             }
-            .padding(EcilyDesign.Spacing.md)
+            .padding(.horizontal, EcilyDesign.Spacing.md)
+            .padding(.vertical, EcilyDesign.Spacing.md + 2)
         }
         .buttonStyle(PressableButtonStyle())
     }

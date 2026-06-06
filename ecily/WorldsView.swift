@@ -51,9 +51,46 @@ struct WorldsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28)
                     .padding(.top, 60)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, 24)
 
-                    VStack(spacing: 14) {
+                    // Lead with momentum — surface where to jump back in before the grid
+                    if let resume = continueWorld {
+                        ContinueWorldCard(
+                            world: resume,
+                            progress: worldProgress(resume),
+                            isFresh: !hasAnyProgress,
+                            isDark: isDark,
+                            textPrimary: textPrimary,
+                            textSecondary: textSecondary
+                        ) {
+                            if resume.id == "budget_city" {
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                showBudgetCity = true
+                            } else {
+                                withAnimation(.spring(response: 0.50, dampingFraction: 0.82)) {
+                                    selectedWorld = resume
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 30)
+                        .opacity(appeared ? 1 : 0)
+                        .offset(y: appeared ? 0 : 18)
+                        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: appeared)
+                    }
+
+                    HStack {
+                        Text("All worlds")
+                            .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                            .foregroundStyle(textSecondary)
+                            .tracking(0.6)
+                            .textCase(.uppercase)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 14)
+
+                    VStack(spacing: 18) {
                         ForEach(Array(Curriculum.worlds.enumerated()), id: \.offset) { index, world in
                             WorldCard(
                                 world: world,
@@ -117,6 +154,160 @@ struct WorldsView: View {
         guard let user = userVM.user else { return 0 }
         let completed = world.lessons.filter { user.completedLessons.contains($0.id) }.count
         return Double(completed) / Double(max(1, world.lessons.count))
+    }
+
+    /// True once the learner has finished at least one lesson anywhere.
+    private var hasAnyProgress: Bool {
+        Curriculum.worlds.contains { worldProgress($0) > 0 }
+    }
+
+    /// Where to jump back in: the furthest-along world that isn't mastered yet,
+    /// falling back to the first world for a fresh start.
+    private var continueWorld: World? {
+        let inFlight = Curriculum.worlds
+            .filter { p in let v = worldProgress(p); return v > 0 && v < 1.0 }
+            .max(by: { worldProgress($0) < worldProgress($1) })
+        if let inFlight { return inFlight }
+        // Nothing in progress — point at the first world that isn't fully mastered.
+        return Curriculum.worlds.first(where: { worldProgress($0) < 1.0 })
+            ?? Curriculum.worlds.first
+    }
+}
+
+// MARK: - Continue World Card (momentum hero)
+
+/// A large, inviting "pick up where you left off" card that leads the screen
+/// so the first thing isn't a wall of 0%s. Self-contained, reuses world data.
+struct ContinueWorldCard: View {
+    let world: World
+    let progress: Double
+    let isFresh: Bool
+    let isDark: Bool
+    let textPrimary: Color
+    let textSecondary: Color
+    let onTap: () -> Void
+
+    @State private var progressAnimated: Double = 0
+
+    private var completedCount: Int { Int(progress * Double(world.lessons.count)) }
+
+    private var eyebrow: String { isFresh ? "Start here" : "Pick up where you left off" }
+
+    private var headline: String {
+        isFresh ? "Jump in" : "Keep going"
+    }
+
+    private var subline: String {
+        if isFresh {
+            return "Five minutes in \(world.name) and you're already ahead of most adults."
+        }
+        let left = max(0, world.lessons.count - completedCount)
+        if left == 1 {
+            return "One lesson left in \(world.name). Don't leave it hanging."
+        }
+        return "\(left) lessons left in \(world.name). You've got momentum — use it."
+    }
+
+    var body: some View {
+        Button(action: {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            onTap()
+        }) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 16) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(world.accentColor.opacity(isDark ? 0.22 : 0.14))
+                            .frame(width: 64, height: 64)
+                        Image(systemName: world.icon)
+                            .font(EcilyDesign.Fonts.display(30, weight: .semibold))
+                            .foregroundStyle(world.accentColor)
+                            .symbolRenderingMode(.hierarchical)
+                    }
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(eyebrow)
+                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                            .foregroundStyle(world.accentColor)
+                            .tracking(0.6)
+                            .textCase(.uppercase)
+                        Text(headline)
+                            .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                            .foregroundStyle(textPrimary)
+                    }
+
+                    Spacer(minLength: 8)
+
+                    Image(systemName: "arrow.right")
+                        .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                        .foregroundStyle(world.accentColor)
+                        .frame(width: 40, height: 40)
+                        .background(
+                            Circle().fill(world.accentColor.opacity(isDark ? 0.18 : 0.12))
+                        )
+                }
+
+                Text(subline)
+                    .font(EcilyDesign.Fonts.display(13, weight: .regular))
+                    .foregroundStyle(textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+                    .padding(.top, 14)
+
+                if !isFresh {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(world.accentColor.opacity(0.14))
+                                .frame(height: 5)
+                            Capsule()
+                                .fill(world.accentColor)
+                                .frame(width: geo.size.width * progressAnimated, height: 5)
+                        }
+                    }
+                    .frame(height: 5)
+                    .padding(.top, 14)
+                }
+            }
+            .padding(22)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .fill(isDark ? Color.white.opacity(0.07) : Color.white.opacity(0.92))
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    world.accentColor.opacity(isDark ? 0.16 : 0.10),
+                                    world.accentColor.opacity(0)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
+                .shadow(
+                    color: isDark ? world.accentColor.opacity(0.18) : world.accentColor.opacity(0.14),
+                    radius: 22, y: 8
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .stroke(
+                            isDark ? world.accentColor.opacity(0.24) : world.accentColor.opacity(0.16),
+                            lineWidth: 1
+                        )
+                )
+            )
+        }
+        .accessibilityLabel("\(eyebrow). \(world.name). \(subline)")
+        .accessibilityHint("Opens this world")
+        .accessibilityAddTraits(.isButton)
+        .buttonStyle(PressableButtonStyle())
+        .onAppear {
+            withAnimation(.spring(response: 1.0, dampingFraction: 0.85).delay(0.2)) {
+                progressAnimated = progress
+            }
+        }
     }
 }
 
@@ -194,9 +385,20 @@ struct WorldCard: View {
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("\(completedCount)/\(world.lessons.count)")
-                        .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(hasProgress ? world.accentColor : textSecondary)
+                    if hasProgress {
+                        Text("\(completedCount)/\(world.lessons.count)")
+                            .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(world.accentColor)
+                    } else {
+                        Text("New")
+                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                            .foregroundStyle(world.accentColor)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(
+                                Capsule().fill(world.accentColor.opacity(isDark ? 0.16 : 0.10))
+                            )
+                    }
                     Image(systemName: "chevron.right")
                         .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                         .foregroundStyle(textSecondary.opacity(0.5))

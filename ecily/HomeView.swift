@@ -56,11 +56,15 @@ struct HomeView: View {
     }
 
     private var motivationLine: String {
-        if streak == 0    { return "Your streak starts today." }
-        if streak == 1    { return "Day one done. Keep it going." }
-        if lessons == 0   { return "Your first lesson is waiting." }
-        if xpToNext < 100 { return "\(xpToNext) XP from Level \(level + 1)." }
-        return "\(streak) days straight. Keep it up."
+        // Genuine first-timer: nothing started, nothing learned. Don't fake a streak.
+        if !hasStarted && lessons == 0 {
+            return "Fresh start. Let's get you some money sense."
+        }
+        if lessons == 0   { return "Your first lesson is right there. No pressure." }
+        if streak == 1    { return "Day one in the bag. Don't ghost me tomorrow." }
+        if xpToNext < 100 { return "\(xpToNext) XP off Level \(level + 1). So close." }
+        if streak == 0    { return "Streak's at zero — let's fix that today." }
+        return "\(streak) days straight. Kinda showing off, honestly."
     }
 
     private var homeEcho: CilyEcho? {
@@ -214,14 +218,14 @@ struct HomeView: View {
 
                 headerSection
                     .padding(.horizontal, 28)
-                    .padding(.top, 28)
-                    .padding(.bottom, 36)
+                    .padding(.top, 32)
+                    .padding(.bottom, 40)
 
                 if let echo = homeEcho {
                     CilyEchoBanner(echo: echo)
                         .id(echo.line)
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 24)
+                        .padding(.bottom, 32)
                 }
 
                 if let world = continueWorld {
@@ -231,7 +235,7 @@ struct HomeView: View {
 
                 statsRow
                     .padding(.horizontal, 20)
-                    .padding(.top, 28)
+                    .padding(.top, 36)
 
                 worldsSection
                     .padding(.top, 36)
