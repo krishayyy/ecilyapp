@@ -266,7 +266,7 @@ struct EcilyUser: Codable, Identifiable {
             moneySituation: .noIncomeYet,
             goals: [],
             explanationStyle: .normal,
-            colorScheme: .light,
+            colorScheme: .dark,
             birthday: nil,
             xp: 0,
             level: 1,
