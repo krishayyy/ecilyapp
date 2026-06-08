@@ -269,6 +269,17 @@ struct SavingsGoal: Identifiable, Codable {
         let weeks = max(now.distance(to: dl) / (7 * 86400), 1)
         return remaining / weeks
     }
+
+    /// Estimated finish date from the saving pace since the goal was created.
+    func projectedFinish(from now: Date = Date()) -> Date? {
+        guard savedAmount > 0, remaining > 0 else { return nil }
+        let weeksElapsed = max(now.timeIntervalSince(createdAt) / (7 * 86400), 0.5)
+        let perWeek = savedAmount / weeksElapsed
+        guard perWeek > 0 else { return nil }
+        let weeksLeft = remaining / perWeek
+        guard weeksLeft.isFinite, weeksLeft < 520 else { return nil }   // cap ~10y
+        return Calendar.current.date(byAdding: .day, value: Int((weeksLeft * 7).rounded()), to: now)
+    }
 }
 
 // MARK: - Budget Framework
@@ -670,6 +681,9 @@ class SpendingStore: ObservableObject {
     var thisMonthTotal: Double { thisMonthEntries.reduce(0) { $0 + $1.amount } }
 
     var budgetFraction: Double { min(thisMonthTotal / max(monthlyBudget, 1), 1.0) }
+
+    /// Budget headroom left this month (≥ 0) — "found money" to nudge toward goals.
+    var unspentThisMonth: Double { max(monthlyBudget - thisMonthTotal, 0) }
 
     var categoryTotals: [(SpendingCategory, Double)] {
         let groups = Dictionary(grouping: thisMonthEntries, by: \.category)

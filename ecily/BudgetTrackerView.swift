@@ -577,10 +577,50 @@ struct NewGoalSheet: View {
 
     private let emojis = ["🎯","🚗","✈️","👟","🎵","💻","📱","🎸","🎮","🏋️","🎓","💍","📷","🛍️","⌚","🏄","🎬","🍕"]
 
+    private let templates: [(name: String, emoji: String, target: Double)] = [
+        ("New phone", "📱", 800), ("Laptop", "💻", 1000), ("Concert", "🎵", 120),
+        ("First car", "🚗", 3000), ("Sneakers", "👟", 150), ("Trip", "✈️", 600),
+        ("Emergency fund", "🎯", 500),
+    ]
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {
+                    // Quick-start templates
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("QUICK START")
+                            .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                            .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(templates, id: \.name) { t in
+                                    Button {
+                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                            name = t.name
+                                            selectedEmoji = t.emoji
+                                            targetText = String(Int(t.target))
+                                        }
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Image(systemName: SavingsGoal.iconName(forLegacyValue: t.emoji))
+                                                .font(.system(size: 12, weight: .semibold))
+                                            Text(t.name)
+                                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                        }
+                                        .foregroundColor(name == t.name ? .white : (isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7)))
+                                        .padding(.horizontal, 12).frame(height: 36)
+                                        .background(Capsule().fill(name == t.name ? accent : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))))
+                                    }
+                                    .buttonStyle(PressableButtonStyle())
+                                }
+                            }
+                            .padding(.horizontal, 2)
+                        }
+                    }
+
                     // Emoji picker
                     VStack(spacing: 12) {
                         Image(systemName: SavingsGoal.iconName(forLegacyValue: selectedEmoji))
