@@ -311,11 +311,11 @@ private struct PortfolioTab: View {
                 .font(EcilyDesign.Fonts.display(40))
                 .foregroundColor(textTertiary)
             VStack(spacing: 6) {
-                Text("NO OPEN POSITIONS")
+                Text("NOTHING HERE YET")
                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
                     .foregroundColor(textSecondary)
                     .tracking(1.2)
-                Text("Start with any amount. Paper money, real learning.")
+                Text("Pick your first stock. Fake money, real reps — zero risk.")
                     .font(EcilyDesign.Fonts.display(12, weight: .regular))
                     .foregroundColor(textTertiary)
                     .multilineTextAlignment(.center)
@@ -326,7 +326,7 @@ private struct PortfolioTab: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                    Text("BROWSE STOCKS")
+                    Text("FIND A STOCK")
                         .font(EcilyDesign.Fonts.display(13, weight: .black))
                 }
                 .foregroundColor(Color(hex: "#050508"))
@@ -523,12 +523,27 @@ struct PortfolioChartCard: View {
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
+                        // Glowing current-price dot (matches the reference)
+                        if draggedPoint == nil, let last = chartPoints.last,
+                           let plotFrame = proxy.plotFrame,
+                           let xPos = proxy.position(forX: last.timestamp),
+                           let yPos = proxy.position(forY: last.close) {
+                            let plot = geo[plotFrame]
+                            ZStack {
+                                Circle().fill(lineColor.opacity(0.30)).frame(width: 26, height: 26).blur(radius: 5)
+                                Circle().fill(lineColor).frame(width: 10, height: 10)
+                                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 10, height: 10)
+                            }
+                            .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
+                            .allowsHitTesting(false)
+                        }
                         Rectangle().fill(Color.clear).contentShape(Rectangle())
                             .gesture(DragGesture(minimumDistance: 0)
                                 .onChanged { v in scrub(at: v.location, proxy: proxy, geo: geo) }
                                 .onEnded { _ in scheduleRevert() })
                     }
                 }
+                .shadow(color: lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
                 .opacity(isChartLoading ? 0.35 : 1.0)
                 .animation(.easeInOut(duration: 0.3), value: chartPoints.count)
             } else if !isChartLoading {
@@ -870,11 +885,11 @@ private struct WatchlistTab: View {
             Image(systemName: "star.fill")
                 .font(EcilyDesign.Fonts.display(32))
                 .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.2))
-            Text("WATCHLIST EMPTY")
+            Text("NO WATCHLIST YET")
                 .font(EcilyDesign.Fonts.display(12, weight: .bold))
                 .foregroundColor(isDark ? Color.white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.35))
                 .tracking(1.2)
-            Text("Tap the star on any instrument to add it here")
+            Text("Tap the star on any stock to keep an eye on it here")
                 .font(EcilyDesign.Fonts.display(12, weight: .regular))
                 .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.28))
                 .multilineTextAlignment(.center)
@@ -1269,6 +1284,11 @@ struct StockDetailSheet: View {
                             .offset(y: contentAppeared ? 0 : 8)
                             .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: contentAppeared)
 
+                        riskCard
+                            .opacity(contentAppeared ? 1 : 0)
+                            .offset(y: contentAppeared ? 0 : 8)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.18), value: contentAppeared)
+
                         if ownedShares > 0.0001 {
                             positionCard
                                 .opacity(contentAppeared ? 1 : 0)
@@ -1349,16 +1369,88 @@ struct StockDetailSheet: View {
         }
     }
 
+    // MARK: Risk meter (educational volatility estimate)
+
+    private var riskCard: some View {
+        let risk = riskFraction(for: quote.symbol)
+        let labels = ["Low", "Average", "Medium", "High"]
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("RISK")
+                    .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.6)
+                    .foregroundColor(textSecondary)
+                Spacer()
+                Text("\(Int(risk * 100))%")
+                    .font(.system(size: 16, weight: .black, design: .monospaced))
+                    .foregroundColor(riskColor(risk))
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(LinearGradient(
+                            colors: [EcilyDesign.Colors.wallStreetGreen, EcilyDesign.Colors.warning, EcilyDesign.Colors.error],
+                            startPoint: .leading, endPoint: .trailing))
+                        .opacity(0.85)
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 16, height: 16)
+                        .overlay(Circle().stroke(riskColor(risk), lineWidth: 3))
+                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                        .offset(x: max(0, min(geo.size.width - 16, geo.size.width * risk - 8)))
+                }
+            }
+            .frame(height: 8)
+            HStack(spacing: 0) {
+                ForEach(Array(labels.enumerated()), id: \.offset) { idx, l in
+                    Text(l)
+                        .font(EcilyDesign.Fonts.display(9, weight: .semibold))
+                        .foregroundColor(textSecondary)
+                    if idx != labels.count - 1 { Spacer() }
+                }
+            }
+        }
+        .padding(EcilyDesign.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tradingCard(isDark))
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.md)
+    }
+
+    private func riskColor(_ r: Double) -> Color {
+        if r < 0.4 { return EcilyDesign.Colors.wallStreetGreen }
+        if r < 0.7 { return EcilyDesign.Colors.warning }
+        return EcilyDesign.Colors.error
+    }
+
+    private func riskFraction(for symbol: String) -> Double {
+        // Educational volatility estimate by sector — not investment advice.
+        let sector = stockSectors[symbol]?.lowercased() ?? ""
+        switch sector {
+        case let s where s.contains("crypto"):                    return 0.92
+        case let s where s.contains("tech") || s.contains("communication"): return 0.68
+        case let s where s.contains("discretion"):                return 0.60
+        case let s where s.contains("energy") || s.contains("industrial"): return 0.55
+        case let s where s.contains("financ"):                    return 0.50
+        case let s where s.contains("real estate"):               return 0.48
+        case let s where s.contains("health"):                    return 0.45
+        case let s where s.contains("staple") || s.contains("utilit"): return 0.28
+        default:                                                  return 0.50
+        }
+    }
+
     // MARK: Price hero
 
     private var priceHero: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 10) {
+            SymbolBadge(symbol: quote.symbol)
+                .frame(width: 58, height: 58)
+                .shadow(color: .black.opacity(isDark ? 0.45 : 0.10), radius: 12, y: 5)
             Text(quote.symbol)
-                .font(EcilyDesign.Fonts.display(13, weight: .black))
+                .font(EcilyDesign.Fonts.display(12, weight: .black))
                 .foregroundColor(textSecondary)
                 .tracking(2)
             Text(String(format: "$%.2f", quote.price))
-                .font(EcilyDesign.Fonts.display(48, weight: .black))
+                .font(.system(size: 46, weight: .black, design: .monospaced))
                 .foregroundColor(textPrimary)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.3, dampingFraction: 0.75), value: quote.price)
@@ -1531,7 +1623,7 @@ struct StockDetailSheet: View {
                         .font(EcilyDesign.Fonts.display(13, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                         .tracking(0.5)
-                    Text("Get a teen-friendly breakdown of this stock")
+                    Text("What it is, why it moves, no jargon")
                         .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundColor(isDark ? .white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
@@ -2380,8 +2472,7 @@ struct SymbolChartCard: View {
         VStack(spacing: EcilyDesign.Spacing.sm) {
             chartHeader
             chartCanvas
-                .frame(height: 200)
-                .clipShape(Rectangle())
+                .frame(height: 210)
             rangePicker
         }
         .padding(EcilyDesign.Spacing.md)
@@ -2442,10 +2533,12 @@ struct SymbolChartCard: View {
                         LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
                             .foregroundStyle(lineColor)
                             .interpolationMethod(.catmullRom)
-                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                            .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round))
                         AreaMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
                             .foregroundStyle(LinearGradient(
-                                colors: [lineColor.opacity(0.25), Color.clear],
+                                colors: [lineColor.opacity(isDark ? 0.38 : 0.22),
+                                         lineColor.opacity(0.06),
+                                         Color.clear],
                                 startPoint: .top, endPoint: .bottom))
                             .interpolationMethod(.catmullRom)
                     }
@@ -2476,12 +2569,27 @@ struct SymbolChartCard: View {
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
+                        // Glowing current-price dot (matches the reference)
+                        if draggedPoint == nil, let last = chartPoints.last,
+                           let plotFrame = proxy.plotFrame,
+                           let xPos = proxy.position(forX: last.timestamp),
+                           let yPos = proxy.position(forY: last.close) {
+                            let plot = geo[plotFrame]
+                            ZStack {
+                                Circle().fill(lineColor.opacity(0.30)).frame(width: 26, height: 26).blur(radius: 5)
+                                Circle().fill(lineColor).frame(width: 10, height: 10)
+                                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 10, height: 10)
+                            }
+                            .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
+                            .allowsHitTesting(false)
+                        }
                         Rectangle().fill(Color.clear).contentShape(Rectangle())
                             .gesture(DragGesture(minimumDistance: 0)
                                 .onChanged { v in scrub(at: v.location, proxy: proxy, geo: geo) }
                                 .onEnded { _ in scheduleRevert() })
                     }
                 }
+                .shadow(color: lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
                 .opacity(isChartLoading ? 0.35 : 1.0)
             } else if !isChartLoading {
                 VStack(spacing: 8) {

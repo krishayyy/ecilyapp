@@ -232,25 +232,27 @@ struct SaveView: View {
         let daysLeft      = daysLeftInMonth()
         let dailyRemaining = daysLeft > 0 ? remaining / Double(daysLeft) : 0
 
+        let accent = userVM.accentColor
         return VStack(alignment: .leading, spacing: 18) {
-            // Status + remaining (left-aligned), with day-pace badge trailing
+            // Status + remaining on the gradient (white text), day-pace badge trailing
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 9) {
                     HStack(spacing: 6) {
                         Circle().fill(healthColor).frame(width: 7, height: 7)
+                            .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
                         Text(heroStatusText(fraction: fraction, isOver: isOver))
                             .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.4)
-                            .foregroundStyle(healthColor)
+                            .foregroundStyle(.white.opacity(0.92))
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(isOver ? EcilyFormat.currency(spent - totalBudget) : EcilyFormat.currency(remaining))
-                            .font(.system(size: 40, weight: .black, design: .monospaced))
-                            .foregroundStyle(isOver ? EcilyDesign.Colors.error : textPrimary)
+                            .font(.system(size: 42, weight: .black, design: .monospaced))
+                            .foregroundStyle(.white)
                             .contentTransition(.numericText(countsDown: true))
                             .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
                         Text(isOver ? "over" : "left")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(textSecondary)
+                            .foregroundStyle(.white.opacity(0.72))
                     }
                 }
                 Spacer(minLength: 8)
@@ -258,39 +260,53 @@ struct SaveView: View {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(EcilyFormat.currency(dailyRemaining))
                             .font(.system(size: 15, weight: .bold, design: .monospaced))
-                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                            .foregroundStyle(.white)
                         Text("a day to spare")
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundStyle(textSecondary)
+                            .foregroundStyle(.white.opacity(0.78))
                     }
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.14 : 0.10)))
+                    .background(Capsule().fill(Color.white.opacity(0.18)))
                 }
             }
 
-            // The centerpiece — a chunky spend rail
+            // The centerpiece — a chunky white spend rail on the accent card
             VStack(alignment: .leading, spacing: 9) {
-                HeroProgressRail(fraction: fraction, color: healthColor, appeared: gaugesAppeared)
-                    .frame(height: 12)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.22))
+                        Capsule().fill(Color.white)
+                            .frame(width: geo.size.width * min(fraction, 1) * (gaugesAppeared ? 1 : 0))
+                            .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.1), value: gaugesAppeared)
+                    }
+                }
+                .frame(height: 12)
                 HStack {
                     Text("\(EcilyFormat.currency(spent)) spent")
                         .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(textSecondary)
+                        .foregroundStyle(.white.opacity(0.85))
                     Spacer()
                     Text("of \(EcilyFormat.currency(totalBudget))")
                         .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(textSecondary)
+                        .foregroundStyle(.white.opacity(0.7))
                 }
             }
         }
         .padding(22)
         .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(cardFill)
-                .overlay(RoundedRectangle(cornerRadius: 26)
-                    .stroke(borderColor, lineWidth: 1))
-                .shadow(color: healthColor.opacity(isDark ? 0.16 : 0.08), radius: 22, y: 7)
-                .shadow(color: .black.opacity(isDark ? 0.30 : 0.06), radius: 16, y: 4)
+            ZStack {
+                accent
+                LinearGradient(colors: [Color.white.opacity(0.16), .clear, Color.black.opacity(0.22)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color.white.opacity(0.28), .clear],
+                               startPoint: UnitPoint(x: 0.1, y: -0.1), endPoint: UnitPoint(x: 0.72, y: 0.55))
+                    .blendMode(.softLight)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(Color.white.opacity(0.14), lineWidth: 1))
+            .shadow(color: accent.opacity(isDark ? 0.45 : 0.32), radius: 24, y: 12)
+            .shadow(color: Color.black.opacity(isDark ? 0.35 : 0.10), radius: 14, y: 4)
         )
     }
 
