@@ -1104,11 +1104,24 @@ struct SavingsGoalsSheet: View {
     @State private var showNewGoal = false
     @State private var selectedGoal: SavingsGoal? = nil
     @State private var savedFlash = false
+    @State private var appeared = false
 
     private var isDark: Bool { colorScheme == .dark }
     private var accent: Color { userVM.accentColor }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var textTertiary: Color { isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30) }
     private var totalSaved: Double { store.savingsGoals.reduce(0) { $0 + $1.savedAmount } }
     private var totalTarget: Double { store.savingsGoals.reduce(0) { $0 + $1.targetAmount } }
+
+    /// The single goal we celebrate at the top — closest to done, else the first.
+    private var leadGoal: SavingsGoal? { closestGoal ?? store.savingsGoals.first }
+    private var otherGoals: [SavingsGoal] { sortedGoals.filter { $0.id != leadGoal?.id } }
+
+    private func select(_ goal: SavingsGoal) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        selectedGoal = goal
+    }
 
     /// Incomplete goals first (closest-to-done leading for momentum), completed last.
     private var sortedGoals: [SavingsGoal] {
@@ -1128,27 +1141,42 @@ struct SavingsGoalsSheet: View {
         NavigationStack {
             ZStack {
                 (isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                atmosphere.ignoresSafeArea()
 
                 if store.savingsGoals.isEmpty {
                     emptyState
                 } else {
                     ScrollView(showsIndicators: false) {
-                        VStack(spacing: 14) {
-                            summaryHeader
+                        VStack(alignment: .leading, spacing: 30) {
+                            if let lead = leadGoal { heroSection(lead) }
+
                             if let g = closestGoal, store.unspentThisMonth >= 5 {
                                 foundMoneyCard(for: g)
+                                    .opacity(appeared ? 1 : 0)
+                                    .offset(y: appeared ? 0 : 12)
+                                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: appeared)
                             }
-                            if closestGoal != nil {
-                                roundUpCard
+
+                            VStack(alignment: .leading, spacing: 12) {
+                                if !otherGoals.isEmpty { sectionLabel("YOUR GOALS") }
+                                ForEach(Array(otherGoals.enumerated()), id: \.element.id) { idx, goal in
+                                    Button { select(goal) } label: { goalRow(goal) }
+                                        .buttonStyle(PressableButtonStyle())
+                                        .opacity(appeared ? 1 : 0)
+                                        .offset(y: appeared ? 0 : 12)
+                                        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.14 + Double(idx) * 0.06), value: appeared)
+                                }
+                                newGoalButton
                             }
-                            ForEach(sortedGoals) { goal in
-                                Button { selectedGoal = goal } label: { goalCard(goal) }
-                                    .buttonStyle(PressableButtonStyle())
-                            }
-                            newGoalButton
+
+                            if closestGoal != nil { roundUpCard }
+                            if totalSaved >= 10 { growthCard }
                         }
-                        .padding(20)
+                        .padding(.horizontal, 22)
+                        .padding(.top, 6)
+                        .padding(.bottom, 44)
                     }
+                    .onAppear { appeared = true }
                 }
             }
             .navigationTitle("Savings Goals")
@@ -1211,79 +1239,103 @@ struct SavingsGoalsSheet: View {
         .padding(40)
     }
 
-    private var summaryHeader: some View {
-        let pct = totalTarget > 0 ? totalSaved / totalTarget : 0
-        return VStack(spacing: 12) {
-            // Total saved + overall progress
-            VStack(spacing: 8) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("TOTAL SAVED")
-                            .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
-                            .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
-                        Text(EcilyFormat.currency(totalSaved))
-                            .font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit())
-                            .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                    }
-                    Spacer()
-                    Text("of \(EcilyFormat.currency(totalTarget))")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
-                }
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(accent.opacity(0.15))
-                        Capsule().fill(accent).frame(width: geo.size.width * pct)
-                    }
-                }
-                .frame(height: 8)
-            }
-            .padding(16)
-            .background(dashCardBackground)
+    // Atmospheric accent gradient — ties the surface to the user's theme.
+    private var atmosphere: some View {
+        LinearGradient(
+            colors: isDark
+                ? [accent.opacity(0.42), accent.opacity(0.06), .clear]
+                : [accent.opacity(0.24), accent.opacity(0.03), .clear],
+            startPoint: .topLeading,
+            endPoint: UnitPoint(x: 0.9, y: 0.78)
+        )
+    }
 
-            // Momentum stats
-            HStack(spacing: 0) {
-                dashStat(icon: "flame.fill", value: "\(streakWeeks)", label: "week streak")
-                statDivider
-                dashStat(icon: "calendar", value: EcilyFormat.currency(savedThisWeek), label: "this week")
-                statDivider
-                dashStat(icon: "clock.arrow.circlepath", value: nextAutoValue, label: "next auto-save")
-            }
-            .padding(.vertical, 14)
-            .background(dashCardBackground)
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.8)
+            .foregroundColor(textTertiary)
+    }
 
-            if totalSaved >= 10 {
-                growthCard
+    // The signature: the lead goal as a living progress ring + floating mono stats.
+    private func heroSection(_ goal: SavingsGoal) -> some View {
+        Button { select(goal) } label: {
+            HStack(alignment: .center, spacing: 20) {
+                progressRing(goal)
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(goal.isComplete ? "COMPLETE" : "CLOSEST GOAL")
+                            .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.8)
+                            .foregroundColor(goal.isComplete ? EcilyDesign.Colors.success : accent)
+                        Text(goal.name)
+                            .font(.system(size: 23, weight: .bold, design: .rounded))
+                            .foregroundColor(textPrimary)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        Text("\(EcilyFormat.currency(goal.savedAmount)) / \(EcilyFormat.currency(goal.targetAmount))")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(textSecondary)
+                            .contentTransition(.numericText())
+                    }
+                    heroStats(goal)
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 14)
+        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: appeared)
+    }
+
+    private func progressRing(_ goal: SavingsGoal) -> some View {
+        let ringColor = goal.isComplete ? EcilyDesign.Colors.success : accent
+        return ZStack {
+            Circle()
+                .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: appeared ? max(goal.progress, 0.001) : 0)
+                .stroke(ringColor, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .shadow(color: ringColor.opacity(isDark ? 0.35 : 0.16), radius: 7, y: 0)
+                .animation(.spring(response: 0.9, dampingFraction: 0.9).delay(0.12), value: appeared)
+            VStack(spacing: 1) {
+                Image(systemName: goal.iconName)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(ringColor)
+                Text("\(Int(goal.progress * 100))%")
+                    .font(.system(size: 23, weight: .black, design: .rounded).monospacedDigit())
+                    .foregroundColor(textPrimary)
+                    .contentTransition(.numericText())
+            }
+        }
+        .frame(width: 130, height: 130)
+    }
+
+    private func heroStats(_ goal: SavingsGoal) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            if streakWeeks > 0 {
+                miniStat(icon: "flame.fill", text: "\(streakWeeks)-week saving streak")
+            }
+            if let weekly = goal.weeklyNeeded(), weekly > 0 {
+                miniStat(icon: "calendar", text: "\(EcilyFormat.currency(weekly))/wk to deadline")
+            } else if !goal.isComplete, let finish = goal.projectedFinish() {
+                miniStat(icon: "flag.checkered", text: "On track for \(finish.formatted(.dateTime.month(.abbreviated).day()))")
+            }
+            if store.autoSaveRules[goal.id] != nil {
+                miniStat(icon: "clock.arrow.circlepath", text: "Auto-save on")
             }
         }
     }
 
-    private var dashCardBackground: some View {
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1))
-    }
-
-    private func dashStat(icon: String, value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundColor(accent)
-            Text(value)
-                .font(.system(size: 16, weight: .black, design: .rounded).monospacedDigit())
-                .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label)
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
-                .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+    private func miniStat(icon: String, text: String) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(accent).frame(width: 14)
+            Text(text)
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(textSecondary)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4)
-    }
-
-    private var statDivider: some View {
-        Rectangle()
-            .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
-            .frame(width: 1, height: 30)
     }
 
     // Teaches compounding (better than Greenlight: it explains the why).
@@ -1326,18 +1378,6 @@ struct SavingsGoalsSheet: View {
             cursor = cal.date(byAdding: .weekOfYear, value: -1, to: cursor) ?? cursor
         }
         return count
-    }
-
-    private var savedThisWeek: Double {
-        let cal = Calendar.current
-        return store.contributions
-            .filter { cal.isDate($0.date, equalTo: Date(), toGranularity: .weekOfYear) }
-            .reduce(0) { $0 + $1.amount }
-    }
-
-    private var nextAutoValue: String {
-        guard let rule = store.autoSaveRules.values.min(by: { $0.nextRun < $1.nextRun }) else { return "Off" }
-        return rule.nextRun.formatted(.dateTime.month(.abbreviated).day())
     }
 
     private var projectedYear: Double { totalSaved * pow(1 + 0.04 / 12, 12) }
@@ -1384,11 +1424,14 @@ struct SavingsGoalsSheet: View {
             Button {
                 quickSave(amount, to: goal)
             } label: {
-                Text(savedFlash ? "Saved! 🎉" : "Save \(EcilyFormat.currency(amount)) toward \(goal.name)")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity).frame(height: 44)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent))
+                HStack(spacing: 6) {
+                    if savedFlash { Image(systemName: "checkmark.circle.fill") }
+                    Text(savedFlash ? "Saved" : "Save \(EcilyFormat.currency(amount)) toward \(goal.name)")
+                }
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity).frame(height: 44)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent))
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(savedFlash)
@@ -1474,61 +1517,54 @@ struct SavingsGoalsSheet: View {
         return "Pick a goal"
     }
 
-    private func goalCard(_ goal: SavingsGoal) -> some View {
-        let fill = isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.92)
-        let border = isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.06)
-        let goalColor = goal.isComplete ? Color(hex: "#2DB37B") : accent
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
+    private func goalRow(_ goal: SavingsGoal) -> some View {
+        let goalColor = goal.isComplete ? EcilyDesign.Colors.success : accent
+        return HStack(spacing: 14) {
+            // Mini progress ring — echoes the hero, smaller.
+            ZStack {
+                Circle().stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06), lineWidth: 4)
+                Circle()
+                    .trim(from: 0, to: appeared ? max(goal.progress, 0.001) : 0)
+                    .stroke(goalColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.22), value: appeared)
                 Image(systemName: goal.iconName)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(goalColor)
-                    .frame(width: 38, height: 38)
-                    .background(Circle().fill(goalColor.opacity(0.12)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(goal.name)
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                    Text("\(EcilyFormat.currency(goal.savedAmount)) / \(EcilyFormat.currency(goal.targetAmount))")
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundStyle(accent)
-                }
-                Spacer()
-                if goal.isComplete {
-                    Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 18))
-                        .foregroundColor(Color(hex: "#2DB37B"))
-                } else {
-                    Text("\(Int(goal.progress * 100))%")
-                        .font(.system(size: 14, weight: .black, design: .monospaced))
-                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(accent.opacity(0.15))
-                    Capsule().fill(goalColor).frame(width: geo.size.width * goal.progress)
-                }
+            .frame(width: 44, height: 44)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(goal.name)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(textPrimary)
+                    .lineLimit(1)
+                Text("\(EcilyFormat.currency(goal.savedAmount)) of \(EcilyFormat.currency(goal.targetAmount))")
+                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .foregroundColor(textSecondary)
             }
-            .frame(height: 6)
-            if let weekly = goal.weeklyNeeded(), weekly > 0 {
-                Text("Save \(EcilyFormat.currency(weekly))/week to hit your deadline")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
-            } else if !goal.isComplete, let finish = goal.projectedFinish() {
-                Text("On track for \(finish.formatted(.dateTime.month(.abbreviated).day()))")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+            Spacer(minLength: 8)
+            if goal.isComplete {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 17))
+                    .foregroundColor(EcilyDesign.Colors.success)
+            } else {
+                Text("\(Int(goal.progress * 100))%")
+                    .font(.system(size: 14, weight: .black, design: .monospaced))
+                    .foregroundColor(textPrimary)
             }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(textTertiary)
         }
-        .padding(16)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .contentShape(Rectangle())
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(fill)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(border, lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.88))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1))
         )
     }
 }
