@@ -232,78 +232,65 @@ struct SaveView: View {
         let daysLeft      = daysLeftInMonth()
         let dailyRemaining = daysLeft > 0 ? remaining / Double(daysLeft) : 0
 
-        return VStack(spacing: 0) {
-            // Top section: remaining amount
-            VStack(spacing: 6) {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(healthColor)
-                        .frame(width: 8, height: 8)
-                    Text(heroStatusText(fraction: fraction, isOver: isOver))
-                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                        .foregroundStyle(healthColor)
-                        .tracking(0.8)
+        return VStack(alignment: .leading, spacing: 18) {
+            // Status + remaining (left-aligned), with day-pace badge trailing
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 9) {
+                    HStack(spacing: 6) {
+                        Circle().fill(healthColor).frame(width: 7, height: 7)
+                        Text(heroStatusText(fraction: fraction, isOver: isOver))
+                            .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.4)
+                            .foregroundStyle(healthColor)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(isOver ? EcilyFormat.currency(spent - totalBudget) : EcilyFormat.currency(remaining))
+                            .font(.system(size: 40, weight: .black, design: .monospaced))
+                            .foregroundStyle(isOver ? EcilyDesign.Colors.error : textPrimary)
+                            .contentTransition(.numericText(countsDown: true))
+                            .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
+                        Text(isOver ? "over" : "left")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(textSecondary)
+                    }
                 }
-                .padding(.top, 20)
-
-                if isOver {
-                    Text("Over budget")
-                        .font(EcilyDesign.Fonts.display(42, weight: .black))
-                        .foregroundStyle(EcilyDesign.Colors.error)
-                } else {
-                    Text(EcilyFormat.currency(remaining))
-                        .font(.system(size: 52, weight: .black, design: .monospaced))
-                        .foregroundStyle(textPrimary)
-                        .contentTransition(.numericText(countsDown: true))
-                        .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
+                Spacer(minLength: 8)
+                if !isOver && dailyRemaining > 0 {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(EcilyFormat.currency(dailyRemaining))
+                            .font(.system(size: 15, weight: .bold, design: .monospaced))
+                            .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                        Text("a day to spare")
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(textSecondary)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.14 : 0.10)))
                 }
-
-                Text("left this month")
-                    .font(EcilyDesign.Fonts.body(14))
-                    .foregroundStyle(textSecondary)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 20)
 
-            Divider()
-                .overlay(borderColor)
-                .padding(.horizontal, 20)
-
-            // Bottom row: spent / budget / daily pace
-            HStack(spacing: 0) {
-                heroStat(
-                    label: "SPENT",
-                    value: EcilyFormat.currency(spent),
-                    color: isOver ? EcilyDesign.Colors.error : textPrimary
-                )
-                Divider().frame(height: 32).overlay(borderColor)
-                heroStat(
-                    label: "BUDGET",
-                    value: EcilyFormat.currency(totalBudget),
-                    color: textPrimary
-                )
-                Divider().frame(height: 32).overlay(borderColor)
-                heroStat(
-                    label: "PER DAY",
-                    value: dailyRemaining > 0 ? EcilyFormat.currency(dailyRemaining) : "--",
-                    color: EcilyDesign.Colors.wallStreetGreen
-                )
+            // The centerpiece — a chunky spend rail
+            VStack(alignment: .leading, spacing: 9) {
+                HeroProgressRail(fraction: fraction, color: healthColor, appeared: gaugesAppeared)
+                    .frame(height: 12)
+                HStack {
+                    Text("\(EcilyFormat.currency(spent)) spent")
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(textSecondary)
+                    Spacer()
+                    Text("of \(EcilyFormat.currency(totalBudget))")
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(textSecondary)
+                }
             }
-            .padding(.vertical, 14)
-
-            // Progress rail
-            HeroProgressRail(fraction: fraction, color: healthColor, appeared: gaugesAppeared)
-                .frame(height: 6)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 20)
         }
+        .padding(22)
         .background(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(cardFill)
                 .overlay(RoundedRectangle(cornerRadius: 26)
                     .stroke(borderColor, lineWidth: 1))
-                .shadow(color: healthColor.opacity(isDark ? 0.14 : 0.07), radius: 20, y: 6)
-                .shadow(color: .black.opacity(isDark ? 0.28 : 0.06), radius: 16, y: 4)
+                .shadow(color: healthColor.opacity(isDark ? 0.16 : 0.08), radius: 22, y: 7)
+                .shadow(color: .black.opacity(isDark ? 0.30 : 0.06), radius: 16, y: 4)
         )
     }
 
@@ -353,25 +340,15 @@ struct SaveView: View {
             sectionHeaderPlain(title: "CATEGORIES")
                 .padding(.horizontal, 22)
 
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                spacing: 10
-            ) {
+            VStack(spacing: 8) {
                 ForEach(Array(store.categoriesWithLimits.enumerated()), id: \.element.0.rawValue) { index, pair in
-                    let (cat, limit) = pair
-                    CategoryGaugeCard(
-                        category: cat,
-                        spent: store.categorySpent(cat),
-                        limit: limit,
-                        fraction: store.categoryFraction(cat),
-                        appeared: gaugesAppeared,
-                        delay: Double(index) * 0.06,
-                        isDark: isDark
-                    )
-                    .onTapGesture {
+                    Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        selectedCategoryDetail = cat
+                        selectedCategoryDetail = pair.0
+                    } label: {
+                        categoryRow(cat: pair.0, limit: pair.1, index: index)
                     }
+                    .buttonStyle(PressableButtonStyle())
                 }
             }
             .padding(.horizontal, 22)
@@ -382,6 +359,51 @@ struct SaveView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    private func categoryRow(cat: SpendingCategory, limit: Double, index: Int) -> some View {
+        let spent = store.categorySpent(cat)
+        let fraction = store.categoryFraction(cat)
+        let remaining = max(limit - spent, 0)
+        let over = spent > limit
+        let railColor = over ? EcilyDesign.Colors.error : cat.color
+        return HStack(spacing: 14) {
+            Image(systemName: cat.icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(cat.color)
+                .frame(width: 42, height: 42)
+                .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(cat.color.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
+                    Text(store.categoryLabel(cat))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(textPrimary)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(over ? "over budget" : "\(EcilyFormat.currency(remaining)) left")
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(over ? EcilyDesign.Colors.error : textSecondary)
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(cat.color.opacity(0.16))
+                        Capsule().fill(railColor)
+                            .frame(width: geo.size.width * min(fraction, 1) * (gaugesAppeared ? 1 : 0))
+                            .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.1 + Double(index) * 0.05), value: gaugesAppeared)
+                    }
+                }
+                .frame(height: 5)
+            }
+        }
+        .padding(.vertical, 11)
+        .padding(.horizontal, 14)
+        .contentShape(Rectangle())
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.90))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1))
+        )
     }
 
     // MARK: - Recent Transactions
