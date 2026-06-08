@@ -1213,35 +1213,135 @@ struct SavingsGoalsSheet: View {
 
     private var summaryHeader: some View {
         let pct = totalTarget > 0 ? totalSaved / totalTarget : 0
-        return VStack(spacing: 8) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("TOTAL SAVED")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
-                        .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
-                    Text(EcilyFormat.currency(totalSaved))
-                        .font(.system(size: 26, weight: .black, design: .rounded).monospacedDigit())
-                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+        return VStack(spacing: 12) {
+            // Total saved + overall progress
+            VStack(spacing: 8) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TOTAL SAVED")
+                            .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                            .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+                        Text(EcilyFormat.currency(totalSaved))
+                            .font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit())
+                            .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                    }
+                    Spacer()
+                    Text("of \(EcilyFormat.currency(totalTarget))")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
-                Spacer()
-                Text("of \(EcilyFormat.currency(totalTarget))")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
-            }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(accent.opacity(0.15))
-                    Capsule().fill(accent).frame(width: geo.size.width * pct)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(accent.opacity(0.15))
+                        Capsule().fill(accent).frame(width: geo.size.width * pct)
+                    }
                 }
+                .frame(height: 8)
             }
-            .frame(height: 8)
+            .padding(16)
+            .background(dashCardBackground)
+
+            // Momentum stats
+            HStack(spacing: 0) {
+                dashStat(icon: "flame.fill", value: "\(streakWeeks)", label: "week streak")
+                statDivider
+                dashStat(icon: "calendar", value: EcilyFormat.currency(savedThisWeek), label: "this week")
+                statDivider
+                dashStat(icon: "clock.arrow.circlepath", value: nextAutoValue, label: "next auto-save")
+            }
+            .padding(.vertical, 14)
+            .background(dashCardBackground)
+
+            if totalSaved >= 10 {
+                growthCard
+            }
+        }
+    }
+
+    private var dashCardBackground: some View {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1))
+    }
+
+    private func dashStat(icon: String, value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundColor(accent)
+            Text(value)
+                .font(.system(size: 16, weight: .black, design: .rounded).monospacedDigit())
+                .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+    }
+
+    private var statDivider: some View {
+        Rectangle()
+            .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
+            .frame(width: 1, height: 30)
+    }
+
+    // Teaches compounding (better than Greenlight: it explains the why).
+    private var growthCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: 16, weight: .semibold)).foregroundColor(accent)
+                .frame(width: 34, height: 34).background(Circle().fill(accent.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Imagine it earning 4%")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                Text("In a 4% high-yield account, this would grow to \(EcilyFormat.currency(projectedYear)) in a year — +\(EcilyFormat.currency(projectedGain)) for doing nothing.")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
+            .fill(accent.opacity(isDark ? 0.10 : 0.07))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1)))
+                .strokeBorder(accent.opacity(0.22), lineWidth: 1)))
     }
+
+    // Dashboard metrics
+    private var streakWeeks: Int {
+        let cal = Calendar.current
+        func key(_ d: Date) -> Int { cal.component(.yearForWeekOfYear, from: d) * 100 + cal.component(.weekOfYear, from: d) }
+        let weeks = Set(store.contributions.map { key($0.date) })
+        guard !weeks.isEmpty else { return 0 }
+        var cursor = Date()
+        if !weeks.contains(key(cursor)) {   // grace for an in-progress week
+            cursor = cal.date(byAdding: .weekOfYear, value: -1, to: cursor) ?? cursor
+        }
+        var count = 0
+        while weeks.contains(key(cursor)) {
+            count += 1
+            cursor = cal.date(byAdding: .weekOfYear, value: -1, to: cursor) ?? cursor
+        }
+        return count
+    }
+
+    private var savedThisWeek: Double {
+        let cal = Calendar.current
+        return store.contributions
+            .filter { cal.isDate($0.date, equalTo: Date(), toGranularity: .weekOfYear) }
+            .reduce(0) { $0 + $1.amount }
+    }
+
+    private var nextAutoValue: String {
+        guard let rule = store.autoSaveRules.values.min(by: { $0.nextRun < $1.nextRun }) else { return "Off" }
+        return rule.nextRun.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    private var projectedYear: Double { totalSaved * pow(1 + 0.04 / 12, 12) }
+    private var projectedGain: Double { projectedYear - totalSaved }
 
     private var newGoalButton: some View {
         Button {
@@ -1586,6 +1686,20 @@ struct OCRReviewSheet: View {
     private var reviewForm: some View {
         ScrollView {
             VStack(spacing: 18) {
+                // Privacy reassurance — OCR is on-device; the photo is never stored.
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.shield.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                    Text("Scanned on your device. The photo and any card numbers are never uploaded or saved.")
+                        .font(EcilyDesign.Fonts.body(11))
+                        .foregroundStyle(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.5))
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 12)
+                    .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.12 : 0.08)))
+
                 // Amount
                 VStack(alignment: .leading, spacing: 6) {
                     Text("AMOUNT")
@@ -1750,20 +1864,41 @@ struct OCRReviewSheet: View {
         }
         let amount = amounts.max() ?? 0
 
-        // Merchant: first non-empty line that isn't a number, date, or generic receipt label
-        let skipKeywords = ["apple pay", "payment", "receipt", "total", "amount", "date", "time", "approved", "card", "visa", "mastercard"]
-        let merchant = lines.first { line in
+        // Merchant: first non-empty line that isn't a number, date, generic receipt
+        // label, or anything resembling sensitive data (card/account numbers, names).
+        let skipKeywords = ["apple pay", "payment", "receipt", "total", "amount", "date",
+                            "time", "approved", "card", "visa", "mastercard", "amex",
+                            "discover", "debit", "credit", "acct", "account", "member",
+                            "auth", "ref", "aid", "tvr", "chip", "cardholder", "name",
+                            "balance", "change", "subtotal", "tax", "tip", "cashier"]
+        let merchantRaw = lines.first { line in
             guard !line.isEmpty, line.count > 2 else { return false }
             let lower = line.lowercased()
-            let startsWithDigit = line.first?.isNumber ?? false
-            let isSkip = skipKeywords.contains { lower.hasPrefix($0) }
-            return !startsWithDigit && !isSkip
+            if line.first?.isNumber ?? false { return false }
+            if skipKeywords.contains(where: { lower.hasPrefix($0) }) { return false }
+            if containsSensitiveNumber(line) { return false }   // never use a card/acct line
+            return true
         } ?? ""
+        let merchant = redactPII(merchantRaw)
 
-        // Category: match against merchant dictionary keywords
+        // Category guessing runs on the text in memory only — it is never stored.
         let category = guessCategory(from: merchant + " " + text)
 
         return (amount, merchant, category)
+    }
+
+    /// True if a line contains a long digit run (card/account/phone) or a masked PAN.
+    private func containsSensitiveNumber(_ s: String) -> Bool {
+        s.range(of: #"\d[\d \-]{10,}\d"#, options: .regularExpression) != nil
+            || s.range(of: #"(?i)[x*•]{2,}\s*\d{2,4}"#, options: .regularExpression) != nil
+    }
+
+    /// Strips card/account numbers and masked PANs from text before it can be saved.
+    private func redactPII(_ s: String) -> String {
+        var out = s
+        out = out.replacingOccurrences(of: #"\d[\d \-]{10,}\d"#, with: "", options: .regularExpression)
+        out = out.replacingOccurrences(of: #"(?i)[x*•]{2,}\s*\d{2,4}"#, with: "", options: .regularExpression)
+        return out.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func guessCategory(from text: String) -> SpendingCategory {
@@ -1797,10 +1932,11 @@ struct OCRReviewSheet: View {
         let entry = SpendingEntry(
             amount: parsedAmount,
             category: selectedCategory,
-            note: parsedNote.trimmingCharacters(in: .whitespaces),
+            note: redactPII(parsedNote.trimmingCharacters(in: .whitespaces)),
             date: Date()
         )
         store.add(entry)
+        rawText = ""   // drop the recognized text the instant we're done with it
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
