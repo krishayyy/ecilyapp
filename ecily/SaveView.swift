@@ -246,13 +246,17 @@ struct SaveView: View {
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(isOver ? EcilyFormat.currency(spent - totalBudget) : EcilyFormat.currency(remaining))
-                            .font(.system(size: 42, weight: .black, design: .monospaced))
+                            .font(.system(size: 40, weight: .black, design: .monospaced))
                             .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .layoutPriority(1)
                             .contentTransition(.numericText(countsDown: true))
                             .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
                         Text(isOver ? "over" : "left")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white.opacity(0.72))
+                            .fixedSize()
                     }
                 }
                 Spacer(minLength: 8)
@@ -296,11 +300,10 @@ struct SaveView: View {
         .background(
             ZStack {
                 accent
-                LinearGradient(colors: [Color.white.opacity(0.16), .clear, Color.black.opacity(0.22)],
+                LinearGradient(colors: [Color.white.opacity(0.22), .clear, Color.black.opacity(0.30)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                LinearGradient(colors: [Color.white.opacity(0.28), .clear],
-                               startPoint: UnitPoint(x: 0.1, y: -0.1), endPoint: UnitPoint(x: 0.72, y: 0.55))
-                    .blendMode(.softLight)
+                LinearGradient(colors: [Color.white.opacity(0.32), .clear],
+                               startPoint: UnitPoint(x: 0.0, y: -0.2), endPoint: UnitPoint(x: 0.55, y: 0.42))
             }
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
