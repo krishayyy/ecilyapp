@@ -464,6 +464,12 @@ class SpendingStore: ObservableObject {
     @Published var selectedFramework: BudgetFramework = .rule503020
     @Published var lifeStage: LifeStage = .school
 
+    // Savings automation
+    @Published var contributions: [Contribution] = []
+    @Published var autoSaveRules: [String: AutoSaveRule] = [:]   // goalID -> rule
+    @Published var roundUpEnabled: Bool = false
+    @Published var roundUpGoalID: String? = nil
+
     private let entriesKey      = "ecily_spending_v1"
     private let budgetKey       = "ecily_budget_v1"
     private let incomeKey       = "ecily_income_v1"
@@ -474,6 +480,10 @@ class SpendingStore: ObservableObject {
     private let limitsKey       = "ecily_cat_limits_v1"
     private let frameworkKey    = "ecily_framework_v1"
     private let lifeStageKey    = "ecily_life_stage_v1"
+    private let contributionsKey = "ecily_contributions_v1"
+    private let autoSaveKey      = "ecily_autosave_v1"
+    private let roundUpKey       = "ecily_roundup_v1"
+    private let roundUpGoalKey   = "ecily_roundup_goal_v1"
 
     init() { load() }
 
@@ -482,6 +492,7 @@ class SpendingStore: ObservableObject {
     func add(_ entry: SpendingEntry) {
         entries.insert(entry, at: 0)
         save()
+        applyRoundUp(for: entry)
         NotificationCenter.default.post(name: .ecilySpendingLogged, object: nil)
     }
 
@@ -632,13 +643,76 @@ class SpendingStore: ObservableObject {
         saveGoals()
     }
 
-    func contribute(to id: String, amount: Double) {
-        guard let i = savingsGoals.firstIndex(where: { $0.id == id }) else { return }
+    func contribute(to id: String, amount: Double, source: ContributionSource = .manual) {
+        guard amount > 0, let i = savingsGoals.firstIndex(where: { $0.id == id }) else { return }
         savingsGoals[i].savedAmount += amount
         if savingsGoals[i].isComplete && savingsGoals[i].completedAt == nil {
             savingsGoals[i].completedAt = Date()
         }
+        contributions.insert(Contribution(goalID: id, amount: amount, source: source), at: 0)
         saveGoals()
+        saveContributions()
+    }
+
+    // MARK: - Savings Automation
+
+    /// Recent contributions for one goal, newest first.
+    func activity(for goalID: String, limit: Int = 8) -> [Contribution] {
+        contributions.filter { $0.goalID == goalID }
+            .sorted { $0.date > $1.date }
+            .prefix(limit)
+            .map { $0 }
+    }
+
+    func autoSaveRule(for goalID: String) -> AutoSaveRule? { autoSaveRules[goalID] }
+
+    func setAutoSave(goalID: String, amount: Double, cadence: SaveCadence) {
+        let next = autoSaveRules[goalID]?.nextRun ?? cadence.next(after: Date())
+        autoSaveRules[goalID] = AutoSaveRule(amount: max(1, amount), cadence: cadence, nextRun: next)
+        saveAutoSave()
+    }
+
+    func clearAutoSave(goalID: String) {
+        autoSaveRules.removeValue(forKey: goalID)
+        saveAutoSave()
+    }
+
+    func setRoundUp(enabled: Bool, goalID: String? = nil) {
+        roundUpEnabled = enabled
+        if let goalID { roundUpGoalID = goalID }
+        if roundUpGoalID == nil {
+            roundUpGoalID = savingsGoals.first(where: { !$0.isComplete })?.id
+        }
+        saveRoundUpPrefs()
+    }
+
+    /// Applies any auto-save rules whose next-run date has passed (catches up missed periods).
+    func processDueAutoSaves(now: Date = Date()) {
+        var changed = false
+        for (goalID, var rule) in autoSaveRules {
+            guard savingsGoals.contains(where: { $0.id == goalID }) else {
+                autoSaveRules.removeValue(forKey: goalID); changed = true; continue
+            }
+            var guardCount = 0
+            while rule.nextRun <= now && guardCount < 60 {
+                if savingsGoals.first(where: { $0.id == goalID })?.isComplete == true { break }
+                contribute(to: goalID, amount: rule.amount, source: .auto)
+                rule.nextRun = rule.cadence.next(after: rule.nextRun)
+                guardCount += 1
+                changed = true
+            }
+            autoSaveRules[goalID] = rule
+        }
+        if changed { saveAutoSave() }
+    }
+
+    /// Banks the spare change from a purchase into the round-up goal.
+    private func applyRoundUp(for entry: SpendingEntry) {
+        guard roundUpEnabled, let gid = roundUpGoalID,
+              let goal = savingsGoals.first(where: { $0.id == gid }), !goal.isComplete else { return }
+        let change = entry.amount.rounded(.up) - entry.amount
+        let toSave = change > 0.005 ? change : 1.0   // whole-dollar buys still bank $1
+        contribute(to: gid, amount: toSave, source: .roundUp)
     }
 
     func deleteGoal(id: String) {
@@ -771,6 +845,25 @@ class SpendingStore: ObservableObject {
         }
     }
 
+    private func saveContributions() {
+        // Contributions embed dollar amounts — sensitive, Keychain-backed.
+        if let data = try? JSONEncoder().encode(contributions) {
+            KeychainStore.setData(data, for: contributionsKey)
+        }
+    }
+
+    private func saveAutoSave() {
+        // Auto-save rules embed dollar amounts — sensitive, Keychain-backed.
+        if let data = try? JSONEncoder().encode(autoSaveRules) {
+            KeychainStore.setData(data, for: autoSaveKey)
+        }
+    }
+
+    private func saveRoundUpPrefs() {
+        UserDefaults.standard.set(roundUpEnabled, forKey: roundUpKey)
+        UserDefaults.standard.set(roundUpGoalID, forKey: roundUpGoalKey)
+    }
+
     private func load() {
         // --- Sensitive values: Keychain first, with one-time migration from any
         //     legacy plaintext UserDefaults copies. After migrating, the plaintext
@@ -862,5 +955,20 @@ class SpendingStore: ObservableObject {
            let ls = LifeStage(rawValue: raw) {
             lifeStage = ls
         }
+
+        // Savings automation (new keys — absent on older installs, default to empty).
+        if let data = KeychainStore.data(for: contributionsKey),
+           let decoded = try? JSONDecoder().decode([Contribution].self, from: data) {
+            contributions = decoded
+        }
+        if let data = KeychainStore.data(for: autoSaveKey),
+           let decoded = try? JSONDecoder().decode([String: AutoSaveRule].self, from: data) {
+            autoSaveRules = decoded
+        }
+        roundUpEnabled = UserDefaults.standard.bool(forKey: roundUpKey)
+        roundUpGoalID = UserDefaults.standard.string(forKey: roundUpGoalKey)
+
+        // Apply any auto-saves that came due while the app was closed.
+        processDueAutoSaves()
     }
 }

@@ -1138,6 +1138,9 @@ struct SavingsGoalsSheet: View {
                             if let g = closestGoal, store.unspentThisMonth >= 5 {
                                 foundMoneyCard(for: g)
                             }
+                            if closestGoal != nil {
+                                roundUpCard
+                            }
                             ForEach(sortedGoals) { goal in
                                 Button { selectedGoal = goal } label: { goalCard(goal) }
                                     .buttonStyle(PressableButtonStyle())
@@ -1300,12 +1303,75 @@ struct SavingsGoalsSheet: View {
     private func quickSave(_ amount: Double, to goal: SavingsGoal) {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-            store.contribute(to: goal.id, amount: amount)
+            store.contribute(to: goal.id, amount: amount, source: .foundMoney)
             savedFlash = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
             withAnimation { savedFlash = false }
         }
+    }
+
+    // Acorns-style round-up: bank the spare change from each purchase.
+    private var roundUpCard: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "centsign.circle.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(accent)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(accent.opacity(0.14)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Round up purchases")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                    Text("Save the spare change every time you log a buy")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
+                }
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { store.roundUpEnabled },
+                    set: { store.setRoundUp(enabled: $0) }
+                ))
+                .labelsHidden()
+                .tint(accent)
+            }
+            if store.roundUpEnabled {
+                Menu {
+                    ForEach(store.savingsGoals.filter { !$0.isComplete }) { g in
+                        Button(g.name) { store.setRoundUp(enabled: true, goalID: g.id) }
+                    }
+                } label: {
+                    HStack {
+                        Text("Into")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
+                        Spacer()
+                        Text(roundUpGoalName)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(accent)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(accent)
+                    }
+                    .padding(.horizontal, 12).frame(height: 40)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
+                }
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1)))
+    }
+
+    private var roundUpGoalName: String {
+        if let id = store.roundUpGoalID, let g = store.savingsGoals.first(where: { $0.id == id }) {
+            return g.name
+        }
+        return "Pick a goal"
     }
 
     private func goalCard(_ goal: SavingsGoal) -> some View {

@@ -771,6 +771,8 @@ struct GoalDetailSheet: View {
     @State private var customText = ""
     @State private var confirmDelete = false
     @State private var milestoneHit: Int? = nil
+    @State private var autoAmount: Double = 10
+    @State private var autoCadence: SaveCadence = .weekly
 
     private var isDark: Bool { colorScheme == .dark }
     private var accent: Color { userVM.accentColor }
@@ -796,6 +798,128 @@ struct GoalDetailSheet: View {
                 }
                 break
             }
+        }
+    }
+
+    private var autoSaveSection: some View {
+        let rule = store.autoSaveRule(for: live.id)
+        let on = rule != nil
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("AUTO-SAVE")
+                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                        .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
+                    Text(on
+                         ? "Saving \(EcilyFormat.currency(rule!.amount)) every \(rule!.cadence.shortLabel)"
+                         : "Put it on autopilot")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                }
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { on },
+                    set: { newVal in
+                        if newVal { store.setAutoSave(goalID: live.id, amount: autoAmount, cadence: autoCadence) }
+                        else { store.clearAutoSave(goalID: live.id) }
+                    }
+                )).labelsHidden().tint(accent)
+            }
+
+            if on {
+                HStack(spacing: 8) {
+                    ForEach([5.0, 10, 20, 50], id: \.self) { amt in
+                        let selected = (rule?.amount ?? autoAmount) == amt
+                        Button {
+                            autoAmount = amt
+                            store.setAutoSave(goalID: live.id, amount: amt, cadence: rule?.cadence ?? autoCadence)
+                        } label: {
+                            Text(EcilyFormat.currency(amt))
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundColor(selected ? .white : (isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7)))
+                                .frame(maxWidth: .infinity).frame(height: 38)
+                                .background(Capsule().fill(selected ? accent : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))))
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                    }
+                }
+
+                Picker("", selection: Binding(
+                    get: { rule?.cadence ?? autoCadence },
+                    set: { c in
+                        autoCadence = c
+                        store.setAutoSave(goalID: live.id, amount: rule?.amount ?? autoAmount, cadence: c)
+                    }
+                )) {
+                    ForEach(SaveCadence.allCases, id: \.self) { c in
+                        Text(cadenceTab(c)).tag(c)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                if let r = store.autoSaveRule(for: live.id) {
+                    Text("Next: \(EcilyFormat.currency(r.amount)) on \(r.nextRun.formatted(.dateTime.month(.abbreviated).day()))")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
+                }
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1)))
+    }
+
+    private func cadenceTab(_ c: SaveCadence) -> String {
+        switch c {
+        case .weekly:   return "Weekly"
+        case .biweekly: return "2 Weeks"
+        case .monthly:  return "Monthly"
+        }
+    }
+
+    @ViewBuilder
+    private var activitySection: some View {
+        let acts = store.activity(for: live.id, limit: 8)
+        if !acts.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("ACTIVITY")
+                    .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                    .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
+                VStack(spacing: 0) {
+                    ForEach(acts) { c in
+                        HStack(spacing: 10) {
+                            Image(systemName: c.source.icon)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(accent)
+                                .frame(width: 30, height: 30)
+                                .background(Circle().fill(accent.opacity(0.12)))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(c.source.label)
+                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                    .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                                Text(c.date.formatted(date: .abbreviated, time: .omitted))
+                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+                            }
+                            Spacer()
+                            Text("+\(EcilyFormat.currency(c.amount))")
+                                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                .foregroundColor(accent)
+                        }
+                        .padding(.vertical, 9)
+                        if c.id != acts.last?.id {
+                            Divider().opacity(isDark ? 0.12 : 0.5)
+                        }
+                    }
+                }
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05), lineWidth: 1)))
         }
     }
 
@@ -926,6 +1050,9 @@ struct GoalDetailSheet: View {
                         .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(Color(hex: "#2DB37B").opacity(0.10)))
                     }
+
+                    autoSaveSection
+                    activitySection
                 }
                 .padding(20)
             }
