@@ -195,7 +195,9 @@ private struct PortfolioTab: View {
                     .offset(y: appeared ? 0 : 8)
                     .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: appeared)
 
-                    statRow(user: user)
+                    if !user.portfolio.holdings.isEmpty {
+                        statRow(user: user)
+                    }
 
                     holdingsSection(user: user)
 
@@ -410,17 +412,42 @@ struct PortfolioChartCard: View {
     }
 
     var body: some View {
-        VStack(spacing: EcilyDesign.Spacing.sm) {
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
             chartHeader
-            chartCanvas
-                .frame(height: 180)
-                .clipped()
-            rangePicker
+            if holdings.isEmpty {
+                emptyChartState
+            } else {
+                chartCanvas
+                    .frame(height: 210)
+                rangePicker
+            }
         }
-        .padding(EcilyDesign.Spacing.md)
-        .background(tradingCard(isDark))
-        .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous))
+        .padding(.top, EcilyDesign.Spacing.sm)
         .task { await doLoad() }
+    }
+
+    private var emptyChartState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: 24, weight: .regular))
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.85))
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12)))
+                .overlay(Circle().stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.25), lineWidth: 1))
+            VStack(spacing: 4) {
+                Text("Ready to grow")
+                    .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                    .foregroundColor(textPrimary)
+                Text("Buy your first stock — your performance charts here.")
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                    .foregroundColor(textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 168)
+        .padding(.horizontal, 16)
     }
 
     // MARK: Chart header
@@ -449,17 +476,23 @@ struct PortfolioChartCard: View {
                         .foregroundColor(textPrimary)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: displayValue)
-                    HStack(spacing: 5) {
-                        Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
-                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
-                        Text(String(format: "%@%.2f%%", isUp ? "+" : "", changePct))
-                            .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                            .contentTransition(.numericText())
-                        Text(rangeLabel)
-                            .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                    if holdings.isEmpty {
+                        Text("BUYING POWER")
+                            .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.6)
                             .foregroundColor(textSecondary)
+                    } else {
+                        HStack(spacing: 5) {
+                            Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
+                                .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                            Text(String(format: "%@%.2f%%", isUp ? "+" : "", changePct))
+                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                                .contentTransition(.numericText())
+                            Text(rangeLabel)
+                                .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                                .foregroundColor(textSecondary)
+                        }
+                        .foregroundColor(lineColor)
                     }
-                    .foregroundColor(lineColor)
                 }
                 Spacer()
             }
@@ -477,13 +510,8 @@ struct PortfolioChartCard: View {
                     // $10K starting baseline — only visible when domain includes it
                     if chartYMin < AppConstants.startingPortfolioValue && AppConstants.startingPortfolioValue < chartYMax {
                         RuleMark(y: .value("Start", AppConstants.startingPortfolioValue))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.20) : Color.black.opacity(0.15))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.14) : Color.black.opacity(0.10))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 5]))
-                            .annotation(position: .trailing, alignment: .center) {
-                                Text("$10K")
-                                    .font(EcilyDesign.Fonts.display(8, weight: .medium))
-                                    .foregroundColor(isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.35))
-                            }
                     }
                     ForEach(chartPoints) { pt in
                         LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
@@ -506,19 +534,7 @@ struct PortfolioChartCard: View {
                     }
                 }
                 .chartXAxis(.hidden)
-                .chartYAxis {
-                    AxisMarks(values: .automatic(desiredCount: 2)) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
-                        AxisValueLabel {
-                            if let v = value.as(Double.self) {
-                                Text(EcilyFormat.currency(v, compact: true))
-                                    .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                                    .foregroundColor(textSecondary)
-                            }
-                        }
-                    }
-                }
+                .chartYAxis(.hidden)
                 .chartYScale(domain: chartYMin...chartYMax)
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
@@ -2554,7 +2570,7 @@ struct SymbolChartCard: View {
                 .chartXAxis(.hidden)
                 .chartYScale(domain: chartYMin...chartYMax)
                 .chartYAxis {
-                    AxisMarks(values: .automatic(desiredCount: 2)) { value in
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 2)) { value in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
                             .foregroundStyle(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
                         AxisValueLabel {
