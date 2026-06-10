@@ -20,6 +20,7 @@ struct GuestDemoView: View {
     @State private var selectedAgeGroup: AgeGroup = .midTeen
     @State private var currentLessonIndex: Int = 0
     @State private var showingLesson = false
+    @State private var needsResume = false
 
     private enum DemoPhase: Equatable {
         case agePicker, lessonMenu, paywall
@@ -49,14 +50,21 @@ struct GuestDemoView: View {
                 // Interstitial beat between demo lessons — never a black void.
                 GuestLessonInterstitialView(
                     lessonNumber: min(currentLessonIndex + 1, demoWorld.lessons.count),
-                    totalLessons: demoWorld.lessons.count
+                    totalLessons: demoWorld.lessons.count,
+                    needsResume: needsResume,
+                    onResume: {
+                        needsResume = false
+                        showingLesson = true
+                    },
+                    onExit: { authVM.exitGuestMode() }
                 )
                 .transition(.opacity)
 
             case .paywall:
-                GuestPaywallView {
-                    authVM.exitGuestMode()
-                }
+                GuestPaywallView(
+                    onSignIn: { authVM.exitGuestMode() },
+                    onNotNow: { authVM.exitGuestMode() }
+                )
                 .transition(.asymmetric(
                     insertion: .opacity.combined(with: .move(edge: .bottom)),
                     removal: .opacity
@@ -73,6 +81,21 @@ struct GuestDemoView: View {
     }
 
     private func advanceLesson() {
+        guard currentLessonIndex < demoWorld.lessons.count else { return }
+
+        // Only an actually finished lesson consumes a trial slot. markLessonComplete
+        // publishes locally before LessonView's reward-phase dismiss() runs, so this
+        // read is reliable in onDismiss.
+        let lessonID = demoWorld.lessons[currentLessonIndex].id
+        let completed = guestUserVM.user?.completedLessons.contains(lessonID) ?? false
+        guard completed else {
+            // Dismissed mid-lesson (e.g. the X) — keep the slot, pause on the
+            // interstitial with explicit resume/exit choices.
+            needsResume = true
+            return
+        }
+
+        needsResume = false
         let next = currentLessonIndex + 1
         if next < demoWorld.lessons.count {
             currentLessonIndex = next
@@ -96,6 +119,9 @@ struct GuestDemoView: View {
 private struct GuestLessonInterstitialView: View {
     let lessonNumber: Int
     let totalLessons: Int
+    var needsResume: Bool = false
+    var onResume: () -> Void = {}
+    var onExit: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
@@ -136,6 +162,26 @@ private struct GuestLessonInterstitialView: View {
                     }
                 }
                 .opacity(appeared ? 1 : 0)
+
+                // Mid-lesson dismissal lands here: the slot is kept, the choice
+                // to resume or leave is explicit — never auto-re-present.
+                if needsResume {
+                    VStack(spacing: 16) {
+                        EcilyPrimaryCTA(title: "Continue lesson", icon: "arrow.right", accent: EcilyDesign.Colors.gold) {
+                            onResume()
+                        }
+                        .padding(.horizontal, 24)
+
+                        Button(action: onExit) {
+                            Text("Exit demo")
+                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .foregroundColor(Color.white.opacity(0.5))
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                    }
+                    .padding(.top, 16)
+                    .opacity(appeared ? 1 : 0)
+                }
             }
         }
         .onAppear {
@@ -259,6 +305,7 @@ private struct AgeGroupButton: View {
 
 struct GuestPaywallView: View {
     let onSignIn: () -> Void
+    var onNotNow: () -> Void = {}
 
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -357,6 +404,15 @@ struct GuestPaywallView: View {
                                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                             )
                     )
+                }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(isLoadingApple || isLoadingGoogle)
+
+                Button(action: onNotNow) {
+                    Text("Not now")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundColor(Color.white.opacity(0.5))
+                        .frame(height: 36)
                 }
                 .buttonStyle(PressableButtonStyle())
                 .disabled(isLoadingApple || isLoadingGoogle)
