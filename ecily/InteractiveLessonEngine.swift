@@ -26,8 +26,9 @@ enum LessonBeat {
     /// arrives after the learner commits to an answer.
     case predict(prompt: String, options: [String], correctIndex: Int, reveal: String)
 
-    /// One concept, staged line by line. Only ever follows an attempt.
-    case concept(title: String, body: String, visual: LessonVisualType?)
+    /// One concept, staged line by line, led by its animated diagram when one
+    /// exists. Only ever follows an attempt.
+    case concept(title: String, body: String, visual: (type: LessonVisualType, caption: String)?)
 
     /// An existing simulator embedded inline as the primary teaching unit —
     /// not an optional sheet.
@@ -83,7 +84,7 @@ enum InteractiveLessonEngine {
         var hookIcon = world.icon
         var conceptTitle = lesson.title
         var conceptBody: String?
-        var visual: LessonVisualType?
+        var visual: (type: LessonVisualType, caption: String)?
         var myth: (myth: String, truth: String)?
         var reflection: (prompt: String, options: [String], correctIndex: Int, reveal: String)?
         var takeawayBody: String?
@@ -99,8 +100,8 @@ enum InteractiveLessonEngine {
             case .concept(let title, let body, _):
                 conceptTitle = title
                 conceptBody = body
-            case .visual(let type, _):
-                visual = type
+            case .visual(let type, let caption):
+                visual = (type, caption)
             case .mythBuster(let m, let t):
                 myth = (m, t)
             case .reflection(let q, let options, let correctIndex, let reaction):

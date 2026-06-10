@@ -28,6 +28,7 @@ struct InteractiveLessonView: View {
     @State private var wasCorrect = false
     @State private var correctCount = 0
     @State private var answeredCount = 0
+    @State private var streakRun = 0
     @State private var showReward = false
     @State private var confirmExit = false
 
@@ -135,12 +136,13 @@ struct InteractiveLessonView: View {
                     prompt: prompt, options: options, correctIndex: correctIndex,
                     explanation: reveal,
                     accent: accent, fg: fg, isDark: isDark,
+                    streak: streakRun, reduceMotion: reduceMotion,
                     selected: $selected, checked: $checked
                 )
 
-            case .concept(let title, let body, _):
-                ConceptBeat(title: title, body: body, accent: accent, fg: fg,
-                            reduceMotion: reduceMotion)
+            case .concept(let title, let body, let visual):
+                ConceptBeat(title: title, body: body, visual: visual,
+                            accent: accent, fg: fg, reduceMotion: reduceMotion)
 
             case .interact(let type, let prompt):
                 InteractBeat(type: type, prompt: prompt, accent: accent, fg: fg)
@@ -151,6 +153,7 @@ struct InteractiveLessonView: View {
                     prompt: q.question, options: q.options, correctIndex: q.correctIndex,
                     explanation: q.explanation,
                     accent: accent, fg: fg, isDark: isDark,
+                    streak: streakRun, reduceMotion: reduceMotion,
                     selected: $selected, checked: $checked
                 )
 
@@ -189,9 +192,14 @@ struct InteractiveLessonView: View {
             enabled = true
         }
 
-        return EcilyPrimaryCTA(title: title, accent: accent, isEnabled: enabled, fg: fg) {
+        // CTA inherits the verdict: success green after a correct check, so the
+        // button itself confirms before the eye reads anything else.
+        let ctaAccent = (checked && wasCorrect) ? EcilyDesign.Colors.success : accent
+
+        return EcilyPrimaryCTA(title: title, accent: ctaAccent, isEnabled: enabled, fg: fg) {
             if needsAnswer { checkAnswer() } else { advance() }
         }
+        .animation(EcilyMotion.snap, value: checked)
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
     }
@@ -226,9 +234,11 @@ struct InteractiveLessonView: View {
         answeredCount += 1
         if wasCorrect {
             correctCount += 1
+            streakRun += 1
             weeklyStore.bump(.quizAccuracy)
             Haptics.success()
         } else {
+            streakRun = 0
             Haptics.error()
         }
         withAnimation(EcilyMotion.snap) { checked = true }
@@ -362,15 +372,20 @@ private struct HookBeat: View {
 private struct ConceptBeat: View {
     let title: String
     let body_: String
+    let visual: (type: LessonVisualType, caption: String)?
     let accent: Color
     let fg: Color
     let reduceMotion: Bool
 
     @State private var visibleLines = 0
+    @State private var visualIn = false
 
-    init(title: String, body: String, accent: Color, fg: Color, reduceMotion: Bool) {
+    init(title: String, body: String,
+         visual: (type: LessonVisualType, caption: String)?,
+         accent: Color, fg: Color, reduceMotion: Bool) {
         self.title = title
         self.body_ = body
+        self.visual = visual
         self.accent = accent
         self.fg = fg
         self.reduceMotion = reduceMotion
@@ -392,6 +407,14 @@ private struct ConceptBeat: View {
             Text(title)
                 .font(EcilyDesign.Fonts.display(26, weight: .black))
                 .foregroundColor(fg)
+
+            // Diagram leads, words support — the animated visual is the concept.
+            if let v = visual {
+                LessonVisualView(visualType: v.type, accentColor: accent, caption: v.caption)
+                    .opacity(visualIn ? 1 : 0)
+                    .scaleEffect(visualIn || reduceMotion ? 1.0 : 0.96)
+            }
+
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
                     Text(line)
@@ -407,10 +430,13 @@ private struct ConceptBeat: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
+            withAnimation(EcilyMotion.adapted(
+                EcilyMotion.entry(at: 0), reduceMotion: reduceMotion
+            ).delay(EcilyMotion.beatDelay(1))) { visualIn = true }
             for i in 0..<lines.count {
                 withAnimation(EcilyMotion.adapted(
                     EcilyMotion.entry(at: i), reduceMotion: reduceMotion
-                ).delay(EcilyMotion.beatDelay(i + 1))) { visibleLines = i + 1 }
+                ).delay(EcilyMotion.beatDelay(i + 2))) { visibleLines = i + 1 }
             }
         }
     }
@@ -427,8 +453,13 @@ private struct OptionsBeat: View {
     let accent: Color
     let fg: Color
     let isDark: Bool
+    let streak: Int
+    let reduceMotion: Bool
     @Binding var selected: Int?
     @Binding var checked: Bool
+
+    @State private var visibleRows = 0
+    @State private var shakeTrigger = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -445,6 +476,8 @@ private struct OptionsBeat: View {
             VStack(spacing: 10) {
                 ForEach(Array(options.enumerated()), id: \.offset) { i, option in
                     optionRow(index: i, text: option)
+                        .opacity(i < visibleRows ? 1 : 0)
+                        .offset(y: i < visibleRows || reduceMotion ? 0 : 10)
                 }
             }
 
@@ -456,6 +489,18 @@ private struct OptionsBeat: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(EcilyMotion.snap, value: checked)
+        .onAppear {
+            for i in 0..<options.count {
+                withAnimation(EcilyMotion.adapted(
+                    EcilyMotion.entry(at: i), reduceMotion: reduceMotion
+                ).delay(EcilyMotion.beatDelay(i + 1))) { visibleRows = i + 1 }
+            }
+        }
+        .onChange(of: checked) { _, isChecked in
+            if isChecked && selected != correctIndex && !reduceMotion {
+                withAnimation(.linear(duration: 0.3)) { shakeTrigger += 1 }
+            }
+        }
     }
 
     private func optionRow(index: Int, text: String) -> some View {
@@ -475,6 +520,7 @@ private struct OptionsBeat: View {
                 if state == .correct {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(EcilyDesign.Colors.success)
+                        .symbolEffect(.bounce, value: checked)
                 } else if state == .wrong {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundColor(EcilyDesign.Colors.error)
@@ -489,8 +535,12 @@ private struct OptionsBeat: View {
                             .strokeBorder(rowBorder(state), lineWidth: 1.5)
                     )
             )
+            .scaleEffect(state == .correct && checked ? 1.02 : 1.0)
+            .animation(EcilyMotion.snap, value: checked)
         }
         .buttonStyle(PressableButtonStyle())
+        .modifier(ShakeEffect(travel: state == .wrong ? 7 : 0, shakes: 3,
+                              animatableData: CGFloat(shakeTrigger)))
         .accessibilityLabel(text)
         .accessibilityAddTraits(selected == index ? .isSelected : [])
     }
@@ -527,9 +577,23 @@ private struct OptionsBeat: View {
     private var explanationPanel: some View {
         let correct = selected == correctIndex
         return VStack(alignment: .leading, spacing: 6) {
-            Text(correct ? "Exactly." : "Not quite —")
-                .font(EcilyDesign.Fonts.display(13, weight: .black))
-                .foregroundColor(correct ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+            HStack {
+                Text(correct ? "Exactly." : "Not quite —")
+                    .font(EcilyDesign.Fonts.display(13, weight: .black))
+                    .foregroundColor(correct ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+                Spacer()
+                if correct && streak >= 2 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill").font(.system(size: 11))
+                        Text("\(streak) in a row")
+                            .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                    }
+                    .foregroundColor(EcilyDesign.Colors.streakFire)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill(EcilyDesign.Colors.streakFire.opacity(0.14)))
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
             Text(explanation)
                 .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(fg.opacity(0.8))
@@ -543,6 +607,22 @@ private struct OptionsBeat: View {
                 .fill(fg.opacity(isDark ? 0.07 : 0.05))
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Shake Effect
+
+/// Horizontal shake driven by an incrementing trigger — used on the wrongly
+/// chosen answer row. Zero travel renders as identity for all other rows.
+private struct ShakeEffect: GeometryEffect {
+    var travel: CGFloat
+    var shakes: CGFloat
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        guard travel > 0 else { return ProjectionTransform(.identity) }
+        let x = travel * sin(animatableData * .pi * 2 * shakes)
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
     }
 }
 
