@@ -55,6 +55,9 @@ struct ImmersiveLessonView: View {
     @State private var showConfetti = false
     @State private var xpVisible = false
 
+    // Complete
+    @State private var completeScale: CGFloat = 0.7
+    @State private var completeOpacity: Double = 0
     // Complete — beat-by-beat choreography (trophy → title → grade → stats → up next → CTA)
     @State private var trophyIn = false
     @State private var titleIn = false

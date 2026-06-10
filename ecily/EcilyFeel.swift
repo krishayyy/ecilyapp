@@ -14,6 +14,10 @@ import UIKit
 
 /// Centralized haptic language. Use these instead of raw generators so the
 /// whole app feels consistent — a tap is always a tap, a win is always a win.
+/// WIP call sites (MainTabView, CelebrationOverlay) address the haptics
+/// vocabulary by its file name — alias until the rename lands one way or the other.
+typealias EcilyFeel = Haptics
+
 enum Haptics {
     /// Crisp light tap — chip, range pick, row select, toggle on.
     static func tap() { impact(.light) }
