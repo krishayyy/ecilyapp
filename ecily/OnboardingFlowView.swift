@@ -184,6 +184,7 @@ struct OnboardingFlowView: View {
     @State private var isDarkMode: Bool = true
     @State private var selectedAccent: AccentTheme = .periwinkle
     @State private var isGeneratingPath = false
+    @State private var usernameError: String? = nil
     // Tracks whether the user opted into the optional personalization path.
     // When false, deferrable steps are skipped and we write sensible defaults.
     @State private var didPersonalize = false
@@ -237,7 +238,7 @@ struct OnboardingFlowView: View {
             WelcomeStep(onSignIn: advance)
                 .id(0)
         case 1:
-            NameStep(firstName: $firstName, username: $username, accent: accentColor, isDark: isDarkMode, onNext: advance)
+            NameStep(firstName: $firstName, username: $username, usernameError: $usernameError, accent: accentColor, isDark: isDarkMode, onNext: advance)
                 .id(1)
         case 2:
             AgeStep(age: $age, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat)
@@ -318,7 +319,7 @@ struct OnboardingFlowView: View {
                 }
             }
 
-            await userVM.updateOnboarding(
+            let savedOK = await userVM.updateOnboarding(
                 age: age,
                 state: selectedState,
                 situation: selectedSituation,
@@ -328,6 +329,16 @@ struct OnboardingFlowView: View {
                 birthday: nil,
                 username: username.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
             )
+            guard savedOK else {
+                // Taken handle — send the user back to the name step with the
+                // error visible. finish() stays retryable once they pick another.
+                Haptics.error()
+                usernameError = "That handle is already taken — pick another one."
+                isGeneratingPath = false
+                direction = -1
+                withAnimation { currentStep = 1 }
+                return
+            }
             await userVM.updateAccentTheme(selectedAccent)
 
             if let user = userVM.user {
@@ -669,6 +680,7 @@ private struct WelcomeStep: View {
 private struct NameStep: View {
     @Binding var firstName: String
     @Binding var username: String
+    @Binding var usernameError: String?
     let accent: Color
     var isDark: Bool = true
     let onNext: () -> Void
@@ -677,7 +689,6 @@ private struct NameStep: View {
 
     @FocusState private var focusedField: NameField?
     @State private var appeared = false
-    @State private var usernameError: String? = nil
     @State private var usernameFilteredHint = false
 
     enum NameField { case name, handle }
@@ -774,7 +785,10 @@ private struct NameStep: View {
 
                     // Validation hint
                     Group {
-                        if usernameFilteredHint {
+                        if let serverError = usernameError {
+                            Text(serverError)
+                                .foregroundColor(EcilyDesign.Colors.error)
+                        } else if usernameFilteredHint {
                             Text("Only letters, numbers, and _ allowed")
                                 .foregroundColor(EcilyDesign.Colors.warning)
                         } else if !username.isEmpty && !handleValid {
@@ -795,6 +809,7 @@ private struct NameStep: View {
                     .font(EcilyDesign.Fonts.display(11, weight: .medium))
                     .animation(.easeInOut(duration: 0.15), value: handleValid)
                     .animation(.easeInOut(duration: 0.15), value: usernameFilteredHint)
+                    .animation(.easeInOut(duration: 0.15), value: usernameError)
                 }
             }
             .padding(.horizontal, 24)
@@ -811,7 +826,8 @@ private struct NameStep: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusedField = .name }
+            let field: NameField = usernameError == nil ? .name : .handle
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusedField = field }
         }
     }
 

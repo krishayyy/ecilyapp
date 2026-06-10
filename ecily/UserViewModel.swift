@@ -285,8 +285,11 @@ class UserViewModel: ObservableObject {
         }
     }
 
-    func updateOnboarding(age: Int, state: USState, situation: MoneySituation, goals: [FinancialGoal], style: ExplanationStyle, scheme: AppColorScheme, birthday: Date? = nil, username: String = "") async {
-        guard var updated = user else { return }
+    /// Returns false if the chosen handle is taken — the onboarding flow shows the
+    /// error inline, since saveError's toast only renders in MainTabView (unmounted here).
+    @discardableResult
+    func updateOnboarding(age: Int, state: USState, situation: MoneySituation, goals: [FinancialGoal], style: ExplanationStyle, scheme: AppColorScheme, birthday: Date? = nil, username: String = "") async -> Bool {
+        guard var updated = user else { return false }
         updated.age = age
         updated.state = state
         updated.moneySituation = situation
@@ -300,8 +303,7 @@ class UserViewModel: ObservableObject {
         if !username.isEmpty {
             let taken = await isUsernameTaken(username)
             if taken {
-                saveError = "That handle is already taken — pick another one."
-                return
+                return false
             }
             updated.username = username
         }
@@ -309,6 +311,7 @@ class UserViewModel: ObservableObject {
         await saveUser(updated)
         // Profile changed — bust cached AI content so lessons regenerate for new situation/goals/style
         await PersonalizationEngine.shared.clearCache(uid: updated.uid)
+        return true
     }
 
     func storePersonalizedPath(worldOrder: [String], message: String) async {
