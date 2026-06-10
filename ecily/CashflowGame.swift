@@ -171,9 +171,12 @@ final class CashflowGameState: ObservableObject {
     }
 
     private func applyDailyIncome() {
-        // Paid weekly (every 7 days)
+        // Paid weekly (every 7 days). The 30-day game month contains exactly
+        // 4 paydays (days 7/14/21/28), so divide by 4 — not the real-world
+        // 4.33 weeks/month average, which would silently pay out only 92.4%
+        // of the income the scenario promises.
         if currentDay % 7 == 0 {
-            let weekly = scenario.monthlyIncome / 4.33
+            let weekly = scenario.monthlyIncome / 4
             cash += weekly
             earnedToday += weekly
         }

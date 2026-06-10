@@ -221,7 +221,7 @@ struct BudgetBattleView: View {
                         resetSliders(for: scenario)
                         withAnimation { phase = .playing }
                     } label: {
-                        Text("Start Round 1 of 3")
+                        Text("Start Round 1 of \(scenarios.count)")
                             .font(EcilyDesign.Fonts.display(16, weight: .black))
                             .foregroundColor(Color(hex: "#050508"))
                             .frame(maxWidth: .infinity)
@@ -264,7 +264,7 @@ struct BudgetBattleView: View {
 
     private var playingScreen: some View {
         VStack(spacing: 0) {
-            headerBar(title: "Round \(currentScenarioIndex + 1) of 3")
+            headerBar(title: "Round \(currentScenarioIndex + 1) of \(scenarios.count)")
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
@@ -702,7 +702,7 @@ struct BudgetBattleView: View {
             Spacer()
             // progress dots
             HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { i in
+                ForEach(0..<scenarios.count, id: \.self) { i in
                     Circle()
                         .fill(i < scoreHistory.count
                               ? (scoreHistory[i] >= 0.8 ? Color(hex: "#4ECDC4") : Color(hex: "#FF6B6B"))
@@ -710,7 +710,7 @@ struct BudgetBattleView: View {
                         .frame(width: 8, height: 8)
                 }
             }
-            .frame(width: 36, alignment: .trailing)
+            .frame(width: CGFloat(scenarios.count * 8 + (scenarios.count - 1) * 5), alignment: .trailing)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
