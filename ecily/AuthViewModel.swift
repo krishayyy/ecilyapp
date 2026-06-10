@@ -216,3 +216,38 @@ private class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate {
         continuation.resume(throwing: error)
     }
 }
+
+// MARK: - User-Facing Error Mapping
+
+extension AuthViewModel {
+    /// Converts any auth error into something a teen can read — or `nil` when it
+    /// should be silent (they just cancelled). Raw `localizedDescription` strings
+    /// like "keychain error" must NEVER reach the screen.
+    static func friendlyMessage(_ error: Error) -> String? {
+        let ns = error as NSError
+
+        // User backed out of the Apple sheet — say nothing.
+        if let apple = error as? ASAuthorizationError {
+            switch apple.code {
+            case .canceled, .unknown: return nil
+            default: break
+            }
+        }
+        // User backed out of the Google sheet (GIDSignInError.canceled == -5).
+        if ns.domain == "com.google.GIDSignIn" && ns.code == -5 { return nil }
+        if ns.code == NSUserCancelledError { return nil }
+
+        let desc = ns.localizedDescription.lowercased()
+
+        // Keychain / secure-storage failures (common on simulators & some restores).
+        if desc.contains("keychain") || desc.contains("secitem") || ns.code == -34018 {
+            return "Couldn't sign you in on this device just now. Try again, or tap “Explore first” to look around."
+        }
+        // No connection.
+        if ns.domain == NSURLErrorDomain {
+            return "No internet connection — check your network and try again."
+        }
+        // Anything else: friendly, never raw.
+        return "Couldn't sign you in. Please try again."
+    }
+}

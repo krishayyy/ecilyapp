@@ -1,0 +1,5 @@
+[     131ms] [ERROR] Error: <rect> attribute height: Expected length, "undefined". @ http://localhost:3210/_next/static/chunks/38-cc4177071f57d668.js:0
+[     131ms] [ERROR] Error: <rect> attribute height: Expected length, "undefined". @ http://localhost:3210/_next/static/chunks/38-cc4177071f57d668.js:0
+[     131ms] [ERROR] Error: <rect> attribute height: Expected length, "undefined". @ http://localhost:3210/_next/static/chunks/38-cc4177071f57d668.js:0
+[     131ms] [ERROR] Error: <circle> attribute cy: Expected length, "undefined". @ http://localhost:3210/_next/static/chunks/38-cc4177071f57d668.js:0
+[     131ms] [ERROR] Error: <polyline> attribute points: Expected number, "undefined". @ http://localhost:3210/_next/static/chunks/38-cc4177071f57d668.js:0

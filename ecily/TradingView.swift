@@ -272,14 +272,24 @@ private struct PortfolioTab: View {
 
     @ViewBuilder
     private func holdingsSection(user: EcilyUser) -> some View {
+        let isEmpty = user.portfolio.holdings.isEmpty
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
             HStack {
-                Text("POSITIONS")
+                Text(isEmpty ? "START HERE" : "POSITIONS")
                     .font(EcilyDesign.Fonts.display(11, weight: .bold))
                     .foregroundColor(textSecondary)
                     .tracking(1.5)
                 Spacer()
-                if !user.portfolio.holdings.isEmpty {
+                if isEmpty {
+                    Button { onGoToDiscover() } label: {
+                        HStack(spacing: 4) {
+                            Text("BROWSE ALL")
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                        .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                    }
+                } else {
                     Button {
                         Task {
                             guard var u = userVM.user else { return }
@@ -297,13 +307,47 @@ private struct PortfolioTab: View {
             .opacity(appeared ? 1 : 0)
             .animation(.spring(response: 0.35, dampingFraction: 0.8).delay(0.22), value: appeared)
 
-            if user.portfolio.holdings.isEmpty {
-                emptyHoldings
+            if isEmpty {
+                startHereList
             } else {
                 ForEach(Array(user.portfolio.holdings.enumerated()), id: \.element.id) { index, holding in
                     HoldingRow(holding: holding, index: index)
                 }
             }
+        }
+    }
+
+    // Curated movers shown on an empty portfolio — the screen is never barren.
+    private static let starterSymbols = ["AAPL", "NVDA", "TSLA", "AMZN", "META", "MSFT"]
+
+    @ViewBuilder
+    private var startHereList: some View {
+        let quotes = Self.starterSymbols.compactMap { stockService.quotes[$0] }
+        if quotes.isEmpty {
+            // Still loading quotes — keep a quiet, on-brand placeholder.
+            HStack {
+                ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
+                Text("Loading popular stocks…")
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                    .foregroundColor(textTertiary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 36)
+            .opacity(appeared ? 1 : 0)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
+        } else {
+            VStack(spacing: 6) {
+                ForEach(Array(quotes.enumerated()), id: \.element.id) { index, q in
+                    StockListRow(quote: q, listIndex: index)
+                }
+            }
+            Text("Fake money, real reps — zero risk. Tap any stock to start.")
+                .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                .foregroundColor(textTertiary)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, EcilyDesign.Spacing.sm)
+                .opacity(appeared ? 1 : 0)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.30), value: appeared)
         }
     }
 
@@ -952,50 +996,76 @@ private struct WatchlistStubRow: View {
     }
 }
 
+/// Universal company logo. Cascades through multiple sources so *any* ticker
+/// resolves to a real mark — Clearbit (known domains) → Parqet (by symbol,
+/// covers thousands of US tickers without a domain map) → letter tile.
 struct SymbolBadge: View {
     let symbol: String
+    var size: CGFloat = 40
+    var circular: Bool = false
 
-    private var logoURL: URL? {
-        guard let domain = stockDomains[symbol] else { return nil }
-        return URL(string: "https://logo.clearbit.com/\(domain)?size=80")
-    }
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var sourceIndex = 0
 
-    private var fallbackBg: Color {
-        let hue = Double(symbol.unicodeScalars.first?.value ?? 65) / 128.0
-        // Use moderate brightness so the letter badge is readable on both light and dark.
-        return Color(hue: hue.truncatingRemainder(dividingBy: 1.0), saturation: 0.38, brightness: 0.52)
+    private var isDark: Bool { colorScheme == .dark }
+    private var radius: CGFloat { circular ? size / 2 : size * 0.26 }
+    private var tile: Color { isDark ? Color(hex: "#1F1F2A") : Color(hex: "#F0EFEA") }
+
+    /// Ordered logo URLs. Each failure advances to the next source.
+    private var candidates: [URL] {
+        var urls: [URL] = []
+        let px = Int(min(256, max(80, size * 3)))
+        if let domain = stockDomains[symbol],
+           let u = URL(string: "https://logo.clearbit.com/\(domain)?size=\(px)") {
+            urls.append(u)
+        }
+        // Parqet resolves logos directly from the ticker — no domain needed.
+        let clean = symbol.replacingOccurrences(of: ".", with: "-")
+        if let u = URL(string: "https://assets.parqet.com/logos/symbol/\(clean)?format=png&size=\(px)") {
+            urls.append(u)
+        }
+        return urls
     }
 
     var body: some View {
-        Group {
-            if let url = logoURL {
-                AsyncImage(url: url) { phase in
+        ZStack {
+            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(tile)
+            if sourceIndex < candidates.count {
+                AsyncImage(url: candidates[sourceIndex], transaction: .init(animation: .easeOut(duration: 0.18))) { phase in
                     switch phase {
                     case .success(let img):
+                        // Fill the badge so logos that ship with their own background
+                        // (Apple's black square, NVIDIA's green) get rounded by the clip
+                        // instead of floating as a sharp-cornered square inside the circle.
                         img.resizable()
                             .scaledToFill()
-                            .frame(width: 40, height: 40)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    default:
-                        letterBadge
+                            .frame(width: size, height: size)
+                            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    case .failure:
+                        // Advance to the next source on the next render.
+                        Color.clear.onAppear { sourceIndex += 1 }
+                    case .empty:
+                        Color.clear
+                    @unknown default:
+                        Color.clear
                     }
                 }
             } else {
-                letterBadge
+                letterText
             }
         }
-        .frame(width: 40, height: 40)
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05), lineWidth: 1)
+        )
     }
 
-    private var letterBadge: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(fallbackBg)
-                .frame(width: 40, height: 40)
-            Text(symbol.prefix(1).uppercased())
-                .font(EcilyDesign.Fonts.display(16, weight: .black))
-                .foregroundColor(.white)
-        }
+    private var letterText: some View {
+        Text(symbol.prefix(1).uppercased())
+            .font(.system(size: size * 0.4, weight: .black, design: .rounded))
+            .foregroundColor(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
     }
 }
 
@@ -1251,6 +1321,7 @@ struct StockDetailSheet: View {
     @State private var showSell           = false
     @State private var showAddToPlaylist  = false
     @State private var contentAppeared    = false
+    @State private var showMore           = false
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -1278,57 +1349,34 @@ struct StockDetailSheet: View {
                 .allowsHitTesting(false)
                 ScrollView {
                     VStack(spacing: 0) {
-                        priceHero
-                            .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: contentAppeared)
-
-                        SymbolChartCard(symbol: quote.symbol, isUp: quote.isUp)
-                            .padding(.horizontal, EcilyDesign.Spacing.md)
-                            .padding(.top, EcilyDesign.Spacing.md)
-                            .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.08), value: contentAppeared)
-
-                        aboutCard
-                            .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: contentAppeared)
-
-                        statsCard
-                            .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: contentAppeared)
-
-                        riskCard
-                            .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.18), value: contentAppeared)
-
-                        if ownedShares > 0.0001 {
-                            positionCard
-                                .opacity(contentAppeared ? 1 : 0)
-                                .offset(y: contentAppeared ? 0 : 8)
+                        // Spine — the user's intent: understand it, then act on it.
+                        Group {
+                            priceHero
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: contentAppeared)
+                            SymbolChartCard(symbol: quote.symbol, isUp: quote.isUp)
+                                .padding(.horizontal, EcilyDesign.Spacing.md)
+                                .padding(.top, EcilyDesign.Spacing.md)
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.08), value: contentAppeared)
+                            actionRow
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: contentAppeared)
+                            quantityPriceRow
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: contentAppeared)
+                            informationCard
                                 .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.20), value: contentAppeared)
+                            askCilyCard
+                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: contentAppeared)
                         }
+                        .opacity(contentAppeared ? 1 : 0)
+                        .offset(y: contentAppeared ? 0 : 10)
 
-                        askCilyCard
+                        // Progressive disclosure — the deep dive is one tap away, not in the way.
+                        moreDisclosure
                             .opacity(contentAppeared ? 1 : 0)
-                            .offset(y: contentAppeared ? 0 : 8)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: contentAppeared)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.28), value: contentAppeared)
 
-                        StockNewsSection(symbol: quote.symbol, name: quote.name)
-                            .opacity(contentAppeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.30), value: contentAppeared)
-
-                        Spacer(minLength: 120)
+                        Spacer(minLength: EcilyDesign.Spacing.xl)
                     }
-                    .padding(.bottom, kTabBarInset)
-                }
-
-                VStack {
-                    Spacer()
-                    tradeBar
+                    .padding(.bottom, EcilyDesign.Spacing.xl)
                 }
             }
             .navigationTitle("")
@@ -1456,37 +1504,216 @@ struct StockDetailSheet: View {
 
     // MARK: Price hero
 
-    private var priceHero: some View {
-        VStack(spacing: 10) {
-            SymbolBadge(symbol: quote.symbol)
-                .frame(width: 58, height: 58)
-                .shadow(color: .black.opacity(isDark ? 0.45 : 0.10), radius: 12, y: 5)
-            Text(quote.symbol)
-                .font(EcilyDesign.Fonts.display(12, weight: .black))
-                .foregroundColor(textSecondary)
-                .tracking(2)
-            Text(String(format: "$%.2f", quote.price))
-                .font(.system(size: 46, weight: .black, design: .monospaced))
-                .foregroundColor(textPrimary)
-                .contentTransition(.numericText())
-                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: quote.price)
-            HStack(spacing: 8) {
-                Image(systemName: quote.isUp ? "arrow.up.right" : "arrow.down.right")
-                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                Text("\(quote.changeString)  \(quote.changePercentString)")
-                    .font(EcilyDesign.Fonts.display(16, weight: .bold))
-                    .contentTransition(.numericText())
+    // MARK: Progressive disclosure — "More on {company}"
+
+    @ViewBuilder
+    private var moreDisclosure: some View {
+        let firstName = quote.name.split(separator: " ").first.map(String.init) ?? quote.name
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) { showMore.toggle() }
+                Haptics.tap()
+            } label: {
+                HStack {
+                    Text(showMore ? "LESS" : "MORE ON \(firstName.uppercased())")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.4)
+                        .foregroundColor(textSecondary)
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(textSecondary)
+                        .rotationEffect(.degrees(showMore ? 180 : 0))
+                }
+                .padding(EcilyDesign.Spacing.md)
+                .background(tradingCard(isDark))
+                .padding(.horizontal, EcilyDesign.Spacing.md)
+                .padding(.top, EcilyDesign.Spacing.md)
             }
-            .foregroundColor(quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(
-                (quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error).opacity(0.1)
-            ))
+            .buttonStyle(SoftPressStyle())
+
+            if showMore {
+                VStack(spacing: 0) {
+                    aboutCard
+                    riskCard
+                    StockNewsSection(symbol: quote.symbol, name: quote.name)
+                }
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(y: 8)),
+                    removal: .opacity
+                ))
+            }
+        }
+    }
+
+    private var priceHero: some View {
+        let trend = quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
+        return VStack(spacing: 14) {
+            SymbolBadge(symbol: quote.symbol, size: 72, circular: true)
+                .shadow(color: .black.opacity(isDark ? 0.5 : 0.12), radius: 16, y: 6)
+            VStack(spacing: 8) {
+                Text(String(format: "$%.2f", quote.price))
+                    .font(.system(size: 48, weight: .heavy, design: .monospaced))
+                    .foregroundColor(textPrimary)
+                    .contentTransition(.numericText())
+                    .animation(.spring(response: 0.3, dampingFraction: 0.75), value: quote.price)
+                Text("\(quote.changeString) (\(quote.changePercentString))")
+                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .foregroundColor(trend)
+                    .contentTransition(.numericText())
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(trend.opacity(isDark ? 0.16 : 0.12)))
+            }
         }
         .padding(.top, EcilyDesign.Spacing.lg)
-        .padding(.bottom, EcilyDesign.Spacing.sm)
+        .padding(.bottom, EcilyDesign.Spacing.xs)
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Buy / Sell — prominent, directly under the hero
+
+    private var actionRow: some View {
+        HStack(spacing: 12) {
+            PressScaleButton(onTap: { showBuy = true }) {
+                actionLabel(title: "Buy", icon: "arrow.down.left",
+                            fg: Color(hex: "#050508"),
+                            bg: AnyView(Capsule().fill(EcilyDesign.Colors.wallStreetGreen)
+                                .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.4 : 0.3), radius: 12, y: 5)))
+            }
+            PressScaleButton(onTap: {
+                if ownedShares > 0.0001 { showSell = true }
+            }) {
+                actionLabel(title: "Sell", icon: "arrow.up.right",
+                            fg: ownedShares > 0.0001 ? textPrimary : textSecondary,
+                            bg: AnyView(
+                                Capsule()
+                                    .fill(isDark ? Color.white.opacity(0.05) : Color.white)
+                                    .overlay(Capsule().strokeBorder(
+                                        isDark ? Color.white.opacity(0.14) : Color(hex: "#E8E6E0"), lineWidth: 1))
+                            ))
+            }
+            .opacity(ownedShares > 0.0001 ? 1 : 0.55)
+        }
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.lg)
+    }
+
+    private func actionLabel(title: String, icon: String, fg: Color, bg: AnyView) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(EcilyDesign.Fonts.display(15, weight: .bold))
+            Image(systemName: icon)
+                .font(EcilyDesign.Fonts.display(13, weight: .bold))
+        }
+        .foregroundColor(fg)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 15)
+        .background(bg)
+    }
+
+    // MARK: Quantity / Price-per-share pair
+
+    private var quantityPriceRow: some View {
+        let shares = ownedShares
+        let qtyText = shares > 0.0001 ? EcilyFormat.trimShares(shares) : "—"
+        return HStack(spacing: 12) {
+            miniStatCard(label: "QUANTITY",
+                         value: qtyText,
+                         suffix: shares > 0.0001 ? "shares" : "none owned")
+            miniStatCard(label: "PRICE PER SHARE",
+                         value: String(format: "$%.2f", quote.price),
+                         suffix: quote.changePercentString)
+        }
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.md)
+    }
+
+    private func miniStatCard(label: String, value: String, suffix: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.0)
+                .foregroundColor(textSecondary)
+            Text(value)
+                .font(.system(size: 24, weight: .bold, design: .monospaced))
+                .foregroundColor(textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            Text(suffix)
+                .font(EcilyDesign.Fonts.display(10, weight: .medium))
+                .foregroundColor(textSecondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(EcilyDesign.Spacing.md)
+        .background(tradingCard(isDark))
+    }
+
+    // MARK: Information panel
+
+    private var informationCard: some View {
+        let holding = userVM.user?.portfolio.holdings.first(where: { $0.symbol == quote.symbol })
+        let owned   = (holding?.shares ?? 0) > 0.0001
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("INFORMATION")
+                .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.4)
+                .foregroundColor(textSecondary)
+                .padding(.bottom, 12)
+
+            if owned, let h = holding {
+                let stake = portfolioStake(for: h)
+                let bookValue = h.shares * h.avgBuyPrice
+                infoRow("Stake in portfolio", String(format: "%.2f%%", stake), accent: true)
+                infoDivider
+                infoRow("Entry point", String(format: "$%.2f", h.avgBuyPrice))
+                infoDivider
+                infoRow("Book value", String(format: "$%.2f", bookValue))
+                infoDivider
+                let gl = h.gainLoss
+                infoRow("Profit / loss",
+                        String(format: "%@$%.2f", gl >= 0 ? "+" : "", gl),
+                        valueColor: gl >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+            } else {
+                infoRow("Previous close", String(format: "$%.2f", quote.previousClose))
+                infoDivider
+                infoRow("Today",
+                        "\(quote.changeString) (\(quote.changePercentString))",
+                        valueColor: quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                if let sector = stockSectors[quote.symbol] {
+                    infoDivider
+                    infoRow("Sector", sector)
+                }
+            }
+        }
+        .padding(EcilyDesign.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tradingCard(isDark))
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.top, EcilyDesign.Spacing.md)
+    }
+
+    private func portfolioStake(for h: Portfolio.Holding) -> Double {
+        let total = userVM.user?.portfolio.totalValue ?? 0
+        return total > 0 ? (h.currentValue / total) * 100 : 0
+    }
+
+    private func infoRow(_ label: String, _ value: String, accent: Bool = false, valueColor: Color? = nil) -> some View {
+        HStack {
+            Text(label)
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundColor(isDark ? .white.opacity(0.62) : Color(hex: "#1A1A1A").opacity(0.6))
+            Spacer()
+            Text(value)
+                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .foregroundColor(valueColor ?? (accent ? EcilyDesign.Colors.wallStreetGreen : textPrimary))
+                .contentTransition(.numericText())
+        }
+        .padding(.vertical, 11)
+    }
+
+    private var infoDivider: some View {
+        Rectangle()
+            .fill(isDark ? Color.white.opacity(0.06) : Color(hex: "#1A1A1A").opacity(0.06))
+            .frame(height: 1)
     }
 
     // MARK: About card — logo, sector chip, teen description
@@ -1494,8 +1721,7 @@ struct StockDetailSheet: View {
     private var aboutCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                SymbolBadge(symbol: quote.symbol)
-                    .frame(width: 44, height: 44)
+                SymbolBadge(symbol: quote.symbol, size: 44)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(quote.name)
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
@@ -2085,30 +2311,72 @@ struct BuyOrderSheet: View {
     }
 
     private var successOverlay: some View {
-        VStack(spacing: 20) {
+        let green = EcilyDesign.Colors.wallStreetGreen
+        return VStack(spacing: EcilyDesign.Spacing.lg) {
             Spacer()
+            // Check ring — springs in from small, with a pulsing halo
             ZStack {
-                Circle()
-                    .fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.12))
-                    .frame(width: 100, height: 100)
-                Image(systemName: "checkmark")
-                    .font(EcilyDesign.Fonts.display(44, weight: .black))
-                    .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
-                    .scaleEffect(tradeSuccess ? 1.0 : 0.94)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.75), value: tradeSuccess)
+                Circle().fill(green.opacity(0.10)).frame(width: 116, height: 116)
+                Circle().stroke(green.opacity(0.28), lineWidth: 2).frame(width: 116, height: 116)
+                    .scaleEffect(tradeSuccess ? 1.0 : 0.7)
+                    .opacity(tradeSuccess ? 1 : 0)
+                SymbolBadge(symbol: quote.symbol, size: 64, circular: true)
+                    .scaleEffect(tradeSuccess ? 1 : 0.5)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 30, weight: .black))
+                    .foregroundColor(green)
+                    .background(Circle().fill(isDark ? Color(hex: "#050508") : .white).frame(width: 26, height: 26))
+                    .offset(x: 24, y: 24)
+                    .scaleEffect(tradeSuccess ? 1 : 0.2)
             }
-            Text("ORDER EXECUTED")
-                .font(EcilyDesign.Fonts.display(18, weight: .black))
-                .foregroundColor(textPrimary)
-                .tracking(2)
-            Text("Bought \(String(format: "%.4g", shares)) shares of \(quote.symbol)")
-                .font(EcilyDesign.Fonts.display(14, weight: .medium))
-                .foregroundColor(textSecondary)
+            .animation(EcilyMotion.cinematic, value: tradeSuccess)
+
+            VStack(spacing: 6) {
+                Text("You own \(quote.name)")
+                    .font(EcilyDesign.Fonts.display(24, weight: .black))
+                    .foregroundColor(textPrimary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                Text("Fake money, real reps. That's a piece of a real company.")
+                    .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                    .foregroundColor(textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, EcilyDesign.Spacing.xl)
+
+            // Position summary — numbers roll up into place
+            HStack(spacing: 0) {
+                VStack(spacing: 5) {
+                    Text("SHARES").font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
+                    RollingNumber(value: shares,
+                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  color: textPrimary,
+                                  format: { EcilyFormat.trimShares($0) })
+                }
+                .frame(maxWidth: .infinity)
+                Rectangle().fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.08)).frame(width: 1, height: 30)
+                VStack(spacing: 5) {
+                    Text("INVESTED").font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
+                    RollingNumber(value: totalCost,
+                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  color: green,
+                                  format: { String(format: "$%.2f", $0) })
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, EcilyDesign.Spacing.md)
+            .background(tradingCard(isDark))
+            .padding(.horizontal, EcilyDesign.Spacing.xl)
+            .opacity(tradeSuccess ? 1 : 0)
+            .offset(y: tradeSuccess ? 0 : 10)
+            .animation(EcilyMotion.flow.delay(0.18), value: tradeSuccess)
+
             Spacer()
         }
         .frame(maxWidth: .infinity)
         .transition(.asymmetric(
-            insertion: .opacity.combined(with: .scale(scale: 0.94)),
+            insertion: .opacity.combined(with: .offset(y: 10)),
             removal: .opacity
         ))
     }
@@ -2116,7 +2384,7 @@ struct BuyOrderSheet: View {
     private func executeBuy() {
         isTrading = true
         tradeError = nil
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         Task {
             do {
                 // Fetch a live price immediately before executing so the
@@ -2125,18 +2393,18 @@ struct BuyOrderSheet: View {
                 try await userVM.portfolioBuy(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
                 EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "buy", shares: shares)
                 await MainActor.run {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { tradeSuccess = true }
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }
+                    Haptics.success()
+                    Haptics.heavy()
                     showConfetti = true
                 }
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                try? await Task.sleep(nanoseconds: 2_600_000_000)
                 dismiss()
             } catch {
                 await MainActor.run {
-                    withAnimation { tradeError = error.localizedDescription }
+                    withAnimation { tradeError = TradeError.friendlyMessage(error) }
                     confirming = false
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    Haptics.error()
                 }
             }
             isTrading = false
@@ -2438,7 +2706,7 @@ struct SellOrderSheet: View {
                 dismiss()
             } catch {
                 await MainActor.run {
-                    withAnimation { tradeError = error.localizedDescription }
+                    withAnimation { tradeError = TradeError.friendlyMessage(error) }
                     confirming = false
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
                 }
@@ -2457,11 +2725,14 @@ struct SymbolChartCard: View {
     @Environment(\.colorScheme) private var colorScheme
     @Namespace private var rangeNamespace
 
+    enum ChartStyle { case line, candle }
+
     @State private var selectedRange: ChartRange = .day
     @State private var chartPoints: [ChartPoint] = []
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
+    @State private var chartStyle: ChartStyle = .line
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -2474,15 +2745,29 @@ struct SymbolChartCard: View {
     private var rangeIsUp: Bool     { change >= 0 }
     private var lineColor: Color    { rangeIsUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
 
-    // Y-axis domain — always spans from first close to ensure the full move is visible
-    private var chartYMin: Double {
-        let lo = chartPoints.map(\.close).min() ?? firstClose
-        return min(lo * 0.94, firstClose * 0.96)
+    private var hasOHLC: Bool { chartPoints.contains { $0.hasOHLC } }
+    private var showCandles: Bool { chartStyle == .candle && hasOHLC }
+    private var candleWidth: CGFloat {
+        guard chartPoints.count > 0 else { return 5 }
+        return max(2, min(7, 320 / CGFloat(chartPoints.count)))
     }
-    private var chartYMax: Double {
-        let hi = chartPoints.map(\.close).max() ?? firstClose
-        return max(hi * 1.06, firstClose * 1.04)
+    private func candleColor(_ pt: ChartPoint) -> Color {
+        (pt.close >= (pt.open ?? pt.close)) ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
     }
+
+    // Y-axis domain — spans the full move; uses high/low extremes in candle mode.
+    // Frame the price action tightly — pad relative to the actual range, not the
+    // absolute price, so a $5 day on a $200 stock fills the card instead of squishing.
+    private var dataLo: Double {
+        showCandles ? (chartPoints.compactMap(\.low).min() ?? lastClose)
+                    : (chartPoints.map(\.close).min() ?? lastClose)
+    }
+    private var dataHi: Double {
+        showCandles ? (chartPoints.compactMap(\.high).max() ?? lastClose)
+                    : (chartPoints.map(\.close).max() ?? lastClose)
+    }
+    private var chartYMin: Double { dataLo - max((dataHi - dataLo) * 0.16, 0.01) }
+    private var chartYMax: Double { dataHi + max((dataHi - dataLo) * 0.16, 0.01) }
 
     var body: some View {
         VStack(spacing: EcilyDesign.Spacing.sm) {
@@ -2518,26 +2803,55 @@ struct SymbolChartCard: View {
             }
             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         } else if chartPoints.count >= 2 {
+            // No duplicate price — the hero already owns that. Just the range move + toggle.
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "$%.2f", lastClose))
-                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
-                        .foregroundColor(textPrimary)
+                HStack(spacing: 5) {
+                    Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    Text(String(format: "%@%.2f%%", rangeIsUp ? "+" : "", changePct))
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: lastClose)
-                    HStack(spacing: 5) {
-                        Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
-                            .font(EcilyDesign.Fonts.display(11, weight: .bold))
-                        Text(String(format: "%@%.2f%%  \(selectedRange.rawValue)", rangeIsUp ? "+" : "", changePct))
-                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            .contentTransition(.numericText())
-                    }
-                    .foregroundColor(lineColor)
+                    Text(selectedRange.rawValue)
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        .foregroundColor(textSecondary)
                 }
+                .foregroundColor(lineColor)
                 Spacer()
+                if hasOHLC { styleToggle }
             }
             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         }
+    }
+
+    // Line / candle toggle — both render the same real Yahoo OHLC data.
+    private var styleToggle: some View {
+        HStack(spacing: 0) {
+            ForEach([(ChartStyle.line, "chart.xyaxis.line"), (ChartStyle.candle, "chart.bar.fill")], id: \.1) { style, icon in
+                let sel = chartStyle == style
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) { chartStyle = style }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                } label: {
+                    Image(systemName: icon)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(sel ? Color(hex: "#050508") : textSecondary)
+                        .frame(width: 30, height: 26)
+                        .background(
+                            ZStack {
+                                if sel {
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .fill(EcilyDesign.Colors.wallStreetGreen)
+                                        .matchedGeometryEffect(id: "styleToggle", in: rangeNamespace)
+                                }
+                            }
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+            .fill(isDark ? Color.white.opacity(0.05) : Color(hex: "#F0EFEA")))
     }
 
     @ViewBuilder
@@ -2545,26 +2859,44 @@ struct SymbolChartCard: View {
         ZStack {
             if chartPoints.count >= 2 {
                 Chart {
-                    ForEach(chartPoints) { pt in
-                        LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
-                            .foregroundStyle(lineColor)
-                            .interpolationMethod(.catmullRom)
-                            .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round))
-                        AreaMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
-                            .foregroundStyle(LinearGradient(
-                                colors: [lineColor.opacity(isDark ? 0.38 : 0.22),
-                                         lineColor.opacity(0.06),
-                                         Color.clear],
-                                startPoint: .top, endPoint: .bottom))
-                            .interpolationMethod(.catmullRom)
+                    if showCandles {
+                        ForEach(chartPoints) { pt in
+                            if let o = pt.open, let h = pt.high, let l = pt.low {
+                                RuleMark(x: .value("T", pt.timestamp),
+                                         yStart: .value("Low", l), yEnd: .value("High", h))
+                                    .foregroundStyle(candleColor(pt).opacity(0.85))
+                                    .lineStyle(StrokeStyle(lineWidth: 1.1))
+                                RectangleMark(x: .value("T", pt.timestamp),
+                                              yStart: .value("Open", o), yEnd: .value("Close", pt.close),
+                                              width: .fixed(candleWidth))
+                                    .foregroundStyle(candleColor(pt))
+                                    .cornerRadius(1)
+                            }
+                        }
+                    } else {
+                        ForEach(chartPoints) { pt in
+                            LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
+                                .foregroundStyle(lineColor)
+                                .interpolationMethod(.catmullRom)
+                                .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round))
+                            AreaMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
+                                .foregroundStyle(LinearGradient(
+                                    colors: [lineColor.opacity(isDark ? 0.22 : 0.12),
+                                             lineColor.opacity(0.02),
+                                             Color.clear],
+                                    startPoint: .top, endPoint: .bottom))
+                                .interpolationMethod(.catmullRom)
+                        }
                     }
                     if let dp = draggedPoint {
                         RuleMark(x: .value("T", dp.timestamp))
                             .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.15))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                        PointMark(x: .value("T", dp.timestamp), y: .value("V", dp.close))
-                            .foregroundStyle(lineColor)
-                            .symbolSize(72)
+                        if !showCandles {
+                            PointMark(x: .value("T", dp.timestamp), y: .value("V", dp.close))
+                                .foregroundStyle(lineColor)
+                                .symbolSize(72)
+                        }
                     }
                 }
                 .chartXAxis(.hidden)
@@ -2585,8 +2917,8 @@ struct SymbolChartCard: View {
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
-                        // Glowing current-price dot (matches the reference)
-                        if draggedPoint == nil, let last = chartPoints.last,
+                        // Glowing current-price dot — line mode only (candles have their own marks)
+                        if draggedPoint == nil, !showCandles, let last = chartPoints.last,
                            let plotFrame = proxy.plotFrame,
                            let xPos = proxy.position(forX: last.timestamp),
                            let yPos = proxy.position(forY: last.close) {
@@ -2605,7 +2937,7 @@ struct SymbolChartCard: View {
                                 .onEnded { _ in scheduleRevert() })
                     }
                 }
-                .shadow(color: lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
+                .shadow(color: showCandles ? .clear : lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
                 .opacity(isChartLoading ? 0.35 : 1.0)
             } else if !isChartLoading {
                 VStack(spacing: 8) {

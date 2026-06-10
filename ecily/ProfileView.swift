@@ -101,7 +101,10 @@ struct ProfileView: View {
         } message: {
             Text("This wipes your account and every bit of progress — for good. No takebacks.")
         }
-        .alert("Couldn't delete account", isPresented: .constant(deleteError != nil)) {
+        .alert("Couldn't delete account", isPresented: Binding(
+            get: { deleteError != nil },
+            set: { if !$0 { deleteError = nil } }
+        )) {
             Button("OK") { deleteError = nil }
         } message: {
             Text(deleteError ?? "")
@@ -545,7 +548,7 @@ struct ProfileView: View {
                     icon: "circle.hexagongrid.fill",
                     label: "Coin Shop",
                     color: EcilyDesign.Colors.gold,
-                    badge: user?.ecilyCoins != nil ? "\(user!.ecilyCoins) EC" : nil
+                    badge: user.map { "\($0.ecilyCoins) EC" }
                 ) {
                     showShop = true
                 }

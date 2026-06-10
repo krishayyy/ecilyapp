@@ -56,9 +56,15 @@ service cloud.firestore {
       // - joinClassroom: a student is not the user here; classroom doc holds the roster.
       // These cross-user writes are limited to the social array fields, never the
       // whole document, so a peer can never overwrite balances, XP, or PII.
+      // NOTE: Firestore rules cannot inspect the contents of object array
+      // elements (e.g. each pendingFriendRequests entry), so per-request field
+      // validation (display-name length, structure) must live in a Cloud
+      // Function. Here we cap array growth to prevent storage-bloat / DoS abuse.
       allow update: if isSignedIn()
                     && request.auth.uid != uid
-                    && onlyChanged(['friendIDs', 'pendingFriendRequests']);
+                    && onlyChanged(['friendIDs', 'pendingFriendRequests'])
+                    && request.resource.data.pendingFriendRequests.size() <= 200
+                    && request.resource.data.friendIDs.size() <= 2000;
 
       // Personalization cache — only the owner
       match /personalization_cache/{docId} {
@@ -117,6 +123,8 @@ service cloud.firestore {
       // adding or removing THEIR OWN uid.
       allow update: if isSignedIn()
                     && onlyChanged(['studentUIDs'])
+                    // Cap roster size to prevent unbounded array growth / billing abuse.
+                    && request.resource.data.studentUIDs.size() <= 250
                     && (
                          // join: roster gains exactly this user
                          (!(request.auth.uid in resource.data.studentUIDs)
@@ -206,10 +214,17 @@ service cloud.firestore {
       // Join: a new member adds ONLY their own uid to memberIDs and their
       // own entries in the display-name / username maps. They cannot remove
       // existing members or alter league configuration.
+      // The join write sets memberDisplayNames.{uid} and memberUsernames.{uid}
+      // (see SocialService.joinLeague). Validate that those map entries are
+      // strings of sane length so a peer can't inject oversized/garbage values.
       allow update: if isSignedIn()
                     && !(request.auth.uid in resource.data.memberIDs)
                     && request.auth.uid in request.resource.data.memberIDs
-                    && onlyChanged(['memberIDs', 'memberDisplayNames', 'memberUsernames']);
+                    && onlyChanged(['memberIDs', 'memberDisplayNames', 'memberUsernames'])
+                    && request.resource.data.memberDisplayNames[request.auth.uid] is string
+                    && request.resource.data.memberDisplayNames[request.auth.uid].size() <= 60
+                    && request.resource.data.memberUsernames[request.auth.uid] is string
+                    && request.resource.data.memberUsernames[request.auth.uid].size() <= 40;
 
       // ── Members subcollection ──────────────────────────────────────────
       // Each member doc is keyed by uid. A member reads all members (standings)

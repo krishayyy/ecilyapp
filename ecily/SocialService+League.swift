@@ -105,7 +105,7 @@ extension SocialService {
     func startSeason(_ league: TradingLeague) async throws {
         guard let lid = league.id else { return }
         let start = Date()
-        let end = Calendar.current.date(byAdding: .day, value: 7, to: start)!
+        let end = Calendar.current.date(byAdding: .day, value: 7, to: start) ?? start.addingTimeInterval(7 * 86_400)
         try await db.collection(TradingLeague.collection).document(lid).updateData([
             "status": TradingLeague.LeagueStatus.active.rawValue,
             "currentWeek": 1,
@@ -355,7 +355,7 @@ extension SocialService {
         } else {
             // Advance to next week
             let newStart = Date()
-            let newEnd   = Calendar.current.date(byAdding: .day, value: 7, to: newStart)!
+            let newEnd   = Calendar.current.date(byAdding: .day, value: 7, to: newStart) ?? newStart.addingTimeInterval(7 * 86_400)
             batch.updateData([
                 "currentWeek":      nextWeek,
                 "weekStartDate":    Timestamp(date: newStart),

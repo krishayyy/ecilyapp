@@ -273,44 +273,42 @@ private struct WelcomeStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer()
+            Spacer(minLength: 0)
 
-            // Logo
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [EcilyDesign.Colors.gold, EcilyDesign.Colors.warning],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 80, height: 80)
-                    .shadow(color: EcilyDesign.Colors.gold.opacity(0.4), radius: 24, y: 8)
-                Text("e")
-                    .font(EcilyDesign.Fonts.display(28, weight: .bold))
-                    .foregroundColor(.white)
-            }
-            .opacity(logoOpacity)
+            // Left-anchored mark — one clean edge with the headline (no center-hero)
+            logoMark
+                .opacity(logoOpacity)
+                .offset(y: logoOpacity == 0 ? 8 : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: 24)
 
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Build real\nmoney skills.")
-                    .font(EcilyDesign.Fonts.display(38, weight: .black))
+                    .font(.system(size: 40, weight: .black, design: .rounded))
                     .foregroundColor(.white)
-                    .multilineTextAlignment(.leading)
-                    .lineSpacing(4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 32)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .opacity(headlineOpacity)
+                    .offset(y: headlineOpacity == 0 ? 8 : 0)
 
                 Text("Everything they didn't teach in school.")
-                    .font(EcilyDesign.Fonts.body(15))
-                    .foregroundColor(Color.white.opacity(0.45))
-                    .multilineTextAlignment(.center)
+                    .font(EcilyDesign.Fonts.body(15, weight: .medium))
+                    .foregroundColor(.white.opacity(0.48))
                     .opacity(subtitleOpacity)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+
+            Spacer().frame(height: 30)
+
+            // The middle earns its space — three reasons this isn't homework
+            welcomeValueProps
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+                .opacity(subtitleOpacity)
+                .offset(y: subtitleOpacity == 0 ? 8 : 0)
 
             Spacer()
 
@@ -398,6 +396,7 @@ private struct WelcomeStep: View {
             .padding(.bottom, 52)
             .opacity(buttonsOpacity)
         }
+        .background(welcomeAtmosphere)
         .onAppear {
             if authVM.currentUser != nil { onSignIn(); return }
             withAnimation(.easeOut(duration: 0.5)) { logoOpacity = 1 }
@@ -405,6 +404,60 @@ private struct WelcomeStep: View {
             withAnimation(.easeOut(duration: 0.5).delay(0.4)) { subtitleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(0.6)) { buttonsOpacity = 1 }
         }
+    }
+
+    // MARK: Welcome visuals
+
+    private var logoMark: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(
+                    colors: [EcilyDesign.Colors.gold, EcilyDesign.Colors.warning],
+                    startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 64, height: 64)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.20), lineWidth: 1))
+                .shadow(color: EcilyDesign.Colors.gold.opacity(0.40), radius: 22, y: 6)
+            Text("e")
+                .font(.system(size: 30, weight: .black, design: .rounded))
+                .foregroundColor(.black.opacity(0.82))
+        }
+    }
+
+    private var welcomeValueProps: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            valueProp("chart.line.uptrend.xyaxis", "Trade real stocks with fake money")
+            valueProp("graduationcap.fill", "Bite-size lessons, never lectures")
+            valueProp("sparkles", "Cily — your AI money coach, 24/7")
+        }
+    }
+
+    private func valueProp(_ icon: String, _ text: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(EcilyDesign.Colors.gold)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(EcilyDesign.Colors.gold.opacity(0.12)))
+            Text(text)
+                .font(EcilyDesign.Fonts.body(14, weight: .medium))
+                .foregroundColor(.white.opacity(0.74))
+        }
+    }
+
+    private var welcomeAtmosphere: some View {
+        ZStack {
+            // Diagonal accent wash — the atmospheric gradient DESIGN.md requires
+            LinearGradient(
+                colors: [EcilyDesign.Colors.gold.opacity(0.16),
+                         EcilyDesign.Colors.gold.opacity(0.03), .clear],
+                startPoint: .topLeading, endPoint: UnitPoint(x: 0.9, y: 0.75))
+            // Soft bloom behind the mark + headline
+            RadialGradient(
+                colors: [EcilyDesign.Colors.gold.opacity(0.20), .clear],
+                center: UnitPoint(x: 0.26, y: 0.30), startRadius: 0, endRadius: 330)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 
     private func handleApple() {
@@ -423,7 +476,9 @@ private struct WelcomeStep: View {
                     }
                 }
                 onSignIn()
-            } catch { errorMsg = error.localizedDescription }
+            } catch {
+                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+            }
             isLoadingApple = false
         }
     }
@@ -444,7 +499,9 @@ private struct WelcomeStep: View {
                     }
                 }
                 onSignIn()
-            } catch { errorMsg = error.localizedDescription }
+            } catch {
+                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+            }
             isLoadingGoogle = false
         }
     }

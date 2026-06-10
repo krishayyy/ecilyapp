@@ -406,4 +406,10 @@ struct EcilyFormat {
     static func streak(_ days: Int) -> String {
         days == 1 ? "1 day" : "\(days) days"
     }
+
+    /// Share count without trailing zeros — "1", "2.5", "0.125".
+    static func trimShares(_ value: Double) -> String {
+        if value == value.rounded() { return String(format: "%.0f", value) }
+        return String(format: "%g", (value * 10_000).rounded() / 10_000)
+    }
 }

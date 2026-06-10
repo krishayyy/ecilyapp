@@ -11,6 +11,9 @@ struct MarketNewsFeed: View {
     var query: String
     var maxArticles: Int = 5
     var sectionLabel: String = "MARKET NEWS"
+    /// When false, real Yahoo headlines are shown verbatim (no LLM rewrite).
+    /// Used for per-stock news where fidelity matters more than simplification.
+    var simplify: Bool = true
 
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
@@ -95,8 +98,14 @@ struct MarketNewsFeed: View {
         isLoading = true
         let articles = await stockService.fetchNews(query: query, count: maxArticles)
         if !articles.isEmpty {
-            let simplified = await groq.simplifyNewsHeadlines(articles)
-            news = simplified
+            if simplify {
+                news = await groq.simplifyNewsHeadlines(articles)
+            } else {
+                // Real headline, real source — no rewrite, no mismatch risk.
+                news = articles.map {
+                    SimplifiedNews(id: $0.id, original: $0, simple: $0.title, take: "")
+                }
+            }
         }
         isLoading = false
         withAnimation(.easeOut(duration: 0.2)) { hasLoaded = true }
@@ -121,9 +130,10 @@ struct StockNewsSection: View {
                 .padding(.bottom, EcilyDesign.Spacing.lg)
 
             MarketNewsFeed(
-                query: "\(symbol) \(name)",
+                query: symbol,
                 maxArticles: 4,
-                sectionLabel: "IN THE NEWS"
+                sectionLabel: "IN THE NEWS",
+                simplify: false
             )
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -160,12 +170,14 @@ struct NewsArticleCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                // One-line teen context
-                Text(item.take)
-                    .font(.system(size: 12, weight: .regular, design: .rounded))
-                    .foregroundColor(isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.50))
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                // One-line teen context (only when we have a real take — never a blank gap)
+                if !item.take.isEmpty {
+                    Text(item.take)
+                        .font(.system(size: 12, weight: .regular, design: .rounded))
+                        .foregroundColor(isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.50))
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
 
                 // Meta: publisher · time · arrow
                 HStack(spacing: 5) {

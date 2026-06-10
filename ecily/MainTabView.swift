@@ -22,8 +22,8 @@ enum AppTab: Int, CaseIterable {
         case .home:   return "Home"
         case .worlds: return "Worlds"
         case .trade:  return "Trade"
-        case .coach:  return "Coach"
-        case .save:   return "Save"
+        case .coach:  return "Cily"
+        case .save:   return "Stash"
         }
     }
 
@@ -252,7 +252,7 @@ struct TabBarItem: View {
 
     private var isSelected: Bool { selectedTab == tab }
     private var isDark: Bool { colorScheme == .dark }
-    private var inactiveColor: Color { isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.35) }
+    private var inactiveColor: Color { isDark ? .white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
         Button {

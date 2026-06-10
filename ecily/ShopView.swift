@@ -303,7 +303,7 @@ struct ShopView: View {
                 bg.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 28) {
+                    VStack(spacing: 34) {
                         balanceHero
                             .padding(.top, 8)
 
@@ -387,25 +387,43 @@ struct ShopView: View {
     // MARK: Sections
 
     private var balanceHero: some View {
-        VStack(spacing: 8) {
-            Text("\(coins) EC")
-                .font(EcilyDesign.Fonts.display(56, weight: .black))
-                .foregroundColor(EcilyDesign.Colors.gold)
-                .shadow(color: EcilyDesign.Colors.gold.opacity(0.3), radius: 16)
-            Text("Lessons, streaks, quizzes — do the thing, the coins show up. That's the whole deal.")
-                .font(EcilyDesign.Fonts.body(12))
+        HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(EcilyDesign.Colors.gold.opacity(0.14))
+                    .frame(width: 44, height: 44)
+                Image(systemName: "dollarsign.circle.fill")
+                    .font(EcilyDesign.Fonts.display(20, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.gold)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your stash")
+                    .font(EcilyDesign.Fonts.body(11, weight: .semibold))
+                    .foregroundColor(textTertiary)
+                    .tracking(0.5)
+                Text("\(coins) EC")
+                    .font(EcilyDesign.Fonts.display(30, weight: .black))
+                    .foregroundColor(EcilyDesign.Colors.gold)
+            }
+
+            Spacer(minLength: 8)
+
+            Text("Lessons, streaks, quizzes — show up, coins show up.")
+                .font(EcilyDesign.Fonts.body(11))
                 .foregroundColor(textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 130, alignment: .trailing)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
         .background(
             RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
                 .fill(cardBg)
                 .overlay(
                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
-                        .stroke(EcilyDesign.Colors.gold.opacity(0.2), lineWidth: 1)
+                        .stroke(EcilyDesign.Colors.gold.opacity(0.18), lineWidth: 1)
                 )
         )
     }
@@ -413,7 +431,7 @@ struct ShopView: View {
     @ViewBuilder
     private func section(_ cat: ShopCategory) -> some View {
         let items = ShopCatalog.items.filter { $0.category == cat }
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(cat.sectionEyebrow)
                     .font(EcilyDesign.Fonts.display(11, weight: .black))
@@ -424,7 +442,7 @@ struct ShopView: View {
                     .font(EcilyDesign.Fonts.body(13, weight: .semibold))
                     .foregroundColor(textSecondary)
             }
-            VStack(spacing: 8) {
+            VStack(spacing: 12) {
                 ForEach(items) { item in
                     ShopItemRow(
                         item: item,

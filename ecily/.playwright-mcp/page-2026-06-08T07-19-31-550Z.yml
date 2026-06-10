@@ -1,0 +1,411 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - navigation [ref=e4]:
+      - link "ecily" [ref=e5] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e6]:
+        - link "App" [ref=e7] [cursor=pointer]:
+          - /url: /#app
+        - link "Chapters" [ref=e8] [cursor=pointer]:
+          - /url: /#chapters
+        - link "Tournament" [ref=e9] [cursor=pointer]:
+          - /url: /#tournament
+        - link "Sponsors" [ref=e10] [cursor=pointer]:
+          - /url: /#sponsors
+        - link "People" [ref=e11] [cursor=pointer]:
+          - /url: /people
+      - generic [ref=e12]:
+        - link "Get the app" [ref=e13] [cursor=pointer]:
+          - /url: /#waitlist
+        - link "Start a chapter" [ref=e14] [cursor=pointer]:
+          - /url: /#start
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - paragraph [ref=e17]: Financial literacy for the next generation
+        - heading "Level up your money game." [level=1] [ref=e18]:
+          - generic [ref=e19]: Level
+          - generic [ref=e20]: up
+          - generic [ref=e21]: your
+          - generic [ref=e22]: money
+          - generic [ref=e23]: game.
+        - paragraph [ref=e24]: A game that teaches teens how money actually works — across 8 worlds. Play it yourself, or start a chapter at your school and lead a team into our national tournament.
+        - generic [ref=e25]:
+          - link "Start a chapter" [ref=e26] [cursor=pointer]:
+            - /url: "#start"
+          - link "Get the app" [ref=e27] [cursor=pointer]:
+            - /url: "#waitlist"
+      - generic [ref=e29]: Scroll to explore
+    - generic [ref=e32]:
+      - generic [ref=e34]: 8 Worlds · One Story
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 01 / 08
+            - heading "Budget City" [level=2]
+            - paragraph: Where every dollar has a job.
+            - generic:
+              - generic: Budgeting Basics
+              - paragraph: Learn the 50/30/20 rule, track spending by category, and build a budget that actually sticks — without a spreadsheet.
+          - generic:
+            - generic:
+              - img:
+                - generic: $
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 02 / 08
+            - heading "Wall Street" [level=2]
+            - paragraph: Play the market. Risk nothing.
+            - generic:
+              - generic: Paper Trading
+              - paragraph: Buy and sell real stocks with $10,000 of simulated cash. See how the market moves before you put in a single dollar.
+          - generic:
+            - generic:
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 03 / 08
+            - heading "Tax Town" [level=2]
+            - paragraph: Keep more of what you earn.
+            - generic:
+              - generic: Taxes Demystified
+              - paragraph: Understand W-2s, deductions, and why your paycheck is smaller than you expected — with laws tailored to your state.
+          - generic:
+            - generic:
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 04 / 08
+            - heading "Credit City" [level=2]
+            - paragraph: Build credit before you need it.
+            - generic:
+              - generic: Credit Scores
+              - paragraph: Learn what moves your score up or down, how to build credit as a teen, and why it matters for your first apartment.
+          - generic:
+            - generic:
+              - img:
+                - generic: "740"
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 05 / 08
+            - heading "First Job" [level=2]
+            - paragraph: Get paid. Keep more.
+            - generic:
+              - generic: Paychecks & Rights
+              - paragraph: Decode your first paycheck, know your minimum wage rights by state, and learn the difference between W-2 and 1099.
+          - generic:
+            - generic:
+              - img:
+                - generic:
+                  - generic: PAYCHECK
+                  - generic: $
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 06 / 08
+            - heading "Crypto Zone" [level=2]
+            - paragraph: Hype vs. reality.
+            - generic:
+              - generic: Crypto & Volatility
+              - paragraph: Understand what blockchain actually is, why crypto is volatile, and how to think about speculation vs. investing.
+          - generic:
+            - generic:
+              - img:
+                - generic: ₿
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 07 / 08
+            - heading "Real Estate" [level=2]
+            - paragraph: Own something that lasts.
+            - generic:
+              - generic: Rent vs. Buy
+              - paragraph: Learn how mortgages work, what equity means, and whether renting or buying makes more sense at different life stages.
+          - generic:
+            - generic:
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - generic: WORLD 08 / 08
+            - heading "Money Mindset" [level=2]
+            - paragraph: The game starts in your head.
+            - generic:
+              - generic: Psychology of Money
+              - paragraph: Explore lifestyle inflation, delayed gratification, and the mental traps that keep people broke — even high earners.
+          - generic:
+            - generic:
+              - img:
+                - generic: $
+      - generic [ref=e35]:
+        - generic [ref=e36]: "01"
+        - generic [ref=e46]: "08"
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - paragraph [ref=e51]: Built different
+        - heading "Everything you need. Nothing you don't." [level=2] [ref=e52]:
+          - text: Everything you need.
+          - text: Nothing you don't.
+      - generic [ref=e53]:
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - text: AI COACH
+            - heading "Meet Cily." [level=3] [ref=e56]
+            - paragraph [ref=e57]: Your personal finance coach, powered by AI. Cily knows your state's minimum wage laws, your income situation, and where you are in your learning journey. Ask her anything.
+          - generic [ref=e62]: C
+        - generic [ref=e69]:
+          - generic [ref=e70]:
+            - text: PAPER TRADING
+            - heading "Real market. Fake money." [level=3] [ref=e71]
+            - paragraph [ref=e72]: Trade real stocks with $10,000 of simulated cash. Watch your portfolio move with the actual market. Learn what risk feels like before the stakes are real.
+          - generic [ref=e74]:
+            - generic [ref=e75]:
+              - generic [ref=e76]: AAPL
+              - generic [ref=e77]: +2.4%
+            - generic [ref=e78]:
+              - generic [ref=e79]: TSLA
+              - generic [ref=e80]: "-1.1%"
+            - generic [ref=e81]:
+              - generic [ref=e82]: NVDA
+              - generic [ref=e83]: +5.7%
+            - generic [ref=e84]:
+              - generic [ref=e85]: AMZN
+              - generic [ref=e86]: +0.8%
+        - generic [ref=e87]:
+          - generic [ref=e88]:
+            - text: XP & STREAKS
+            - heading "Progress that feels real." [level=3] [ref=e89]
+            - paragraph [ref=e90]: Every lesson earns XP. Every day you come back builds your streak. Level up, unlock new worlds, and collect achievements — the grind is the point.
+          - generic [ref=e92]:
+            - generic [ref=e94]:
+              - generic [ref=e95]: Level Progress
+              - generic [ref=e96]: 1,240 / 1,500 XP
+            - generic [ref=e98]:
+              - generic [ref=e100]: ✓
+              - generic [ref=e102]: ✓
+              - generic [ref=e104]: ✓
+              - generic [ref=e106]: ✓
+              - generic [ref=e108]: ✓
+            - paragraph [ref=e111]: 5 DAY STREAK
+    - generic [ref=e113]:
+      - generic [ref=e114]:
+        - paragraph [ref=e115]: Ecily Chapters
+        - heading "Become a State Delegate." [level=2] [ref=e116]
+        - paragraph [ref=e117]: Found your school's chapter of Ecily. You teach your classmates the curriculum we provide, build a team to compete in our national tournament, and represent your school as a State Delegate.
+      - generic [ref=e118]:
+        - generic [ref=e119]:
+          - text: Half one
+          - heading "Teach" [level=3] [ref=e120]
+          - paragraph [ref=e121]: Lead your chapter through Ecily's curriculum and run sessions for everyone at your school — not just competitors.
+        - generic [ref=e122]:
+          - text: Half two
+          - heading "Compete" [level=3] [ref=e123]
+          - paragraph [ref=e124]: Select and train a team from your chapter to represent you in the Ecily tournament.
+      - generic [ref=e125]:
+        - paragraph [ref=e126]: What every member gets
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - text: Learn
+            - paragraph [ref=e129]: Members work through Ecily's curriculum — budgeting, investing, credit, taxes — built around the national standards for financial literacy.
+          - generic [ref=e130]:
+            - text: Serve
+            - paragraph [ref=e131]: Chapters teach what they learn to their school and community. Real impact, and recognized volunteer hours for the people who lead it.
+          - generic [ref=e132]:
+            - text: Connect
+            - paragraph [ref=e133]: Delegates meet other delegates across their state, share resources, and build a network that outlasts any single competition.
+          - generic [ref=e134]:
+            - text: Lead
+            - paragraph [ref=e135]: Found a chapter, run it, and climb the ladder — from delegate to state board to national board. Leadership you actually own.
+      - generic [ref=e136]:
+        - generic [ref=e137]:
+          - paragraph [ref=e138]: The ladder
+          - heading "Start a chapter. Climb from there." [level=3] [ref=e139]
+        - generic [ref=e140]:
+          - generic [ref=e141]:
+            - generic [ref=e142]: "01"
+            - heading "State Delegate" [level=4] [ref=e143]
+            - generic [ref=e144]: Leads one chapter
+            - paragraph [ref=e145]: You found and lead your school's chapter and represent it at the state level.
+            - list [ref=e146]:
+              - listitem [ref=e147]:
+                - generic [ref=e148]: ›
+                - generic [ref=e149]: Founder & President of your chapter
+              - listitem [ref=e150]:
+                - generic [ref=e151]: ›
+                - generic [ref=e152]: A vote on tournament rules and awards
+              - listitem [ref=e153]:
+                - generic [ref=e154]: ›
+                - generic [ref=e155]: Represents your school at the state assembly
+              - listitem [ref=e156]:
+                - generic [ref=e157]: ›
+                - generic [ref=e158]: Eligible to be elected to your State Board
+          - generic [ref=e159]:
+            - generic [ref=e160]: "02"
+            - heading "State Board" [level=4] [ref=e161]
+            - generic [ref=e162]: Governs one state
+            - paragraph [ref=e163]: Elected from active delegates. Runs every chapter and the regional rounds within a state.
+            - list [ref=e164]:
+              - listitem [ref=e165]:
+                - generic [ref=e166]: ›
+                - generic [ref=e167]: Approves new chapters in the state
+              - listitem [ref=e168]:
+                - generic [ref=e169]: ›
+                - generic [ref=e170]: Runs the state / regional competition rounds
+              - listitem [ref=e171]:
+                - generic [ref=e172]: ›
+                - generic [ref=e173]: Supports and coordinates delegates
+              - listitem [ref=e174]:
+                - generic [ref=e175]: ›
+                - generic [ref=e176]: Sets state-level events and awards
+          - generic [ref=e177]:
+            - generic [ref=e178]: "03"
+            - heading "National Board" [level=4] [ref=e179]
+            - generic [ref=e180]: Governs the organization
+            - paragraph [ref=e181]: A small group selected from top state leaders. Sets the rules every state follows.
+            - list [ref=e182]:
+              - listitem [ref=e183]:
+                - generic [ref=e184]: ›
+                - generic [ref=e185]: Writes the rules all chapters follow
+              - listitem [ref=e186]:
+                - generic [ref=e187]: ›
+                - generic [ref=e188]: Runs the National Finals
+              - listitem [ref=e189]:
+                - generic [ref=e190]: ›
+                - generic [ref=e191]: Sets curriculum direction and national awards
+              - listitem [ref=e192]:
+                - generic [ref=e193]: ›
+                - generic [ref=e194]: Oversees the state boards
+      - generic [ref=e197]:
+        - paragraph [ref=e198]: Founding chapters
+        - heading "Start a chapter" [level=3] [ref=e199]
+        - paragraph [ref=e200]: Apply to found your school's chapter and become a Founding State Delegate. We hand you the curriculum and the platform — you bring the people.
+        - generic [ref=e201]:
+          - generic [ref=e202]:
+            - textbox "Your name" [ref=e203]
+            - textbox "Email" [ref=e204]
+          - generic [ref=e205]:
+            - textbox "School" [ref=e206]
+            - textbox "State" [ref=e207]
+          - button "Apply to start a chapter" [ref=e208] [cursor=pointer]
+    - generic [ref=e210]:
+      - generic [ref=e211]:
+        - paragraph [ref=e212]: The Tournament
+        - heading "A competition worth winning." [level=2] [ref=e213]
+        - paragraph [ref=e214]: Ecily hosts a national, solution-oriented financial literacy tournament. Chapter teams prove what they've learned, then build and defend real solutions in front of judges.
+      - generic [ref=e215]:
+        - generic [ref=e216]:
+          - text: Format
+          - heading "Skills Rounds" [level=3] [ref=e217]
+          - paragraph [ref=e218]: Applied financial literacy drawn from the Ecily worlds — budgeting, investing, credit, and taxes.
+        - generic [ref=e219]:
+          - text: Format
+          - heading "Solution Round" [level=3] [ref=e220]
+          - paragraph [ref=e221]: Teams are given a real-world financial scenario, build a solution, and present it to a panel of judges.
+      - generic [ref=e222]:
+        - paragraph [ref=e223]: The road to nationals
+        - generic [ref=e224]:
+          - generic [ref=e225]:
+            - generic [ref=e226]:
+              - generic [ref=e227]: "01"
+              - generic [ref=e228]: Chapter
+            - paragraph [ref=e229]: Every member your chapter teaches can compete to make the team.
+          - generic [ref=e230]:
+            - generic [ref=e231]:
+              - generic [ref=e232]: "02"
+              - generic [ref=e233]: Regional
+            - paragraph [ref=e234]: Chapter teams advance through their state / regional round.
+          - generic [ref=e235]:
+            - generic [ref=e236]:
+              - generic [ref=e237]: "03"
+              - generic [ref=e238]: National Finals
+            - paragraph [ref=e239]: The top teams in the country meet at the national championship.
+      - paragraph [ref=e240]: Inaugural tournament launching this winter. Rounds are built around the national standards for financial literacy. Exact dates, judges, and prizes are being finalized and announced as they're confirmed.
+    - generic [ref=e242]:
+      - generic [ref=e243]:
+        - paragraph [ref=e244]: Partners & Sponsors
+        - heading "Power the prize pool." [level=2] [ref=e245]
+        - paragraph [ref=e246]: Sponsorship funds the scholarships and prizes that make the tournament matter — and puts your brand in front of students, parents, and teachers. For banks and credit unions, supporting financial education can count toward CRA and CSR goals.
+      - generic [ref=e247]:
+        - generic [ref=e248]:
+          - heading "Friend of Ecily" [level=3] [ref=e249]
+          - paragraph [ref=e250]: $500
+          - list [ref=e251]:
+            - listitem [ref=e252]:
+              - generic [ref=e253]: ›
+              - generic [ref=e254]: Logo on the site & event materials
+            - listitem [ref=e255]:
+              - generic [ref=e256]: ›
+              - generic [ref=e257]: Recognition at the tournament
+            - listitem [ref=e258]:
+              - generic [ref=e259]: ›
+              - generic [ref=e260]: Supports the student prize pool
+          - link "Become a sponsor" [ref=e261] [cursor=pointer]:
+            - /url: mailto:joinecily@gmail.com?subject=Ecily%20Sponsorship%20%E2%80%94%20Friend%20of%20Ecily
+        - generic [ref=e262]:
+          - generic [ref=e263]: Most popular
+          - heading "Regional Sponsor" [level=3] [ref=e264]
+          - paragraph [ref=e265]: $1,500
+          - list [ref=e266]:
+            - listitem [ref=e267]:
+              - generic [ref=e268]: ›
+              - generic [ref=e269]: Everything in Friend, plus —
+            - listitem [ref=e270]:
+              - generic [ref=e271]: ›
+              - generic [ref=e272]: Named sponsor of a regional round
+            - listitem [ref=e273]:
+              - generic [ref=e274]: ›
+              - generic [ref=e275]: A seat on the judging panel
+            - listitem [ref=e276]:
+              - generic [ref=e277]: ›
+              - generic [ref=e278]: Impact report for CRA / CSR reporting
+          - link "Become a sponsor" [ref=e279] [cursor=pointer]:
+            - /url: mailto:joinecily@gmail.com?subject=Ecily%20Sponsorship%20%E2%80%94%20Regional%20Sponsor
+        - generic [ref=e280]:
+          - heading "Title Sponsor" [level=3] [ref=e281]
+          - paragraph [ref=e282]: $2,500+
+          - list [ref=e283]:
+            - listitem [ref=e284]:
+              - generic [ref=e285]: ›
+              - generic [ref=e286]: Everything in Regional, plus —
+            - listitem [ref=e287]:
+              - generic [ref=e288]: ›
+              - generic [ref=e289]: Headline sponsor of the tournament
+            - listitem [ref=e290]:
+              - generic [ref=e291]: ›
+              - generic [ref=e292]: Named scholarship / prize
+            - listitem [ref=e293]:
+              - generic [ref=e294]: ›
+              - generic [ref=e295]: Speaking slot at the National Finals
+          - link "Become a sponsor" [ref=e296] [cursor=pointer]:
+            - /url: mailto:joinecily@gmail.com?subject=Ecily%20Sponsorship%20%E2%80%94%20Title%20Sponsor
+      - paragraph [ref=e297]:
+        - text: Founding sponsors — your logo here. Email
+        - link "joinecily@gmail.com" [ref=e298] [cursor=pointer]:
+          - /url: mailto:joinecily@gmail.com
+        - text: for the sponsorship prospectus.
+    - generic [ref=e300]:
+      - generic [ref=e301]:
+        - paragraph [ref=e302]: Early access
+        - heading "Be first in." [level=2] [ref=e303]
+        - paragraph [ref=e304]: Ecily is launching soon. Drop your email and you'll be among the first to get access.
+      - generic [ref=e305]:
+        - textbox "your@email.com" [ref=e306]
+        - button "Get early access" [ref=e307] [cursor=pointer]
+    - generic [ref=e309]:
+      - generic [ref=e310]: ecily
+      - generic [ref=e311]:
+        - link "Chapters" [ref=e312] [cursor=pointer]:
+          - /url: /#chapters
+        - link "Tournament" [ref=e313] [cursor=pointer]:
+          - /url: /#tournament
+        - link "Sponsors" [ref=e314] [cursor=pointer]:
+          - /url: /#sponsors
+        - link "People" [ref=e315] [cursor=pointer]:
+          - /url: /people
+        - link "Contact" [ref=e316] [cursor=pointer]:
+          - /url: mailto:joinecily@gmail.com
+      - generic [ref=e317]: © 2026 Ecily
+  - alert [ref=e318]

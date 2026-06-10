@@ -334,7 +334,9 @@ struct GuestPaywallView: View {
                     }
                 }
                 onSignIn()
-            } catch { errorMsg = error.localizedDescription }
+            } catch {
+                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+            }
             isLoadingApple = false
         }
     }
@@ -355,7 +357,9 @@ struct GuestPaywallView: View {
                     }
                 }
                 onSignIn()
-            } catch { errorMsg = error.localizedDescription }
+            } catch {
+                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+            }
             isLoadingGoogle = false
         }
     }

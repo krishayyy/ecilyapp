@@ -165,7 +165,7 @@ struct AICoachView: View {
                         .foregroundColor(textPrimary)
                     HStack(spacing: 5) {
                         OnlineDot(isTyping: groq.isTyping)
-                        Text(groq.isTyping ? "Typing..." : "Your money coach")
+                        Text(groq.isTyping ? "Typing..." : "Here for your money questions")
                             .font(EcilyDesign.Fonts.body(11))
                             .foregroundColor(textSecondary)
                             .animation(.easeInOut(duration: 0.2), value: groq.isTyping)
@@ -218,7 +218,7 @@ struct AICoachView: View {
                         }
                         Button("Cancel", role: .cancel) {}
                     } message: {
-                        Text("Your saved messages will stay safe.")
+                        Text("Wipes this conversation. Your bookmarks stay put.")
                     }
                 }
             }
@@ -306,7 +306,7 @@ struct AICoachView: View {
                     Text("Ask me anything")
                         .font(EcilyDesign.Fonts.display(22, weight: .bold))
                         .foregroundColor(textPrimary)
-                    Text("Money, saving, investing — I keep it real.")
+                    Text("Money, saving, investing — no dumb questions, I promise.")
                         .font(EcilyDesign.Fonts.body(14))
                         .foregroundColor(textSecondary)
                 }
@@ -797,10 +797,10 @@ struct SavedMessagesView: View {
                 .font(.system(size: 40, weight: .light))
                 .foregroundColor(textSecondary)
             VStack(spacing: 4) {
-                Text("No bookmarks yet")
+                Text("Nothing saved yet")
                     .font(EcilyDesign.Fonts.display(17, weight: .bold))
                     .foregroundColor(textPrimary)
-                Text("Long-press any Cily message to bookmark it.")
+                Text("Hit a banger answer? Long-press it and I'll keep it here.")
                     .font(EcilyDesign.Fonts.body(13))
                     .foregroundColor(textSecondary)
                     .multilineTextAlignment(.center)

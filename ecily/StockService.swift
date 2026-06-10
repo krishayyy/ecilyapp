@@ -370,6 +370,19 @@ struct ChartPoint: Identifiable {
     let id = UUID()
     let timestamp: Date
     let close: Double
+    var open: Double? = nil
+    var high: Double? = nil
+    var low: Double? = nil
+
+    /// True when this point carries full candlestick data.
+    var hasOHLC: Bool { open != nil && high != nil && low != nil }
+}
+
+extension Array {
+    /// Bounds-checked access — returns nil instead of crashing.
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
+    }
 }
 
 // In-memory chart cache, keyed by "SYMBOL|range"
@@ -410,7 +423,12 @@ extension StockService {
 
         let (data, _) = try await URLSession.shared.data(for: request)
 
-        struct YQuoteArr: Decodable { let close: [Double?]? }
+        struct YQuoteArr: Decodable {
+            let close: [Double?]?
+            let open:  [Double?]?
+            let high:  [Double?]?
+            let low:   [Double?]?
+        }
         struct YIndicators: Decodable { let quote: [YQuoteArr]? }
         struct YResult: Decodable {
             let timestamp: [Int]?
@@ -423,7 +441,8 @@ extension StockService {
 
         guard let result = decoded.chart.result?.first,
               let timestamps = result.timestamp,
-              let closes = result.indicators.quote?.first?.close else {
+              let q = result.indicators.quote?.first,
+              let closes = q.close else {
             throw StockError.parseError
         }
 
@@ -432,7 +451,14 @@ extension StockService {
         for i in 0..<count {
             guard let close = closes[i] else { continue }
             let date = Date(timeIntervalSince1970: TimeInterval(timestamps[i]))
-            points.append(ChartPoint(timestamp: date, close: close))
+            // Real OHLC from Yahoo — present for candlestick rendering.
+            points.append(ChartPoint(
+                timestamp: date,
+                close: close,
+                open: q.open?[safe: i] ?? nil,
+                high: q.high?[safe: i] ?? nil,
+                low:  q.low?[safe: i] ?? nil
+            ))
         }
 
         await ChartCache.shared.set(cacheKey, points: points)
@@ -567,5 +593,16 @@ enum TradeError: LocalizedError {
         case .notOwned:           return "You don't own this stock"
         case .notSignedIn:        return "You must be signed in to trade"
         }
+    }
+
+    /// Turns ANY trade failure into something a teen can read. Backend errors
+    /// (Firestore, network) must never reach the screen as raw Google text.
+    static func friendlyMessage(_ error: Error) -> String {
+        if let te = error as? TradeError { return te.errorDescription ?? "Couldn't place your trade." }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain {
+            return "No internet connection — check your network and try again."
+        }
+        return "Couldn't place your trade right now. Please try again in a moment."
     }
 }
