@@ -718,7 +718,7 @@ struct LessonCinematicContainer: View {
     var body: some View {
         Group {
             if droppedIn {
-                LessonView(
+                InteractiveLessonView(
                     world: world,
                     lesson: lesson,
                     onWillNavigateNext: onWillNavigateNext

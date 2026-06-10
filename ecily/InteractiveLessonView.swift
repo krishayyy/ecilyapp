@@ -1,0 +1,665 @@
+//
+//  InteractiveLessonView.swift
+//  ecily
+//
+//  The unified lesson player: one beat per screen, full-bleed canvas,
+//  Continue gated behind the beat's required action, explanation only after
+//  an attempt. Every world routes here (LessonCinematicContainer).
+//
+
+import SwiftUI
+
+struct InteractiveLessonView: View {
+    let world: World
+    let lesson: Lesson
+    var onWillNavigateNext: (() -> Void)? = nil
+
+    @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject private var weeklyStore: WeeklyChallengesStore
+    @StateObject private var engine = PersonalizationEngine.shared
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var beats: [LessonBeat] = []
+    @State private var beatIndex = 0
+    @State private var selected: Int? = nil
+    @State private var checked = false
+    @State private var wasCorrect = false
+    @State private var correctCount = 0
+    @State private var answeredCount = 0
+    @State private var showReward = false
+    @State private var confirmExit = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var accent: Color { world.accentColor }
+
+    private var currentBeat: LessonBeat? {
+        beats.indices.contains(beatIndex) ? beats[beatIndex] : nil
+    }
+
+    var body: some View {
+        ZStack {
+            background
+
+            if beats.isEmpty {
+                ProgressView().tint(accent)
+            } else if showReward {
+                rewardView
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else {
+                VStack(spacing: 0) {
+                    topBar
+                    beatContent
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    bottomButton
+                }
+            }
+        }
+        .animation(EcilyMotion.transition, value: beatIndex)
+        .animation(EcilyMotion.transition, value: showReward)
+        .task { await prepare() }
+        .confirmationDialog("Leave this lesson?", isPresented: $confirmExit, titleVisibility: .visible) {
+            Button("Keep learning", role: .cancel) {}
+            Button("Leave", role: .destructive) { dismiss() }
+        }
+    }
+
+    // MARK: - Chrome
+
+    private var background: some View {
+        ZStack {
+            world.lessonBackground(isDark: isDark).ignoresSafeArea()
+            LinearGradient(
+                colors: [
+                    accent.opacity(isDark ? 0.45 : 0.24),
+                    accent.opacity(0.05),
+                    .clear
+                ],
+                startPoint: .topLeading,
+                endPoint: UnitPoint(x: 0.9, y: 0.8)
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 14) {
+            Button { confirmExit = true } label: {
+                Image(systemName: "xmark")
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                    .foregroundColor(fg.opacity(0.6))
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(fg.opacity(0.07)))
+            }
+            .accessibilityLabel("Close lesson")
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(fg.opacity(0.10))
+                    Capsule()
+                        .fill(accent)
+                        .frame(width: geo.size.width * progress)
+                        .animation(EcilyMotion.fill, value: progress)
+                }
+            }
+            .frame(height: 5)
+            .accessibilityElement()
+            .accessibilityLabel("Lesson progress")
+            .accessibilityValue("\(Int(progress * 100)) percent")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private var progress: Double {
+        guard !beats.isEmpty else { return 0 }
+        return Double(beatIndex + (showReward ? 1 : 0)) / Double(beats.count)
+    }
+
+    // MARK: - Beat Content
+
+    @ViewBuilder
+    private var beatContent: some View {
+        Group {
+            switch currentBeat {
+            case .hook(let title, let fact, let icon):
+                HookBeat(eyebrow: world.name, title: title, fact: fact,
+                         icon: icon, accent: accent, fg: fg, reduceMotion: reduceMotion)
+
+            case .predict(let prompt, let options, let correctIndex, let reveal):
+                OptionsBeat(
+                    eyebrow: "WHAT'S YOUR CALL?",
+                    prompt: prompt, options: options, correctIndex: correctIndex,
+                    explanation: reveal,
+                    accent: accent, fg: fg, isDark: isDark,
+                    selected: $selected, checked: $checked
+                )
+
+            case .concept(let title, let body, _):
+                ConceptBeat(title: title, body: body, accent: accent, fg: fg,
+                            reduceMotion: reduceMotion)
+
+            case .interact(let type, let prompt):
+                InteractBeat(type: type, prompt: prompt, accent: accent, fg: fg)
+
+            case .check(let q):
+                OptionsBeat(
+                    eyebrow: "CHECK YOURSELF",
+                    prompt: q.question, options: q.options, correctIndex: q.correctIndex,
+                    explanation: q.explanation,
+                    accent: accent, fg: fg, isDark: isDark,
+                    selected: $selected, checked: $checked
+                )
+
+            case .takeaway(let body, let icon, let steps):
+                TakeawayBeat(body: body, icon: icon, steps: steps,
+                             accent: accent, fg: fg, reduceMotion: reduceMotion)
+
+            case nil:
+                EmptyView()
+            }
+        }
+        .id(beatIndex)
+        .transition(.asymmetric(
+            insertion: .move(edge: .trailing).combined(with: .opacity),
+            removal: .move(edge: .leading).combined(with: .opacity)
+        ))
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: - Bottom Button
+
+    private var bottomButton: some View {
+        let beat = currentBeat
+        let needsAnswer = (beat?.demandsInput ?? false) && !checked
+        let title: String
+        let enabled: Bool
+
+        if needsAnswer {
+            title = "Check"
+            enabled = selected != nil
+        } else if beatIndex == beats.count - 1 {
+            title = "Finish"
+            enabled = true
+        } else {
+            title = "Continue"
+            enabled = true
+        }
+
+        return EcilyPrimaryCTA(title: title, accent: accent, isEnabled: enabled, fg: fg) {
+            if needsAnswer { checkAnswer() } else { advance() }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 24)
+    }
+
+    // MARK: - Flow
+
+    private func prepare() async {
+        if let user = userVM.user {
+            await engine.loadLessonContent(lesson: lesson, world: world, user: user)
+        }
+        let name = userVM.user?.name.components(separatedBy: " ").first ?? ""
+        beats = InteractiveLessonEngine.build(
+            lesson: lesson, world: world,
+            ageGroup: userVM.user?.ageGroup ?? .midTeen,
+            firstName: name,
+            personalized: engine.currentLessonContent,
+            explanationStyle: userVM.user?.explanationStyle ?? .normal,
+            primaryGoal: userVM.user?.goals.first?.rawValue,
+            moneySituation: userVM.user?.moneySituation
+        )
+    }
+
+    private func checkAnswer() {
+        guard let beat = currentBeat, let pick = selected else { return }
+        let correctIndex: Int
+        switch beat {
+        case .predict(_, _, let c, _): correctIndex = c
+        case .check(let q):            correctIndex = q.correctIndex
+        default: return
+        }
+        wasCorrect = pick == correctIndex
+        answeredCount += 1
+        if wasCorrect {
+            correctCount += 1
+            weeklyStore.bump(.quizAccuracy)
+            Haptics.success()
+        } else {
+            Haptics.error()
+        }
+        withAnimation(EcilyMotion.snap) { checked = true }
+    }
+
+    private func advance() {
+        if beatIndex == beats.count - 1 {
+            Haptics.heavy()
+            withAnimation(EcilyMotion.reveal) { showReward = true }
+            return
+        }
+        Haptics.tap()
+        selected = nil
+        checked = false
+        withAnimation(EcilyMotion.transition) { beatIndex += 1 }
+    }
+
+    // MARK: - Reward
+
+    private var accuracy: Int {
+        answeredCount == 0 ? 100 : Int(Double(correctCount) / Double(answeredCount) * 100)
+    }
+
+    private var rewardView: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            Image(systemName: "trophy.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(accent)
+            Text("Lesson complete")
+                .font(EcilyDesign.Fonts.display(28, weight: .black))
+                .foregroundColor(fg)
+            HStack(spacing: 18) {
+                rewardChip(icon: "bolt.fill", text: "+\(lesson.xpReward) XP")
+                rewardChip(icon: "circle.hexagongrid.fill", text: "+\(lesson.coinReward)")
+                rewardChip(icon: "target", text: "\(accuracy)%")
+            }
+            Spacer()
+            EcilyPrimaryCTA(title: "Done", accent: accent, isEnabled: true, fg: fg) {
+                complete()
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func rewardChip(icon: String, text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 13))
+            Text(text).font(EcilyDesign.Fonts.display(15, weight: .bold))
+        }
+        .foregroundColor(fg.opacity(0.85))
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Capsule().fill(fg.opacity(0.08)))
+    }
+
+    private func complete() {
+        weeklyStore.bump(.completeLessons)
+        if let streak = userVM.user?.streak { weeklyStore.setExact(.streakDays, value: streak) }
+        let acc = accuracy
+        Task {
+            await userVM.markLessonComplete(
+                lessonID: lesson.id, worldID: world.id,
+                xp: lesson.xpReward, coins: lesson.coinReward
+            )
+            EcilyEvent.lessonCompleted(
+                worldID: world.id, lessonID: lesson.id,
+                xp: lesson.xpReward, accuracy: acc
+            )
+            Haptics.success()
+            onWillNavigateNext?()
+            dismiss()
+        }
+    }
+}
+
+// MARK: - Hook Beat
+
+private struct HookBeat: View {
+    let eyebrow: String
+    let title: String
+    let fact: String
+    let icon: String
+    let accent: Color
+    let fg: Color
+    let reduceMotion: Bool
+
+    @State private var stage = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Spacer()
+            Text(eyebrow.uppercased())
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+                .opacity(stage >= 1 ? 1 : 0)
+            Image(systemName: icon)
+                .font(.system(size: 40, weight: .medium))
+                .foregroundStyle(accent)
+                .opacity(stage >= 1 ? 1 : 0)
+            Text(title)
+                .font(EcilyDesign.Fonts.display(30, weight: .black))
+                .foregroundColor(fg)
+                .opacity(stage >= 2 ? 1 : 0)
+                .offset(y: stage >= 2 || reduceMotion ? 0 : 12)
+            Text(fact)
+                .font(EcilyDesign.Fonts.display(17, weight: .medium))
+                .foregroundColor(fg.opacity(0.65))
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(stage >= 3 ? 1 : 0)
+                .offset(y: stage >= 3 || reduceMotion ? 0 : 12)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { runStages() }
+    }
+
+    private func runStages() {
+        for s in 1...3 {
+            withAnimation(EcilyMotion.adapted(
+                EcilyMotion.entry(at: s), reduceMotion: reduceMotion
+            ).delay(EcilyMotion.beatDelay(s))) { stage = s }
+        }
+    }
+}
+
+// MARK: - Concept Beat
+
+private struct ConceptBeat: View {
+    let title: String
+    let body_: String
+    let accent: Color
+    let fg: Color
+    let reduceMotion: Bool
+
+    @State private var visibleLines = 0
+
+    init(title: String, body: String, accent: Color, fg: Color, reduceMotion: Bool) {
+        self.title = title
+        self.body_ = body
+        self.accent = accent
+        self.fg = fg
+        self.reduceMotion = reduceMotion
+    }
+
+    private var lines: [String] {
+        body_.components(separatedBy: ". ")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .map { $0.hasSuffix(".") || $0.hasSuffix("!") || $0.hasSuffix("?") ? $0 : $0 + "." }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer()
+            Text("THE IDEA")
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+            Text(title)
+                .font(EcilyDesign.Fonts.display(26, weight: .black))
+                .foregroundColor(fg)
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
+                    Text(line)
+                        .font(EcilyDesign.Fonts.display(17, weight: .medium))
+                        .foregroundColor(fg.opacity(0.75))
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .opacity(i < visibleLines ? 1 : 0)
+                        .offset(y: i < visibleLines || reduceMotion ? 0 : 10)
+                }
+            }
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            for i in 0..<lines.count {
+                withAnimation(EcilyMotion.adapted(
+                    EcilyMotion.entry(at: i), reduceMotion: reduceMotion
+                ).delay(EcilyMotion.beatDelay(i + 1))) { visibleLines = i + 1 }
+            }
+        }
+    }
+}
+
+// MARK: - Options Beat (predict + check share this)
+
+private struct OptionsBeat: View {
+    let eyebrow: String
+    let prompt: String
+    let options: [String]
+    let correctIndex: Int
+    let explanation: String
+    let accent: Color
+    let fg: Color
+    let isDark: Bool
+    @Binding var selected: Int?
+    @Binding var checked: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer(minLength: 12)
+            Text(eyebrow)
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+            Text(prompt)
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
+                .foregroundColor(fg)
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: 10) {
+                ForEach(Array(options.enumerated()), id: \.offset) { i, option in
+                    optionRow(index: i, text: option)
+                }
+            }
+
+            if checked {
+                explanationPanel
+                    .transition(.opacity.combined(with: .offset(y: 10)))
+            }
+            Spacer(minLength: 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(EcilyMotion.snap, value: checked)
+    }
+
+    private func optionRow(index: Int, text: String) -> some View {
+        let state = rowState(index: index)
+        return Button {
+            guard !checked else { return }
+            Haptics.tap()
+            selected = index
+        } label: {
+            HStack {
+                Text(text)
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                if state == .correct {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(EcilyDesign.Colors.success)
+                } else if state == .wrong {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(EcilyDesign.Colors.error)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(rowFill(state))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(rowBorder(state), lineWidth: 1.5)
+                    )
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(selected == index ? .isSelected : [])
+    }
+
+    private enum RowState { case idle, picked, correct, wrong }
+
+    private func rowState(index: Int) -> RowState {
+        if checked {
+            if index == correctIndex { return .correct }
+            if index == selected { return .wrong }
+            return .idle
+        }
+        return index == selected ? .picked : .idle
+    }
+
+    private func rowFill(_ s: RowState) -> Color {
+        switch s {
+        case .correct: return EcilyDesign.Colors.success.opacity(0.14)
+        case .wrong:   return EcilyDesign.Colors.error.opacity(0.12)
+        case .picked:  return accent.opacity(0.14)
+        case .idle:    return fg.opacity(isDark ? 0.06 : 0.04)
+        }
+    }
+
+    private func rowBorder(_ s: RowState) -> Color {
+        switch s {
+        case .correct: return EcilyDesign.Colors.success.opacity(0.7)
+        case .wrong:   return EcilyDesign.Colors.error.opacity(0.7)
+        case .picked:  return accent.opacity(0.8)
+        case .idle:    return fg.opacity(0.10)
+        }
+    }
+
+    private var explanationPanel: some View {
+        let correct = selected == correctIndex
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(correct ? "Exactly." : "Not quite —")
+                .font(EcilyDesign.Fonts.display(13, weight: .black))
+                .foregroundColor(correct ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+            Text(explanation)
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundColor(fg.opacity(0.8))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(fg.opacity(isDark ? 0.07 : 0.05))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Interact Beat
+
+private struct InteractBeat: View {
+    let type: InteractiveType
+    let prompt: String
+    let accent: Color
+    let fg: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("TRY IT")
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+                .padding(.top, 12)
+            Text(prompt)
+                .font(EcilyDesign.Fonts.display(18, weight: .black))
+                .foregroundColor(fg)
+
+            simulator
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .strokeBorder(fg.opacity(0.10), lineWidth: 1)
+                )
+        }
+    }
+
+    @ViewBuilder
+    private var simulator: some View {
+        switch type {
+        case .paycheck:         PaycheckCalculatorView()
+        case .compoundInterest: CompoundInterestView()
+        case .creditSimulator:  CreditScoreSimulatorView()
+        case .budgetSlider:     BudgetSliderView()
+        case .stockTrade:       StockTradeSimulatorView()
+        case .taxCalculator:    TaxCalculatorView()
+        case .resumeBuilder:    ResumeBuilderView()
+        case .mockInterview:    MockInterviewView()
+        case .debtCalculator:   LoanAmortizationView()
+        case .dragAndDrop, .quickPractice:
+            NeedsWantsActivityView()
+        }
+    }
+}
+
+// MARK: - Takeaway Beat
+
+private struct TakeawayBeat: View {
+    let body_: String
+    let icon: String
+    let steps: [String]
+    let accent: Color
+    let fg: Color
+    let reduceMotion: Bool
+
+    @State private var stage = 0
+
+    init(body: String, icon: String, steps: [String], accent: Color, fg: Color, reduceMotion: Bool) {
+        self.body_ = body
+        self.icon = icon
+        self.steps = steps
+        self.accent = accent
+        self.fg = fg
+        self.reduceMotion = reduceMotion
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Spacer()
+            Image(systemName: icon)
+                .font(.system(size: 36, weight: .medium))
+                .foregroundStyle(accent)
+                .opacity(stage >= 1 ? 1 : 0)
+            Text(body_)
+                .font(EcilyDesign.Fonts.display(24, weight: .black))
+                .foregroundColor(fg)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(stage >= 2 ? 1 : 0)
+                .offset(y: stage >= 2 || reduceMotion ? 0 : 12)
+
+            if !steps.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("DO THIS TODAY")
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        .tracking(2)
+                        .foregroundColor(accent)
+                    ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                        HStack(alignment: .top, spacing: 10) {
+                            Text("\(i + 1)")
+                                .font(EcilyDesign.Fonts.display(12, weight: .black))
+                                .foregroundColor(accent)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(accent.opacity(0.15)))
+                            Text(step)
+                                .font(EcilyDesign.Fonts.display(15, weight: .medium))
+                                .foregroundColor(fg.opacity(0.8))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .opacity(stage >= 3 ? 1 : 0)
+                .offset(y: stage >= 3 || reduceMotion ? 0 : 12)
+            }
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            for s in 1...3 {
+                withAnimation(EcilyMotion.adapted(
+                    EcilyMotion.entry(at: s), reduceMotion: reduceMotion
+                ).delay(EcilyMotion.beatDelay(s))) { stage = s }
+            }
+        }
+    }
+}

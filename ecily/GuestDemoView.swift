@@ -74,7 +74,7 @@ struct GuestDemoView: View {
         .animation(EcilyMotion.transition, value: phase)
         .fullScreenCover(isPresented: $showingLesson, onDismiss: advanceLesson) {
             if currentLessonIndex < demoWorld.lessons.count {
-                LessonView(world: demoWorld, lesson: demoWorld.lessons[currentLessonIndex])
+                InteractiveLessonView(world: demoWorld, lesson: demoWorld.lessons[currentLessonIndex])
                     .environmentObject(guestUserVM)
             }
         }
