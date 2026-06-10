@@ -56,15 +56,46 @@ struct CelebrationOverlay: View {
     let kind: CelebrationKind
     let onDismiss: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var didAppear = false
+    @State private var isDismissing = false
     @State private var iconRotation: Double = -8
-    @State private var particlePhase: Double = 0
+    @State private var motesAlive = true
+    @State private var startDate = Date()
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    /// Per-particle spec — seeded ONCE at init so SwiftUI re-renders never
+    /// re-roll sizes or positions (no mid-celebration jitter).
+    private struct Mote: Identifiable {
+        let id: Int
+        let size: CGFloat
+        let x0: CGFloat
+        let speed: Double
+        let delay: Double
+        let drift: Double
+    }
+
+    private let motes: [Mote] = (0..<12).map { i in
+        Mote(
+            id: i,
+            size: CGFloat.random(in: 2.5...5.5),
+            x0: CGFloat.random(in: -130...130),
+            speed: Double.random(in: 0.7...1.3),
+            delay: Double.random(in: 0...0.4),
+            drift: Double.random(in: 0...(2 * .pi))
+        )
+    }
 
     var body: some View {
         ZStack {
-            // Dim backdrop — tap anywhere to dismiss
-            Color.black.opacity(didAppear ? 0.55 : 0)
+            // Dim backdrop — material depth, tap anywhere to dismiss
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .overlay(Color.black.opacity(isDark ? 0.40 : 0.25))
                 .ignoresSafeArea()
+                .opacity(didAppear ? 1 : 0)
                 .onTapGesture { dismiss() }
 
             // Radial glow behind the card
@@ -81,17 +112,28 @@ struct CelebrationOverlay: View {
                 .scaleEffect(didAppear ? 1.0 : 0.4)
                 .opacity(didAppear ? 1 : 0)
                 .blur(radius: 10)
+                .allowsHitTesting(false)
 
-            // Floating particles — gold motes drifting up
-            ForEach(0..<14, id: \.self) { i in
-                Circle()
-                    .fill(kind.accent.opacity(0.7))
-                    .frame(width: CGFloat.random(in: 3...6), height: CGFloat.random(in: 3...6))
-                    .offset(
-                        x: CGFloat(sin(particlePhase + Double(i)) * 80),
-                        y: CGFloat(-particlePhase * 60) + CGFloat(i * 14) - 60
-                    )
-                    .opacity(didAppear ? (1 - particlePhase / 3) : 0)
+            // Floating particles — accent motes drifting up, per-particle physics.
+            if !reduceMotion && motesAlive {
+                TimelineView(.animation) { timeline in
+                    let t = timeline.date.timeIntervalSince(startDate)
+                    ZStack {
+                        ForEach(motes) { mote in
+                            let life = max(0, t - mote.delay)
+                            let fade = max(0, 1 - (life / 2.2))
+                            Circle()
+                                .fill(kind.accent.opacity(0.7))
+                                .frame(width: mote.size, height: mote.size)
+                                .offset(
+                                    x: mote.x0 + CGFloat(sin(t * 1.4 + mote.drift)) * 14,
+                                    y: CGFloat(-life * mote.speed * 70)
+                                )
+                                .opacity(didAppear ? fade * fade : 0) // ease-out fade
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
             }
 
             // Main card
@@ -111,12 +153,12 @@ struct CelebrationOverlay: View {
 
                 Text(kind.title)
                     .font(EcilyDesign.Fonts.display(34, weight: .black))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                     .multilineTextAlignment(.center)
 
                 Text(kind.subtitle)
                     .font(EcilyDesign.Fonts.body(15))
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, EcilyDesign.Spacing.md)
 
@@ -125,7 +167,7 @@ struct CelebrationOverlay: View {
                 } label: {
                     Text("Nice")
                         .font(EcilyDesign.Fonts.body(16, weight: .bold))
-                        .foregroundStyle(EcilyDesign.Colors.darkBase)
+                        .foregroundStyle(isDark ? Color(hex: "#0C0C0C") : .white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(
@@ -133,6 +175,7 @@ struct CelebrationOverlay: View {
                                 .fill(kind.accent)
                         )
                 }
+                .buttonStyle(PressableButtonStyle())
                 .padding(.top, EcilyDesign.Spacing.sm)
                 .accessibilityLabel("Dismiss celebration")
             }
@@ -140,36 +183,45 @@ struct CelebrationOverlay: View {
             .frame(maxWidth: 320)
             .background(
                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.modal)
-                    .fill(EcilyDesign.Colors.darkCard)
+                    .fill(isDark ? EcilyDesign.Colors.darkCard : Color.white)
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.modal)
                             .stroke(kind.accent.opacity(0.25), lineWidth: 1)
                     )
             )
             .shadow(color: kind.accent.opacity(0.25), radius: 30, y: 10)
-            .scaleEffect(didAppear ? 1.0 : 0.94)
+            // Exit continues the entry's momentum: in from 0.94, out through 1.02.
+            .scaleEffect(didAppear ? 1.0 : (isDismissing ? 1.02 : 0.94))
             .opacity(didAppear ? 1 : 0)
         }
         .onAppear {
-            withAnimation(EcilyDesign.Animation.cinematic) {
+            startDate = Date()
+            withAnimation(reduceMotion ? EcilyDesign.Animation.gentle : EcilyMotion.cinematic) {
                 didAppear = true
             }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.70).delay(0.05)) {
+            if reduceMotion {
                 iconRotation = 0
+            } else {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.70).delay(0.05)) {
+                    iconRotation = 0
+                }
             }
-            withAnimation(.linear(duration: 3.0)) {
-                particlePhase = 3.0
+            // Motes are a moment, not an ambience — kill the layer once they've faded.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
+                motesAlive = false
             }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            EcilyFeel.success()
         }
     }
 
     private func dismiss() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        withAnimation(EcilyDesign.Animation.gentle) {
+        guard !isDismissing else { return }
+        isDismissing = true
+        EcilyFeel.tap()
+        withAnimation(reduceMotion ? EcilyDesign.Animation.gentle : EcilyMotion.transition) {
             didAppear = false
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
             onDismiss()
         }
     }

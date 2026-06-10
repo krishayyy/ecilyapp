@@ -113,13 +113,15 @@ enum EcilyMotion {
     static let impactShakeDuration: Double = 0.29
 
     /// Peak flash opacity before decay. FlashOverlay should use this.
-    static let impactFlashPeakOpacity: Double = 0.85
+    /// Capped well under half opacity (HIG photosensitivity guidance) —
+    /// the shake + haptic carry the weight; the flash is an accent, not a wash.
+    static let impactFlashPeakOpacity: Double = 0.35
 
     /// How long the flash holds at peak before decaying.
-    static let impactFlashHoldSeconds: Double = 0.08
+    static let impactFlashHoldSeconds: Double = 0.05
 
     /// Decay duration for FlashOverlay after hold.
-    static let impactFlashDecaySeconds: Double = 0.35
+    static let impactFlashDecaySeconds: Double = 0.30
 
     /// Recommended haptic style for a "slam" beat entry.
     /// Caller: `UIImpactFeedbackGenerator(style: .heavy).impactOccurred()`
@@ -181,6 +183,7 @@ struct EcilyImpactModifier: ViewModifier {
     var hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle = .heavy
 
     @State private var isFlashing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -188,6 +191,8 @@ struct EcilyImpactModifier: ViewModifier {
             .overlay(
                 flashColor
                     .opacity(isFlashing ? EcilyMotion.impactFlashPeakOpacity : 0)
+                    // plusLighter brightens instead of washing — richer at low opacity
+                    .blendMode(.plusLighter)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     // Decay using shared timing constants
@@ -200,6 +205,8 @@ struct EcilyImpactModifier: ViewModifier {
                 guard fired else { return }
                 // Fire haptic immediately
                 UIImpactFeedbackGenerator(style: hapticStyle).impactOccurred()
+                // Reduce motion: haptic only — no full-screen flash
+                guard !reduceMotion else { return }
                 // Flash on
                 isFlashing = true
                 // Flash off after hold window

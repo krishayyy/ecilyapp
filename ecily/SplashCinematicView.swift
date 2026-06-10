@@ -3,6 +3,7 @@ import SwiftUI
 struct SplashCinematicView: View {
     @Binding var isComplete: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var cilyScale: CGFloat = 0.4
     @State private var cilyOpacity: Double = 0
@@ -22,13 +23,13 @@ struct SplashCinematicView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "#03030A").ignoresSafeArea()
+            EcilyDesign.Colors.void.ignoresSafeArea()
 
             // Atmospheric glow behind Cily
             RadialGradient(
                 colors: [
-                    Color(hex: "#F5C842").opacity(glowOpacity * 0.22),
-                    Color(hex: "#D4A017").opacity(glowOpacity * 0.08),
+                    EcilyDesign.Colors.gold.opacity(glowOpacity * 0.22),
+                    EcilyDesign.Colors.goldDeep.opacity(glowOpacity * 0.08),
                     .clear
                 ],
                 center: UnitPoint(x: 0.5, y: 0.38),
@@ -54,7 +55,7 @@ struct SplashCinematicView: View {
                     .opacity(cilyOpacity)
                     .offset(y: cilyY)
                     .shadow(
-                        color: Color(hex: "#F5C842").opacity(glowOpacity * 0.55),
+                        color: EcilyDesign.Colors.gold.opacity(glowOpacity * 0.55),
                         radius: glowRadius, x: 0, y: 8
                     )
 
@@ -65,12 +66,12 @@ struct SplashCinematicView: View {
                     ForEach(Array(letters.enumerated()), id: \.offset) { i, letter in
                         Text(letter)
                             .font(.system(size: 54, weight: .black, design: .rounded))
-                            .foregroundStyle(Color(hex: "#F5C842"))
+                            .foregroundStyle(EcilyDesign.Colors.gold)
                             .opacity(letterOpacities[i])
                             .offset(y: letterOffsets[i])
                     }
                 }
-                .shadow(color: Color(hex: "#F5C842").opacity(glowOpacity * 0.45), radius: 24)
+                .shadow(color: EcilyDesign.Colors.gold.opacity(glowOpacity * 0.45), radius: 24)
 
                 Spacer().frame(height: 10)
 
@@ -88,11 +89,38 @@ struct SplashCinematicView: View {
     }
 
     private func runSequence() {
+        // Reduce Motion: opacity-only choreography — no drops, offsets or scaling.
+        if reduceMotion {
+            cilyScale = 1.0
+            cilyY = 0
+            letterOffsets = [0, 0, 0, 0, 0]
+            withAnimation(.easeOut(duration: 0.4)) {
+                starsVisible = true
+                cilyOpacity = 1.0
+                glowOpacity = 1.0
+                glowRadius = 55
+            }
+            withAnimation(.easeOut(duration: 0.4).delay(0.3)) {
+                letterOpacities = [1, 1, 1, 1, 1]
+                taglineOpacity = 1.0
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                withAnimation(.easeOut(duration: 0.3)) {
+                    letterOpacities = [0, 0, 0, 0, 0]
+                    taglineOpacity = 0
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                    withAnimation(.easeInOut(duration: 0.3)) { isComplete = false }
+                }
+            }
+            return
+        }
+
         // Stars fade in immediately
         withAnimation(.easeOut(duration: 0.6)) { starsVisible = true }
 
         // Cily drops in with dramatic spring overshoot
-        withAnimation(.spring(response: 0.52, dampingFraction: 0.66).delay(0.25)) {
+        withAnimation(EcilyMotion.heroDrop.delay(0.25)) {
             cilyScale = 1.0
             cilyOpacity = 1.0
             cilyY = 0
@@ -131,10 +159,22 @@ struct SplashCinematicView: View {
             }
         }
 
-        // Complete
+        // Exit choreography — letters/tagline fade and the mascot settles to 0.92
+        // so RootView's crossfade lands on a near-empty frame and the mascot can
+        // carry through to EcilyLoadingView (same gold, same void, ~96pt scale).
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.3) {
-            withAnimation(.easeInOut(duration: 0.45)) {
-                isComplete = false
+            withAnimation(.easeOut(duration: 0.3)) {
+                letterOpacities = [0, 0, 0, 0, 0]
+                taglineOpacity = 0
+                glowOpacity = 0.4
+            }
+            withAnimation(EcilyMotion.transition) {
+                cilyScale = 0.92
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    isComplete = false
+                }
             }
         }
     }

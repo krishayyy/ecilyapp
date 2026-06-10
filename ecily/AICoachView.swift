@@ -11,12 +11,14 @@ struct AICoachView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var groq: GroqService
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var inputText = ""
     @State private var cilyExpression: CilyExpression = .happy
     @FocusState private var isFocused: Bool
     @State private var keyboardHeight: CGFloat = 0
     @State private var confirmClear = false
     @State private var showSaved = false
+    @State private var emptyAppeared = false
 
     // Bottom padding: sit above keyboard when visible, above tab bar otherwise
     private var bottomPad: CGFloat { keyboardHeight > 0 ? keyboardHeight : 88 }
@@ -103,7 +105,21 @@ struct AICoachView: View {
 
     var body: some View {
         ZStack {
-            bgColor.ignoresSafeArea()
+            // Standard atmospheric accent gradient — every full-screen view
+            // carries the diagonal accent wash so chrome can be translucent.
+            ZStack {
+                bgColor
+                LinearGradient(
+                    colors: [
+                        userVM.accentColor.opacity(isDark ? 0.45 : 0.22),
+                        userVM.accentColor.opacity(isDark ? 0.05 : 0.02),
+                        .clear
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: UnitPoint(x: 0.88, y: 0.75)
+                )
+            }
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header.zIndex(1)
@@ -148,6 +164,7 @@ struct AICoachView: View {
             SavedMessagesView()
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 
@@ -156,7 +173,7 @@ struct AICoachView: View {
     private var header: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                CilyMascotView(size: 38, expression: cilyExpression)
+                CilyMascotView(size: 38, expression: cilyExpression, animated: false)
                     .animation(.spring(response: 0.38, dampingFraction: 0.72), value: cilyExpression)
 
                 VStack(alignment: .leading, spacing: 1) {
@@ -187,7 +204,7 @@ struct AICoachView: View {
                                 .frame(width: 36, height: 36)
                             if let count = userVM.user?.savedCilyMessages.count, count > 0 {
                                 Circle()
-                                    .fill(EcilyDesign.Colors.gold)
+                                    .fill(userVM.accentColor)
                                     .frame(width: 8, height: 8)
                                     .offset(x: 2, y: -2)
                                     .transition(.scale(scale: 0.5).combined(with: .opacity))
@@ -224,7 +241,14 @@ struct AICoachView: View {
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
             .padding(.vertical, 12)
-            .background(surfaceColor.ignoresSafeArea(edges: .top))
+            .background {
+                // Material chrome — the accent gradient glows through (tab bar recipe)
+                ZStack {
+                    Rectangle().fill(.ultraThinMaterial)
+                    surfaceColor.opacity(0.55)
+                }
+                .ignoresSafeArea(edges: .top)
+            }
 
             Rectangle()
                 .fill(borderColor)
@@ -312,10 +336,14 @@ struct AICoachView: View {
                 }
                 .multilineTextAlignment(.center)
             }
+            .opacity(emptyAppeared ? 1 : 0)
+            .offset(y: (emptyAppeared || reduceMotion) ? 0 : 10)
+            .animation(EcilyMotion.flow, value: emptyAppeared)
 
             promptGrid
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
+        .onAppear { emptyAppeared = true }
     }
 
     private var promptGrid: some View {
@@ -341,6 +369,9 @@ struct AICoachView: View {
                         )
                 }
                 .buttonStyle(PressableButtonStyle())
+                .opacity(emptyAppeared ? 1 : 0)
+                .offset(y: (emptyAppeared || reduceMotion) ? 0 : 10)
+                .animation(EcilyMotion.entry(at: idx), value: emptyAppeared)
             }
         }
     }
@@ -357,7 +388,7 @@ struct AICoachView: View {
                 TextField("Message Cily...", text: $inputText, axis: .vertical)
                     .font(EcilyDesign.Fonts.body(15))
                     .foregroundColor(textPrimary)
-                    .tint(EcilyDesign.Colors.gold)
+                    .tint(userVM.accentColor)
                     .lineLimit(1...5)
                     .focused($isFocused)
                     .onChange(of: inputText) { _, newVal in
@@ -373,7 +404,7 @@ struct AICoachView: View {
                             .overlay(
                                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.full, style: .continuous)
                                     .stroke(
-                                        isFocused ? EcilyDesign.Colors.gold.opacity(0.45) : borderColor,
+                                        isFocused ? userVM.accentColor.opacity(0.45) : borderColor,
                                         lineWidth: 1
                                     )
                             )
@@ -415,7 +446,12 @@ struct AICoachView: View {
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
             .padding(.vertical, 10)
-            .background(surfaceColor)
+            .background {
+                ZStack {
+                    Rectangle().fill(.ultraThinMaterial)
+                    surfaceColor.opacity(0.55)
+                }
+            }
         }
     }
 
@@ -494,7 +530,6 @@ struct MessageBubble: View {
 
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.colorScheme) private var colorScheme
-    @State private var showActions = false
 
     private var isDark: Bool { colorScheme == .dark }
     private var aiSurface: Color { isDark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9") }
@@ -595,12 +630,11 @@ struct MessageBubble: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .background(aiBubbleShape)
-                    .onLongPressGesture(minimumDuration: 0.4) {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                        showActions = true
-                    }
-                    .confirmationDialog("", isPresented: $showActions) {
-                        Button(isSaved ? "Remove bookmark" : "Bookmark") {
+                    // Context menu lifts the bubble itself (system blur + haptic),
+                    // clipped to the bubble's own corner geometry.
+                    .contentShape(.contextMenuPreview, aiBubbleClipShape)
+                    .contextMenu {
+                        Button {
                             if isSaved {
                                 if let id = userVM.user?.savedCilyMessages
                                     .first(where: { $0.content == message.content })?.id {
@@ -609,12 +643,15 @@ struct MessageBubble: View {
                             } else {
                                 Task { await userVM.saveCilyMessage(message.content) }
                             }
+                        } label: {
+                            Label(isSaved ? "Remove Bookmark" : "Bookmark",
+                                  systemImage: isSaved ? "bookmark.slash" : "bookmark")
                         }
-                        Button("Copy") {
+                        Button {
                             UIPasteboard.general.string = message.content
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
                         }
-                        Button("Cancel", role: .cancel) {}
                     }
             }
 
@@ -636,13 +673,17 @@ struct MessageBubble: View {
         }
     }
 
+    private var aiBubbleClipShape: RoundedCornerRect {
+        RoundedCornerRect(
+            tl: isFirstInCluster ? 18 : 6,
+            tr: 18,
+            bl: isLastInCluster ? 4 : 6,
+            br: 18
+        )
+    }
+
     private var aiBubbleShape: some View {
-        let tl: CGFloat = isFirstInCluster ? 18 : 6
-        let tr: CGFloat = 18
-        let bl: CGFloat = isLastInCluster  ? 4  : 6
-        let br: CGFloat = 18
-        return RoundedCornerRect(tl: tl, tr: tr, bl: bl, br: br)
-            .fill(aiSurface)
+        aiBubbleClipShape.fill(aiSurface)
     }
 
     // MARK: Markdown bold parser
@@ -718,13 +759,14 @@ struct TypingIndicator: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
             guard !reduceMotion else { return }
+            // Smooth phase-offset wave — no underdamped bounce, can't desync
             for i in 0..<3 {
                 withAnimation(
-                    .interpolatingSpring(stiffness: 180, damping: 9)
+                    .easeInOut(duration: 0.5)
                         .repeatForever(autoreverses: true)
-                        .delay(Double(i) * 0.15)
+                        .delay(Double(i) * 0.16)
                 ) {
-                    offsets[i] = -5
+                    offsets[i] = -4
                 }
             }
         }
@@ -789,7 +831,7 @@ struct SavedMessagesView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
                         .font(EcilyDesign.Fonts.body(15, weight: .semibold))
-                        .foregroundColor(EcilyDesign.Colors.gold)
+                        .foregroundColor(userVM.accentColor)
                 }
             }
         }

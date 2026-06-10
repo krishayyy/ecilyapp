@@ -33,7 +33,7 @@ enum AppTab: Int, CaseIterable {
         case .worlds: return EcilyDesign.Colors.xpBlue
         case .trade:  return EcilyDesign.Colors.wallStreetGreen
         case .coach:  return EcilyDesign.Colors.periwinkle
-        case .save:   return Color(hex: "#5EA88A")
+        case .save:   return EcilyDesign.Colors.wallStreetGreen
         }
     }
 }
@@ -43,12 +43,15 @@ struct MainTabView: View {
     @EnvironmentObject private var authVM: AuthViewModel
     @EnvironmentObject private var networkMonitor: NetworkMonitor
     @EnvironmentObject private var groq: GroqService
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedTab: AppTab = .home
     @State private var tabBarAppeared = false
     @AppStorage("hasSeenTour") private var hasSeenTour = false
     @AppStorage("hasSeenCoachIntro") private var hasSeenCoachIntro = false
     @State private var showTour = false
     @State private var tourStep = 0
+    @Namespace private var tourNS
     /// Pending question injected into AICoachView when user taps "Ask Cily" on a stock
     @State private var pendingCilyMessage: String?
 
@@ -57,6 +60,13 @@ struct MainTabView: View {
         "Ask Cily anything about money — your AI coach is always here.",
         "Trade stocks with paper money and climb the leaderboard. Zero real risk!"
     ]
+
+    /// Tab each tour step describes — drives the spotlight glow and step accent.
+    private let tourTabs: [AppTab] = [.home, .coach, .trade]
+
+    private var tourAccent: Color {
+        tourTabs[min(tourStep, tourTabs.count - 1)].accentColor
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -69,158 +79,228 @@ struct MainTabView: View {
                 case .save:   SaveView()
                 }
             }
+            .id(selectedTab)
             .transition(.asymmetric(
                 insertion: .opacity.combined(with: .scale(scale: 0.985, anchor: .center)),
                 removal: .opacity
             ))
-            .animation(.easeOut(duration: 0.22), value: selectedTab)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(
+                EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion),
+                value: selectedTab
+            )
 
-            FloatingTabBar(selectedTab: $selectedTab)
-                .offset(y: tabBarAppeared ? 0 : 120)
-                .opacity(tabBarAppeared ? 1 : 0)
+            FloatingTabBar(
+                selectedTab: $selectedTab,
+                spotlightTab: showTour ? tourTabs[min(tourStep, tourTabs.count - 1)] : nil
+            )
+            .offset(y: tabBarAppeared ? 0 : 120)
+            .opacity(tabBarAppeared ? 1 : 0)
+            .zIndex(showTour ? 96 : 1)
 
+            // Toast stack — material-backed banners inside the top safe area.
+            VStack(spacing: 8) {
                 if !networkMonitor.isConnected {
-                    VStack {
-                        HStack(spacing: 8) {
-                            Image(systemName: "wifi.slash")
-                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            Text("No internet connection")
-                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                        }
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(EcilyDesign.Colors.error))
-                        .padding(.top, 56)
-                        Spacer()
-                    }
-                    .zIndex(90)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: networkMonitor.isConnected)
+                    EcilyToast(icon: "wifi.slash", message: "No internet connection")
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
                 // Save-failure toast — surfaces silent persistence errors,
                 // tap to dismiss, auto-dismisses after a few seconds.
                 if let saveError = userVM.saveError {
-                    VStack {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            Text(saveError)
-                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
+                    Button {
+                        withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
+                            userVM.saveError = nil
                         }
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(EcilyDesign.Colors.error))
-                        .padding(.horizontal, 24)
-                        .padding(.top, networkMonitor.isConnected ? 56 : 96)
-                        .onTapGesture {
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                userVM.saveError = nil
-                            }
-                        }
-                        Spacer()
+                    } label: {
+                        EcilyToast(icon: "exclamationmark.triangle.fill", message: saveError)
                     }
-                    .zIndex(91)
+                    .buttonStyle(SoftPressStyle())
+                    .accessibilityHint("Dismiss")
                     .transition(.move(edge: .top).combined(with: .opacity))
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: userVM.saveError)
                     .task(id: saveError) {
                         try? await Task.sleep(nanoseconds: 4_000_000_000)
                         guard !Task.isCancelled else { return }
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
                             userVM.saveError = nil
                         }
                     }
                 }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .zIndex(90)
+            .animation(
+                EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
+                value: networkMonitor.isConnected
+            )
+            .animation(
+                EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
+                value: userVM.saveError
+            )
 
-                if showTour {
-                    Color.black.opacity(0.65)
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            if tourStep < tourMessages.count - 1 {
-                                withAnimation { tourStep += 1 }
-                            } else {
-                                withAnimation { showTour = false }
-                                hasSeenTour = true
-                            }
-                        }
-                        .overlay(alignment: .bottom) {
-                            VStack(spacing: 12) {
-                                Text(tourMessages[tourStep])
-                                    .font(EcilyDesign.Fonts.display(16, weight: .semibold))
-                                    .foregroundColor(.white)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 8)
-                                HStack(spacing: 6) {
-                                    ForEach(0..<tourMessages.count, id: \.self) { i in
-                                        Circle()
-                                            .fill(i == tourStep ? EcilyDesign.Colors.gold : Color.white.opacity(0.25))
-                                            .frame(width: 6, height: 6)
-                                    }
-                                }
-                                Text(tourStep < tourMessages.count - 1 ? "Tap to continue" : "Done")
-                                    .font(EcilyDesign.Fonts.display(13))
-                                    .foregroundColor(.white.opacity(0.5))
-                            }
-                            .padding(24)
-                            .background(
-                                RoundedRectangle(cornerRadius: 20)
-                                    .fill(EcilyDesign.Colors.darkCard)
-                                    .overlay(RoundedRectangle(cornerRadius: 20)
-                                        .stroke(EcilyDesign.Colors.gold.opacity(0.3), lineWidth: 1))
-                            )
-                            .padding(.horizontal, 24)
-                            .padding(.bottom, 130)
-                        }
-                        .zIndex(100)
-                        .transition(.opacity)
-                        .animation(.easeInOut(duration: 0.25), value: showTour)
-                }
+            if showTour {
+                Color.black.opacity(colorScheme == .dark ? 0.65 : 0.45)
+                    .ignoresSafeArea()
+                    .onTapGesture { advanceTour() }
+                    .zIndex(95)
+                    .transition(.opacity)
+
+                tourCard
+                    .zIndex(100)
+                    .transition(.opacity)
             }
-            .preferredColorScheme(userVM.colorScheme)
-            .ignoresSafeArea(edges: .bottom)
-            // "Ask Cily about stock" — fired from StockDetailSheet, received here
-            .onReceive(NotificationCenter.default.publisher(
-                for: Notification.Name("AskCilyAboutStock"))) { notif in
-                let symbol = notif.userInfo?["symbol"] as? String ?? ""
-                let name   = notif.userInfo?["name"]   as? String ?? symbol
-                pendingCilyMessage = "Tell me about \(symbol) (\(name)) as a stock. What does this company do, what do they sell or make, is it a good investment right now, and what should I know as a young investor?"
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                    selectedTab = .coach
-                }
+        }
+        .preferredColorScheme(userVM.colorScheme)
+        .ignoresSafeArea(edges: .bottom)
+        // "Ask Cily about stock" — fired from StockDetailSheet, received here
+        .onReceive(NotificationCenter.default.publisher(
+            for: Notification.Name("AskCilyAboutStock"))) { notif in
+            let symbol = notif.userInfo?["symbol"] as? String ?? ""
+            let name   = notif.userInfo?["name"]   as? String ?? symbol
+            pendingCilyMessage = "Tell me about \(symbol) (\(name)) as a stock. What does this company do, what do they sell or make, is it a good investment right now, and what should I know as a young investor?"
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                selectedTab = .coach
             }
-            .onReceive(NotificationCenter.default.publisher(
-                for: Notification.Name("AskCilyWithPrompt"))) { notif in
-                guard let message = notif.userInfo?["message"] as? String,
-                      !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                else { return }
-                pendingCilyMessage = message
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                    selectedTab = .coach
-                }
+        }
+        .onReceive(NotificationCenter.default.publisher(
+            for: Notification.Name("AskCilyWithPrompt"))) { notif in
+            guard let message = notif.userInfo?["message"] as? String,
+                  !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            else { return }
+            pendingCilyMessage = message
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                selectedTab = .coach
             }
-            .onAppear {
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.25)) {
-                    tabBarAppeared = true
-                }
-                if !hasSeenCoachIntro, userVM.user?.isOnboardingComplete == true {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) {
-                            selectedTab = .coach
-                        }
-                        groq.greet(user: userVM.user)
-                        hasSeenCoachIntro = true
+        }
+        .onAppear {
+            withAnimation(EcilyMotion.adapted(EcilyMotion.cinematic, reduceMotion: reduceMotion).delay(0.25)) {
+                tabBarAppeared = true
+            }
+            if !hasSeenCoachIntro, userVM.user?.isOnboardingComplete == true {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                        selectedTab = .coach
                     }
-                } else if !hasSeenTour {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        withAnimation { showTour = true }
+                    groq.greet(user: userVM.user)
+                    hasSeenCoachIntro = true
+                }
+            } else if !hasSeenTour {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
+                        showTour = true
                     }
                 }
             }
+        }
+    }
+
+    // MARK: First-run tour
+
+    private func advanceTour() {
+        let animation = EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)
+        if tourStep < tourMessages.count - 1 {
+            withAnimation(animation) { tourStep += 1 }
+            EcilyFeel.tap()
+        } else {
+            withAnimation(animation) { showTour = false }
+            hasSeenTour = true
+            EcilyFeel.success()
+        }
+    }
+
+    private var tourCard: some View {
+        VStack(spacing: 16) {
+            Text(tourMessages[tourStep])
+                .font(EcilyDesign.Typography.body(.semibold))
+                .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .id(tourStep)
+                .transition(reduceMotion ? .opacity : .push(from: .trailing))
+
+            HStack(spacing: 6) {
+                ForEach(0..<tourMessages.count, id: \.self) { i in
+                    ZStack {
+                        Circle()
+                            .fill(EcilyDesign.Colors.adaptiveTextTertiary(colorScheme))
+                            .frame(width: 5, height: 5)
+                        if i == tourStep {
+                            Circle()
+                                .fill(tourAccent)
+                                .matchedGeometryEffect(id: "tourDot", in: tourNS)
+                                .frame(width: 6, height: 6)
+                        }
+                    }
+                    .frame(width: 6, height: 6)
+                }
+            }
+
+            Button {
+                advanceTour()
+            } label: {
+                Text(tourStep < tourMessages.count - 1 ? "Next" : "Get started")
+                    .font(EcilyDesign.Typography.label(.bold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(
+                        Capsule()
+                            .fill(tourAccent)
+                            .shadow(color: tourAccent.opacity(0.45), radius: 14, y: 5)
+                    )
+            }
+            .buttonStyle(PressableButtonStyle())
+        }
+        .padding(24)
+        .background(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+                .fill(.regularMaterial)
+                .overlay(
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+                        .strokeBorder(EcilyDesign.Colors.adaptiveBorder(colorScheme), lineWidth: 1)
+                )
+        )
+        .padding(.horizontal, 24)
+        // Anchored above the tab bar from its declared metrics — no magic number.
+        .padding(.bottom, FloatingTabBar.totalHeight + 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .animation(
+            EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
+            value: tourStep
+        )
+    }
+}
+
+// MARK: - Toast
+
+/// Material-backed status banner — error tint over ultraThinMaterial with a
+/// hairline and soft elevation, per the global chrome toast recipe.
+private struct EcilyToast: View {
+    let icon: String
+    let message: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(EcilyDesign.Typography.caption(.semibold))
+            Text(message)
+                .font(EcilyDesign.Typography.label(.semibold))
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(EcilyDesign.Colors.error.opacity(0.88)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .shadow(color: .black.opacity(0.28), radius: 16, y: 6)
+        )
+        .onAppear { EcilyFeel.error() }
     }
 }
 
@@ -228,22 +308,30 @@ struct MainTabView: View {
 
 private struct FloatingTabBar: View {
     @Binding var selectedTab: AppTab
+    /// During the first-run tour, softly glows the tab the current step describes.
+    var spotlightTab: AppTab?
     @Environment(\.colorScheme) private var colorScheme
+    @Namespace private var tabNS
     private var isDark: Bool { colorScheme == .dark }
+
+    /// Declared chrome metrics — referenced by overlays that anchor above the bar.
+    static let barHeight: CGFloat = 76
+    static let bottomPadding: CGFloat = 12
+    static let totalHeight: CGFloat = barHeight + bottomPadding
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                         .fill(isDark
                             ? EcilyDesign.Colors.darkSurface.opacity(0.88)
                             : Color(hex: "#EEECEA").opacity(0.92)
                         )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                         .stroke(
                             isDark
                                 ? LinearGradient(
@@ -262,19 +350,28 @@ private struct FloatingTabBar: View {
                     radius: isDark ? 24 : 16, y: isDark ? 6 : 4
                 )
                 .shadow(color: selectedTab.accentColor.opacity(isDark ? 0.18 : 0.10), radius: 18, y: 4)
+                // Accent stroke + under-glow glide with the indicator instead of snapping.
+                .animation(EcilyMotion.toggle, value: selectedTab)
 
             HStack(spacing: 0) {
                 ForEach(AppTab.allCases, id: \.self) { tab in
-                    TabBarItem(tab: tab, selectedTab: $selectedTab)
+                    TabBarItem(tab: tab, selectedTab: $selectedTab, namespace: tabNS)
+                        .background(
+                            Circle()
+                                .fill(tab.accentColor)
+                                .blur(radius: 14)
+                                .opacity(spotlightTab == tab ? 0.15 : 0)
+                                .animation(EcilyMotion.toggle, value: spotlightTab)
+                        )
                 }
             }
             .padding(.horizontal, 8)
             .padding(.top, 10)
             .padding(.bottom, 6)
         }
-        .frame(height: 76)
+        .frame(height: Self.barHeight)
         .padding(.horizontal, 20)
-        .padding(.bottom, 12)
+        .padding(.bottom, Self.bottomPadding)
     }
 }
 
@@ -283,8 +380,9 @@ private struct FloatingTabBar: View {
 struct TabBarItem: View {
     let tab: AppTab
     @Binding var selectedTab: AppTab
+    let namespace: Namespace.ID
     @Environment(\.colorScheme) private var colorScheme
-    @State private var isPressed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isSelected: Bool { selectedTab == tab }
     private var isDark: Bool { colorScheme == .dark }
@@ -293,54 +391,40 @@ struct TabBarItem: View {
     var body: some View {
         Button {
             guard selectedTab != tab else { return }
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.68)) {
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
                 selectedTab = tab
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            EcilyFeel.tap()
         } label: {
             VStack(spacing: 4) {
                 ZStack {
                     if isSelected {
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(tab.accentColor.opacity(0.15))
-                            .frame(width: 46, height: 30)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .stroke(tab.accentColor.opacity(0.25), lineWidth: 0.5)
                             )
-                            .transition(.scale.combined(with: .opacity))
+                            .frame(width: 46, height: 30)
+                            .matchedGeometryEffect(id: "tabIndicator", in: namespace)
                     }
                     Image(systemName: tab.icon)
-                        .font(EcilyDesign.Fonts.display(18, weight: isSelected ? .bold : .regular))
+                        .font(EcilyDesign.Fonts.display(18, weight: isSelected ? .semibold : .regular))
                         .foregroundColor(isSelected ? tab.accentColor : inactiveColor)
-                        .scaleEffect(isSelected ? 1.08 : 1.0)
-                        .animation(.spring(response: 0.3), value: isSelected)
+                        .animation(EcilyMotion.toggle, value: isSelected)
                 }
                 .frame(width: 46, height: 30)
 
                 Text(tab.label)
-                    .font(EcilyDesign.Fonts.display(10, weight: isSelected ? .bold : .regular))
+                    .font(EcilyDesign.Fonts.display(10, weight: isSelected ? .semibold : .regular))
                     .foregroundColor(isSelected ? tab.accentColor : inactiveColor)
-                    .animation(.easeInOut(duration: 0.2), value: isSelected)
-
-                Circle()
-                    .fill(tab.accentColor)
-                    .frame(width: 4, height: 4)
-                    .opacity(isSelected ? 1 : 0)
-                    .scaleEffect(isSelected ? 1 : 0.3)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.72), value: isSelected)
+                    .animation(EcilyMotion.toggle, value: isSelected)
             }
             .frame(maxWidth: .infinity)
         }
+        .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(tab.label)
         .accessibilityHint(isSelected ? "Currently selected" : "Switch to \(tab.label)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .scaleEffect(isPressed ? 0.94 : 1.0)
-        .animation(.spring(response: 0.18, dampingFraction: 0.78), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded   { _ in isPressed = false }
-        )
     }
 }

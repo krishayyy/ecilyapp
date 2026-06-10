@@ -183,7 +183,7 @@
             subtitle: "Master your money flow",
             accentColor: EcilyDesign.Colors.budgetTeal,
             backgroundColor: Color(hex: "#0A1A1A"),
-            secondaryColor: Color(hex: "#14B8A6"),
+            secondaryColor: Color(hex: "#DBC093"),
             unlockLevel: 1,
             sceneType: .budgetCity,
             lessons: [
@@ -191,14 +191,14 @@
                        slides: [], quiz: budgetQuiz1,
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Money is basically a tool we all agreed to use instead of trading stuff. Without it, you'd have to trade your sneakers for food.",
-                        .midTeen: "Money is a medium of exchange — it replaced bartering and lets economies function. It has three jobs: store of value, medium of exchange, unit of account.",
-                        .olderTeen: "Money functions as a medium of exchange, store of value, and unit of account. Fiat currency is backed by government trust, not gold since 1971."
+                        .youngTeen: "A $20 Fortnite skin costs real money but is worth $0 the second you want to trade it back. A $20 bill works everywhere, forever. That's the weird superpower money has — everyone agreed to trust it, so you don't have to trade sneakers for food.",
+                        .midTeen: "Here's something nobody tells you: cash sitting in a drawer quietly loses value every year. Money has three jobs — you spend it, you store value in it, you measure prices with it — and inflation attacks the storing job. Knowing that changes where you keep yours.",
+                        .olderTeen: "Inflation is why $13/hr buys less today than the day you got hired. Money works because everyone trusts it — the dollar hasn't been backed by gold since 1971, just government trust — and when the money supply grows faster than the economy, every dollar in your pocket shrinks a little."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Imagine trying to pay for Fortnite skins with homework — money makes that trade simple.",
-                        .midTeen: "When you Venmo a friend for pizza, you're using money as a medium of exchange.",
-                        .olderTeen: "The Federal Reserve controls the money supply — printing more causes inflation, which erodes your purchasing power."
+                        .youngTeen: "V-Bucks only work inside one game and the company can change their value tomorrow. Dollars work at every store on Earth and nobody can ban your account. That's the difference between a token and money.",
+                        .midTeen: "Keep $40/week in a drawer for a year: $2,080. With 3% inflation, it buys what $2,018 bought when you started — you silently lost a concert ticket's worth of value. A savings account that pays interest fights that.",
+                        .olderTeen: "When inflation ran 8% in 2022, a $13/hr wage needed to become $14.04 just to break even. If your raise was smaller than inflation that year, you got a pay cut nobody announced. That's why the number on your paycheck isn't the whole story."
                        ]),
                 Lesson(id: "bc_02", title: "Needs vs Wants", subtitle: "The decision that changes everything", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: budgetQuiz2,
@@ -206,12 +206,12 @@
                        contentByAge: [
                         .youngTeen: "Needs are things you can't survive without. Wants are everything else. The trick is knowing which is which.",
                         .midTeen: "Every dollar you spend is a choice. Needs vs wants helps you decide if a purchase is worth it.",
-                        .olderTeen: "Distinguishing needs from wants is the foundation of financial discipline — it prevents lifestyle inflation."
+                        .olderTeen: "You already know food beats AirPods. The real version of this skill is harder: on a $400/month paycheck, gas, your phone bill, and eating out with friends are ALL competing — and two of them are commitments while one is a choice. Ranking your real expenses is the adult version of needs vs wants."
                        ],
                        examplesByAge: [
                         .youngTeen: "Food = need. New AirPods = want. Bus to school = need. Netflix = want.",
                         .midTeen: "Car for work = need. New rims on the car = want. Understand the difference.",
-                        .olderTeen: "Housing = need. Designer furniture = want. Health insurance = need. Premium gym = want."
+                        .olderTeen: "Run your real month: $400 paycheck. Gas $120, phone $45 — that's $165 committed before any fun. Eat out twice a week at $15 and you've spent another $120 by week 3, leaving $115 for everything else. The math isn't 'never eat out' — it's knowing which line item runs you dry first."
                        ]),
                 Lesson(id: "bc_03", title: "Your First Budget", subtitle: "The 50/30/20 rule", xpReward: 150, coinReward: 35, duration: 8, type: .core,
                        slides: [], quiz: budgetQuiz3,
@@ -243,12 +243,12 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Checking is for everyday spending. Savings is where your money grows. They're different accounts for different jobs.",
+                        .youngTeen: "Here's something you can actually use right now: a savings account literally pays you for doing nothing. Checking is your spending wallet. Savings is the account that pays YOU — and you can open one with a parent today, no job required.",
                         .midTeen: "Checking accounts for daily transactions. Savings accounts earn interest — your money makes more money while it sits there.",
                         .olderTeen: "Checking for liquidity. HYSA (High-Yield Savings Account) for emergency fund and short-term savings — online banks routinely pay hundreds of times the 0.01% APY big banks offer. Compare current rates before opening."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Think of checking as your wallet and savings as a piggy bank that pays you just for keeping money in it.",
+                        .youngTeen: "Put $200 of birthday-and-allowance money in a savings account paying 4% and it earns $8 a year while you sleep. Small? Sure. But it's the first money you ever made without doing anything — and the amount only goes up from here.",
                         .midTeen: "If you put $1,000 in a savings account with 4% APY, you'd earn $40 just for doing nothing. That's your money working.",
                         .olderTeen: "Online banks like Marcus, Ally, SoFi, and Discover pay competitive HYSA rates. Traditional banks like Chase pay 0.01%. That difference can be hundreds of times — always compare current APYs."
                        ]),
@@ -256,14 +256,14 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Every time you spend money, you're giving up something else you could have done with it.",
-                        .midTeen: "Opportunity cost is what you give up when you make a choice. Spending $100 on shoes means not investing that $100.",
-                        .olderTeen: "Opportunity cost is the value of the next best alternative foregone. Applied to finance: spending vs investing, immediate vs delayed gratification."
+                        .youngTeen: "Picture two timelines. Timeline A: you buy the $15 game skin today. Timeline B: that $15 goes in your sneaker fund. In six weeks, Timeline A has a skin nobody cares about anymore. Timeline B is holding the shoes. Every purchase quietly picks a timeline.",
+                        .midTeen: "Opportunity cost is the timeline you didn't pick. Concert tickets this month vs the car fund — neither is wrong, but you should SEE both futures before choosing, not after.",
+                        .olderTeen: "Every dollar can only do one job. The skill isn't memorizing a definition — it's running the other timeline before you spend: what else would this exact money become, and by when?"
                        ],
                        examplesByAge: [
-                        .youngTeen: "Buying a $15 game means you can't save that $15 toward your goal. That saved $15 is the opportunity cost.",
-                        .midTeen: "Spending $500 on a new phone instead of investing it means missing years of compound growth.",
-                        .olderTeen: "$500 invested at 18 vs spent: at 7% return, that $500 becomes ~$8,000 by 55. That's the opportunity cost of one purchase."
+                        .youngTeen: "Skip one $15 skin a week and in 6 weeks you've got $90 — that's the sneakers, bought with money you'd never have noticed leaving. The skin would've been worth $0 by then anyway.",
+                        .midTeen: "$40/week can be $180 concert tickets in 5 weeks, or stay on course for a $6,000 used car in 3 years. Pick on purpose: maybe tickets this month, car fund the other eleven. The trap is never choosing — that's how both futures disappear.",
+                        .olderTeen: "Skip the $500 phone upgrade at 18: that's 5 weeks of gas money NOW. Invest it instead and at 7% it doubles roughly every decade — ~$1,000 at 28, ~$2,000 at 38, ~$4,000 at 48. One purchase, two completely different timelines."
                        ]),
                 Lesson(id: "bc_07", title: "Scam Protection", subtitle: "Protect yourself from financial predators", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -291,13 +291,13 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Banks are not all the same. Some charge hidden fees, some pay you almost nothing in interest. Knowing the difference saves you money every month.",
-                        .midTeen: "Choosing the right bank affects your fees, savings rate, and financial security. FDIC-insured banks and NCUA-insured credit unions both protect your deposits up to $250,000.",
+                        .youngTeen: "Same $200, two banks, one year later: Bank A quietly fee'd it down to $56. Bank B grew it to $208. Picking the bank is a 10-minute decision that decides which story is yours — here's how to spot Bank B.",
+                        .midTeen: "Here are the accounts you can actually open as a teen: a teen checking account (joint with a parent, usually $0 fees), a custodial savings account, and — if you have any earned income, even babysitting cash — a custodial Roth IRA. Both banks and credit unions insure your money up to $250,000 (FDIC/NCUA).",
                         .olderTeen: "Banking selection criteria: FDIC/NCUA insurance, monthly maintenance fees, minimum balance requirements, overdraft policies, ATM network, APY on savings, and digital features. Credit unions are member-owned nonprofits — often lower fees and better rates."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Chase charges $12/month unless you keep $1,500 in your account. Online banks like Marcus charge $0 and pay a real interest rate. For a teen, the online bank wins every time.",
-                        .midTeen: "Credit unions are member-owned nonprofits — they often have lower fees, better rates, and better service than big banks. Anyone can join through employer, school, or community groups.",
+                        .youngTeen: "The math from the intro: $12/month in fees (what some big banks charge if your balance is low) eats $144 a year — more than half your $200. An online bank charges $0 and pays ~4%. Same money, opposite endings. Always ask one question: 'what are ALL the fees?'",
+                        .midTeen: "The teen-account fee trap: some banks convert your free teen account to a fee-charging adult account on your 18th birthday automatically. Credit unions (member-owned nonprofits) and online banks usually don't. Ask before you open, not after the first $12 disappears.",
                         .olderTeen: "Optimal setup: local credit union for primary checking (lower fees, human service), online HYSA like Marcus/Ally/SoFi for emergency fund (compare current APYs), separate brokerage for investing. Never keep more than $250k at any single institution — FDIC limit."
                        ]),
                 Lesson(id: "bc_10", title: "How Ads Hack Your Brain", subtitle: "What marketers don't want you to know", xpReward: 125, coinReward: 30, duration: 7, type: .core,
@@ -375,33 +375,33 @@
                         .olderTeen: "Compound growth formula: A = P(1 + r/n)^(nt). Key insight: time is the biggest multiplier. At 7%, every dollar invested at 18 grows to roughly 3x what the same dollar invested at 35 reaches by retirement."
                        ],
                        examplesByAge: [
-                        .youngTeen: "If you invest $1,000 at 18 and never add more, at 7% it's $29,000 by 65. Just by waiting.",
-                        .midTeen: "$100/month from 18 to 65 at 7% grows to roughly $440,000. The same $100/month starting at 30 reaches only about $180,000. Those 12 extra years are worth ~$260,000.",
-                        .olderTeen: "Rule of 72: divide 72 by your return rate = years to double. At 7%: 72/7 = ~10 years. At 10%: 7.2 years."
+                        .youngTeen: "Start small and near: $25/week in a 4% savings account is $600 in six months — a phone, paid in cash, plus a few dollars of interest you didn't work for. Now the kicker: keep that habit and invest it, and $1,000 left alone at 7% from age 18 is ~$24,000 by 65. Same snowball, bigger hill.",
+                        .midTeen: "$100/month is $1,200 by this time next year — concert tickets AND the start of a car fund, with interest helping. Long game: that same $100/month at 7% from 18 to 65 grows to roughly $440,000. Starting at 30 instead reaches only about $180,000. The habit pays now; the head start pays forever.",
+                        .olderTeen: "Rule of 72: divide 72 by your return rate = years to double. At 7%: ~10 years. So your summer-job $2,000 is ~$4,000 at 28, ~$8,000 at 38 — and the doubling never stops. Near-term version: a 4% HYSA doubles in 18 years, but it also pays you real cash every single month while you save for the car."
                        ]),
-                Lesson(id: "ws_05", title: "Roth IRA", subtitle: "The teen wealth cheat code", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                Lesson(id: "ws_05", title: "Roth IRA", subtitle: "The teen wealth cheat code", xpReward: 200, coinReward: 50, duration: 8, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "A Roth IRA is a special account where your money grows completely tax-free. Open one young and future you will be rich.",
+                        .youngTeen: "A Roth IRA is a special account where money from a real job grows completely tax-free — and here's the part nobody mentions: the money you put in can come back OUT any time, penalty-free. It's not locked away until you're old. It's a tax-free snowball you can still reach.",
                         .midTeen: "Roth IRA: contribute after-tax money, it grows tax-free forever. There's an annual cap (\(FinancialFacts.iraLimit) this year — IRS.gov has the current number). And you need earned income to contribute.",
                         .olderTeen: "Roth IRA advantages: tax-free growth, no RMDs, contributions can be withdrawn anytime penalty-free. Annual limit: \(FinancialFacts.iraLimit) (adjusts with inflation — verify at IRS.gov). Must have earned income equal to or greater than contribution."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Put $1,000 from your job into a Roth IRA at 15. You pay taxes now, but that $1,000 grows to ~$50,000 tax-free by retirement. The government can't touch it.",
-                        .midTeen: "Max a Roth IRA for 10 years starting at 18: $70,000 invested = potentially $2M+ by 65. All tax-free. Zero.",
-                        .olderTeen: "Backdoor Roth for high earners. Roth conversion ladder for early retirement. Spousal Roth IRA. These are advanced tax strategies to know."
+                        .youngTeen: "Watch one summer-job $1,000 snowball at 7%: $1,070 after year one. ~$1,400 by year five. ~$2,000 by 25 — and your original $1,000 stays withdrawable the whole time if life happens. Leave it alone and it's ~$29,000 by 65, completely tax-free. One summer. One form.",
+                        .midTeen: "Near-term: contributions are always withdrawable, so a Roth quietly doubles as a backup emergency fund while it grows. Long-term: max it for 10 years starting at 18 (~$75,000 in) and at 7% it's on track for roughly $1M by 65 — all tax-free.",
+                        .olderTeen: "You have a W-2, so you can open one THIS year — that's the whole unlock. Custodial Roth if you're under 18 (Fidelity and Schwab offer them, a parent co-signs). Contribute up to your earned income or the annual limit, whichever is smaller. Fund it with one index fund and stop touching it."
                        ]),
                 Lesson(id: "ws_06", title: "401k & Employer Match", subtitle: "Free money you're leaving behind", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "A 401k is a savings account through your job where your boss might add extra money for free. Always take the free money.",
+                        .youngTeen: "Hidden loot, real version: your future boss will owe you free money, and most adults never collect it. It's called a 401k match — your job adds extra money on top of what you save. You don't need it today; you need to be the person who grabs it on day one.",
                         .midTeen: "A 401k lets you invest pre-tax money for retirement. Many employers match up to 3-6% of your salary — that's free money you're leaving if you don't contribute.",
                         .olderTeen: "Traditional 401k: pre-tax contributions reduce taxable income now, taxed on withdrawal. Roth 401k: post-tax now, tax-free later. Employer match = 50-100% instant return. Maximize before taxable investing."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Job pays $30k/year. You put in 5% ($1,500). Boss matches 3% ($900). That's $900 free every year just for saving.",
+                        .youngTeen: "The loot math: job pays $30k. You save 5% ($1,500), boss adds $900 — free, every year, forever. About 1 in 4 workers never claims it. Knowing this one fact at 13 makes you richer than most adults at 30.",
                         .midTeen: "At $40k salary, 6% contribution = $2,400 from you. 4% match = $1,600 free. $4,000/year invested before taxes.",
                         .olderTeen: "The 401k has an annual employee contribution limit (\(FinancialFacts.limit401k) this year — IRS.gov has the current number). With $50k salary and 6% match: $3,000 free. Not contributing to get the match is leaving 100% ROI on the table."
                        ]),
@@ -409,14 +409,14 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Both are baskets of stocks. ETFs trade like stocks all day. Mutual funds only trade once daily at market close.",
-                        .midTeen: "ETFs and mutual funds both hold many investments. ETFs are more flexible and usually cheaper. Both give you diversification.",
-                        .olderTeen: "ETFs: intraday trading, lower expense ratios, tax-efficient. Mutual funds: fractional shares, automatic investment, may have load fees. For long-term passive investing: ETFs usually win on cost."
+                        .youngTeen: "Quick decoder, not a quiz: both are baskets holding hundreds of stocks. ETF = a pizza you can sell any slice of anytime. Mutual fund = whole pizza, sold once a day. For you, the answer is short: when you invest someday, you'll probably buy the ETF. Done.",
+                        .midTeen: "You have $50 and want to invest — here's literally what happens: open a brokerage, search an S&P 500 ETF, buy $50 of it (fractional shares make any amount work). The ETF-vs-mutual-fund debate mostly ends there: ETFs are the cheaper, simpler version of the same basket.",
+                        .olderTeen: "The decision in one line: buy the ETF version of the index fund — lower fees, no minimums, more tax-efficient. Everything else about fund structure is trivia until you're managing serious money."
                        ],
                        examplesByAge: [
-                        .youngTeen: "ETF = a pizza you can sell any slice of anytime. Mutual Fund = whole pizza, sold at end of day only.",
-                        .midTeen: "SPY and VOO are S&P 500 ETFs you can buy on any brokerage. VFINX is the mutual fund equivalent — same stocks, different structure.",
-                        .olderTeen: "Compare expense ratios: Vanguard VOO: 0.03%. SPDR SPY: 0.0945%. Active mutual fund average: 0.68%. Over 30 years: massive compounding difference."
+                        .youngTeen: "One stock = betting on one player. An ETF = drafting the entire league with one purchase. That's why it's the default first investment.",
+                        .midTeen: "Your first $50 in an S&P 500 ETF makes you a part-owner of Apple, Microsoft, Amazon, and ~497 other companies at once. That's the whole pitch — instant diversification for the price of a hoodie.",
+                        .olderTeen: "What fees actually cost in dollars: on $10,000, a 0.03% ETF charges $3/year; the average active mutual fund (0.68%) charges $68/year — and the gap compounds against you for decades. Fee column beats jargon column, every time."
                        ]),
                 Lesson(id: "ws_08", title: "Dollar Cost Averaging", subtitle: "Invest without timing the market", xpReward: 125, coinReward: 30, duration: 6, type: .core,
                        slides: [], quiz: [],
@@ -429,7 +429,7 @@
                        examplesByAge: [
                         .youngTeen: "Invest $50 every month no matter what. Some months you buy at $10/share, some at $8. Over time your average is always cheaper than just guessing.",
                         .midTeen: "$200/month into S&P 500 ETF for 1 year. Sometimes you buy high, sometimes low. Your average cost beats lump-sum investing most of the time.",
-                        .olderTeen: "Lump-sum investing beats DCA ~68% of the time in bull markets. But DCA wins on risk-adjusted returns and reduces regret. Best for regular income investors."
+                        .olderTeen: "Clearing up the confusion: 'lump sum beats DCA' only matters if you HAVE a lump sum (inheritance, big bonus) — then investing it all at once usually wins. If you're investing from a paycheck, DCA isn't a strategy choice, it's just what investing every payday IS. You're already doing it right."
                        ]),
                 Lesson(id: "ws_09", title: "Risk vs Reward", subtitle: "The most important investment rule", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
@@ -437,7 +437,7 @@
                        contentByAge: [
                         .youngTeen: "Higher risk = chance of bigger rewards AND bigger losses. Lower risk = smaller but safer gains. No such thing as high return with zero risk.",
                         .midTeen: "Risk and return are directly related. Stocks: high risk, high reward. Bonds: lower risk, lower return. Cash: no risk, inflation risk.",
-                        .olderTeen: "Modern Portfolio Theory: optimize for maximum return per unit of risk. Sharpe ratio measures risk-adjusted performance. Young investors should hold higher equity allocation — time diversifies risk."
+                        .olderTeen: "The real numbers: the S&P 500 dropped 34% in five weeks in March 2020, then fully recovered in five months. At 18, a crash is a discount — you have decades to recover and you're still buying. At 65, the same crash is a disaster. Same risk, opposite meaning, purely because of time."
                        ],
                        examplesByAge: [
                         .youngTeen: "Savings account: safe but earns almost nothing. Stocks: can double OR drop 50%. Crypto: can 10x OR go to zero. Higher risk = higher chance of both outcomes.",
@@ -457,14 +457,14 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "When you buy a bond, you're lending money to a company or government. They pay you back with interest. Safer than stocks, lower returns — a different tool for a different job.",
-                        .midTeen: "Bonds are debt instruments. You lend money for a fixed period and receive regular interest payments. Types: Treasury (US government), corporate (companies), and municipal (state/city governments).",
-                        .olderTeen: "Bond mechanics: face value, coupon rate, maturity, yield to maturity (YTM). Price and yield move inversely — rates rise, bond prices fall. Duration measures interest rate sensitivity. Credit ratings (AAA to D) reflect default risk. Investment-grade vs high-yield ('junk') bonds."
+                        .youngTeen: "2022 was the year boring beat everything: stocks crashed, crypto imploded, and a US government savings bond paid 9.62% — the best safe return in decades. A bond is just you lending money to the government or a company, and them paying you for it. Boring is the secret weapon nobody respects until it wins.",
+                        .midTeen: "Start with the upset: I-Bonds paid 9.62% in 2022 while the S&P 500 fell 19%. That's what bonds are FOR — when you lend money (to the US Treasury, a company, or a city) you get paid steady interest no matter what stocks are doing. Different tool, different job.",
+                        .olderTeen: "The 2022 upset — I-Bonds at 9.62% while stocks fell 19% — shows the one bond mechanic worth knowing: bond returns come from interest rates, not company profits. When rates rise, new bonds pay more (and existing ones are worth less); when rates fall, the reverse. That's the whole engine."
                        ],
                        examplesByAge: [
-                        .youngTeen: "US Treasury bond: lend $1,000 to the US government for 10 years, get $30-40/year in interest, get your $1,000 back at the end. Safest investment on Earth — backed by the US government.",
-                        .midTeen: "I-Bonds in 2022 paid 9.62% — higher than most stocks that year because inflation was so high. Bonds aren't always boring. They serve different roles at different economic moments.",
-                        .olderTeen: "Portfolio construction: bonds cushion equity volatility. The 60/40 stock/bond portfolio is the traditional balanced allocation. Zero-coupon bonds for known future expenses. Municipal bonds are tax-exempt at federal level — most valuable for high earners in high-tax states."
+                        .youngTeen: "Lend the US government $1,000 for 10 years and it pays you interest every single year, then hands your $1,000 back at the end. No crash can cancel it — the US has never missed a payment. That's why bonds are where people park money they cannot afford to lose.",
+                        .midTeen: "Real menu, real numbers: a 1-year Treasury bill paying ~4% turns $1,000 into $1,040 — guaranteed, in one year. That's how you'd park car-fund money you'll need soon: it grows, and a bad stock year can't touch it.",
+                        .olderTeen: "Worked example: $5,000 of car money you'll need in 18 months does NOT belong in stocks — a 2022-style year would turn it into $4,000 right when you need it. A Treasury or CD at ~4% makes it roughly $5,300 instead, guaranteed. Bonds aren't the boring option; they're the right tool when the deadline is real."
                        ])
             ]
         )
@@ -476,7 +476,7 @@
             subtitle: "Beat the tax game",
             accentColor: EcilyDesign.Colors.taxBlue,
             backgroundColor: Color(hex: "#050A1A"),
-            secondaryColor: Color(hex: "#3B82F6"),
+            secondaryColor: Color(hex: "#8FB4D6"),
             unlockLevel: 3,
             sceneType: .taxTown,
             lessons: [
@@ -485,19 +485,19 @@
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "Taxes are money you pay to the government to fund schools, roads, hospitals, and everything public.",
-                        .midTeen: "Taxes fund public services. Federal taxes go to national programs (Medicare, military, infrastructure). State taxes fund local services.",
-                        .olderTeen: "Progressive tax system: higher earners pay higher marginal rates. Effective rate vs marginal rate — critical distinction most people misunderstand."
+                        .midTeen: "Let's kill the most expensive tax myth first: a raise can NEVER make you take home less money. Brackets work in slices — only the dollars inside a higher slice get the higher rate. Win that argument at lunch and you've learned more than most adults know.",
+                        .olderTeen: "You already pay taxes, so skip the civics lecture: a $202.50 paycheck ($13.50/hr × 15 hrs) loses $15.49 to FICA before you ever touch it. This world is about knowing where every one of those dollars goes — and which ones you can legally get back."
                        ],
                        examplesByAge: [
                         .youngTeen: "Every road you drive on, every public school, every fire station — all paid for by taxes.",
-                        .midTeen: "Your state's tax money funds the public school you go to. Federal taxes fund student loans, military, Medicare.",
-                        .olderTeen: "Federal brackets work in slices: 10% on the first ~$12k, 12% on the next slice, then 22%, and so on — the exact thresholds adjust for inflation every year (IRS.gov has the current table). Marginal ≠ effective rate."
+                        .midTeen: "The myth in numbers: 'don't take the raise, it'll bump your bracket!' Wrong. If a bracket starts at $50,000, earning $50,100 means only the $100 above the line gets the higher rate — not your whole income. A raise is always more money.",
+                        .olderTeen: "Your actual year at $13.50/hr, 15 hrs/week: ~$10,530 earned. Federal income tax: $0 — you're under the \(FinancialFacts.standardDeductionSingle) standard deduction. FICA: ~$805 (not refundable). Anything in W-2 Box 2: refundable when you file. That's the whole map of where your money went."
                        ]),
                 Lesson(id: "tt_02", title: "Your First W-4", subtitle: "Fill this out on day one of your job", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
-                        .youngTeen: "Your first day at work they'll hand you a W-4. It tells your boss how much tax to take from your paycheck.",
+                        .youngTeen: "You can legally work in most states at 14 — so this is closer than it looks. Day one at that first job, they hand you a W-4: the form that tells your boss how much tax to hold back from each paycheck. Two minutes of knowing what it is beats an hour of panic at the hiring desk.",
                         .midTeen: "The W-4 determines your withholding — how much federal tax is taken from each paycheck. Getting it wrong means owing money in April.",
                         .olderTeen: "The W-4 was redesigned in 2020 — withholding 'allowances' no longer exist. It now works in steps: Step 1 is your filing status, Step 2 has a checkbox for multiple jobs, Step 3 claims dependent credits, Step 4 lets you request extra withholding. For one simple job, completing Step 1 and signing is usually all you need."
                        ],
@@ -510,25 +510,25 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "W-2 is the paper your job sends you every January. It shows how much you earned and how much tax was taken.",
-                        .midTeen: "Your W-2 comes in January. Box 1 = taxable wages. Box 2 = federal tax withheld. Box 4 = Social Security tax. Box 6 = Medicare tax.",
+                        .youngTeen: "Heist puzzle, real version: the government already took a cut of every paycheck — and the W-2 (the paper your job sends every January) is the map showing where each dollar went. Read the map right and some of that money comes BACK to you.",
+                        .midTeen: "Your W-2 is a find-the-refund puzzle. Box 1 = what you earned. Box 2 = what got sent to the government for you. If you earned under the standard deduction, most or all of Box 2 is YOUR money waiting to be claimed — Boxes 4 and 6 (Social Security, Medicare) are the part that doesn't come back.",
                         .olderTeen: "W-2 boxes decoded: 1 (federal wages), 2 (federal withholding), 3 (SS wages), 4 (SS tax), 5 (Medicare wages), 6 (Medicare tax), 12 (various codes), 16-17 (state info)."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Box 1 says $8,000 — that's what you earned. Box 2 says $800 — that's what your boss already sent to the government for you.",
-                        .midTeen: "If Box 2 is higher than what you owe, you get a refund. If it's lower, you owe more. W-2 is the foundation of your tax return.",
+                        .youngTeen: "Solve it: Box 1 says $8,000 earned. Box 2 says $800 already taken. But someone earning $8,000 owes $0 federal income tax — so that whole $800 is loot the government is holding for you. Filing a return is how you claim it.",
+                        .midTeen: "The refund hunt in one line: Box 2 bigger than what you actually owe = money back. A teen earning $8,000 with $800 in Box 2 owes $0 — file a simple return and the full $800 comes home. Skip filing and the government just keeps it.",
                         .olderTeen: "Multiple W-2s compound complexity. Foreign income, RSUs, and non-standard compensation may generate 1099s instead of W-2s."
                        ]),
                 Lesson(id: "tt_04", title: "FICA Taxes", subtitle: "Social Security and Medicare", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "FICA taxes are automatically taken from every paycheck. They pay for Social Security (retirement) and Medicare (health) for older Americans.",
-                        .midTeen: "FICA = 7.65% of every paycheck. 6.2% Social Security + 1.45% Medicare. Your employer matches this. You won't see this money until retirement.",
+                        .youngTeen: "A mystery for you: on a $1,000 paycheck, $76.50 vanishes before you ever see it. No one asked. You can't opt out. This lesson is the case file — who took it, where it went, and what you get back someday.",
+                        .midTeen: "Case solved: the $76.50 missing from every $1,000 is FICA — 6.2% to Social Security (a retirement check with your name on it, decades out) and 1.45% to Medicare. Your employer secretly pays the same amount again on your behalf. Mandatory, invisible, and — unlike income tax withholding — never refundable.",
                         .olderTeen: "Employee FICA: 6.2% SS (up to an annual wage base around $180k, adjusted yearly) + 1.45% Medicare. Self-employed pay 15.3% (both sides). Additional 0.9% Medicare surtax above $200k."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Make $1,000 at your job. $76.50 goes to FICA automatically. You don't choose this — it's required by law.",
+                        .youngTeen: "Follow the trail: your $76.50 becomes this month's Social Security check for someone's grandma — and starts a tab the government keeps in YOUR name. Every dollar you pay in builds credits toward your own future check. It's not stolen; it's the longest IOU you'll ever hold.",
                         .midTeen: "On a $20/hr job working 20 hrs/week: $400/week gross. About $30.60 goes to FICA before you see any money.",
                         .olderTeen: "Self-employment tax doubles FICA to 15.3%. LLC and S-Corp structures can reduce this legally. Critical tax planning for freelancers."
                        ]),
@@ -562,14 +562,14 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Your state might also take taxes from your paycheck. Some states take zero! Others take a lot.",
-                        .midTeen: "State income tax varies hugely. Texas and Florida: 0%. California: up to 13.3%. Know your state's rate — it affects where you might want to live.",
-                        .olderTeen: "State tax planning: income vs no-income tax states affects take-home by thousands annually. Remote work creates nexus issues. Some states tax capital gains differently than federal."
+                        .youngTeen: "Map game: same summer job, same hours — now drag your character across the map. Land in Texas or Florida? Your state takes $0. Land in a state with income tax? A slice disappears. Where you stand on the map changes your take-home, and most people never check.",
+                        .midTeen: "Your state's bite on a summer job is the only state-tax number that matters right now. Nine states (including Texas and Florida) take zero income tax. Most others barely touch teen-level income. One lookup tells you yours.",
+                        .olderTeen: "Forget the headlines about millionaires fleeing California — at YOUR income the gap is small but real. The skill: before any job (especially remote or across a state line), check your state's rate at teen income levels so the first paycheck doesn't surprise you."
                        ],
                        examplesByAge: [
-                        .youngTeen: "If you live in Texas and make $20,000/year, you pay zero state income tax. Same job in California? About $200 in state taxes.",
-                        .midTeen: "Earning $30k in California: ~$600 state tax. Same $30k in Florida: $0 state tax. Over a career that difference is massive.",
-                        .olderTeen: "High earners often move from CA (13.3%) to TX/FL (0%) for tax savings. At $500k income: ~$65k annual state tax difference. Must actually establish domicile."
+                        .youngTeen: "Same $4,000 summer job: Texas keeps you whole. A few states would take a small slice — and a couple of paychecks in, you'd notice. Knowing your own state's rule is one search away.",
+                        .midTeen: "Worked example at $13.50/hr, 15 hrs/week (~$10,500/year): Texas or Florida — $0 state tax. California — after its own standard deduction, roughly $50 for the whole year. The scary 13.3% rate you've heard about only kicks in above $1 million.",
+                        .olderTeen: "Real numbers for a $10,500 grocery-store year: TX/FL/WA: $0. CA: ~$50 (its 1% bottom bracket, after the state deduction). A flat-tax state like PA: ~$320 — flat taxes hit low earners hardest. Same job, three different paychecks. Check your state once and you're done."
                        ]),
                 Lesson(id: "tt_08", title: "Tax Master Challenge", subtitle: "File a complete mock return", xpReward: 250, coinReward: 75, duration: 12, type: .challenge,
                        slides: [], quiz: [],
@@ -590,7 +590,7 @@
             subtitle: "Build an 800+ score",
             accentColor: EcilyDesign.Colors.creditPink,
             backgroundColor: Color(hex: "#1A050F"),
-            secondaryColor: Color(hex: "#EC4899"),
+            secondaryColor: Color(hex: "#D69BB0"),
             unlockLevel: 4,
             sceneType: .creditCity,
             lessons: [
@@ -599,8 +599,8 @@
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "Credit is the ability to borrow money and pay it back later. Your credit score shows lenders if they can trust you.",
-                        .midTeen: "Credit is a financial tool that lets you use money you don't have yet. Used wisely it builds wealth; used poorly it destroys it.",
-                        .olderTeen: "Credit is leveraged financial trust. Positive credit enables lower borrowing costs, better housing options, sometimes employment. Negative credit is financially devastating and hard to repair."
+                        .midTeen: "Two people buy the same house. One has a 750 credit score, the other 580. The 750 pays about $150,000 LESS over the loan — for the identical house. That number is what credit is: a score that prices every dollar you'll ever borrow.",
+                        .olderTeen: "Same house, two buyers: 750 score vs 580 score — roughly $150,000 difference in total interest. That's the whole concept in one number. Credit is the invisible scoreboard that sets your price on apartments, car loans, sometimes even job offers, and you're about to start playing whether you want to or not."
                        ],
                        examplesByAge: [
                         .youngTeen: "Good credit = you can borrow money for a car, apartment, or house at low interest. Bad credit = they won't lend you money, or charge you double.",
@@ -611,7 +611,7 @@
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
-                        .youngTeen: "Your credit score is a number between 300-850. Higher is better. 700+ is good. 800+ is excellent.",
+                        .youngTeen: "Everyone starts this game at the same level: no score at all. The climb from 300 to 850 is a skill rating, and only a few moves actually move the bar: pay on time (the big one), keep balances tiny, and start early. The simulator below lets you run a character up the ladder and see which moves matter.",
                         .midTeen: "FICO score components: payment history (35%), amounts owed (30%), length of history (15%), new credit (10%), credit mix (10%).",
                         .olderTeen: "FICO 8 vs FICO 9 vs VantageScore — lenders use different models. Payment history dominates. Utilization should stay under 10% for optimal scoring, not 30% as commonly stated."
                        ],
@@ -689,27 +689,27 @@
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
-                        .youngTeen: "If you're in debt, there are two proven strategies to get out. One saves more money. One keeps you more motivated. Both work far better than just paying minimums forever.",
+                        .youngTeen: "Race setup: two people, the exact same debts, two different strategies. Avalanche attacks the highest interest rate first — wins on math. Snowball attacks the smallest balance first — wins on momentum. Who's debt-free first? Watch the race, then pick your fighter.",
                         .midTeen: "Debt avalanche: pay minimums on all, attack highest interest rate first — saves the most money. Debt snowball: pay minimums on all, attack smallest balance first — wins psychologically. Both beat doing nothing.",
                         .olderTeen: "Avalanche is mathematically optimal — minimizes total interest paid. Snowball is behaviorally optimal — momentum from quick wins increases follow-through. Research shows snowball may produce better real-world outcomes due to behavioral factors. Hybrid: start with snowball for momentum, switch to avalanche once motivated."
                        ],
                        examplesByAge: [
-                        .youngTeen: "You have a $200 credit card at 20% APR and a $1,000 student loan at 5%. Avalanche: pay credit card first — costs most per dollar. Snowball: pay $200 credit card first — quick win, feel momentum.",
+                        .youngTeen: "The race, played out: $200 card at 20% and a $1,000 loan at 5%. Both racers clear the $200 card first (it's both the highest rate AND the smallest balance — they agree this round). The strategies only split when the debts get messier — and that's exactly when picking one and sticking to it wins the race.",
                         .midTeen: "Avalanche on 3 debts — credit card 24%, car loan 7%, student loan 5%: throw every extra dollar at the credit card. Once cleared, roll that full payment amount to the car loan. Waterfall effect — each payoff accelerates the next.",
                         .olderTeen: "Debt consolidation: personal loan at 10% to pay off 5 credit cards at 22% reduces rate and simplifies payments. Check origination fees — sometimes net negative. Balance transfers: 0% promo works if you'll pay full balance before promo ends. Deferred interest clauses: missing end date triggers retroactive interest on original full amount."
                        ]),
-                Lesson(id: "cc_09", title: "How Lenders Actually Decide", subtitle: "The 5 Cs of credit", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                Lesson(id: "cc_09", title: "How Lenders Actually Decide", subtitle: "You're the lender — who gets approved?", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
-                        .youngTeen: "Banks don't just check your credit score. They look at 5 things to decide if they'll lend you money and how much interest to charge.",
-                        .midTeen: "The 5 Cs of credit: Character (credit history), Capacity (income to repay), Capital (savings and assets), Conditions (loan purpose and economy), Collateral (asset securing the loan). Score is just one signal.",
-                        .olderTeen: "TILA (Truth in Lending Act) requires lenders to disclose APR, total cost of credit, and all fees before signing. Right of rescission: you can back out of home equity loans within 3 business days. CFPB enforces consumer lending protections — file complaints at consumerfinance.gov."
+                        .youngTeen: "Flip the table: YOU'RE the bank today. Three people want to borrow your money. One pays everything on time but earns very little. One earns a lot but has missed payments. One looks perfect but applied for five other loans this week. Approve or deny? Now you know what banks check — because you just checked it.",
+                        .midTeen: "Play the lender and the 5 Cs teach themselves: would they pay you back (history)? CAN they pay you back (income)? Do they have backup money (savings)? Why do they want it (purpose)? Is there something you can take if they bail (collateral)? Every application you'll ever submit gets judged by someone running this exact checklist.",
+                        .olderTeen: "Here's why your first card might get DENIED — and the counter-move for each: a thin file (no history at all — fix: authorized user or secured card), income too low to list (fix: your real job counts — $13.50/hr × 15 hrs is ~$10,500/year, plenty for a student card with a $500 limit), or too many recent applications (fix: one application, then wait). Denial isn't personal; it's a checklist you can prepare for."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Even with a good credit score, a lender might deny a big loan if your income is too low to realistically repay it. Score is just one piece of the picture.",
+                        .youngTeen: "The applicant with a perfect score but zero income? Real banks deny that loan too. Score alone never tells the whole story — banks want to see the money that will actually make the payments.",
                         .midTeen: "Secured vs unsecured loans: secured (mortgage, car loan) use an asset as collateral — you get lower rates because the lender can take the asset if you stop paying. Unsecured (credit cards, personal loans) — no collateral, higher rates.",
-                        .olderTeen: "Debt-to-income ratio (DTI): total monthly debt payments divided by gross monthly income. Most lenders require DTI < 43%. Front-end housing ratio < 28%. These hard limits exist regardless of credit score. Understanding underwriting criteria lets you prepare your application to maximize approval odds."
+                        .olderTeen: "The application, prepared right: list your actual income (your own job counts at 18), apply for a student card built for thin files, and don't shotgun five applications — each hard inquiry dings you 5-10 points and looks desperate to the checklist. One targeted application beats five hopeful ones."
                        ])
             ]
         )
@@ -721,7 +721,7 @@
             subtitle: "Get hired and paid right",
             accentColor: EcilyDesign.Colors.jobOrange,
             backgroundColor: Color(hex: "#1A0D05"),
-            secondaryColor: Color(hex: "#F97316"),
+            secondaryColor: Color(hex: "#E2B08C"),
             unlockLevel: 1,
             sceneType: .firstJob,
             lessons: [
@@ -731,12 +731,12 @@
                        contentByAge: [
                         .youngTeen: "A resume is a one-page document that shows a boss why they should hire you. It lists what you've done and what you're good at.",
                         .midTeen: "Your resume is your first impression. It should be one page, clean, with strong action verbs, and tailored to each job.",
-                        .olderTeen: "Resume optimization: ATS keyword matching, quantified achievements, functional vs chronological format, tailored objectives, clean formatting that passes both ATS and human review."
+                        .olderTeen: "Already employed? Then this is a different problem: your resume isn't for getting A job, it's for leveling UP from the one you have. The job you're doing right now is generating bullet points — most people just never write them down."
                        ],
                        examplesByAge: [
                         .youngTeen: "Even if you've never had a job, you can list school clubs, volunteer work, skills like coding or languages, and awards.",
                         .midTeen: "Instead of 'I helped customers' write 'Assisted 50+ customers daily in fast-paced retail environment.' Action verbs + specifics = stronger resume.",
-                        .olderTeen: "Quantify everything: 'Managed social media' vs 'Grew Instagram following 40% to 2,300 followers in 6 months through strategic content.' The second gets interviews."
+                        .olderTeen: "Mine your current job for numbers: 'stocked shelves' becomes 'managed restock for a 40-aisle store at 15 hrs/week while in school; trained 3 new hires; trusted to close.' Same shifts, written like someone who deserves $15/hr instead of $13.50 — because the next employer only knows what's on the page."
                        ]),
                 Lesson(id: "fj_02", title: "Nail the Interview", subtitle: "Practice makes perfect", xpReward: 175, coinReward: 45, duration: 15, type: .core,
                        slides: [], quiz: [],
@@ -755,12 +755,12 @@
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
-                        .youngTeen: "Your first paycheck will be smaller than you expect. Federal tax, state tax, and FICA all come out before you see anything.",
+                        .youngTeen: "Game: you worked 40 hours at $12.50/hr, so the envelope should say $500... right? Lock in your guess before you tear it open — because taxes and FICA fly out of every paycheck before you ever see it, and the real number is going to be lower. How much lower? That's the game.",
                         .midTeen: "Gross vs net pay. Gross = what you earned. Net = what you take home after taxes, FICA, and any deductions.",
                         .olderTeen: "Paycheck line items: gross wages, federal withholding, SS tax (6.2%), Medicare (1.45%), state withholding, 401k contribution, health insurance premium, HSA contribution."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Earn $500 gross. After FICA ($38.25), federal tax (~$60), state tax (varies): take home might be $380-420. That's normal.",
+                        .youngTeen: "The reveal, deduction by deduction: $500 gross. FICA snatches $38.25. Federal withholding grabs ~$60. State takes its cut (varies). Final answer: $380-420. If you guessed $500, you just learned why every adult sighs on payday — and why the withheld federal tax can come back at refund time.",
                         .midTeen: "If CA resident earning $2,000/month: FICA (~$153), fed tax (~$200), CA tax (~$60) = take home ~$1,587. Your effective tax rate is about 20%.",
                         .olderTeen: "401k contributions reduce taxable income. Health insurance premiums often pre-tax (saves marginal rate). FSA/HSA also pre-tax. Optimize pre-tax benefits to maximize net pay."
                        ]),
@@ -768,14 +768,14 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "Every state has a minimum — the least your boss can pay you per hour. Know what it is so you don't get underpaid.",
-                        .midTeen: "Federal minimum is $7.25 but many states are higher. Know your state's rate. You have the right to be paid at least this much.",
-                        .olderTeen: "Minimum wage varies by state, city, and industry. Tipped minimum wage differs ($2.13 federal but states vary). Know your state's youth wage (some states allow lower rate for under 20)."
+                        .youngTeen: "Detective case: is a boss allowed to pay a 14-year-old less than the poster in the break room says? Sometimes YES — legally. There are loopholes (youth wages, tipped wages, training wages), and knowing them is how you catch the difference between a legal loophole and actual wage theft.",
+                        .midTeen: "Here's how employers legally pay people less than you'd think: a federal 'youth wage' allows $4.25/hr for the first 90 days under age 20. Tipped workers can be paid as little as $2.13/hr federally if tips cover the rest. Your state may block both — which is exactly why you check YOUR state's rules, not the federal poster.",
+                        .olderTeen: "The loopholes, ranked by how often they're abused: tipped wage ($2.13 federal — if tips don't bring you to minimum, the employer MUST make up the gap, and 'must' gets skipped a lot), youth wage ($4.25 first 90 days, under 20), and training-wage 'mix-ups' that never end. Each one is legal until it isn't — and the line is your state's labor law."
                        ],
                        examplesByAge: [
                         .youngTeen: "California's minimum wage is more than double the federal \(FinancialFacts.federalMinimumWage), which is all Texas requires. Same job, same hours — hundreds of dollars more per month in California. Where you live matters.",
                         .midTeen: "If a boss pays you $7.25 in California, that's illegal. You can report to your state labor board. You have protection.",
-                        .olderTeen: "Living wage vs minimum wage: MIT Living Wage Calculator shows actual cost of living by county. Minimum wage is often below living wage in major metros."
+                        .olderTeen: "Audit your own paystub once: hours × rate = gross, every time. Off-the-clock setup, unpaid 'closing duties,' and tip-credit shortfalls are the three most common ways teen workers get shorted. Your state labor board takes wage-theft complaints for free — and retaliation for filing is itself illegal."
                        ]),
                 Lesson(id: "fj_05", title: "Side Hustles", subtitle: "Multiple income streams", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -808,7 +808,7 @@
                        hasInteractive: true, interactiveType: .taxCalculator,
                        contentByAge: [
                         .youngTeen: "Working for DoorDash, Uber Eats, or doing freelance work means you're self-employed. Nobody takes taxes out for you — that's YOUR job now. Ignore it and get a nasty surprise in April.",
-                        .midTeen: "Gig workers are 1099 contractors. You owe self-employment tax (15.3%) PLUS regular income tax on every dollar earned. You must pay quarterly estimated taxes — April, June, September, and January.",
+                        .midTeen: "The horror story first: you crush a $3,000 DoorDash summer, spend it, and in April a bill for ~$460 arrives anyway. That's self-employment tax (15.3%) — gig apps withhold NOTHING, so the IRS bill is entirely your problem. The fix is one habit: set aside 25-30% of every gig payout the day it lands.",
                         .olderTeen: "Self-employment tax: 15.3% (12.4% Social Security + 2.9% Medicare) on net self-employment income. Half is deductible above-the-line. Quarterly estimated taxes via Form 1040-ES. Schedule C for income reporting and business expense deductions."
                        ],
                        examplesByAge: [
@@ -826,65 +826,65 @@
             subtitle: "Understand digital money",
             accentColor: EcilyDesign.Colors.cryptoNeon,
             backgroundColor: Color(hex: "#020A10"),
-            secondaryColor: EcilyDesign.Colors.cryptoPurple,
+            secondaryColor: Color(hex: "#A8B0E0"),
             unlockLevel: 6,
             sceneType: .cryptoZone,
             lessons: [
                 Lesson(id: "cz_01", title: "What Is Blockchain?", subtitle: "The technology behind it all", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Blockchain is a digital ledger that records transactions. Nobody can change it. Nobody owns it. Everyone can see it.",
-                        .midTeen: "Blockchain is a distributed ledger — thousands of computers keep the same record. No bank or government controls it. That's the point.",
-                        .olderTeen: "Blockchain: distributed ledger technology using cryptographic hashing and consensus mechanisms (PoW, PoS) to achieve trustless, immutable transaction records without central authority."
+                        .midTeen: "Blockchain is a Google Doc thousands of computers share but nobody can edit or delete. That's genuinely it. The part that matters for your money: scammers use the same unchangeable-ness against you — send crypto to the wrong person and there is no bank, no chargeback, no undo button. Ever.",
+                        .olderTeen: "Skip the computer-science lecture — here's the money-relevant version: blockchain records can't be reversed, which is precisely why scammers demand crypto. No chargebacks, no fraud department, no undo. The FTC logged over $1 billion in crypto scam losses in a single recent year, and 'irreversible by design' is the reason every one of those dollars stayed gone."
                        ],
                        examplesByAge: [
                         .youngTeen: "Imagine a Google Doc that thousands of people can read but nobody can edit or delete. Every Bitcoin transaction is recorded on that Doc.",
                         .midTeen: "When you send Bitcoin, the transaction is broadcast to thousands of computers that all verify and record it simultaneously. No bank needed.",
-                        .olderTeen: "SHA-256 hashing makes each block cryptographically dependent on the previous one. Altering any transaction requires recomputing every subsequent block simultaneously across 51%+ of network — practically impossible."
+                        .olderTeen: "How the tech gets weaponized on people your age: 'send me 0.01 BTC and I'll send back 0.02' works because the mark knows the transfer is instant and the scammer knows it's irreversible. Same with fake 'support agents' asking you to 'verify your wallet.' The blockchain isn't the scam — its permanence is the getaway car."
                        ]),
                 Lesson(id: "cz_02", title: "Bitcoin vs Ethereum", subtitle: "The two giants explained", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Bitcoin is digital gold — a store of value. Ethereum is more like a platform where developers build apps and programs.",
-                        .midTeen: "Bitcoin: digital store of value, limited supply (21 million). Ethereum: programmable blockchain powering DeFi, NFTs, smart contracts.",
-                        .olderTeen: "Bitcoin: UTXO model, PoW, 21M supply cap, digital gold narrative. Ethereum: account model, PoS post-merge, gas fees, programmable via Solidity. Competing and complementary value propositions."
+                        .midTeen: "One slide is enough: Bitcoin = digital gold (capped at 21 million coins, you mostly hold it). Ethereum = a platform people build apps on. The rest of this lesson is the part that actually protects you: BOTH dropped about 75% in 2022. The 'safer, established' coins still behave like a rollercoaster.",
+                        .olderTeen: "The real-numbers version, no jargon: Bitcoin is hard-capped at 21 million coins — that scarcity is the entire 'digital gold' argument. Ethereum is the rails other crypto apps run on. The number that should anchor every decision: both fell roughly 75% peak-to-trough in 2022. Scarcity and utility narratives did not soften the crash by a single percent."
                        ],
                        examplesByAge: [
                         .youngTeen: "Bitcoin = the digital version of gold you save. Ethereum = the digital version of the internet people build on.",
                         .midTeen: "If Bitcoin is the dollar, Ethereum is like Venmo's network — built on infrastructure, used for apps and transactions.",
-                        .olderTeen: "ETH Layer 2s (Arbitrum, Optimism, Base) solve the scalability trilemma. Bitcoin Lightning Network for micropayments. Different technical architectures reflect different design goals."
+                        .olderTeen: "Worked drawdown: $1,000 split across BTC/ETH at the November 2021 peak was worth roughly $250 a year later. It later recovered — but only for people who could wait years and didn't need the money. That waiting power, not picking the 'right' coin, is the whole skill."
                        ]),
                 Lesson(id: "cz_03", title: "Crypto vs Stocks", subtitle: "Know the difference", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Stocks are pieces of real companies with real earnings. Crypto is different — its value depends on what people believe it's worth.",
                         .midTeen: "Stocks: backed by company earnings, regulated, established history. Crypto: no earnings backing, less regulated, volatile, new asset class.",
                         .olderTeen: "Equities: intrinsic value from DCF analysis, dividends, book value. Crypto: no cash flow, valued on utility/adoption/scarcity/speculation. Correlation to equities increasing over time."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Apple stock is worth something because Apple makes real money selling iPhones. Bitcoin is worth what people agree it's worth — no company behind it.",
+                        .youngTeen: "Split screen, same bear market: $100 of Apple drops to $70 — ouch. $100 of Bitcoin drops to $25 — that's not ouch, that's a different sport. Apple kept selling iPhones the whole way down; Bitcoin's only product is belief. Open the trading sim and feel the difference yourself.",
                         .midTeen: "Apple stock dropped 30% in 2022 — scary. Bitcoin dropped 75% that same year. Same bear market, completely different magnitude. That's the risk difference.",
                         .olderTeen: "Efficient market hypothesis applies weakly to crypto (less institutional analysis, more retail). Higher alpha potential but also higher fraud risk. Regulatory risk is existential."
                        ]),
                 Lesson(id: "cz_04", title: "Volatility & Risk", subtitle: "Why crypto is different", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Crypto can go up 50% or down 50% in a week. It's exciting but also dangerous. Never invest money you can't afford to lose.",
                         .midTeen: "Bitcoin 2021: $69k. 2022: $16k. 75% drop. 2024: $73k. This volatility is normal for crypto — stomach it or don't invest.",
                         .olderTeen: "Crypto volatility: Bitcoin realized volatility ~60% annualized vs S&P 500 ~15%. Position sizing critical — most advisors recommend <5% of portfolio in crypto even for believers."
                        ],
                        examplesByAge: [
-                        .youngTeen: "If you put your car savings ($2,000) into crypto and it drops 70%, you've got $600. Only invest what you'd be okay losing completely.",
+                        .youngTeen: "Run it in the sim, not your life: put pretend car savings ($2,000) into crypto and watch a 70% drop leave you $600. Feel that stomach-lurch on fake money once and you'll never need the lecture — only invest what you'd be okay losing completely.",
                         .midTeen: "Rule: never invest in crypto money you need in the next 5 years. It might be down exactly when you need it.",
                         .olderTeen: "Correlation breakdown during liquidity crises — 2022 showed crypto correlating with NASDAQ in downturns. Diversification benefit disappears exactly when you need it."
                        ]),
                 Lesson(id: "cz_05", title: "NFTs — What Went Wrong", subtitle: "The lesson everyone learned", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "NFTs were digital art files that people paid millions for. Then the market crashed 97%. Here's why it happened and what to learn.",
                         .midTeen: "NFT mania 2021-2022: speculation, celebrity hype, zero utility. Bored Ape Yacht Club down 90%+. Good lesson in bubble dynamics.",
@@ -897,14 +897,14 @@
                        ]),
                 Lesson(id: "cz_06", title: "Crypto Strategy", subtitle: "Understand it before you can trade it", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Here's the truth: you can't legally open a crypto exchange account until you're 18 — and that's fine. The smartest move right now is understanding how it works, so IF you ever invest, you already know the risks before a single dollar is at stake.",
                         .midTeen: "You can't legally trade crypto until 18 (exchanges are required to verify age). Use these years to learn the principles: position sizing (most advisors say 5% of a portfolio max), why long-term holders beat traders, why people stick to BTC/ETH over hyped altcoins, and how scams work.",
                         .olderTeen: "If you're 18+ and choose to invest: small allocation (≤5%), long-term hold, BTC/ETH over speculative altcoins. Tax note: held >1 year qualifies for long-term capital gains rates. Security: 2FA everywhere, never share a seed phrase, self-custody via hardware wallet for significant amounts. Under 18? None of this is available to you yet — and waiting costs you nothing."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Practice without money: pick a pretend amount, 'invest' it in Bitcoin on paper, and check it once a month for six months. You'll feel the wild swings — and learn the lesson — without risking a dollar you can't get back.",
+                        .youngTeen: "Practice in the simulator below: 'invest' a pretend amount, then live through a -75% crash on funny money. Panic-sell or diamond-hand — either way you'll learn YOUR reaction before a single real dollar is ever at stake. That's the homework most adults who lost money skipped.",
                         .midTeen: "Paper-trade a $50/month DCA plan and watch how your average cost changes as prices swing. Learn the safety rules now: 2FA on everything, never share a seed phrase, and 'guaranteed returns' always means scam. When you're 18 you'll be ready — most adults who lost money in crypto skipped this step.",
                         .olderTeen: "Tax loss harvesting in crypto (no wash sale rule currently). A Roth IRA can hold spot Bitcoin ETFs for tax-free growth. On-chain self-custody vs custodial exchange risk — exchanges have collapsed and taken customer funds with them (FTX, Celsius)."
                        ])
@@ -918,7 +918,7 @@
             subtitle: "Build through property",
             accentColor: EcilyDesign.Colors.realEstateBrown,
             backgroundColor: Color(hex: "#0D0A05"),
-            secondaryColor: Color(hex: "#A16207"),
+            secondaryColor: Color(hex: "#B8A88E"),
             unlockLevel: 5,
             sceneType: .realEstate,
             lessons: [
@@ -928,7 +928,7 @@
                        contentByAge: [
                         .youngTeen: "Renting = paying someone else for a place to live. Buying = you own it and build wealth over time. Both have pros and cons.",
                         .midTeen: "Buying builds equity. Renting gives flexibility. The real answer depends on how long you'll stay, your down payment, and the local market.",
-                        .olderTeen: "Price-to-rent ratio analysis: areas above 20x favor renting. Transaction costs (6-8%) mean you need 5+ years to break even buying vs renting + investing the difference."
+                        .olderTeen: "Your first place after graduation will be a rental, and that's the mathematically correct call — buying costs 6-8% in fees just to enter and exit, so you need 5+ years in one spot to break even. The one-question framework: 'will I still be in this city in 5 years?' No (or not sure) = rent, invest the difference, zero guilt."
                        ],
                        examplesByAge: [
                         .youngTeen: "Rent a $1,500/month apartment vs buy a $300k house with $1,800/month mortgage. Buying builds equity but costs more upfront and you're responsible for repairs.",
@@ -939,12 +939,12 @@
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "A mortgage is a giant loan to buy a house. You pay it back over 15-30 years with interest. The house is collateral — miss payments and you lose it.",
+                        .youngTeen: "Plot twist first: a $250,000 house actually costs about $540,000. The extra $289,640 is pure interest on the 30-year loan — almost a second house, paid to the bank. THAT's what a mortgage is, and seeing the trick now is why future-you won't be shocked by it.",
                         .midTeen: "Mortgage basics: principal + interest + PMI (if < 20% down) + property taxes + insurance (PITI). 30-year fixed is most common.",
                         .olderTeen: "Fixed vs ARM: fixed predictable, ARM lower initial rate with risk. Amortization front-loads interest — in year 1 of a 30yr mortgage, 80%+ of payment is interest. Points, origination fees, APR vs rate."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Borrow $250k at 6% for 30 years: $1,499/month. Total paid: $539,640. You pay $289,640 in interest alone. Understanding this changes how you think about big purchases.",
+                        .youngTeen: "The receipt: borrow $250k at 6% for 30 years = $1,499/month, $539,640 total. Here's the part that applies to YOU today: every loan works this way — phone payment plans, car loans, everything. Long loan + interest = you pay way more than the price tag. The sticker is never the cost.",
                         .midTeen: "$300k mortgage at 7% vs 6%: $332/month difference. Over 30 years: $119,520 more. A half-point difference in rate matters enormously.",
                         .olderTeen: "DTI (debt-to-income) ratio: most lenders require < 43%. Front-end ratio (housing costs/income) < 28%. Pre-approval ≠ pre-qualification. Lock rate when market volatile."
                        ]),
@@ -1010,7 +1010,7 @@
             subtitle: "Think like the wealthy",
             accentColor: EcilyDesign.Colors.mindsetViolet,
             backgroundColor: Color(hex: "#0A050F"),
-            secondaryColor: Color(hex: "#7C3AED"),
+            secondaryColor: Color(hex: "#B89DD6"),
             unlockLevel: 7,
             sceneType: .mindset,
             lessons: [
@@ -1131,7 +1131,9 @@
                         .midTeen: "r/personalfinance and r/financialindependence on Reddit have heavily moderated wikis built on mainstream professional consensus. Far more reliable than random influencer videos. Always trace advice back to a primary source.",
                         .olderTeen: "Credential verification: CFP (Certified Financial Planner) — check at cfp.net. CFA (Chartered Financial Analyst). CPA (Certified Public Accountant) for tax matters. Check FINRA BrokerCheck before any advisory relationship — it shows complaints, disciplinary history, and registration status."
                        ]),
-                Lesson(id: "mm_06", title: "The Full Picture", subtitle: "You now know more than most adults", xpReward: 500, coinReward: 150, duration: 10, type: .special,
+                // XP note: rewards track learning density, not position. This wrap-up pays
+                // standard XP — the dense, actionable lessons (ws_05, ab_04, tt_08) pay the most.
+                Lesson(id: "mm_06", title: "The Full Picture", subtitle: "You now know more than most adults", xpReward: 100, coinReward: 25, duration: 5, type: .special,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
@@ -1152,9 +1154,9 @@
             id: "insurance_risk",
             name: "Insurance & Risk",
             subtitle: "Protect everything you build",
-            accentColor: Color(hex: "#059669"),
+            accentColor: Color(hex: "#5F9E8E"),
             backgroundColor: Color(hex: "#021A10"),
-            secondaryColor: Color(hex: "#10B981"),
+            secondaryColor: Color(hex: "#7FB5A6"),
             unlockLevel: 5,
             sceneType: .insuranceRisk,
             lessons: [
@@ -1244,9 +1246,9 @@
             id: "adulting_basics",
             name: "Adulting 101",
             subtitle: "Stuff they never taught you",
-            accentColor: Color(hex: "#D97706"),
+            accentColor: Color(hex: "#C4A06E"),
             backgroundColor: Color(hex: "#120A00"),
-            secondaryColor: Color(hex: "#F59E0B"),
+            secondaryColor: Color(hex: "#D6B888"),
             unlockLevel: 3,
             sceneType: .adultingBasics,
             lessons: [
@@ -1324,9 +1326,9 @@
             id: "demo_world",
             name: "Money Basics",
             subtitle: "3 lessons. No sign-in required.",
-            accentColor: Color(hex: "#6366F1"),
+            accentColor: Color(hex: "#8B94D4"),
             backgroundColor: Color(hex: "#0A0A1A"),
-            secondaryColor: Color(hex: "#818CF8"),
+            secondaryColor: Color(hex: "#A8B0E0"),
             unlockLevel: 0,
             sceneType: .budgetCity,
             lessons: [

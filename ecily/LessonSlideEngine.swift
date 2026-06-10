@@ -295,7 +295,7 @@ struct LessonSlideEngine {
             "mm_07": "Financial literacy correlates with 25% more retirement savings. The act of learning this stuff IS the head start.",
             "mm_08": "Lifestyle inflation is why people earning $300k still feel broke. Locking in your savings rate before raises is how you keep getting ahead.",
             "mm_09": "Gratitude practice changes brain chemistry around money. People who practice it report higher financial satisfaction at lower income levels.",
-            "mm_10": "You've now learned more about money than 90% of adults. The next step is doing one small thing today instead of waiting for the perfect plan.",
+            "mm_10": "Knowledge only counts when it's used. The next step is doing one small thing today instead of waiting for the perfect plan.",
 
             // Demo
             "dm_01": "Money is just a tool — but the people who understand the tool always end up using it better. Even one concept changes how you spend tomorrow.",
@@ -395,7 +395,7 @@ struct LessonSlideEngine {
             "ab_05": ("Tracking net worth is for rich people.", "It's how anyone — at any income — sees if they're moving forward or backward. Numbers don't lie. Tracking is the diagnostic that comes before any treatment."),
 
             // Money Mindset
-            "mm_01": ("I'm just bad with money — I always have been.", "Money skills are LEARNED, not innate. People who feel 'bad with money' just weren't taught. This app is teaching you. You're not bad — you're early."),
+            "mm_01": ("I'm just bad with money — I always have been.", "Money skills are LEARNED, not innate. People who feel 'bad with money' just weren't taught. You're not bad — you're early."),
             "mm_02": ("Impulse buys are small — they don't matter.", "The average American spends $300/month on impulse buys. That's $3,600/year. Invested for 40 years at 10%, that's $1.5 million. They matter."),
             "mm_03": ("Everyone's making money on this — I'd be dumb not to.", "When everyone's excited about an investment, that's when it's usually peaking. The crowd is almost always wrong at the top."),
             "mm_04": ("Setting specific goals limits your options.", "Vague goals get vague results. 'I want to save more' produces nothing. 'I'll save $200/month for a $5,000 emergency fund by December' produces $5,000. Specificity creates outcomes."),
@@ -513,7 +513,7 @@ struct LessonSlideEngine {
             "mm_07": ["Subscribe to 1 financial newsletter (Morning Brew, The Hustle)", "Read 5 minutes a day", "Compound your knowledge like your money"],
             "mm_08": ["Calculate your current savings rate (savings ÷ gross income)", "Commit to keeping it the same when you get a raise", "Bank the rest"],
             "mm_09": ["List 5 things money has already given you that you're grateful for", "Notice you have more than you remember", "Spend from abundance, not scarcity"],
-            "mm_10": ["Pick the SINGLE most important thing you learned in Ecily", "Do it this week", "Tell one person what you did"],
+            "mm_10": ["Pick the SINGLE most important money move you've learned", "Do it this week", "Tell one person what you did"],
 
             // Demo
             "dm_01": ["Open your banking app", "Look at one purchase you made this week", "Ask: was it worth what it cost?"],
@@ -590,7 +590,7 @@ struct LessonSlideEngine {
             "tt_05": [.youngTeen: "Filing taxes is free for most teens — and takes less than 20 minutes.", .midTeen: "Most teens who worked get a refund when they file. Free money you're leaving unclaimed.", .olderTeen: "The IRS pays you interest if you overpaid — but only if you file."],
             "tt_06": [.youngTeen: "Most teens owe zero federal income tax — the standard deduction is $14,600.", .midTeen: "Tax deductions can legally reduce your tax bill by thousands of dollars.", .olderTeen: "Above-the-line deductions reduce AGI, which cascades to reduce multiple other taxes."],
             "tt_07": [.youngTeen: "Some states have zero income tax — where you live affects your paycheck.", .midTeen: "Moving from California to Texas on a $100k salary saves $9,000+ per year.", .olderTeen: "State tax arbitrage is legal and one of the highest-ROI moves available to remote workers."],
-            "tt_08": [.youngTeen: "Completing this challenge means you know more about taxes than 60% of adults.", .midTeen: "Most adults hire someone to do taxes that a smart teen can handle in 30 minutes.", .olderTeen: "Tax optimization is the highest guaranteed ROI you can find — every dollar saved is a dollar earned."],
+            "tt_08": [.youngTeen: "Your first tax return is a 30-minute job — and it usually ends with the IRS sending YOU money.", .midTeen: "Most adults hire someone to do taxes that a smart teen can handle in 30 minutes.", .olderTeen: "Tax optimization is the highest guaranteed ROI you can find — every dollar saved is a dollar earned."],
             "cc_01": [.youngTeen: "Your credit score follows you for life — landlords, employers, and banks check it.", .midTeen: "A credit score of 750+ saves tens of thousands on loans over a lifetime.", .olderTeen: "Credit scores were invented in 1989. Before that, lending decisions were often discriminatory and arbitrary."],
             "cc_02": [.youngTeen: "One late payment can drop your credit score by 100 points overnight.", .midTeen: "Your payment history alone is worth 35% of your entire credit score.", .olderTeen: "FICO 8 vs FICO 9 vs VantageScore — different models, different results, different lenders use different ones."],
             "cc_03": [.youngTeen: "You can start building credit before your 18th birthday — there are real options even without a parent's credit card.", .midTeen: "Starting credit at 16 vs 22 means 6 extra years of credit history — worth 10-30 points.", .olderTeen: "Length of credit history = 15% of FICO. Every month of history from a young age compounds."],
@@ -689,7 +689,7 @@ struct LessonSlideEngine {
             "tt_05": "Filing taxes is free, fast, and usually results in a refund for teens. Do it every year, no exceptions.",
             "tt_06": "Most teens pay zero federal income tax due to the standard deduction. But still file to get withholding back.",
             "tt_07": "Where you live affects your taxes significantly. State taxes vary from 0% to 13%+.",
-            "tt_08": "You now understand taxes better than most adults. Use that knowledge to legally keep more of your money.",
+            "tt_08": "File every year, file on time, and check your withholding. That routine legally keeps more of your money — forever.",
             "cc_01": "Credit is a tool — powerful for those who master it, devastating for those who don't.",
             "cc_02": "Pay on time. Keep balances low. Start early. That's literally 80% of your credit score.",
             "cc_03": "Every month you build credit history compounds. Start before 18 as an authorized user if possible.",
@@ -972,7 +972,7 @@ struct LessonSlideEngine {
                       ["'Money grows on trees'", "'How can I afford that?' — then finds a way", "'Others have more than me'"],
                       1,
                       "The question 'how can I afford this?' activates problem-solving. 'I can't afford it' shuts it down. Same words, opposite financial trajectories."),
-            "mm_06": ("You've completed all 8 worlds of Ecily. Most adults never learned this. What's your actual next move?",
+            "mm_06": ("Knowing all of this is step zero. What actually changes your financial life?",
                       ["Keep learning — there's always more to know", "Open a Roth IRA, automate savings, and start now", "Share what you know — teach others"],
                       1,
                       "Knowledge without action is entertainment. The real win is doing one thing today: open that account, start that budget, make that first investment. You're ready."),

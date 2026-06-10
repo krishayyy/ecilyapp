@@ -55,9 +55,14 @@ struct ImmersiveLessonView: View {
     @State private var showConfetti = false
     @State private var xpVisible = false
 
-    // Complete
-    @State private var completeScale: CGFloat = 0.7
-    @State private var completeOpacity: Double = 0
+    // Complete — beat-by-beat choreography (trophy → title → grade → stats → up next → CTA)
+    @State private var trophyIn = false
+    @State private var titleIn = false
+    @State private var gradeIn = false
+    @State private var statsIn = false
+    @State private var upNextIn = false
+    @State private var ctaIn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Game
     @State private var gameResult: GameResult? = nil
@@ -130,7 +135,7 @@ struct ImmersiveLessonView: View {
                             .background(Circle().fill(isDark ? .white.opacity(0.10) : Color(hex: "#1A1A1A").opacity(0.08)))
                     }
                     .padding(.leading, 20)
-                    .padding(.top, 60)
+                    .padding(.top, safeTopInset + 12)   // lands below Dynamic Island / notch on every device
                     Spacer()
                 }
                 Spacer()
@@ -140,6 +145,16 @@ struct ImmersiveLessonView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onAppear { startBriefing() }
+    }
+
+    /// Window safe-area top inset — the ZStack ignores the safe area, so the
+    /// close button reads the real device inset instead of a hardcoded 60.
+    private var safeTopInset: CGFloat {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+            ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        return scene?.keyWindow?.safeAreaInsets.top ?? 59
     }
 
     // MARK: - Background
@@ -227,18 +242,17 @@ struct ImmersiveLessonView: View {
 
             Spacer()
 
-            // START button
+            // Start button — sentence case, one CTA recipe across the lesson surface
             Button { startBeats() } label: {
-                Text("START")
-                    .font(.system(size: 18, weight: .black))
-                    .tracking(2.5)
+                Text("Start")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(.black)
                     .padding(.horizontal, 64)
                     .padding(.vertical, 18)
                     .background(
                         Capsule()
                             .fill(accent)
-                            .shadow(color: accent.opacity(0.40), radius: 18, y: 6)
+                            .shadow(color: accent.opacity(0.45), radius: 14, y: 5)
                     )
             }
             .buttonStyle(PressableButtonStyle())
@@ -473,7 +487,7 @@ struct ImmersiveLessonView: View {
         guard let opt = selectedOption else { return AnyView(EmptyView()) }
         let c = opt.consequence
         let isWin = c.type == .win
-        let resultColor = isWin ? Color(hex: "#5EA88A") : Color(hex: "#C46E6E")
+        let resultColor = isWin ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
 
         return AnyView(
             ZStack {
@@ -545,9 +559,8 @@ struct ImmersiveLessonView: View {
                     Button {
                         if isWin { goToComplete() } else { retry() }
                     } label: {
-                        Text(isWin ? "MISSION COMPLETE" : "TRY AGAIN")
-                            .font(.system(size: 16, weight: .black))
-                            .tracking(2.0)
+                        Text(isWin ? "Continue" : "Try again")
+                            .font(.system(size: 17, weight: .bold, design: .rounded))
                             .foregroundColor(isWin ? .black : textPrimary)
                             .padding(.horizontal, 40)
                             .padding(.vertical, 18)
@@ -555,7 +568,7 @@ struct ImmersiveLessonView: View {
                                 Capsule()
                                     .fill(isWin ? accent : cardSurface)
                                     .overlay(Capsule().strokeBorder(isWin ? Color.clear : cardBorder, lineWidth: 1))
-                                    .shadow(color: isWin ? accent.opacity(0.42) : .clear, radius: 22, y: 7)
+                                    .shadow(color: isWin ? accent.opacity(0.45) : .clear, radius: 14, y: 5)
                             )
                     }
                     .buttonStyle(PressableButtonStyle())

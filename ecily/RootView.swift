@@ -97,23 +97,23 @@ struct RootView: View {
 
 // MARK: - Ecily Loading View
 
+/// One brand identity from splash to load: the Cily mascot (no second "coin"
+/// character), same #080808 void and brand gold as SplashCinematicView, so the
+/// splash → loading handoff reads as one continuous scene.
 struct EcilyLoadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var coinRotation: Double = 0
-    @State private var coinScale: CGFloat = 0.7
-    @State private var coinOpacity: Double = 0
-    @State private var ringScale: CGFloat = 0.6
+    @State private var mascotScale: CGFloat = 0.92
+    @State private var mascotOpacity: Double = 0
+    @State private var ringScale: CGFloat = 0.92
     @State private var ringOpacity: Double = 0
     @State private var dotsPhase: Int = 0
     @State private var labelOpacity: Double = 0
-    @State private var outerRingTrim: CGFloat = 0
-    @State private var particleOpacity: Double = 0
 
     private let dotCount = 3
 
     var body: some View {
         ZStack {
-            Color(hex: "#03030A").ignoresSafeArea()
+            EcilyDesign.Colors.void.ignoresSafeArea()
 
             // Ambient glow
             RadialGradient(
@@ -125,108 +125,29 @@ struct EcilyLoadingView: View {
                 startRadius: 0,
                 endRadius: 220
             )
-            .scaleEffect(coinScale)
             .blur(radius: 30)
             .ignoresSafeArea()
 
-            // Particle field
-            SplashStarFieldView()
-                .opacity(particleOpacity)
-                .ignoresSafeArea()
-
             VStack(spacing: 36) {
-                // Coin + rings
+                // Mascot + breathing ring
                 ZStack {
-                    // Outer spinning trim ring
                     Circle()
-                        .trim(from: 0, to: outerRingTrim)
-                        .stroke(
-                            AngularGradient(
-                                colors: [
-                                    EcilyDesign.Colors.gold.opacity(0.0),
-                                    EcilyDesign.Colors.gold.opacity(0.6),
-                                    EcilyDesign.Colors.gold
-                                ],
-                                center: .center
-                            ),
-                            style: StrokeStyle(lineWidth: 2, lineCap: .round)
-                        )
-                        .frame(width: 156, height: 156)
-                        .rotationEffect(.degrees(coinRotation * 1.4))
-                        .opacity(ringOpacity)
-
-                    // Inner breathing ring
-                    Circle()
-                        .stroke(EcilyDesign.Colors.gold.opacity(0.1), lineWidth: 1)
+                        .stroke(EcilyDesign.Colors.gold.opacity(0.10), lineWidth: 1)
                         .frame(width: 136, height: 136)
                         .scaleEffect(ringScale)
                         .opacity(ringOpacity)
 
-                    // Coin body
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color(hex: "#FFE066"),
-                                    Color(hex: "#F5C842"),
-                                    Color(hex: "#C8920A")
-                                ],
-                                center: UnitPoint(x: 0.35, y: 0.3),
-                                startRadius: 0,
-                                endRadius: 58
-                            )
-                        )
-                        .frame(width: 110, height: 110)
-                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.5), radius: 24)
-                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.25), radius: 48)
-                        .scaleEffect(coinScale)
-                        .opacity(coinOpacity)
-
-                    // Tick marks
-                    ZStack {
-                        ForEach(0..<12, id: \.self) { i in
-                            Rectangle()
-                                .fill(Color(hex: "#C8920A").opacity(0.55))
-                                .frame(width: i % 3 == 0 ? 2.5 : 1.5,
-                                       height: i % 3 == 0 ? 9 : 5)
-                                .offset(y: -44)
-                                .rotationEffect(.degrees(Double(i) * 30))
-                        }
-                    }
-                    .scaleEffect(coinScale)
-                    .opacity(coinOpacity)
-
-                    // Face
-                    VStack(spacing: 5) {
-                        HStack(spacing: 14) {
-                            Circle()
-                                .fill(Color(hex: "#3A2000"))
-                                .frame(width: 9, height: 9)
-                            Circle()
-                                .fill(Color(hex: "#3A2000"))
-                                .frame(width: 9, height: 9)
-                        }
-                        Path { path in
-                            path.move(to: CGPoint(x: 0, y: 0))
-                            path.addQuadCurve(
-                                to: CGPoint(x: 18, y: 0),
-                                control: CGPoint(x: 9, y: 7)
-                            )
-                        }
-                        .stroke(Color(hex: "#3A2000"), lineWidth: 2)
-                        .frame(width: 18, height: 8)
-                    }
-                    .scaleEffect(coinScale)
-                    .opacity(coinOpacity)
+                    CilyMascotView(size: 96, expression: .happy)
+                        .scaleEffect(mascotScale)
+                        .opacity(mascotOpacity)
+                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.35), radius: 24, y: 6)
                 }
-                .rotationEffect(.degrees(coinRotation))
 
                 // Label + dots
                 VStack(spacing: 14) {
                     Text("ecily")
                         .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundColor(Color(hex: "#F5C842"))
-                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.4), radius: 12)
+                        .foregroundColor(EcilyDesign.Colors.gold)
 
                     // Animated loading dots
                     HStack(spacing: 7) {
@@ -251,36 +172,24 @@ struct EcilyLoadingView: View {
     }
 
     private func animateIn() {
-        // Coin appear
-        withAnimation(.spring(response: 0.7, dampingFraction: 0.75).delay(0.1)) {
-            coinScale = 1.0
-            coinOpacity = 1.0
+        // Mascot settles in — continuity from the splash's 118→96 hand-off.
+        withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
+            mascotScale = 1.0
+            mascotOpacity = 1.0
         }
-        // Rings
-        withAnimation(.spring(response: 0.8, dampingFraction: 0.7).delay(0.2)) {
+        withAnimation(EcilyMotion.adapted(EcilyMotion.flow.delay(0.1), reduceMotion: reduceMotion)) {
             ringScale = 1.0
             ringOpacity = 1.0
         }
-        // Trim ring draw
-        withAnimation(.easeOut(duration: 1.0).delay(0.3)) {
-            outerRingTrim = 0.75
-        }
-        // Particles
-        withAnimation(.easeOut(duration: 0.5).delay(0.4)) {
-            particleOpacity = 0.5
-        }
-        // Spin + breathing ring — continuous repeatForever motion, skipped
-        // entirely under Reduce Motion (EcilyMotion accessibility pattern).
+        // Breathing ring — continuous repeatForever motion, skipped entirely
+        // under Reduce Motion (EcilyMotion accessibility pattern).
         if !reduceMotion {
-            withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-                coinRotation = 360
-            }
-            withAnimation(.easeInOut(duration: 1.4).delay(0.5).repeatForever(autoreverses: true)) {
+            withAnimation(.easeInOut(duration: 1.4).delay(0.4).repeatForever(autoreverses: true)) {
                 ringScale = 1.06
             }
         }
         // Label
-        withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.5)) {
+        withAnimation(EcilyMotion.adapted(EcilyMotion.flow.delay(0.25), reduceMotion: reduceMotion)) {
             labelOpacity = 1.0
         }
         // Dots pulse loop runs from the lifetime-bound .task in body.
@@ -312,14 +221,32 @@ struct EcilyLoadingView: View {
 struct EcilyLoadFailedView: View {
     var onRetry: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+    @State private var isRetrying = false
+
     var body: some View {
         ZStack {
-            Color(hex: "#03030A").ignoresSafeArea()
+            EcilyDesign.Colors.void.ignoresSafeArea()
+
+            // Atmospheric gradient — failure states get personality too.
+            LinearGradient(
+                colors: [
+                    EcilyDesign.Colors.gold.opacity(0.45),
+                    EcilyDesign.Colors.gold.opacity(0.05),
+                    .clear
+                ],
+                startPoint: .topLeading,
+                endPoint: UnitPoint(x: 0.9, y: 0.75)
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             VStack(spacing: EcilyDesign.Spacing.lg) {
-                Image(systemName: "wifi.exclamationmark")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundColor(EcilyDesign.Colors.gold)
+                CilyMascotView(size: 88, expression: .worried)
+                    .opacity(appeared ? 1 : 0)
+                    .scaleEffect(appeared || reduceMotion ? 1 : 0.85)
+                    .animation(EcilyMotion.adapted(EcilyMotion.heroDrop, reduceMotion: reduceMotion), value: appeared)
                     .accessibilityHidden(true)
 
                 VStack(spacing: EcilyDesign.Spacing.sm) {
@@ -332,21 +259,31 @@ struct EcilyLoadFailedView: View {
                         .foregroundColor(EcilyDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)
                 }
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared || reduceMotion ? 0 : 8)
+                .animation(EcilyMotion.adapted(EcilyMotion.entry(at: 1), reduceMotion: reduceMotion), value: appeared)
 
-                Button {
+                EcilyPrimaryCTA(
+                    title: "Try Again",
+                    accent: EcilyDesign.Colors.gold,
+                    isLoading: isRetrying,
+                    loadingTitle: "Retrying…"
+                ) {
                     Haptics.medium()
+                    isRetrying = true
                     onRetry()
-                } label: {
-                    Text("Try Again")
-                        .font(EcilyDesign.Typography.body(.semibold))
-                        .foregroundColor(Color(hex: "#03030A"))
-                        .padding(.horizontal, EcilyDesign.Spacing.xl)
-                        .padding(.vertical, 14)
-                        .background(Capsule().fill(EcilyDesign.Colors.gold))
+                    // Quiet in-flight state so repeated taps don't dead-end.
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 1_500_000_000)
+                        isRetrying = false
+                    }
                 }
+                .opacity(appeared ? 1 : 0)
+                .animation(EcilyMotion.adapted(EcilyMotion.entry(at: 2), reduceMotion: reduceMotion), value: appeared)
                 .padding(.top, EcilyDesign.Spacing.sm)
             }
             .padding(.horizontal, EcilyDesign.Spacing.screenH)
         }
+        .onAppear { appeared = true }
     }
 }

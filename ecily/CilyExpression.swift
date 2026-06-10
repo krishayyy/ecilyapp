@@ -42,17 +42,28 @@ struct CilyMascotView: View {
     let size: CGFloat
     let expression: CilyExpression
     var outfit: CilyOutfit = .none
+    /// Pass `false` for chrome-embedded instances (toolbars, headers) —
+    /// kills the ambient float loop so toolbars stay still.
+    var animated: Bool = true
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var blinkClosed = false
     @State private var floatOffset: CGFloat = 0
     @State private var rotateAngle: Double = 0
 
+    /// Detail LOD — below 48pt the ridge ticks, specular highlight, and ground
+    /// shadow alias into noise, so they're skipped entirely.
+    private var showsDetail: Bool { size >= 48 }
+
     var body: some View {
         ZStack {
-            Ellipse()
-                .fill(EcilyDesign.Colors.gold.opacity(0.3))
-                .frame(width: size * 0.8, height: size * 0.15)
-                .blur(radius: 6)
-                .offset(y: size * 0.52 + floatOffset * 0.3)
+            if showsDetail {
+                Ellipse()
+                    .fill(Color.black.opacity(colorScheme == .dark ? 0.35 : 0.15))
+                    .frame(width: size * 0.8, height: size * 0.15)
+                    .blur(radius: 5)
+                    .offset(y: size * 0.52 + floatOffset * 0.3)
+            }
 
             ZStack {
                 Circle()
@@ -71,19 +82,21 @@ struct CilyMascotView: View {
                     ))
                     .frame(width: size * 0.88, height: size * 0.88)
 
-                Ellipse()
-                    .fill(Color.white.opacity(0.35))
-                    .frame(width: size * 0.22, height: size * 0.1)
-                    .rotationEffect(.degrees(-30))
-                    .offset(x: -size * 0.2, y: -size * 0.28)
-                    .blur(radius: 2)
+                if showsDetail {
+                    Ellipse()
+                        .fill(Color.white.opacity(0.35))
+                        .frame(width: size * 0.22, height: size * 0.1)
+                        .rotationEffect(.degrees(-30))
+                        .offset(x: -size * 0.2, y: -size * 0.28)
+                        .blur(radius: 2)
 
-                ForEach(0..<12, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Color(hex: "#B8860B").opacity(0.6))
-                        .frame(width: i % 3 == 0 ? 2 : 1, height: i % 3 == 0 ? size * 0.08 : size * 0.05)
-                        .offset(y: -(size * 0.42))
-                        .rotationEffect(.degrees(Double(i) * 30))
+                    ForEach(0..<12, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Color(hex: "#B8860B").opacity(0.6))
+                            .frame(width: i % 3 == 0 ? 2 : 1, height: i % 3 == 0 ? size * 0.08 : size * 0.05)
+                            .offset(y: -(size * 0.42))
+                            .rotationEffect(.degrees(Double(i) * 30))
+                    }
                 }
 
                 VStack(spacing: size * 0.06) {
@@ -102,6 +115,7 @@ struct CilyMascotView: View {
                         Circle().fill(Color(hex: "#FF9999").opacity(0.4)).frame(width: size * 0.15, height: size * 0.08).blur(radius: 3)
                     }
                     .offset(y: size * 0.12)
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
 
                 if expression == .worried {
@@ -109,6 +123,7 @@ struct CilyMascotView: View {
                         .fill(EcilyDesign.Colors.taxBlue.opacity(0.8))
                         .frame(width: size * 0.07, height: size * 0.07)
                         .offset(x: size * 0.28, y: -size * 0.1)
+                        .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
 
                 if expression == .sleeping {
@@ -116,8 +131,10 @@ struct CilyMascotView: View {
                         .font(.system(size: size * 0.12, weight: .black, design: .rounded))
                         .foregroundColor(EcilyDesign.Colors.xpBlue.opacity(0.8))
                         .offset(x: size * 0.25, y: -size * 0.3)
+                        .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
             }
+            .animation(EcilyMotion.toggle, value: expression)
             .offset(y: floatOffset)
             .rotation3DEffect(.degrees(rotateAngle * 0.5), axis: (x: 0, y: 1, z: 0))
 
@@ -130,16 +147,31 @@ struct CilyMascotView: View {
         }
         .frame(width: size, height: size * 1.5)
         .onAppear { startAnimations() }
+        .onChange(of: expression) { _, newValue in
+            syncExpressionMotion(newValue)
+        }
         .task { await blinkLoop() }
     }
 
     private func startAnimations() {
+        guard animated, !reduceMotion else { return }
         withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
             floatOffset = -size * 0.06
         }
-        if expression == .hype || expression == .celebrating {
+        syncExpressionMotion(expression)
+    }
+
+    /// Starts the hype wobble when entering hype/celebrating, and snaps it back
+    /// to rest when leaving — so the loop never sticks after a state change.
+    private func syncExpressionMotion(_ exp: CilyExpression) {
+        guard animated, !reduceMotion else { return }
+        if exp == .hype || exp == .celebrating {
             withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
                 rotateAngle = 8
+            }
+        } else {
+            withAnimation(EcilyMotion.snap) {
+                rotateAngle = 0
             }
         }
     }
@@ -184,6 +216,7 @@ struct EyeView: View {
                 Text("★")
                     .font(.system(size: size * 0.13, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.gold)
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
 
             } else {
                 Circle()
@@ -212,6 +245,10 @@ struct MouthView: View {
     let size: CGFloat
     let expression: CilyExpression
 
+    /// Shared transition so mouth shapes crossfade-scale instead of teleporting.
+    /// Driven by the `.animation(EcilyMotion.toggle, value: expression)` on the face.
+    private var swap: AnyTransition { .opacity.combined(with: .scale(scale: 0.85)) }
+
     var body: some View {
         switch expression {
         case .happy, .hype:
@@ -221,6 +258,7 @@ struct MouthView: View {
             }
             .stroke(Color(hex: "#3A2000"), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             .frame(width: size * 0.22, height: size * 0.12)
+            .transition(swap)
 
         case .celebrating:
             Path { path in
@@ -230,11 +268,13 @@ struct MouthView: View {
             }
             .fill(Color(hex: "#3A2000"))
             .frame(width: size * 0.25, height: size * 0.14)
+            .transition(swap)
 
         case .sleeping:
             RoundedRectangle(cornerRadius: 2)
                 .fill(Color(hex: "#3A2000"))
                 .frame(width: size * 0.14, height: 2)
+                .transition(swap)
 
         case .worried:
             Path { path in
@@ -243,6 +283,7 @@ struct MouthView: View {
             }
             .stroke(Color(hex: "#3A2000"), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             .frame(width: size * 0.18, height: size * 0.1)
+            .transition(swap)
 
         case .thinking:
             Path { path in
@@ -251,6 +292,7 @@ struct MouthView: View {
             }
             .stroke(Color(hex: "#3A2000"), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             .frame(width: size * 0.18, height: size * 0.1)
+            .transition(swap)
         }
     }
 }
@@ -476,6 +518,7 @@ struct CrownShape: Shape {
 struct CilyArmsView: View {
     let size: CGFloat
     let expression: CilyExpression
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var armWave = false
 
     var body: some View {
@@ -498,11 +541,24 @@ struct CilyArmsView: View {
                 )
                 .offset(x: size * 0.48, y: size * 0.05)
         }
-        .onAppear {
-            if expression == .celebrating || expression == .hype {
-                withAnimation(.easeInOut(duration: 0.3).repeatForever(autoreverses: true)) {
-                    armWave = true
-                }
+        .animation(EcilyMotion.toggle, value: expression)
+        .onAppear { syncWave(expression) }
+        .onChange(of: expression) { _, newValue in
+            syncWave(newValue)
+        }
+    }
+
+    /// Starts the wave loop on hype/celebrating and cancels it (snapping arms
+    /// back) when the expression changes away — no stuck forever-loops.
+    private func syncWave(_ exp: CilyExpression) {
+        guard !reduceMotion else { return }
+        if exp == .celebrating || exp == .hype {
+            withAnimation(.easeInOut(duration: 0.3).repeatForever(autoreverses: true)) {
+                armWave = true
+            }
+        } else if armWave {
+            withAnimation(EcilyMotion.snap) {
+                armWave = false
             }
         }
     }

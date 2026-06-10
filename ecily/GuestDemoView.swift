@@ -29,13 +29,13 @@ struct GuestDemoView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "#03030A").ignoresSafeArea()
+            EcilyDesign.Colors.void.ignoresSafeArea()
 
             switch phase {
             case .agePicker:
                 GuestAgePickerView(selectedAgeGroup: $selectedAgeGroup) {
                     guestUserVM.user = EcilyUser.guestUser(ageGroup: selectedAgeGroup)
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                    withAnimation(EcilyMotion.transition) {
                         phase = .lessonMenu
                         showingLesson = true
                     }
@@ -46,7 +46,12 @@ struct GuestDemoView: View {
                 ))
 
             case .lessonMenu:
-                Color(hex: "#03030A").ignoresSafeArea()
+                // Interstitial beat between demo lessons — never a black void.
+                GuestLessonInterstitialView(
+                    lessonNumber: min(currentLessonIndex + 1, demoWorld.lessons.count),
+                    totalLessons: demoWorld.lessons.count
+                )
+                .transition(.opacity)
 
             case .paywall:
                 GuestPaywallView {
@@ -58,7 +63,7 @@ struct GuestDemoView: View {
                 ))
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: phase)
+        .animation(EcilyMotion.transition, value: phase)
         .fullScreenCover(isPresented: $showingLesson, onDismiss: advanceLesson) {
             if currentLessonIndex < demoWorld.lessons.count {
                 LessonView(world: demoWorld, lesson: demoWorld.lessons[currentLessonIndex])
@@ -71,12 +76,71 @@ struct GuestDemoView: View {
         let next = currentLessonIndex + 1
         if next < demoWorld.lessons.count {
             currentLessonIndex = next
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            // Let the interstitial beat land, then auto-present the next lesson.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
                 showingLesson = true
             }
         } else {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.transition) {
                 phase = .paywall
+            }
+        }
+    }
+}
+
+// MARK: - Lesson Interstitial
+
+/// 1.2s beat between demo lessons: Cily celebrates, progress reads at a glance,
+/// the next lesson auto-presents. Replaces the old blank-void gap.
+private struct GuestLessonInterstitialView: View {
+    let lessonNumber: Int
+    let totalLessons: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    var body: some View {
+        ZStack {
+            EcilyDesign.Colors.void.ignoresSafeArea()
+
+            // Atmospheric gold gradient per DESIGN.md
+            LinearGradient(
+                colors: [
+                    EcilyDesign.Colors.gold.opacity(0.45),
+                    EcilyDesign.Colors.gold.opacity(0.05),
+                    .clear
+                ],
+                startPoint: .topLeading,
+                endPoint: UnitPoint(x: 0.9, y: 0.75)
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+            VStack(spacing: 24) {
+                CilyMascotView(size: 80, expression: .celebrating)
+                    .scaleEffect(appeared || reduceMotion ? 1.0 : 0.8)
+                    .opacity(appeared ? 1 : 0)
+
+                Text("Lesson \(lessonNumber) of \(totalLessons)")
+                    .font(EcilyDesign.Fonts.display(24, weight: .black))
+                    .foregroundColor(.white)
+                    .opacity(appeared ? 1 : 0)
+
+                HStack(spacing: 6) {
+                    ForEach(1...totalLessons, id: \.self) { i in
+                        Capsule()
+                            .fill(i <= lessonNumber ? EcilyDesign.Colors.gold : Color.white.opacity(0.15))
+                            .frame(width: i == lessonNumber ? 24 : 6, height: 6)
+                            .animation(EcilyMotion.toggle, value: lessonNumber)
+                    }
+                }
+                .opacity(appeared ? 1 : 0)
+            }
+        }
+        .onAppear {
+            withAnimation(EcilyMotion.adapted(EcilyMotion.heroDrop, reduceMotion: reduceMotion)) {
+                appeared = true
             }
         }
     }
@@ -92,27 +156,29 @@ private struct GuestAgePickerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer()
-
-            VStack(spacing: 8) {
+            // Left-anchored editorial header — one clean edge, matching onboarding
+            VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "person.crop.circle.badge.questionmark")
-                    .font(.system(size: 48, weight: .medium))
+                    .font(.system(size: 44, weight: .medium))
                     .foregroundStyle(EcilyDesign.Colors.gold)
                     .padding(.bottom, 12)
 
                 Text("Quick question first")
                     .font(.system(size: 32, weight: .black, design: .rounded))
                     .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
 
                 Text("We'll tailor the demo to you.")
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundColor(Color.white.opacity(0.45))
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 96)
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 16)
 
-            Spacer().frame(height: 48)
+            Spacer().frame(height: 40)
 
             VStack(spacing: 12) {
                 ForEach(AgeGroup.allCases, id: \.self) { group in
@@ -127,24 +193,14 @@ private struct GuestAgePickerView: View {
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 20)
 
-            Spacer().frame(height: 32)
+            Spacer()
 
-            Button(action: onContinue) {
-                Text("Start the demo →")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(.black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(Color(hex: "#F5C842"))
-                            .shadow(color: Color(hex: "#F5C842").opacity(0.35), radius: 16, y: 6)
-                    )
+            EcilyPrimaryCTA(title: "Start the demo", icon: "arrow.right", accent: EcilyDesign.Colors.gold) {
+                onContinue()
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 48)
             .opacity(appeared ? 1 : 0)
-
-            Spacer().frame(height: 52)
         }
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.82).delay(0.1)) {
@@ -184,7 +240,7 @@ private struct AgeGroupButton: View {
             .frame(height: 58)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(isSelected ? Color(hex: "#F5C842") : Color(hex: "#1A1A26"))
+                    .fill(isSelected ? EcilyDesign.Colors.gold : EcilyDesign.Colors.darkCard)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
                             .strokeBorder(
@@ -194,7 +250,8 @@ private struct AgeGroupButton: View {
                     )
             )
         }
-        .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
+        .buttonStyle(PressableButtonStyle())
+        .animation(EcilyMotion.toggle, value: isSelected)
     }
 }
 
@@ -213,44 +270,45 @@ struct GuestPaywallView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer()
-
-            VStack(spacing: 10) {
+            // Left-anchored editorial header — one clean edge, matching onboarding
+            VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 48, weight: .medium))
+                    .font(.system(size: 44, weight: .medium))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .padding(.bottom, 8)
 
                 Text("You've got the basics.")
                     .font(.system(size: 30, weight: .black, design: .rounded))
                     .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
 
                 Text("Now make it yours.")
                     .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundColor(Color(hex: "#F5C842"))
-                    .multilineTextAlignment(.center)
+                    .foregroundColor(EcilyDesign.Colors.gold)
 
                 Spacer().frame(height: 12)
 
-                Text("Sign in to unlock 8 worlds, track your progress,\nand get a personalized learning path.")
+                Text("Sign in to unlock 8 worlds, track your progress, and get a personalized learning path.")
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundColor(Color.white.opacity(0.50))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 96)
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 20)
 
-            Spacer().frame(height: 40)
+            Spacer()
 
             VStack(spacing: 12) {
                 if let err = errorMsg {
                     Text(err)
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(hex: "#EF4444"))
+                        .foregroundColor(EcilyDesign.Colors.error)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
+                        .transition(.opacity.combined(with: .offset(y: -4)))
                 }
 
                 Button { handleApple() } label: {
@@ -266,12 +324,14 @@ struct GuestPaywallView: View {
                     }
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 56)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
+                        Capsule()
                             .fill(Color.white)
+                            .shadow(color: Color.white.opacity(0.08), radius: 16, y: 4)
                     )
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(isLoadingApple || isLoadingGoogle)
 
                 Button { handleGoogle() } label: {
@@ -281,36 +341,33 @@ struct GuestPaywallView: View {
                         } else {
                             Text("G")
                                 .font(.system(size: 18, weight: .bold, design: .rounded))
-                                .foregroundColor(Color(hex: "#4285F4"))
+                                .foregroundColor(.white)
                         }
                         Text("Continue with Google")
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                     }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 56)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(Color(hex: "#1A1A26"))
+                        Capsule()
+                            .fill(.ultraThinMaterial)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                                Capsule()
+                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                             )
                     )
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(isLoadingApple || isLoadingGoogle)
 
-                Text("By continuing, you agree to our Terms & Privacy Policy")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(Color.white.opacity(0.25))
-                    .multilineTextAlignment(.center)
+                LegalLinksText()
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 48)
             .opacity(appeared ? 1 : 0)
-
-            Spacer().frame(height: 52)
         }
-        .background(Color(hex: "#03030A").ignoresSafeArea())
+        .background(EcilyDesign.Colors.void.ignoresSafeArea())
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.82).delay(0.15)) {
                 appeared = true
@@ -335,7 +392,7 @@ struct GuestPaywallView: View {
                 }
                 onSignIn()
             } catch {
-                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+                withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }
             }
             isLoadingApple = false
         }
@@ -358,7 +415,7 @@ struct GuestPaywallView: View {
                 }
                 onSignIn()
             } catch {
-                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+                withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }
             }
             isLoadingGoogle = false
         }

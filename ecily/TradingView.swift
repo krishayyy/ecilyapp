@@ -40,6 +40,161 @@ private func tradingCard(_ isDark: Bool) -> some View {
         .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
 }
 
+// MARK: - Card Press Style (real button semantics — slide-off cancels)
+
+/// Press feedback via ButtonStyle.isPressed: correct UIKit touch-cancel and
+/// scroll discrimination for free — a card never sticks pressed while the
+/// list scrolls, and sliding a finger off cancels the action.
+struct CardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Stock Row Skeleton (loading placeholder, matches StockListRow geometry)
+
+/// Row-shaped skeleton so loading lists keep their layout — quotes crossfade
+/// in place instead of popping into an empty void.
+private struct StockRowSkeleton: View {
+    let index: Int
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulsing = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var barFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05) }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 10.4, style: .continuous)
+                .fill(barFill)
+                .frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 6) {
+                bar(width: 64, height: 12)
+                bar(width: 120, height: 9)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 6) {
+                bar(width: 56, height: 12)
+                bar(width: 40, height: 9)
+            }
+        }
+        .padding(EcilyDesign.Spacing.md)
+        .background(tradingCard(isDark))
+        .opacity(reduceMotion ? 0.7 : (pulsing ? 0.55 : 1.0))
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(
+                .easeInOut(duration: 1.1)
+                    .repeatForever(autoreverses: true)
+                    .delay(Double(index) * 0.08)
+            ) { pulsing = true }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(width: CGFloat, height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(barFill)
+            .frame(width: width, height: height)
+    }
+}
+
+// MARK: - Live Price Dot (chart endpoint — halo breathes, core stays static)
+
+private struct LivePriceDot: View {
+    let color: Color
+    var paused: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            // Only the halo layer animates — the 'live data' breath.
+            Circle()
+                .fill(color.opacity(pulse ? 0.10 : 0.30))
+                .frame(width: 26, height: 26)
+                .blur(radius: 5)
+                .scaleEffect(pulse ? 1.35 : 1.0)
+            Circle().fill(color).frame(width: 10, height: 10)
+            Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 10, height: 10)
+        }
+        .onAppear { startIfNeeded() }
+        .onChange(of: paused) { _, isPaused in
+            if isPaused {
+                withAnimation(.easeOut(duration: 0.2)) { pulse = false }
+            } else {
+                startIfNeeded()
+            }
+        }
+    }
+
+    private func startIfNeeded() {
+        guard !reduceMotion, !paused else { return }
+        withAnimation(EcilyMotion.ambient) { pulse = true }
+    }
+}
+
+// MARK: - Chart Loading Bar (quiet indeterminate pulse, replaces the spinner)
+
+/// Appears only after 600ms — fast loads never show chrome. Sits bottom-center,
+/// on-axis with the data, instead of a spinner over the live chart.
+private struct ChartLoadingBar: View {
+    let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var visible = false
+    @State private var pulsing = false
+
+    var body: some View {
+        Capsule()
+            .fill(color.opacity(0.5))
+            .frame(width: 48, height: 3)
+            .opacity(visible ? (reduceMotion ? 1.0 : (pulsing ? 0.45 : 1.0)) : 0)
+            .task {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { visible = true }
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulsing = true }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Risk Bar (single-tier fill on a quiet track)
+
+private struct RiskBar: View {
+    let risk: Double
+    let color: Color
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var filled = false
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07))
+                Capsule()
+                    .fill(color)
+                    .frame(width: geo.size.width * (filled ? risk : 0))
+            }
+        }
+        .frame(height: 6)
+        .onAppear {
+            if reduceMotion {
+                filled = true
+            } else {
+                withAnimation(EcilyMotion.fill) { filled = true }
+            }
+        }
+    }
+}
+
 // MARK: - Inline Error Card (Discover / Portfolio load failures)
 
 /// Quiet, on-brand failure state with a retry action — failures must never
@@ -184,9 +339,17 @@ struct TradingView: View {
 
                             // Pending badge — only on League tab
                             if tab == .league && socialService.pendingCount > 0 {
+                                // Muted error tone (no neon on dark) — the bg-colored ring
+                                // gives optical separation without raising saturation.
                                 Circle()
-                                    .fill(Color(hex: "#FF3B30"))
-                                    .frame(width: 7, height: 7)
+                                    .fill(EcilyDesign.Colors.error)
+                                    .frame(width: 6, height: 6)
+                                    .overlay(
+                                        Circle().stroke(
+                                            isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase,
+                                            lineWidth: 1.5
+                                        )
+                                    )
                                     .offset(x: 5, y: -3)
                                     .transition(.scale.combined(with: .opacity))
                             }
@@ -386,15 +549,13 @@ private struct PortfolioTab: View {
                 .opacity(appeared ? 1 : 0)
                 .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
             } else {
-                // Still loading quotes — keep a quiet, on-brand placeholder.
-                HStack {
-                    ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
-                    Text("Loading popular stocks…")
-                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                        .foregroundColor(textTertiary)
+                // Still loading quotes — row-shaped skeletons so layout never jumps.
+                VStack(spacing: 6) {
+                    ForEach(0..<6, id: \.self) { i in
+                        StockRowSkeleton(index: i)
+                    }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 36)
+                .transition(.opacity)
                 .opacity(appeared ? 1 : 0)
                 .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
             }
@@ -475,6 +636,7 @@ struct PortfolioChartCard: View {
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
+    @State private var scrubHaptic = UISelectionFeedbackGenerator()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -652,13 +814,9 @@ struct PortfolioChartCard: View {
                            let xPos = proxy.position(forX: last.timestamp),
                            let yPos = proxy.position(forY: last.close) {
                             let plot = geo[plotFrame]
-                            ZStack {
-                                Circle().fill(lineColor.opacity(0.30)).frame(width: 26, height: 26).blur(radius: 5)
-                                Circle().fill(lineColor).frame(width: 10, height: 10)
-                                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 10, height: 10)
-                            }
-                            .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
-                            .allowsHitTesting(false)
+                            LivePriceDot(color: lineColor, paused: isChartLoading)
+                                .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
+                                .allowsHitTesting(false)
                         }
                         Rectangle().fill(Color.clear).contentShape(Rectangle())
                             .gesture(DragGesture(minimumDistance: 0)
@@ -667,7 +825,9 @@ struct PortfolioChartCard: View {
                     }
                 }
                 .shadow(color: lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
-                .opacity(isChartLoading ? 0.35 : 1.0)
+                .opacity(isChartLoading ? 0.45 : 1.0)
+                .saturation(isChartLoading ? 0.6 : 1.0)
+                .animation(.easeInOut(duration: 0.25), value: isChartLoading)
                 .animation(.easeInOut(duration: 0.3), value: chartPoints.count)
             } else if !isChartLoading {
                 VStack(spacing: 8) {
@@ -681,7 +841,14 @@ struct PortfolioChartCard: View {
                 }
             }
             if isChartLoading {
-                ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
+                // Old data stays rendered at full strength minus a gentle dim;
+                // a quiet pulse bar replaces the spinner after 600ms.
+                VStack {
+                    Spacer()
+                    ChartLoadingBar(color: lineColor)
+                }
+                .padding(.bottom, 6)
+                .allowsHitTesting(false)
             }
         }
     }
@@ -734,10 +901,23 @@ struct PortfolioChartCard: View {
             abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date))
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
+            let previous = draggedPoint
             withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
                 draggedPoint = nearest
             }
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            // Selection feedback — the Taptic Engine rate-limits it into discrete
+            // ticks. Skip ticks when points sit closer than 4pt so dense ranges
+            // tick at a perceivable cadence instead of a continuous buzz.
+            if let prev = previous {
+                if let newX = proxy.position(forX: nearest.timestamp),
+                   let oldX = proxy.position(forX: prev.timestamp),
+                   abs(newX - oldX) >= 4 {
+                    scrubHaptic.selectionChanged()
+                }
+            } else {
+                scrubHaptic.prepare()
+                scrubHaptic.selectionChanged()
+            }
         }
     }
 
@@ -869,7 +1049,11 @@ private struct DiscoverTab: View {
                     let symbols = discoverCategories.first(where: { $0.name == selectedCategory })?.symbols ?? []
                     let quotes  = symbols.compactMap { stockService.quotes[$0] }
                     if stockService.isLoading && quotes.isEmpty {
-                        ProgressView().tint(EcilyDesign.Colors.wallStreetGreen).padding(.top, 60)
+                        // Row-shaped skeletons — rows replace placeholders in place.
+                        ForEach(0..<6, id: \.self) { i in
+                            StockRowSkeleton(index: i)
+                                .transition(.opacity)
+                        }
                     } else if quotes.isEmpty, let error = stockService.lastError {
                         // Load failed — inline error with retry, never a blank list.
                         TradingErrorCard(message: error) {
@@ -902,7 +1086,10 @@ private struct DiscoverTab: View {
         ScrollView {
             LazyVStack(spacing: 6) {
                 if isSearching && searchResults.isEmpty {
-                    ProgressView().tint(EcilyDesign.Colors.wallStreetGreen).padding(.top, 40)
+                    ForEach(0..<6, id: \.self) { i in
+                        StockRowSkeleton(index: i)
+                            .transition(.opacity)
+                    }
                 } else if searchResults.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
@@ -979,6 +1166,7 @@ private struct WatchlistTab: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
+    @State private var initialFetchDone = false
 
     private var isDark: Bool { colorScheme == .dark }
 
@@ -990,7 +1178,7 @@ private struct WatchlistTab: View {
                         if let q = stockService.quotes[sym] {
                             StockListRow(quote: q, listIndex: index)
                         } else {
-                            WatchlistStubRow(symbol: sym, listIndex: index)
+                            WatchlistStubRow(symbol: sym, listIndex: index, hasResolved: initialFetchDone)
                         }
                     }
                 } else {
@@ -1006,6 +1194,7 @@ private struct WatchlistTab: View {
                 let missing = user.watchlist.filter { stockService.quotes[$0] == nil }
                 if !missing.isEmpty { await stockService.fetchMultiple(symbols: missing) }
             }
+            initialFetchDone = true
         }
     }
 
@@ -1033,10 +1222,14 @@ private struct WatchlistTab: View {
 private struct WatchlistStubRow: View {
     let symbol: String
     let listIndex: Int
+    var hasResolved: Bool = false
+    @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
     @State private var appeared = false
+    @State private var isRetrying = false
 
     private var isDark: Bool { colorScheme == .dark }
+    private var showsSpinner: Bool { isRetrying || !hasResolved }
 
     var body: some View {
         HStack {
@@ -1045,13 +1238,44 @@ private struct WatchlistStubRow: View {
                 Text(symbol)
                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-                Text(stockDescriptions[symbol] ?? "Loading...")
+                Text(stockDescriptions[symbol] ?? (showsSpinner ? "Loading..." : "Couldn't load quote"))
                     .font(EcilyDesign.Fonts.display(11, weight: .regular))
                     .foregroundColor(isDark ? Color.white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.35))
                     .lineLimit(1)
             }
             Spacer()
-            ProgressView().tint(EcilyDesign.Colors.wallStreetGreen.opacity(0.6))
+            // Never an infinite spinner — once the fetch pass resolves, a dead
+            // ticker shows a quiet terminal state with an inline retry.
+            ZStack {
+                if showsSpinner {
+                    ProgressView().tint(EcilyDesign.Colors.wallStreetGreen.opacity(0.6))
+                        .transition(.opacity)
+                } else {
+                    HStack(spacing: 10) {
+                        Text("—")
+                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .foregroundColor(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28))
+                        Button {
+                            Haptics.tap()
+                            isRetrying = true
+                            Task {
+                                await stockService.fetchMultiple(symbols: [symbol])
+                                isRetrying = false
+                            }
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.6))
+                                .padding(4)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .accessibilityLabel("Retry loading \(symbol)")
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(EcilyMotion.toggle, value: showsSpinner)
         }
         .padding(EcilyDesign.Spacing.md)
         .background(tradingCard(isDark))
@@ -1145,24 +1369,19 @@ struct HoldingRow: View {
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
     @State private var sheetQuote: StockQuote?
-    @State private var isPressed = false
     @State private var appeared = false
 
     private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         Button {
-            Task {
-                if let q = try? await stockService.fetchQuote(symbol: holding.symbol) {
-                    sheetQuote = q
-                } else {
-                    sheetQuote = StockQuote(
-                        id: holding.symbol, symbol: holding.symbol, name: holding.symbol,
-                        price: holding.currentPrice, change: 0, changePercent: 0,
-                        previousClose: holding.currentPrice, fetchedAt: Date()
-                    )
-                }
-            }
+            // Open optimistically — 0ms tap-to-sheet with the held price;
+            // StockDetailSheet refreshes the stale quote live once presented.
+            sheetQuote = StockQuote(
+                id: holding.symbol, symbol: holding.symbol, name: holding.symbol,
+                price: holding.currentPrice, change: 0, changePercent: 0,
+                previousClose: holding.currentPrice, fetchedAt: .distantPast
+            )
         } label: {
             HStack(spacing: 12) {
                 SymbolBadge(symbol: holding.symbol)
@@ -1193,13 +1412,7 @@ struct HoldingRow: View {
             .padding(EcilyDesign.Spacing.md)
             .background(tradingCard(isDark))
         }
-        .scaleEffect(isPressed ? 0.97 : 1.0)
-        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded   { _ in isPressed = false }
-        )
+        .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
@@ -1212,6 +1425,8 @@ struct HoldingRow: View {
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
     }
 }
@@ -1223,7 +1438,6 @@ private struct StockListRow: View {
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSheet = false
-    @State private var isPressed = false
     @State private var appeared = false
 
     private var isDark: Bool { colorScheme == .dark }
@@ -1253,6 +1467,7 @@ private struct StockListRow: View {
                         .contentTransition(.numericText())
                 }
                 Button {
+                    Haptics.tap()
                     Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
                 } label: {
                     let watched = userVM.user?.watchlist.contains(quote.symbol) ?? false
@@ -1260,20 +1475,14 @@ private struct StockListRow: View {
                         .font(EcilyDesign.Fonts.display(13))
                         .foregroundColor(watched ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Toggle watchlist")
                 .padding(.leading, 4)
             }
             .padding(EcilyDesign.Spacing.md)
             .background(tradingCard(isDark))
         }
-        .scaleEffect(isPressed ? 0.97 : 1.0)
-        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded   { _ in isPressed = false }
-        )
+        .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
@@ -1299,6 +1508,8 @@ private struct StockListRow: View {
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
     }
 }
@@ -1311,7 +1522,6 @@ private struct SearchResultRow: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var sheetQuote: StockQuote?
     @State private var isLoading = false
-    @State private var isPressed = false
     @State private var appeared = false
 
     private var isDark: Bool { colorScheme == .dark }
@@ -1352,13 +1562,7 @@ private struct SearchResultRow: View {
             .padding(EcilyDesign.Spacing.md)
             .background(tradingCard(isDark))
         }
-        .scaleEffect(isPressed ? 0.97 : 1.0)
-        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded   { _ in isPressed = false }
-        )
+        .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
@@ -1371,6 +1575,8 @@ private struct SearchResultRow: View {
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
     }
 }
@@ -1378,7 +1584,9 @@ private struct SearchResultRow: View {
 // MARK: - Stock Detail Sheet
 
 struct StockDetailSheet: View {
-    let quote: StockQuote
+    /// Seeded by the presenter; optimistic opens pass a stale quote
+    /// (`fetchedAt: .distantPast`) that the sheet refreshes live below.
+    @State var quote: StockQuote
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.dismiss) private var dismiss
@@ -1481,17 +1689,28 @@ struct StockDetailSheet: View {
         .onAppear {
             withAnimation { contentAppeared = true }
         }
+        .task {
+            // Live-refresh stale quotes — the hero settles via .numericText().
+            guard Date().timeIntervalSince(quote.fetchedAt) > 30 else { return }
+            if let fresh = try? await stockService.fetchQuote(symbol: quote.symbol) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { quote = fresh }
+            }
+        }
         .sheet(isPresented: $showBuy) {
             BuyOrderSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
         .sheet(isPresented: $showSell) {
             SellOrderSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(symbol: quote.symbol)
@@ -1499,6 +1718,8 @@ struct StockDetailSheet: View {
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.medium, .large])
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
         }
     }
 
@@ -1517,22 +1738,9 @@ struct StockDetailSheet: View {
                     .font(.system(size: 16, weight: .black, design: .monospaced))
                     .foregroundColor(riskColor(risk))
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(LinearGradient(
-                            colors: [EcilyDesign.Colors.wallStreetGreen, EcilyDesign.Colors.warning, EcilyDesign.Colors.error],
-                            startPoint: .leading, endPoint: .trailing))
-                        .opacity(0.85)
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 16, height: 16)
-                        .overlay(Circle().stroke(riskColor(risk), lineWidth: 3))
-                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
-                        .offset(x: max(0, min(geo.size.width - 16, geo.size.width * risk - 8)))
-                }
-            }
-            .frame(height: 8)
+            // Quiet two-layer bar — one tier color, no gauge clichés. The
+            // percentage above carries the precise value.
+            RiskBar(risk: risk, color: riskColor(risk))
             HStack(spacing: 0) {
                 ForEach(Array(labels.enumerated()), id: \.offset) { idx, l in
                     Text(l)
@@ -1643,15 +1851,16 @@ struct StockDetailSheet: View {
 
     private var actionRow: some View {
         HStack(spacing: 12) {
-            PressScaleButton(onTap: { showBuy = true }) {
+            Button { showBuy = true } label: {
                 actionLabel(title: "Buy", icon: "arrow.down.left",
                             fg: Color(hex: "#050508"),
                             bg: AnyView(Capsule().fill(EcilyDesign.Colors.wallStreetGreen)
                                 .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.4 : 0.3), radius: 12, y: 5)))
             }
-            PressScaleButton(onTap: {
+            .buttonStyle(PressableButtonStyle())
+            Button {
                 if ownedShares > 0.0001 { showSell = true }
-            }) {
+            } label: {
                 actionLabel(title: "Sell", icon: "arrow.up.right",
                             fg: ownedShares > 0.0001 ? textPrimary : textSecondary,
                             bg: AnyView(
@@ -1661,6 +1870,7 @@ struct StockDetailSheet: View {
                                         isDark ? Color.white.opacity(0.14) : Color(hex: "#E8E6E0"), lineWidth: 1))
                             ))
             }
+            .buttonStyle(PressableButtonStyle())
             .opacity(ownedShares > 0.0001 ? 1 : 0.55)
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -1962,32 +2172,34 @@ struct StockDetailSheet: View {
 
     private var tradeBar: some View {
         HStack(spacing: 12) {
-            PressScaleButton(onTap: { showBuy = true }) {
+            Button { showBuy = true } label: {
                 Text("BUY \(quote.symbol)")
                     .font(EcilyDesign.Fonts.display(14, weight: .black))
                     .foregroundColor(Color(hex: "#050508"))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(
-                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                        Capsule()
                             .fill(EcilyDesign.Colors.wallStreetGreen)
+                            .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(0.45), radius: 14, y: 5)
                     )
             }
+            .buttonStyle(PressableButtonStyle())
             if ownedShares > 0.0001 {
-                PressScaleButton(onTap: { showSell = true }) {
+                Button { showSell = true } label: {
                     Text("SELL \(quote.symbol)")
                         .font(EcilyDesign.Fonts.display(14, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
-                            ZStack {
-                                tradingCard(isDark)
-                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                    .stroke(EcilyDesign.Colors.error.opacity(0.6), lineWidth: 1.5)
-                            }
+                            Capsule()
+                                .fill(isDark ? Color.white.opacity(0.05) : Color.white)
+                                .overlay(Capsule().strokeBorder(
+                                    EcilyDesign.Colors.error.opacity(0.6), lineWidth: 1.5))
                         )
                 }
+                .buttonStyle(PressableButtonStyle())
             }
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -2001,30 +2213,6 @@ struct StockDetailSheet: View {
                 }
         )
         .ignoresSafeArea(edges: .bottom)
-    }
-}
-
-// MARK: - Generic Press-Scale Button
-
-/// Provides tight spring press feedback (scale 0.97) without ButtonStyle conflicts.
-private struct PressScaleButton<Label: View>: View {
-    let onTap: () -> Void
-    @ViewBuilder let label: () -> Label
-    @State private var pressed = false
-
-    var body: some View {
-        label()
-            .scaleEffect(pressed ? 0.97 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.7), value: pressed)
-            .contentShape(Rectangle())
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in pressed = true }
-                    .onEnded   { _ in
-                        pressed = false
-                        onTap()
-                    }
-            )
     }
 }
 
@@ -2226,7 +2414,7 @@ struct BuyOrderSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
-                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                Capsule()
                                     .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
                             )
                     }
@@ -2258,7 +2446,7 @@ struct BuyOrderSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
-                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                Capsule()
                                     .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.3), lineWidth: 1)
                             )
                     }
@@ -2308,18 +2496,19 @@ struct BuyOrderSheet: View {
                         .foregroundColor(textPrimary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
-                        PressScaleButton(onTap: { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } }) {
+                        Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } } label: {
                             Text("BACK")
                                 .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                 .foregroundColor(textSecondary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(
-                                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                    Capsule()
                                         .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
                                 )
                         }
-                        PressScaleButton(onTap: executeBuy) {
+                        .buttonStyle(PressableButtonStyle())
+                        Button(action: executeBuy) {
                             ZStack {
                                 if isTrading {
                                     ProgressView().tint(Color(hex: "#050508"))
@@ -2331,28 +2520,34 @@ struct BuyOrderSheet: View {
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .fill(EcilyDesign.Colors.wallStreetGreen))
+                            .background(
+                                Capsule()
+                                    .fill(EcilyDesign.Colors.wallStreetGreen)
+                                    .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(0.45), radius: 14, y: 5)
+                            )
                         }
+                        .buttonStyle(PressableButtonStyle())
                         .disabled(isTrading)
                     }
                 }
                 .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity))
             } else {
-                PressScaleButton(onTap: {
+                Button {
                     guard canConfirm else { return }
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = true }
-                }) {
+                } label: {
                     Text("REVIEW ORDER")
                         .font(EcilyDesign.Fonts.display(15, weight: .black))
                         .foregroundColor(Color(hex: "#050508"))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
-                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                            Capsule()
                                 .fill(canConfirm ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.15) : Color(hex: "#E8E6E0")))
+                                .shadow(color: canConfirm ? EcilyDesign.Colors.wallStreetGreen.opacity(0.45) : .clear, radius: 14, y: 5)
                         )
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(!canConfirm)
             }
         }
@@ -2576,7 +2771,7 @@ struct SellOrderSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
-                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                Capsule()
                                     .stroke(EcilyDesign.Colors.error.opacity(0.3), lineWidth: 1)
                             )
                     }
@@ -2647,18 +2842,19 @@ struct SellOrderSheet: View {
                         .foregroundColor(textPrimary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
-                        PressScaleButton(onTap: { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } }) {
+                        Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } } label: {
                             Text("BACK")
                                 .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                 .foregroundColor(textSecondary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(
-                                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                                    Capsule()
                                         .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
                                 )
                         }
-                        PressScaleButton(onTap: executeSell) {
+                        .buttonStyle(PressableButtonStyle())
+                        Button(action: executeSell) {
                             ZStack {
                                 if isTrading {
                                     ProgressView().tint(.white)
@@ -2670,28 +2866,34 @@ struct SellOrderSheet: View {
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
-                                .fill(EcilyDesign.Colors.error))
+                            .background(
+                                Capsule()
+                                    .fill(EcilyDesign.Colors.error)
+                                    .shadow(color: EcilyDesign.Colors.error.opacity(0.45), radius: 14, y: 5)
+                            )
                         }
+                        .buttonStyle(PressableButtonStyle())
                         .disabled(isTrading)
                     }
                 }
                 .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity))
             } else {
-                PressScaleButton(onTap: {
+                Button {
                     guard canConfirm else { return }
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = true }
-                }) {
+                } label: {
                     Text("REVIEW SELL ORDER")
                         .font(EcilyDesign.Fonts.display(15, weight: .black))
                         .foregroundColor(canConfirm ? .white : (isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35)))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
-                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.sm)
+                            Capsule()
                                 .fill(canConfirm ? EcilyDesign.Colors.error : (isDark ? Color.white.opacity(0.12) : Color(hex: "#E8E6E0")))
+                                .shadow(color: canConfirm ? EcilyDesign.Colors.error.opacity(0.45) : .clear, radius: 14, y: 5)
                         )
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(!canConfirm)
             }
         }
@@ -2709,31 +2911,74 @@ struct SellOrderSheet: View {
         .ignoresSafeArea(edges: .bottom)
     }
 
+    // Mirrors the buy overlay structure exactly — same ring, badge, rolling
+    // numbers. The sell moment is not a cheaper sibling of the buy moment.
     private var successOverlay: some View {
-        VStack(spacing: 20) {
+        let green = EcilyDesign.Colors.wallStreetGreen
+        return VStack(spacing: EcilyDesign.Spacing.lg) {
             Spacer()
             ZStack {
-                Circle()
-                    .fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.1))
-                    .frame(width: 100, height: 100)
-                Image(systemName: "checkmark")
-                    .font(EcilyDesign.Fonts.display(44, weight: .black))
-                    .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
-                    .scaleEffect(tradeSuccess ? 1.0 : 0.94)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.75), value: tradeSuccess)
+                Circle().fill(green.opacity(0.10)).frame(width: 116, height: 116)
+                Circle().stroke(green.opacity(0.28), lineWidth: 2).frame(width: 116, height: 116)
+                    .scaleEffect(tradeSuccess ? 1.0 : 0.7)
+                    .opacity(tradeSuccess ? 1 : 0)
+                SymbolBadge(symbol: quote.symbol, size: 64, circular: true)
+                    .scaleEffect(tradeSuccess ? 1 : 0.5)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 30, weight: .black))
+                    .foregroundColor(green)
+                    .background(Circle().fill(isDark ? Color(hex: "#050508") : .white).frame(width: 26, height: 26))
+                    .offset(x: 24, y: 24)
+                    .scaleEffect(tradeSuccess ? 1 : 0.2)
             }
-            Text("ORDER EXECUTED")
-                .font(EcilyDesign.Fonts.display(18, weight: .black))
-                .foregroundColor(textPrimary)
-                .tracking(2)
-            Text("Sold \(sharesText) shares of \(quote.symbol)")
-                .font(EcilyDesign.Fonts.display(14, weight: .medium))
-                .foregroundColor(textSecondary)
+            .animation(EcilyMotion.cinematic, value: tradeSuccess)
+
+            VStack(spacing: 6) {
+                Text("Sold \(quote.name)")
+                    .font(EcilyDesign.Fonts.display(24, weight: .black))
+                    .foregroundColor(textPrimary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                Text("Proceeds are back in your buying power.")
+                    .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                    .foregroundColor(textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, EcilyDesign.Spacing.xl)
+
+            // Proceeds summary — numbers roll up into place
+            HStack(spacing: 0) {
+                VStack(spacing: 5) {
+                    Text("SHARES SOLD").font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
+                    RollingNumber(value: shares,
+                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  color: textPrimary,
+                                  format: { EcilyFormat.trimShares($0) })
+                }
+                .frame(maxWidth: .infinity)
+                Rectangle().fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.08)).frame(width: 1, height: 30)
+                VStack(spacing: 5) {
+                    Text("PROCEEDS").font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
+                    RollingNumber(value: proceeds,
+                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  color: green,
+                                  format: { String(format: "$%.2f", $0) })
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, EcilyDesign.Spacing.md)
+            .background(tradingCard(isDark))
+            .padding(.horizontal, EcilyDesign.Spacing.xl)
+            .opacity(tradeSuccess ? 1 : 0)
+            .offset(y: tradeSuccess ? 0 : 10)
+            .animation(EcilyMotion.flow.delay(0.18), value: tradeSuccess)
+
             Spacer()
         }
         .frame(maxWidth: .infinity)
         .transition(.asymmetric(
-            insertion: .opacity.combined(with: .scale(scale: 0.94)),
+            insertion: .opacity.combined(with: .offset(y: 10)),
             removal: .opacity
         ))
     }
@@ -2741,7 +2986,7 @@ struct SellOrderSheet: View {
     private func executeSell() {
         isTrading = true
         tradeError = nil
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         Task {
             do {
                 let liveQuote = try await stockService.fetchQuote(symbol: quote.symbol)
@@ -2750,16 +2995,16 @@ struct SellOrderSheet: View {
                 // Calm "order filled" confirmation — checkmark + success haptic.
                 // No confetti: trading is a tool to practice, not a win to celebrate.
                 await MainActor.run {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { tradeSuccess = true }
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }
+                    Haptics.success()
                 }
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                try? await Task.sleep(nanoseconds: 2_600_000_000)
                 dismiss()
             } catch {
                 await MainActor.run {
                     withAnimation { tradeError = TradeError.friendlyMessage(error) }
                     confirming = false
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    Haptics.error()
                 }
             }
             isTrading = false
@@ -2783,6 +3028,7 @@ struct SymbolChartCard: View {
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
+    @State private var scrubHaptic = UISelectionFeedbackGenerator()
     @State private var chartStyle: ChartStyle = .line
     @State private var chartError: String?
 
@@ -2975,13 +3221,9 @@ struct SymbolChartCard: View {
                            let xPos = proxy.position(forX: last.timestamp),
                            let yPos = proxy.position(forY: last.close) {
                             let plot = geo[plotFrame]
-                            ZStack {
-                                Circle().fill(lineColor.opacity(0.30)).frame(width: 26, height: 26).blur(radius: 5)
-                                Circle().fill(lineColor).frame(width: 10, height: 10)
-                                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 10, height: 10)
-                            }
-                            .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
-                            .allowsHitTesting(false)
+                            LivePriceDot(color: lineColor, paused: isChartLoading)
+                                .position(x: plot.origin.x + xPos, y: plot.origin.y + yPos)
+                                .allowsHitTesting(false)
                         }
                         Rectangle().fill(Color.clear).contentShape(Rectangle())
                             .gesture(DragGesture(minimumDistance: 0)
@@ -2990,7 +3232,9 @@ struct SymbolChartCard: View {
                     }
                 }
                 .shadow(color: showCandles ? .clear : lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
-                .opacity(isChartLoading ? 0.35 : 1.0)
+                .opacity(isChartLoading ? 0.45 : 1.0)
+                .saturation(isChartLoading ? 0.6 : 1.0)
+                .animation(.easeInOut(duration: 0.25), value: isChartLoading)
             } else if !isChartLoading {
                 if let error = chartError {
                     // Failed load — inline error, tap anywhere to retry.
@@ -3035,7 +3279,13 @@ struct SymbolChartCard: View {
                 }
             }
             if isChartLoading {
-                ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
+                // Quiet pulse bar after 600ms — never a spinner over a live chart.
+                VStack {
+                    Spacer()
+                    ChartLoadingBar(color: lineColor)
+                }
+                .padding(.bottom, 6)
+                .allowsHitTesting(false)
             }
         }
     }
@@ -3084,10 +3334,23 @@ struct SymbolChartCard: View {
             abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date))
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
+            let previous = draggedPoint
             withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
                 draggedPoint = nearest
             }
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            // Selection feedback — the Taptic Engine rate-limits it into discrete
+            // ticks. Skip ticks when points sit closer than 4pt so dense ranges
+            // tick at a perceivable cadence instead of a continuous buzz.
+            if let prev = previous {
+                if let newX = proxy.position(forX: nearest.timestamp),
+                   let oldX = proxy.position(forX: prev.timestamp),
+                   abs(newX - oldX) >= 4 {
+                    scrubHaptic.selectionChanged()
+                }
+            } else {
+                scrubHaptic.prepare()
+                scrubHaptic.selectionChanged()
+            }
         }
     }
 

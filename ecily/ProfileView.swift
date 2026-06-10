@@ -8,6 +8,7 @@ struct ProfileView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSignOutConfirm = false
     @State private var showDeleteConfirm = false
     @State private var showPrivacyPolicy = false
@@ -88,14 +89,14 @@ struct ProfileView: View {
         ) {
             Button("Delete My Account", role: .destructive) {
                 guard let uid = userVM.user?.uid else { return }
-                isDeletingAccount = true
+                withAnimation(EcilyMotion.reveal) { isDeletingAccount = true }
                 Task {
                     do {
                         try await authVM.deleteAccount(uid: uid)
                     } catch {
                         deleteError = error.localizedDescription
                     }
-                    isDeletingAccount = false
+                    withAnimation(EcilyMotion.reveal) { isDeletingAccount = false }
                 }
             }
         } message: {
@@ -109,12 +110,21 @@ struct ProfileView: View {
         } message: {
             Text(deleteError ?? "")
         }
-        .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView().presentationDragIndicator(.visible) }
-        .sheet(isPresented: $showTerms) { TermsOfServiceView().presentationDragIndicator(.visible) }
+        .sheet(isPresented: $showPrivacyPolicy) {
+            PrivacyPolicyView()
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+        }
+        .sheet(isPresented: $showTerms) {
+            TermsOfServiceView()
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+        }
         .sheet(isPresented: $showShop) {
             ShopView()
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
         .confirmationDialog(
             "Explanation Style",
@@ -138,14 +148,20 @@ struct ProfileView: View {
         .overlay {
             if isDeletingAccount {
                 ZStack {
-                    Color.black.opacity(0.6).ignoresSafeArea()
+                    // Material scrim — the heaviest moment gets real depth, not a flat dim
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .overlay(Color.black.opacity(0.35))
+                        .ignoresSafeArea()
                     VStack(spacing: 16) {
-                        ProgressView().tint(EcilyDesign.Colors.gold).scaleEffect(1.4)
+                        ProgressView().tint(accent).scaleEffect(1.4)
                         Text("Erasing it all…")
                             .font(EcilyDesign.Fonts.body(14))
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(textPrimary.opacity(0.7))
                     }
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 }
+                .transition(.opacity)
             }
         }
     }
@@ -305,13 +321,11 @@ struct ProfileView: View {
             Spacer()
         }
         .padding(10)
+        // Single treatment inside the bordered hero — no nested card chrome.
+        // Radius 8 stays concentric with the 24pt hero at 16pt padding.
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isDark ? Color.white.opacity(0.05) : Color.black.opacity(0.03))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.04), lineWidth: 1)
-                )
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(EcilyDesign.Colors.adaptiveCardFill(colorScheme))
         )
     }
 
@@ -451,12 +465,14 @@ struct ProfileView: View {
             sectionHeader("YOUR WORLDS")
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                ForEach(Curriculum.worlds, id: \.id) { world in
-                    worldProgressCell(world: world)
-                        .onTapGesture {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            selectedWorldToNavigate = world
-                        }
+                ForEach(Array(Curriculum.worlds.enumerated()), id: \.element.id) { idx, world in
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        selectedWorldToNavigate = world
+                    } label: {
+                        worldProgressCell(world: world, index: idx)
+                    }
+                    .buttonStyle(PressableButtonStyle())
                 }
             }
         }
@@ -464,10 +480,11 @@ struct ProfileView: View {
             WorldDetailViewSheetWrapper(world: world)
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 
-    private func worldProgressCell(world: World) -> some View {
+    private func worldProgressCell(world: World, index: Int) -> some View {
         let completed = user?.worldProgress[world.id]?.completedLessons.count ?? 0
         let total = world.lessons.count
         let pct = total > 0 ? Double(completed) / Double(total) : 0
@@ -512,8 +529,14 @@ struct ProfileView: View {
                             colors: [world.accentColor, world.secondaryColor],
                             startPoint: .leading, endPoint: .trailing
                         ))
-                        .frame(width: geo.size.width * pct, height: 5)
-                        .shadow(color: world.accentColor.opacity(0.4), radius: 3)
+                        // Spring-driven sweep after the section's stagger settles
+                        .frame(width: geo.size.width * ((appeared || reduceMotion) ? pct : 0), height: 5)
+                        .animation(
+                            reduceMotion
+                                ? nil
+                                : EcilyMotion.fill.delay(0.13 + Double(index) * EcilyMotion.staggerStep),
+                            value: appeared
+                        )
                 }
             }
             .frame(height: 5)
@@ -607,13 +630,16 @@ struct ProfileView: View {
                         Circle()
                             .fill(theme.color)
                             .frame(width: 26, height: 26)
+                            // Neutral detached halo ring — legible on all six
+                            // themes, never fights the swatch color itself.
                             .overlay(
                                 Circle()
-                                    .stroke(EcilyDesign.Colors.gold, lineWidth: user.accentTheme == theme ? 2.5 : 0)
-                                    .padding(2)
+                                    .stroke(textPrimary.opacity(isDark ? 0.9 : 0.7), lineWidth: 2)
+                                    .frame(width: 32, height: 32)
+                                    .opacity(user.accentTheme == theme ? 1 : 0)
                             )
                             .scaleEffect(user.accentTheme == theme ? 1.10 : 1.0)
-                            .animation(.spring(response: 0.28, dampingFraction: 0.72), value: user.accentTheme)
+                            .animation(EcilyMotion.toggle, value: user.accentTheme)
                     }
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityLabel("Theme: \(theme.label)")

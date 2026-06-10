@@ -5,7 +5,7 @@
 //  Premium onboarding — new iPhone × Spotify aesthetic
 //  Fast path: Welcome · Name · Age → land in app.
 //  Optional "personalize" path (skippable, completable later):
-//  Income · Interests/State · Vibe · Ready
+//  Income/State · Interests · Vibe · Ready
 //
 
 import SwiftUI
@@ -33,6 +33,136 @@ private let allInterests: [Interest] = [
 ]
 
 
+// MARK: - Luminance Helper
+
+extension Color {
+    /// Perceived luminance (0–1) — used to luminance-pick black/white content
+    /// on accent fills so light accents (champagne, peach) never get white text.
+    var ecilyLuminance: Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, &g, &b, &a)
+        return 0.299 * Double(r) + 0.587 * Double(g) + 0.114 * Double(b)
+    }
+}
+
+// MARK: - Primary CTA (one system, every call site)
+
+/// The single primary CTA used across onboarding/auth surfaces.
+/// Spec: Capsule, accent fill, height 56, body(17,.semibold), luminance-picked
+/// text color, shadow accent.opacity(0.45) radius 14 y 5, PressableButtonStyle.
+/// Disabled: fill fg.opacity(0.08), text fg.opacity(0.30), no shadow.
+struct EcilyPrimaryCTA: View {
+    let title: String
+    var icon: String? = nil
+    let accent: Color
+    var isEnabled: Bool = true
+    var isLoading: Bool = false
+    var loadingTitle: String? = nil
+    var fg: Color = .white
+    var disabledFill: Color? = nil
+    var disabledTextColor: Color? = nil
+    let action: () -> Void
+
+    private var textColor: Color { accent.ecilyLuminance > 0.55 ? .black : .white }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if isLoading {
+                    ProgressView().tint(textColor).scaleEffect(0.85)
+                    Text(loadingTitle ?? title)
+                } else {
+                    Text(title)
+                    if let icon {
+                        Image(systemName: icon)
+                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                    }
+                }
+            }
+            .font(EcilyDesign.Fonts.body(17, weight: .semibold))
+            .foregroundColor(isEnabled ? textColor : (disabledTextColor ?? fg.opacity(0.30)))
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(
+                Capsule()
+                    .fill(isEnabled ? accent : (disabledFill ?? fg.opacity(0.08)))
+                    .shadow(color: isEnabled ? accent.opacity(0.45) : .clear, radius: 14, y: 5)
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(!isEnabled || isLoading)
+        .animation(EcilyMotion.toggle, value: isEnabled)
+    }
+}
+
+// MARK: - Legal Links (tappable Terms & Privacy)
+
+/// Tappable legal copy — opens the in-app Terms/Privacy sheets.
+struct LegalLinksText: View {
+    @State private var showTerms = false
+    @State private var showPrivacy = false
+
+    var body: some View {
+        Text(.init("By continuing, you agree to our [Terms](ecily://terms) & [Privacy Policy](ecily://privacy)"))
+            .font(EcilyDesign.Fonts.body(11))
+            .foregroundColor(Color.white.opacity(0.30))
+            .tint(Color.white.opacity(0.55))
+            .multilineTextAlignment(.center)
+            .environment(\.openURL, OpenURLAction { url in
+                switch url.host {
+                case "terms":   showTerms = true;   return .handled
+                case "privacy": showPrivacy = true; return .handled
+                default:        return .systemAction
+                }
+            })
+            .sheet(isPresented: $showTerms) {
+                TermsOfServiceView()
+                    .presentationCornerRadius(32)
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showPrivacy) {
+                PrivacyPolicyView()
+                    .presentationCornerRadius(32)
+                    .presentationDragIndicator(.visible)
+            }
+    }
+}
+
+// MARK: - Chip Flow Layout
+
+/// Wrapping flow layout for interest chips — natural width variance per title,
+/// replacing the identical-tile 3×3 grid.
+private struct ChipFlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0; y += rowHeight + spacing; rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: proposal.width ?? x, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                x = bounds.minX; y += rowHeight + spacing; rowHeight = 0
+            }
+            sub.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
 
 // MARK: - Flow Root
 
@@ -59,7 +189,7 @@ struct OnboardingFlowView: View {
     @State private var didPersonalize = false
 
     private var accentColor: Color { selectedAccent.color }
-    private var bgColor: Color { isDarkMode ? Color(hex: "#080808") : Color(hex: "#F5F5F5") }
+    private var bgColor: Color { isDarkMode ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase }
 
     var body: some View {
         ZStack {
@@ -69,7 +199,7 @@ struct OnboardingFlowView: View {
 
             AmbientGlow(
                 accent: currentStep >= 6 ? accentColor : EcilyDesign.Colors.gold,
-                opacity: currentStep >= 6 ? 0.16 : 0.06
+                opacity: currentStep >= 6 ? (isGeneratingPath ? 0.30 : 0.16) : 0.06
             )
 
             VStack(spacing: 0) {
@@ -123,10 +253,10 @@ struct OnboardingFlowView: View {
             )
             .id(3)
         case 4:
-            IncomeStep(selected: $selectedSituation, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
+            IncomeStep(selected: $selectedSituation, selectedState: $selectedState, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
                 .id(4)
         case 5:
-            InterestsStep(selected: $selectedInterests, selectedState: $selectedState, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
+            InterestsStep(selected: $selectedInterests, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
                 .id(5)
         case 6:
             VibeStep(isDarkMode: $isDarkMode, selectedAccent: $selectedAccent, onNext: advance, onBack: retreat, onSkip: advance)
@@ -204,6 +334,8 @@ struct OnboardingFlowView: View {
                 let (worldOrder, message) = await groq.generatePersonalizedPath(user: user)
                 await userVM.storePersonalizedPath(worldOrder: worldOrder, message: message)
             }
+            // Completion moment — the win lands before RootView swaps.
+            Haptics.success()
             isGeneratingPath = false
         }
     }
@@ -224,11 +356,12 @@ private struct AmbientGlow: View {
         )
         .frame(width: 440, height: 440)
         .animation(.easeInOut(duration: 0.5), value: accent.description)
+        .animation(.easeInOut(duration: 0.9), value: opacity)
         .ignoresSafeArea()
     }
 }
 
-// MARK: - Progress Dots
+// MARK: - Progress Dots (expanding-capsule indicator, shared idiom with SaveOnboarding)
 
 private struct ProgressDots: View {
     let current: Int
@@ -241,21 +374,49 @@ private struct ProgressDots: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(1...total, id: \.self) { i in
-                Circle()
-                    .fill(
-                        i < current
-                            ? accent
-                            : i == current
-                                ? accent
-                                : fg.opacity(0.15)
-                    )
-                    .frame(
-                        width: i == current ? 8 : 6,
-                        height: i == current ? 8 : 6
-                    )
-                    .animation(.spring(response: 0.4, dampingFraction: 0.85), value: current)
+                Group {
+                    if i == current {
+                        Capsule()
+                            .fill(accent)
+                            .frame(width: 24, height: 6)
+                    } else if i < current {
+                        Circle()
+                            .fill(accent.opacity(0.45))
+                            .frame(width: 6, height: 6)
+                    } else {
+                        Circle()
+                            .fill(fg.opacity(0.15))
+                            .frame(width: 6, height: 6)
+                    }
+                }
             }
         }
+        .animation(EcilyMotion.toggle, value: current)
+    }
+}
+
+// MARK: - Step Header (left-anchored editorial voice, matching WelcomeStep)
+
+private struct StepHeader: View {
+    let title: String
+    var subtitle: String? = nil
+    let fg: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(EcilyDesign.Fonts.display(32, weight: .black))
+                .foregroundColor(fg)
+                .fixedSize(horizontal: false, vertical: true)
+            if let subtitle {
+                Text(subtitle)
+                    .font(EcilyDesign.Fonts.body(14))
+                    .foregroundColor(fg.opacity(0.4))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
     }
 }
 
@@ -320,10 +481,10 @@ private struct WelcomeStep: View {
                 if let err = errorMsg {
                     Text(err)
                         .font(EcilyDesign.Fonts.body(13, weight: .semibold))
-                        .foregroundColor(Color(hex: "#EF4444"))
+                        .foregroundColor(EcilyDesign.Colors.error)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
-                        .transition(.opacity)
+                        .transition(.opacity.combined(with: .offset(y: -4)))
                 }
 
                 // Continue with Apple
@@ -340,9 +501,9 @@ private struct WelcomeStep: View {
                     }
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 56)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
+                        Capsule()
                             .fill(Color.white)
                             .shadow(color: Color.white.opacity(0.08), radius: 16, y: 4)
                     )
@@ -350,43 +511,35 @@ private struct WelcomeStep: View {
                 .buttonStyle(PressableButtonStyle())
                 .disabled(isLoadingApple || isLoadingGoogle)
 
-                // Continue with Google
+                // Continue with Google — single material layer, monochrome glyph
                 Button { handleGoogle() } label: {
                     HStack(spacing: 10) {
                         if isLoadingGoogle {
                             ProgressView().tint(.white).scaleEffect(0.85)
                         } else {
-                            // Colorful G stand-in using SF symbols + color
                             Text("G")
                                 .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                                .foregroundColor(Color(hex: "#4285F4"))
+                                .foregroundColor(.white)
                         }
                         Text("Continue with Google")
                             .font(EcilyDesign.Fonts.body(16, weight: .semibold))
                     }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 56)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(Color(hex: "#1C1C24"))
+                        Capsule()
+                            .fill(.ultraThinMaterial)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .fill(Color.white.opacity(0.10))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                Capsule()
+                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                             )
                     )
                 }
                 .buttonStyle(PressableButtonStyle())
                 .disabled(isLoadingApple || isLoadingGoogle)
 
-                Text("By continuing, you agree to our Terms & Privacy Policy")
-                    .font(EcilyDesign.Fonts.body(11))
-                    .foregroundColor(Color.white.opacity(0.25))
-                    .multilineTextAlignment(.center)
+                LegalLinksText()
 
                 Button { authVM.startGuestMode() } label: {
                     Text("Explore first →")
@@ -396,8 +549,8 @@ private struct WelcomeStep: View {
                 .buttonStyle(PressableButtonStyle())
                 .padding(.top, 4)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 52)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
             .opacity(buttonsOpacity)
         }
         .background(welcomeAtmosphere)
@@ -481,7 +634,7 @@ private struct WelcomeStep: View {
                 }
                 onSignIn()
             } catch {
-                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+                withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }
             }
             isLoadingApple = false
         }
@@ -504,7 +657,7 @@ private struct WelcomeStep: View {
                 }
                 onSignIn()
             } catch {
-                withAnimation(.easeOut(duration: 0.2)) { errorMsg = AuthViewModel.friendlyMessage(error) }
+                withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }
             }
             isLoadingGoogle = false
         }
@@ -544,132 +697,117 @@ private struct NameStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer()
+            StepHeader(title: "What should we\ncall you?", fg: fg)
+                .padding(.top, 36)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 16)
+                .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05), value: appeared)
 
-            VStack(spacing: 32) {
-                Text("What should we\ncall you?")
-                    .font(EcilyDesign.Fonts.display(32, weight: .black))
+            Spacer().frame(height: 36)
+
+            VStack(spacing: 20) {
+                // Name field
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("YOUR NAME")
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                        .foregroundColor(fg.opacity(0.35))
+                        .opacity(appeared ? 1 : 0)
+                    TextField("", text: $firstName, prompt:
+                        Text("First name").foregroundColor(fg.opacity(0.2))
+                    )
+                    .font(EcilyDesign.Fonts.display(26, weight: .black))
                     .foregroundColor(fg)
-                    .multilineTextAlignment(.center)
-                    .opacity(appeared ? 1 : 0)
-                    .offset(y: appeared ? 0 : 16)
-                    .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05), value: appeared)
+                    .focused($focusedField, equals: .name)
+                    .tint(accent)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.next)
+                    .onSubmit { focusedField = .handle }
+                    .onChange(of: firstName) { _, new in
+                        // Auto-suggest handle if user hasn't typed one yet
+                        if username.isEmpty || username == autoHandle(from: new.dropLast()) {
+                            username = autoHandle(from: new)
+                        }
+                    }
+                    Rectangle()
+                        .fill(focusedField == .name ? accent : fg.opacity(0.18))
+                        .frame(height: 1)
+                        .animation(.easeInOut(duration: 0.2), value: focusedField == .name)
+                }
 
-                VStack(spacing: 20) {
-                    // Name field
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("YOUR NAME")
-                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                            .foregroundColor(fg.opacity(0.35))
-                            .opacity(appeared ? 1 : 0)
-                        TextField("", text: $firstName, prompt:
-                            Text("First name").foregroundColor(fg.opacity(0.2))
+                // Handle field
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("YOUR HANDLE")
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                        .foregroundColor(fg.opacity(0.35))
+                    HStack(spacing: 2) {
+                        Text("@")
+                            .font(EcilyDesign.Fonts.display(26, weight: .black))
+                            .foregroundColor(accent.opacity(0.7))
+                        TextField("", text: $username, prompt:
+                            Text("yourhandle").foregroundColor(fg.opacity(0.2))
                         )
                         .font(EcilyDesign.Fonts.display(26, weight: .black))
                         .foregroundColor(fg)
-                        .focused($focusedField, equals: .name)
-                        .tint(EcilyDesign.Colors.gold)
+                        .focused($focusedField, equals: .handle)
+                        .tint(accent)
                         .autocorrectionDisabled()
-                        .textInputAutocapitalization(.words)
-                        .submitLabel(.next)
-                        .onSubmit { focusedField = .handle }
-                        .onChange(of: firstName) { _, new in
-                            // Auto-suggest handle if user hasn't typed one yet
-                            if username.isEmpty || username == autoHandle(from: new.dropLast()) {
-                                username = autoHandle(from: new)
-                            }
-                        }
-                        Rectangle()
-                            .fill(focusedField == .name ? accent : fg.opacity(0.18))
-                            .frame(height: 1)
-                            .animation(.easeInOut(duration: 0.2), value: focusedField == .name)
-                    }
-
-                    // Handle field
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("YOUR HANDLE")
-                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                            .foregroundColor(fg.opacity(0.35))
-                        HStack(spacing: 2) {
-                            Text("@")
-                                .font(EcilyDesign.Fonts.display(26, weight: .black))
-                                .foregroundColor(accent.opacity(0.7))
-                            TextField("", text: $username, prompt:
-                                Text("yourhandle").foregroundColor(fg.opacity(0.2))
-                            )
-                            .font(EcilyDesign.Fonts.display(26, weight: .black))
-                            .foregroundColor(fg)
-                            .focused($focusedField, equals: .handle)
-                            .tint(accent)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .submitLabel(.done)
-                            .onSubmit { if canContinue { onNext() } }
-                            .onChange(of: username) { _, new in
-                                let filtered = new.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "_" }
-                                if filtered != new.lowercased() {
-                                    usernameFilteredHint = true
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                        usernameFilteredHint = false
-                                    }
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.done)
+                        .onSubmit { if canContinue { onNext() } }
+                        .onChange(of: username) { _, new in
+                            let filtered = new.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "_" }
+                            if filtered != new.lowercased() {
+                                usernameFilteredHint = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                    usernameFilteredHint = false
                                 }
-                                username = filtered
-                                usernameError = nil
                             }
+                            username = filtered
+                            usernameError = nil
                         }
-                        Rectangle()
-                            .fill(focusedField == .handle ? accent : fg.opacity(0.18))
-                            .frame(height: 1)
-                            .animation(.easeInOut(duration: 0.2), value: focusedField == .handle)
-
-                        // Validation hint
-                        Group {
-                            if usernameFilteredHint {
-                                Text("Only letters, numbers, and _ allowed")
-                                    .foregroundColor(Color(hex: "#F59E0B"))
-                            } else if !username.isEmpty && !handleValid {
-                                Text(username.count < 3 ? "At least 3 characters" : "Max 20 characters")
-                                    .foregroundColor(Color(hex: "#EF4444"))
-                            } else if handleValid {
-                                HStack(spacing: 4) {
-                                    Text("@\(username) looks good")
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 11))
-                                }
-                                .foregroundColor(accent)
-                            } else {
-                                Text("3–20 chars, letters, numbers, underscores")
-                                    .foregroundColor(fg.opacity(0.25))
-                            }
-                        }
-                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
-                        .animation(.easeInOut(duration: 0.15), value: handleValid)
-                        .animation(.easeInOut(duration: 0.15), value: usernameFilteredHint)
                     }
+                    Rectangle()
+                        .fill(focusedField == .handle ? accent : fg.opacity(0.18))
+                        .frame(height: 1)
+                        .animation(.easeInOut(duration: 0.2), value: focusedField == .handle)
+
+                    // Validation hint
+                    Group {
+                        if usernameFilteredHint {
+                            Text("Only letters, numbers, and _ allowed")
+                                .foregroundColor(EcilyDesign.Colors.warning)
+                        } else if !username.isEmpty && !handleValid {
+                            Text(username.count < 3 ? "At least 3 characters" : "Max 20 characters")
+                                .foregroundColor(EcilyDesign.Colors.error)
+                        } else if handleValid {
+                            HStack(spacing: 4) {
+                                Text("@\(username) looks good")
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 11))
+                            }
+                            .foregroundColor(accent)
+                        } else {
+                            Text("3–20 chars, letters, numbers, underscores")
+                                .foregroundColor(fg.opacity(0.25))
+                        }
+                    }
+                    .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                    .animation(.easeInOut(duration: 0.15), value: handleValid)
+                    .animation(.easeInOut(duration: 0.15), value: usernameFilteredHint)
                 }
-                .padding(.horizontal, 40)
-                .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.1), value: appeared)
             }
+            .padding(.horizontal, 24)
+            .opacity(appeared ? 1 : 0)
+            .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.1), value: appeared)
 
             Spacer()
 
-            Button { if canContinue { onNext() } } label: {
-                Text("Continue")
-                    .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(canContinue ? .black : fg.opacity(0.3))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(canContinue ? EcilyDesign.Colors.gold : fg.opacity(0.08))
-                    )
+            EcilyPrimaryCTA(title: "Continue", accent: accent, isEnabled: canContinue, fg: fg) {
+                if canContinue { onNext() }
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!canContinue)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 52)
-            .animation(.easeInOut(duration: 0.2), value: canContinue)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
@@ -694,6 +832,57 @@ private struct NameStep: View {
 
 // MARK: - Screen 3: Age
 
+/// Stepper chevron with pressed state + long-press auto-repeat
+/// (0.09s cadence after a 0.45s hold) — reaching 24 from 17 is one hold, not seven taps.
+private struct AgeRepeatButton: View {
+    let icon: String
+    let fg: Color
+    let isEnabled: Bool
+    let onStep: () -> Void
+
+    @State private var pressed = false
+    @State private var repeater: Task<Void, Never>? = nil
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(fg.opacity(0.07))
+                .overlay(Circle().strokeBorder(fg.opacity(0.10), lineWidth: 1))
+                .frame(width: 44, height: 44)
+            Image(systemName: icon)
+                .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                .foregroundColor(isEnabled ? fg.opacity(0.9) : fg.opacity(0.2))
+        }
+        .contentShape(Circle())
+        .scaleEffect(pressed ? 0.92 : 1.0)
+        .animation(EcilyMotion.tap, value: pressed)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard !pressed else { return }
+                    pressed = true
+                    onStep()
+                    repeater?.cancel()
+                    repeater = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 450_000_000)
+                        while !Task.isCancelled {
+                            onStep()
+                            try? await Task.sleep(nanoseconds: 90_000_000)
+                        }
+                    }
+                }
+                .onEnded { _ in
+                    pressed = false
+                    repeater?.cancel()
+                    repeater = nil
+                }
+        )
+        .onDisappear { repeater?.cancel() }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(icon == "chevron.left" ? "Decrease age" : "Increase age")
+    }
+}
+
 private struct AgeStep: View {
     @Binding var age: Int
     let accent: Color
@@ -701,10 +890,13 @@ private struct AgeStep: View {
     let onNext: () -> Void
     let onBack: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     private let minAge = 13
     private let maxAge = 99
+
+    @State private var dragStartAge: Int? = nil
 
     private var ageGroupLabel: String {
         switch age {
@@ -726,65 +918,52 @@ private struct AgeStep: View {
                     }
                     .foregroundColor(fg.opacity(0.4))
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
 
+            StepHeader(title: "How old are you?", subtitle: "This personalizes your experience.", fg: fg)
+                .padding(.top, 24)
+
             Spacer()
 
-            VStack(spacing: 8) {
-                Text("How old are you?")
-                    .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(fg)
-
-                Text("This personalizes your experience.")
-                    .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(fg.opacity(0.4))
-            }
-            .multilineTextAlignment(.center)
-
-            Spacer().frame(height: 40)
-
-            // Stepper display
+            // Stepper display — pedestal numeral + repeatable chevrons + drag dial
             HStack(spacing: 28) {
-                Button {
-                    if age > minAge {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { age -= 1 }
-                    }
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color(hex: "#1A1A26"))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "chevron.left")
-                            .font(EcilyDesign.Fonts.display(16, weight: .bold))
-                            .foregroundColor(age > minAge ? .white : .white.opacity(0.2))
-                    }
+                AgeRepeatButton(icon: "chevron.left", fg: fg, isEnabled: age > minAge) {
+                    stepAge(-1)
                 }
 
-                Text("\(age)")
-                    .font(EcilyDesign.Fonts.display(72, weight: .black))
-                    .foregroundColor(fg)
-                    .contentTransition(.numericText())
-                    .animation(.spring(response: 0.4, dampingFraction: 0.85), value: age)
-                    .frame(minWidth: 110)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(fg.opacity(0.04))
+                        .frame(width: 140, height: 96)
+                    Text("\(age)")
+                        .font(EcilyDesign.Fonts.display(72, weight: .black))
+                        .foregroundColor(fg)
+                        .contentTransition(.numericText())
+                        .animation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion), value: age)
+                }
+                .gesture(
+                    DragGesture()
+                        .onChanged { g in
+                            if dragStartAge == nil { dragStartAge = age }
+                            let delta = Int(g.translation.width / 14)
+                            let target = min(max((dragStartAge ?? age) + delta, minAge), maxAge)
+                            if target != age {
+                                Haptics.tick()
+                                withAnimation(EcilyMotion.adapted(EcilyMotion.snap, reduceMotion: reduceMotion)) { age = target }
+                            }
+                        }
+                        .onEnded { _ in dragStartAge = nil }
+                )
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Age")
+                .accessibilityValue("\(age)")
 
-                Button {
-                    if age < maxAge {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { age += 1 }
-                    }
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color(hex: "#1A1A26"))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "chevron.right")
-                            .font(EcilyDesign.Fonts.display(16, weight: .bold))
-                            .foregroundColor(age < maxAge ? .white : .white.opacity(0.2))
-                    }
+                AgeRepeatButton(icon: "chevron.right", fg: fg, isEnabled: age < maxAge) {
+                    stepAge(1)
                 }
             }
 
@@ -793,33 +972,32 @@ private struct AgeStep: View {
                 if age < minAge {
                     Text("You must be 13+ to continue.")
                         .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(Color(hex: "#EF4444"))
+                        .foregroundColor(EcilyDesign.Colors.error)
                 } else {
                     Text(ageGroupLabel)
                         .font(EcilyDesign.Fonts.body(15, weight: .semibold))
                         .foregroundColor(fg.opacity(0.6))
                 }
             }
-            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: age)
+            .animation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion), value: age)
             .padding(.top, 16)
 
             Spacer()
 
-            Button { onNext() } label: {
-                Text("That's me")
-                    .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(age >= minAge ? .black : fg.opacity(0.3))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(age >= minAge ? accent : fg.opacity(0.08))
-                    )
+            EcilyPrimaryCTA(title: "That's me", accent: accent, isEnabled: age >= minAge, fg: fg) {
+                onNext()
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(age < minAge)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 52)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
+        }
+    }
+
+    private func stepAge(_ delta: Int) {
+        let target = min(max(age + delta, minAge), maxAge)
+        guard target != age else { return }
+        Haptics.tap()
+        withAnimation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion)) {
+            age = target
         }
     }
 }
@@ -861,14 +1039,13 @@ private struct PersonalizeChoiceStep: View {
                     }
                     .foregroundColor(fg.opacity(0.4))
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
 
-            Spacer()
-
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "sparkles")
                     .font(EcilyDesign.Fonts.display(28, weight: .medium))
                     .foregroundColor(EcilyDesign.Colors.gold)
@@ -876,14 +1053,16 @@ private struct PersonalizeChoiceStep: View {
                 Text(firstName.isEmpty ? "Make it yours?" : "Make it yours,\n\(firstName)?")
                     .font(EcilyDesign.Fonts.display(32, weight: .black))
                     .foregroundColor(fg)
-                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text("Takes about 30 seconds. You can always do this later.")
                     .font(EcilyDesign.Fonts.body(14))
                     .foregroundColor(fg.opacity(0.4))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
 
             Spacer().frame(height: 32)
 
@@ -914,24 +1093,14 @@ private struct PersonalizeChoiceStep: View {
                     .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(Double(index) * 0.07), value: appeared)
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 24)
 
             Spacer()
 
             VStack(spacing: 12) {
-                Button { onPersonalize() } label: {
-                    Text("Personalize")
-                        .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 58)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18)
-                                .fill(accent)
-                                .shadow(color: accent.opacity(0.28), radius: 12, y: 5)
-                        )
+                EcilyPrimaryCTA(title: "Personalize", accent: accent, fg: fg) {
+                    onPersonalize()
                 }
-                .buttonStyle(PressableButtonStyle())
 
                 Button { onSkip() } label: {
                     Text("Skip for now")
@@ -942,7 +1111,7 @@ private struct PersonalizeChoiceStep: View {
                 }
                 .buttonStyle(PressableButtonStyle())
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
             .padding(.bottom, 48)
         }
         .onAppear {
@@ -951,10 +1120,11 @@ private struct PersonalizeChoiceStep: View {
     }
 }
 
-// MARK: - Screen: Income (optional)
+// MARK: - Screen: Income + State (optional)
 
 private struct IncomeStep: View {
     @Binding var selected: MoneySituation
+    @Binding var selectedState: USState
     let accent: Color
     var isDark: Bool = true
     let onNext: () -> Void
@@ -989,6 +1159,7 @@ private struct IncomeStep: View {
                         .foregroundStyle(fg.opacity(0.55))
                         .frame(width: 44, height: 44)
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
                 Button(action: onSkip) {
                     Text("Skip")
@@ -1000,30 +1171,18 @@ private struct IncomeStep: View {
                 .buttonStyle(PressableButtonStyle())
             }
             .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.top, 8)
 
-            // Header
-            VStack(spacing: 8) {
-                Text("Where's your money\ncoming from?")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundStyle(fg)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 32)
+            StepHeader(title: "Where's your money\ncoming from?", subtitle: "Helps us personalize your lessons.", fg: fg)
+                .padding(.top, 24)
 
-                Text("Helps us personalize your lessons.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundStyle(fg.opacity(0.45))
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 28)
-
-            Spacer().frame(height: 36)
+            Spacer().frame(height: 32)
 
             // Options
             VStack(spacing: 12) {
                 ForEach(Array(options.enumerated()), id: \.element.situation.rawValue) { index, option in
                     Button {
-                        withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+                        withAnimation(EcilyMotion.toggle) {
                             selected = option.situation
                         }
                     } label: {
@@ -1083,123 +1242,7 @@ private struct IncomeStep: View {
 
             Spacer()
 
-            // Continue
-            Button(action: onNext) {
-                Text("Continue")
-                    .font(.system(size: 17, weight: .black, design: .rounded))
-                    .foregroundStyle(Color(hex: "#080808"))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background(Capsule().fill(accent))
-            }
-            .buttonStyle(PressableButtonStyle())
-            .padding(.horizontal, 24)
-            .padding(.bottom, 40)
-        }
-        .onAppear {
-            withAnimation { appeared = true }
-        }
-    }
-}
-
-// MARK: - Screen 4: Interests
-
-private struct InterestsStep: View {
-    @Binding var selected: [String]
-    @Binding var selectedState: USState
-    let accent: Color
-    var isDark: Bool = true
-    let onNext: () -> Void
-    let onBack: () -> Void
-    let onSkip: () -> Void
-
-    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
-
-    private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button { onBack() } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
-                        Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                    }
-                    .foregroundColor(fg.opacity(0.4))
-                }
-                Spacer()
-                Button { onSkip() } label: {
-                    Text("Skip")
-                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(fg.opacity(0.4))
-                }
-                .buttonStyle(PressableButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
-
-            VStack(spacing: 8) {
-                Text("What do you want\nto learn?")
-                    .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(fg)
-                    .multilineTextAlignment(.center)
-
-                Text("Pick everything that interests you.")
-                    .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(fg.opacity(0.4))
-            }
-            .padding(.top, 8)
-
-            Spacer().frame(height: 24)
-
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(allInterests) { interest in
-                    let isSelected = selected.contains(interest.id)
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                            if isSelected {
-                                selected.removeAll { $0 == interest.id }
-                            } else {
-                                selected.append(interest.id)
-                            }
-                        }
-                    } label: {
-                        VStack(spacing: 8) {
-                            Image(systemName: interest.icon)
-                                .font(EcilyDesign.Fonts.display(22, weight: .semibold))
-                                .foregroundColor(isSelected ? accent : fg.opacity(0.55))
-                                .symbolRenderingMode(.hierarchical)
-                            Text(interest.title)
-                                .font(EcilyDesign.Fonts.body(12, weight: .semibold))
-                                .foregroundColor(fg.opacity(isSelected ? 1 : 0.6))
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 90)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(isSelected ? accent.opacity(0.18) : fg.opacity(0.05))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .strokeBorder(
-                                            isSelected ? accent.opacity(0.55) : Color(.separator),
-                                            lineWidth: 1
-                                        )
-                                )
-                        )
-                        .scaleEffect(1.0)
-                        .shadow(color: isSelected ? accent.opacity(0.3) : .clear, radius: 12, y: 4)
-                    }
-                    .buttonStyle(PressableButtonStyle())
-                    .animation(.spring(response: 0.4, dampingFraction: 0.85), value: isSelected)
-                }
-            }
-            .padding(.horizontal, 20)
-
-            Spacer()
-
-            // State picker — compact, inline
+            // State picker — its own line, no longer cramped under the interests grid
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Image(systemName: "location.fill")
@@ -1236,24 +1279,118 @@ private struct InterestsStep: View {
                     )
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 20)
+            .opacity(appeared ? 1 : 0)
+            .animation(.spring(response: 0.40, dampingFraction: 0.80).delay(0.28), value: appeared)
+
+            EcilyPrimaryCTA(title: "Continue", accent: accent, fg: fg) {
+                onNext()
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
+        }
+        .onAppear {
+            withAnimation { appeared = true }
+        }
+    }
+}
+
+// MARK: - Screen 4: Interests
+
+private struct InterestsStep: View {
+    @Binding var selected: [String]
+    let accent: Color
+    var isDark: Bool = true
+    let onNext: () -> Void
+    let onBack: () -> Void
+    let onSkip: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button { onBack() } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
+                        Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                    }
+                    .foregroundColor(fg.opacity(0.4))
+                }
+                .buttonStyle(PressableButtonStyle())
+                Spacer()
+                Button { onSkip() } label: {
+                    Text("Skip")
+                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                        .foregroundColor(fg.opacity(0.4))
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+            .padding(.horizontal, 24)
             .padding(.top, 8)
 
-            Button { onNext() } label: {
-                Text(selected.isEmpty ? "Select at least one" : "Continue · \(selected.count) picked")
-                    .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(selected.isEmpty ? fg.opacity(0.3) : .black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(selected.isEmpty ? fg.opacity(0.08) : accent)
-                    )
+            StepHeader(title: "What do you want\nto learn?", subtitle: "Pick everything that interests you.", fg: fg)
+                .padding(.top, 24)
+
+            Spacer().frame(height: 32)
+
+            // Wrapping capsule chips — selection reads through fill + stroke + icon,
+            // no glow halos (restraint).
+            ChipFlowLayout(spacing: 8) {
+                ForEach(allInterests) { interest in
+                    let isSelected = selected.contains(interest.id)
+                    Button {
+                        Haptics.tap()
+                        withAnimation(EcilyMotion.toggle) {
+                            if isSelected {
+                                selected.removeAll { $0 == interest.id }
+                            } else {
+                                selected.append(interest.id)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: interest.icon)
+                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                                .foregroundColor(isSelected ? accent : fg.opacity(0.55))
+                                .symbolRenderingMode(.hierarchical)
+                            Text(interest.title)
+                                .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                                .foregroundColor(fg.opacity(isSelected ? 1 : 0.6))
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(height: 40)
+                        .background(
+                            Capsule()
+                                .fill(isSelected ? accent.opacity(0.18) : fg.opacity(0.05))
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(
+                                            isSelected ? accent.opacity(0.55) : fg.opacity(0.10),
+                                            lineWidth: 1
+                                        )
+                                )
+                        )
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .animation(EcilyMotion.toggle, value: isSelected)
+                }
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(selected.isEmpty)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 52)
+            .padding(.horizontal, 24)
+
+            Spacer()
+
+            EcilyPrimaryCTA(
+                title: selected.isEmpty ? "Select at least one" : "Continue · \(selected.count) picked",
+                accent: accent,
+                isEnabled: !selected.isEmpty,
+                fg: fg
+            ) {
+                onNext()
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
         }
     }
 }
@@ -1271,7 +1408,7 @@ private struct VibeStep: View {
 
     enum VibePicker { case background, accent }
 
-    private var bg: Color { isDarkMode ? Color(hex: "#080808") : Color(hex: "#F5F5F5") }
+    private var bg: Color { isDarkMode ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase }
     private var fg: Color { isDarkMode ? .white : Color(hex: "#0A0A0A") }
 
     var body: some View {
@@ -1310,6 +1447,7 @@ private struct VibeStep: View {
                     }
                     .foregroundColor(fg.opacity(0.45))
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
                 Button { onSkip() } label: {
                     Text("Skip")
@@ -1321,9 +1459,7 @@ private struct VibeStep: View {
             .padding(.horizontal, 24)
             .padding(.top, 8)
 
-            Spacer()
-
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Your canvas.")
                     .font(EcilyDesign.Fonts.display(36, weight: .black))
                     .foregroundColor(fg)
@@ -1331,22 +1467,27 @@ private struct VibeStep: View {
                     .font(EcilyDesign.Fonts.body(15))
                     .foregroundColor(fg.opacity(0.4))
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
 
-            Spacer().frame(height: 48)
+            Spacer()
 
             HStack(spacing: 16) {
-                materialSlab(label: "Dark", sublabel: "Obsidian", slabBg: Color(hex: "#080808"), textColor: .white, isDark: true)
-                materialSlab(label: "Light", sublabel: "Alabaster", slabBg: Color(hex: "#F5F5F5"), textColor: Color(hex: "#0A0A0A"), isDark: false)
+                materialSlab(label: "Dark", sublabel: "Obsidian", slabBg: EcilyDesign.Colors.void, textColor: .white, isDark: true)
+                materialSlab(label: "Light", sublabel: "Alabaster", slabBg: EcilyDesign.Colors.lightBase, textColor: Color(hex: "#0A0A0A"), isDark: false)
             }
             .padding(.horizontal, 24)
 
+            Spacer()
             Spacer()
         }
     }
 
     private func materialSlab(label: String, sublabel: String, slabBg: Color, textColor: Color, isDark: Bool) -> some View {
         Button {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             self.isDarkMode = isDark
             withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { phase = .accent }
         } label: {
@@ -1385,14 +1526,13 @@ private struct VibeStep: View {
                     }
                     .foregroundColor(fg.opacity(0.45))
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
 
-            Spacer()
-
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Your color.")
                     .font(EcilyDesign.Fonts.display(36, weight: .black))
                     .foregroundColor(fg)
@@ -1400,16 +1540,20 @@ private struct VibeStep: View {
                     .font(EcilyDesign.Fonts.body(15))
                     .foregroundColor(fg.opacity(0.4))
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
 
-            Spacer().frame(height: 36)
+            Spacer()
 
             // Tall color slab grid — 5 cards in a row
             HStack(spacing: 10) {
                 ForEach(AccentTheme.allCases, id: \.self) { theme in
                     let isSelected = theme == selectedAccent
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+                        Haptics.tap()
+                        withAnimation(EcilyMotion.toggle) {
                             selectedAccent = theme
                         }
                     } label: {
@@ -1417,49 +1561,42 @@ private struct VibeStep: View {
                             RoundedRectangle(cornerRadius: 20)
                                 .fill(theme.color)
 
-                            // Label at bottom
+                            // Label at bottom — luminance-picked for legibility on light accents
                             Text(theme.label)
                                 .font(EcilyDesign.Fonts.body(10, weight: .semibold))
-                                .foregroundColor(.white.opacity(0.85))
+                                .foregroundColor(theme.color.ecilyLuminance > 0.55
+                                                 ? Color.black.opacity(0.7)
+                                                 : Color.white.opacity(0.9))
                                 .padding(.bottom, 12)
-
-                            // Selected ring
-                            if isSelected {
-                                RoundedRectangle(cornerRadius: 20)
-                                    .strokeBorder(Color.white.opacity(0.85), lineWidth: 2)
-                            }
                         }
                         .frame(height: 150)
-                        .scaleEffect(isSelected ? 1.05 : 1.0)
+                        // Gap ring outside the fill, like the iOS accent picker
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .strokeBorder(fg, lineWidth: 2)
+                                .padding(-5)
+                                .opacity(isSelected ? 1 : 0)
+                        )
+                        .scaleEffect(isSelected ? 1.03 : 1.0)
                         .shadow(
-                            color: theme.color.opacity(isSelected ? 0.55 : 0.12),
-                            radius: isSelected ? 18 : 6,
-                            y: isSelected ? 8 : 3
+                            color: theme.color.opacity(isSelected ? 0.35 : 0.12),
+                            radius: isSelected ? 12 : 6,
+                            y: isSelected ? 6 : 3
                         )
                     }
                     .buttonStyle(PressableButtonStyle())
-                    .animation(.spring(response: 0.32, dampingFraction: 0.72), value: isSelected)
+                    .animation(EcilyMotion.toggle, value: isSelected)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
 
             Spacer()
 
-            Button { onNext() } label: {
-                Text("This is me →")
-                    .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(isDarkMode ? .black : .white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(selectedAccent.color)
-                            .shadow(color: selectedAccent.color.opacity(0.28), radius: 12, y: 5)
-                    )
+            EcilyPrimaryCTA(title: "This is me", icon: "arrow.right", accent: selectedAccent.color, fg: fg) {
+                onNext()
             }
-            .buttonStyle(PressableButtonStyle())
-            .padding(.horizontal, 20)
-            .padding(.bottom, 52)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
         }
     }
 }
@@ -1475,8 +1612,19 @@ private struct ReadyStep: View {
     let onStart: () -> Void
     let onBack: () -> Void
 
-    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
+    @State private var statusIndex = 0
+    @State private var mascotScale: CGFloat = 1.0
+    @State private var didFinish = false
+
+    private var fg: Color { isDarkMode ? .white : Color(hex: "#1A1A1A") }
+
+    private let statusLines = [
+        "Reading your goals…",
+        "Ordering your worlds…",
+        "Almost there…",
+    ]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1486,8 +1634,9 @@ private struct ReadyStep: View {
                         Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
                         Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
                     }
-                    .foregroundColor(isDarkMode ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
                 }
+                .buttonStyle(PressableButtonStyle())
                 Spacer()
             }
             .padding(.horizontal, 24)
@@ -1495,24 +1644,22 @@ private struct ReadyStep: View {
 
             Spacer()
 
+            // The single intentional centered exception — celebratory finale.
             VStack(spacing: 0) {
-                Image(systemName: "sparkle")
-                    .font(EcilyDesign.Fonts.display(24, weight: .medium))
-                    .foregroundColor(EcilyDesign.Colors.gold)
-                    .scaleEffect(pulse ? 1.15 : 1.0)
-                    .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
+                CilyMascotView(size: 72, expression: isGenerating ? .thinking : (didFinish ? .celebrating : .happy))
+                    .scaleEffect(mascotScale)
 
                 Spacer().frame(height: 24)
 
                 VStack(spacing: 12) {
                     Text("You're ready,\n\(firstName.isEmpty ? "friend" : firstName).")
                         .font(EcilyDesign.Fonts.display(38, weight: .black))
-                        .foregroundColor(isDarkMode ? .white : Color(hex: "#1A1A1A"))
+                        .foregroundColor(fg)
                         .multilineTextAlignment(.center)
 
                     Text("Your personalized finance journey starts now.")
                         .font(EcilyDesign.Fonts.body(16))
-                        .foregroundColor(isDarkMode ? Color.white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50))
+                        .foregroundColor(fg.opacity(isDarkMode ? 0.55 : 0.50))
                         .multilineTextAlignment(.center)
                 }
 
@@ -1522,42 +1669,63 @@ private struct ReadyStep: View {
                     SummaryPill(text: "\(interestCount) Topics selected", accent: accentColor, isDarkMode: isDarkMode)
                     SummaryPill(text: isDarkMode ? "Dark mode" : "Light mode", accent: accentColor, isDarkMode: isDarkMode)
                 }
+                .opacity(isGenerating ? 0.3 : 1.0)
+                .animation(EcilyMotion.toggle, value: isGenerating)
             }
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 20)
 
             Spacer()
 
-            Button { onStart() } label: {
-                HStack(spacing: 8) {
-                    if isGenerating {
-                        ProgressView().tint(.white).scaleEffect(0.85)
-                        Text("Building your path...")
-                            .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    } else {
-                        Text("Start Learning")
-                            .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                        Image(systemName: "arrow.right")
-                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
-                    }
+            VStack(spacing: 12) {
+                EcilyPrimaryCTA(
+                    title: "Start Learning",
+                    icon: "arrow.right",
+                    accent: accentColor,
+                    isLoading: isGenerating,
+                    loadingTitle: "Building your path…",
+                    fg: fg
+                ) {
+                    onStart()
                 }
-                .foregroundColor(isGenerating ? .white.opacity(0.7) : .black)
-                .frame(maxWidth: .infinity)
-                .frame(height: 58)
-                .background(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(accentColor)
-                        .shadow(color: accentColor.opacity(0.2), radius: 10, y: 4)
-                )
+
+                // Staged status — perceived progress instead of a dead spinner
+                Text(isGenerating ? statusLines[statusIndex] : " ")
+                    .font(EcilyDesign.Fonts.body(13, weight: .medium))
+                    .foregroundColor(fg.opacity(0.45))
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.3), value: statusIndex)
+                    .opacity(isGenerating ? 1 : 0)
+                    .animation(EcilyMotion.toggle, value: isGenerating)
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(isGenerating)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 52)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 48)
         }
         .onAppear {
-            pulse = true
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.1)) { appeared = true }
+        }
+        .task(id: isGenerating) {
+            guard isGenerating else { return }
+            statusIndex = 0
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_400_000_000)
+                if Task.isCancelled { return }
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    statusIndex = (statusIndex + 1) % statusLines.count
+                }
+            }
+        }
+        .onChange(of: isGenerating) { was, now in
+            // Completion beat — mascot celebrates before RootView swaps.
+            if was && !now {
+                didFinish = true
+                if reduceMotion {
+                    mascotScale = 1.0
+                } else {
+                    mascotScale = 0.9
+                    withAnimation(EcilyMotion.cinematic) { mascotScale = 1.0 }
+                }
+            }
         }
     }
 }

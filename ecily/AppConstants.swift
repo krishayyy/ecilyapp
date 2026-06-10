@@ -152,16 +152,27 @@ struct EcilyDesign {
         }
     }
 
-    // Legacy alias — keeps existing call sites working
+    // Legacy alias — keeps existing call sites working.
+    // Prefer Typography.display/title/headline/body/label/caption for new code.
     struct Fonts {
+        /// Maps an arbitrary point size to the Dynamic Type text style of its
+        /// tier, so caption-size text scales on caption curves — not largeTitle.
+        fileprivate static func textStyle(for size: CGFloat) -> UIFont.TextStyle {
+            switch size {
+            case ..<13:  return .caption1
+            case ..<18:  return .body
+            case ..<28:  return .title3
+            default:     return .largeTitle
+            }
+        }
         static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-            .system(size: Typography.scaled(size, relativeTo: .largeTitle), weight: weight, design: .rounded)
+            .system(size: Typography.scaled(size, relativeTo: textStyle(for: size)), weight: weight, design: .rounded)
         }
         static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            .system(size: Typography.scaled(size, relativeTo: .body), weight: weight, design: .rounded)
+            .system(size: Typography.scaled(size, relativeTo: textStyle(for: size)), weight: weight, design: .rounded)
         }
         static func mono(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-            .system(size: Typography.scaled(size, relativeTo: .body), weight: weight, design: .monospaced)
+            .system(size: Typography.scaled(size, relativeTo: textStyle(for: size)), weight: weight, design: .monospaced)
         }
     }
 
@@ -186,10 +197,10 @@ struct EcilyDesign {
     struct Animation {
         // Standard spring — maps to EcilyMotion.flow
         static let spring    = EcilyMotion.flow
-        // Bouncy spring — kept at original value for call-site compat.
-        // NOTE: dampingFraction 0.6 exceeds the ecily-design minimum (0.65).
-        // New call sites should use EcilyMotion.heroDrop (0.68) instead.
-        static let bounce    = SwiftUI.Animation.spring(response: 0.3, dampingFraction: 0.6)
+        // Bouncy spring — aliased to EcilyMotion.heroDrop (0.52/0.68).
+        // The old 0.3/0.6 value violated the ecily-design damping floor (≥0.65).
+        @available(*, deprecated, message: "Use EcilyMotion.heroDrop instead.")
+        static let bounce    = EcilyMotion.heroDrop
         // Gentle ease — opacity, subtle moves
         static let gentle    = SwiftUI.Animation.easeInOut(duration: 0.25)
         // Snappy — maps to EcilyMotion.snap
@@ -200,18 +211,22 @@ struct EcilyDesign {
         static let cinematic = EcilyMotion.cinematic
     }
 
-    // MARK: Corner Radius
+    // MARK: Corner Radius — five-step scale only (DESIGN.md).
+    // sm 8 (chips/badges) · md 16 (cards/inputs/rows) · lg 24 (hero cards)
+    // · xl 32 (sheets) · full 999. Nesting rule: innerRadius = outerRadius − padding.
+    // No corner-radius literals at call sites — always reference a token.
     struct Radius {
         static let sm: CGFloat = 8
         static let md: CGFloat = 16
         static let lg: CGFloat = 24
         static let xl: CGFloat = 32
         static let full: CGFloat = 999
-        static let card: CGFloat = 20
-        static let chip: CGFloat = 10
-        static let button: CGFloat = 18
-        static let modal: CGFloat = 24
-        static let hero: CGFloat = 28     // Hero cards, tab bar, full-bleed surfaces
+        // Legacy aliases — remapped onto the five-step scale. Prefer sm/md/lg/xl.
+        static let card: CGFloat = md
+        static let chip: CGFloat = sm
+        static let button: CGFloat = md
+        static let modal: CGFloat = xl
+        static let hero: CGFloat = lg     // Hero cards, tab bar, full-bleed surfaces
     }
 
     // MARK: Shadow Presets
@@ -334,7 +349,7 @@ struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
             .opacity(configuration.isPressed ? 0.88 : 1.0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
+            .animation(EcilyMotion.tap, value: configuration.isPressed)
     }
 }
 

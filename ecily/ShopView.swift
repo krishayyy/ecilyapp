@@ -293,6 +293,7 @@ struct ShopView: View {
     @State private var openedGame: ShopItem? = nil
     @State private var toastMessage: String? = nil
     @State private var insufficientItemID: String? = nil
+    @State private var toastTask: Task<Void, Never>? = nil
 
     private var coins: Int { userVM.user?.ecilyCoins ?? 0 }
     private var owned: Set<String> { Set(userVM.user?.ownedShopItemIDs ?? []) }
@@ -315,7 +316,7 @@ struct ShopView: View {
                     .padding(.bottom, 60)
                 }
 
-                // Toast
+                // Toast — material + elevation so it floats instead of pasting on
                 if let msg = toastMessage {
                     VStack {
                         Spacer()
@@ -326,8 +327,10 @@ struct ShopView: View {
                             .padding(.vertical, 12)
                             .background(
                                 Capsule()
-                                    .fill(surface)
+                                    .fill(.thinMaterial)
+                                    .overlay(Capsule().fill(surface.opacity(0.4)))
                                     .overlay(Capsule().stroke(EcilyDesign.Colors.gold.opacity(0.3), lineWidth: 1))
+                                    .shadow(color: .black.opacity(isDark ? 0.35 : 0.12), radius: 16, y: 6)
                             )
                             .padding(.bottom, 80)
                     }
@@ -347,41 +350,43 @@ struct ShopView: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .confirmationDialog(
-            pendingItem.map { "Spend \($0.priceEC) EC on \($0.name)?" } ?? "Purchase?",
-            isPresented: Binding(
-                get: { pendingItem != nil },
-                set: { if !$0 { pendingItem = nil } }
-            ),
-            titleVisibility: .visible,
-            presenting: pendingItem
-        ) { item in
-            Button("Buy for \(item.priceEC) EC") { purchase(item) }
-            Button("Cancel", role: .cancel) {}
-        } message: { item in
-            Text(item.description)
+        .presentationCornerRadius(32)
+        // Purchase is a designed moment — custom sheet, not a system action sheet.
+        .sheet(item: $pendingItem) { item in
+            PurchaseConfirmSheet(item: item, balance: coins) {
+                purchase(item)
+            }
+            .presentationDetents([.height(360)])
+            .presentationCornerRadius(32)
+            .presentationBackground(.thinMaterial)
+            .presentationDragIndicator(.visible)
         }
         .sheet(item: $openedKnowledgePack) { pack in
             KnowledgePackReader(pack: pack)
                 .environmentObject(userVM)
+                .presentationCornerRadius(32)
         }
         .sheet(item: $openedGame) { game in
-            if game.id == "mg_budget_battle" {
-                BudgetBattleView()
-                    .environmentObject(userVM)
-            } else if game.id == "mg_market_sprint" {
-                MarketSprintGameView(game: game)
-                    .environmentObject(userVM)
-            } else if game.id == "mg_compound_quest" {
-                CompoundQuestGameView(game: game)
-                    .environmentObject(userVM)
-            } else if game.id == "mg_cashflow_30" {
-                CashflowGameView()
-                    .environmentObject(userVM)
-            } else {
-                ComingSoonGameView(game: game)
+            Group {
+                if game.id == "mg_budget_battle" {
+                    BudgetBattleView()
+                        .environmentObject(userVM)
+                } else if game.id == "mg_market_sprint" {
+                    MarketSprintGameView(game: game)
+                        .environmentObject(userVM)
+                } else if game.id == "mg_compound_quest" {
+                    CompoundQuestGameView(game: game)
+                        .environmentObject(userVM)
+                } else if game.id == "mg_cashflow_30" {
+                    CashflowGameView()
+                        .environmentObject(userVM)
+                } else {
+                    ComingSoonGameView(game: game)
+                }
             }
+            .presentationCornerRadius(32)
         }
+        .onDisappear { toastTask?.cancel() }
     }
 
     // MARK: Sections
@@ -405,6 +410,8 @@ struct ShopView: View {
                 Text("\(coins) EC")
                     .font(EcilyDesign.Fonts.display(30, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.gold)
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(EcilyMotion.fill, value: coins)
             }
 
             Spacer(minLength: 8)
@@ -475,7 +482,7 @@ struct ShopView: View {
             pendingItem = item
         } else {
             // shake + toast
-            withAnimation(.default) { insufficientItemID = item.id }
+            insufficientItemID = item.id
             toast("So close — \(item.priceEC - coins) EC short. Go grab it.")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 insufficientItemID = nil
@@ -525,9 +532,115 @@ struct ShopView: View {
     }
 
     private func toast(_ msg: String) {
-        withAnimation { toastMessage = msg }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            withAnimation { toastMessage = nil }
+        // Cancellable hold — back-to-back toasts restart cleanly mid-flight
+        toastTask?.cancel()
+        withAnimation(EcilyMotion.snap) { toastMessage = msg }
+        toastTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { toastMessage = nil }
+        }
+    }
+}
+
+// MARK: - Purchase Confirm Sheet
+
+/// Custom commit-of-value moment — item art, price, balance delta, then a
+/// celebratory checkmark state. Replaces the system confirmation dialog.
+private struct PurchaseConfirmSheet: View {
+    let item: ShopItem
+    let balance: Int
+    let onConfirm: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var confirmed = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
+    private var balanceAfter: Int { balance - item.priceEC }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Item art — 64pt accent-tinted chip
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(item.accent.opacity(0.15))
+                    .frame(width: 64, height: 64)
+                Image(systemName: item.icon)
+                    .font(EcilyDesign.Fonts.display(26, weight: .semibold))
+                    .foregroundColor(item.accent)
+            }
+            .padding(.top, 30)
+
+            Text(item.name)
+                .font(EcilyDesign.Fonts.display(20, weight: .bold))
+                .foregroundColor(textPrimary)
+                .multilineTextAlignment(.center)
+                .padding(.top, 16)
+
+            Text(item.description)
+                .font(EcilyDesign.Fonts.body(13))
+                .foregroundColor(textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.top, 5)
+                .padding(.horizontal, 32)
+
+            // Price + balance delta
+            VStack(spacing: 4) {
+                Text("\(item.priceEC) EC")
+                    .font(EcilyDesign.Fonts.mono(18, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.gold)
+                Text("Balance after: \(balanceAfter) EC")
+                    .font(EcilyDesign.Fonts.mono(12))
+                    .foregroundColor(textSecondary)
+            }
+            .padding(.top, 18)
+
+            Spacer(minLength: 16)
+
+            // Primary CTA — Capsule per DESIGN spec, swaps to checkmark on confirm
+            Button {
+                guard !confirmed else { return }
+                withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.snap, reduceMotion: reduceMotion)) {
+                    confirmed = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    dismiss()
+                    onConfirm()
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: confirmed ? "checkmark.circle.fill" : "bolt.fill")
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                        .contentTransition(.symbolEffect(.replace))
+                    Text(confirmed ? "Yours now" : "Buy for \(item.priceEC) EC")
+                        .font(EcilyDesign.Fonts.body(16, weight: .bold))
+                }
+                .foregroundColor(EcilyDesign.Colors.darkBase)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(
+                    Capsule()
+                        .fill(confirmed ? EcilyDesign.Colors.success : item.accent)
+                        .shadow(
+                            color: (confirmed ? EcilyDesign.Colors.success : item.accent).opacity(0.45),
+                            radius: 14, y: 5
+                        )
+                )
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.horizontal, EcilyDesign.Spacing.lg)
+
+            Button("Not now") { dismiss() }
+                .font(EcilyDesign.Fonts.body(14, weight: .medium))
+                .foregroundColor(textSecondary)
+                .buttonStyle(PressableButtonStyle())
+                .padding(.top, 12)
+                .padding(.bottom, 18)
+                .opacity(confirmed ? 0 : 1)
         }
     }
 }
@@ -542,13 +655,14 @@ private struct ShopItemRow: View {
     let onTap: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
-    @State private var shakeOffset: CGFloat = 0
+    @State private var shakeTick = 0
 
     var body: some View {
         Button(action: {
@@ -586,6 +700,15 @@ private struct ShopItemRow: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(EcilyDesign.Colors.success.opacity(0.12)))
+                } else if item.priceEC == 0 {
+                    // Free tier — deliberate PLAY chip, never "0 EC"
+                    Text("PLAY")
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
+                        .tracking(1)
+                        .foregroundColor(item.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(item.accent.opacity(0.12)))
                 } else {
                     HStack(spacing: 3) {
                         Text("\(item.priceEC)")
@@ -611,9 +734,20 @@ private struct ShopItemRow: View {
                             )
                     )
             )
-            .offset(x: shakeOffset)
+            // Crisp decaying-oscillation shake on insufficient funds
+            .keyframeAnimator(initialValue: CGFloat(0), trigger: shakeTick) { view, x in
+                view.offset(x: x)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    LinearKeyframe(CGFloat(-7), duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(6),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(-4), duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(2),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(0),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                }
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.name). \(item.description)")
         .accessibilityValue(
@@ -634,13 +768,9 @@ private struct ShopItemRow: View {
         )
         .onChange(of: shake) { _, newValue in
             guard newValue else { return }
-            withAnimation(.default) { shakeOffset = -8 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) {
-                withAnimation(.default) { shakeOffset = 8 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) {
-                    withAnimation(.default) { shakeOffset = 0 }
-                }
-            }
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            guard !reduceMotion else { return }
+            shakeTick += 1
         }
     }
 }
@@ -680,7 +810,7 @@ struct KnowledgePackReader: View {
                                         startPoint: .topLeading, endPoint: .bottomTrailing
                                     ))
                                     .frame(width: 78, height: 78)
-                                    .shadow(color: pack.accent.opacity(0.5), radius: 18)
+                                    .shadow(color: pack.accent.opacity(0.28), radius: 12, y: 4)
                                 Image(systemName: pack.icon)
                                     .font(EcilyDesign.Fonts.display(32, weight: .bold))
                                     .foregroundColor(.white)
@@ -705,13 +835,14 @@ struct KnowledgePackReader: View {
                         }
                         .padding(.horizontal, 4)
 
-                        // CTA
+                        // CTA — Capsule primary per DESIGN spec; de-emphasizes once read
                         Button {
                             markAsRead()
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: hasMarkedRead ? "checkmark.circle.fill" : "bolt.fill")
                                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                                    .contentTransition(.symbolEffect(.replace))
                                 Text(hasMarkedRead ? "Locked in · +50 XP banked" : "Got it · +50 XP")
                                     .font(EcilyDesign.Fonts.body(15, weight: .bold))
                             }
@@ -719,11 +850,18 @@ struct KnowledgePackReader: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(
-                                RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
+                                Capsule()
                                     .fill(hasMarkedRead ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold)
+                                    .shadow(
+                                        color: hasMarkedRead ? .clear : EcilyDesign.Colors.gold.opacity(0.45),
+                                        radius: 14, y: 5
+                                    )
                             )
+                            .opacity(hasMarkedRead ? 0.85 : 1)
                         }
+                        .buttonStyle(PressableButtonStyle())
                         .disabled(hasMarkedRead)
+                        .animation(EcilyMotion.toggle, value: hasMarkedRead)
                         .padding(.top, 8)
                     }
                     .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -821,6 +959,7 @@ private struct MarketSprintGameView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
@@ -954,54 +1093,62 @@ private struct MarketSprintGameView: View {
     private var questionView: some View {
         VStack(spacing: 20) {
             if let s = signal {
-                // Ticker + current price
-                VStack(spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(s.ticker)
-                            .font(EcilyDesign.Fonts.display(34, weight: .black))
-                            .foregroundColor(textPrimary)
-                        Text(s.companyName)
-                            .font(EcilyDesign.Fonts.body(13))
-                            .foregroundColor(textTertiary)
+                // Question block — slides in like a card deal on each round
+                VStack(spacing: 20) {
+                    // Ticker + current price
+                    VStack(spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(s.ticker)
+                                .font(EcilyDesign.Fonts.display(34, weight: .black))
+                                .foregroundColor(textPrimary)
+                            Text(s.companyName)
+                                .font(EcilyDesign.Fonts.body(13))
+                                .foregroundColor(textTertiary)
+                        }
+                        Text("$\(String(format: "%.2f", s.priceHistory.last ?? 0))")
+                            .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                            .foregroundColor(textSecondary)
                     }
-                    Text("$\(String(format: "%.2f", s.priceHistory.last ?? 0))")
-                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
-                        .foregroundColor(textSecondary)
-                }
-                .padding(.top, 8)
+                    .padding(.top, 8)
 
-                // Mini chart — 7 most-recent points
-                MiniChart(points: s.priceHistory, isDark: isDark)
-                    .frame(height: 80)
-                    .padding(.horizontal, 28)
+                    // Mini chart — 7 most-recent points
+                    MiniChart(points: s.priceHistory, isDark: isDark)
+                        .frame(height: 80)
+                        .padding(.horizontal, 28)
 
-                // News headline card
-                HStack(spacing: 10) {
-                    Image(systemName: "newspaper.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(EcilyDesign.Colors.gold)
-                    Text(s.headline)
+                    // News headline card
+                    HStack(spacing: 10) {
+                        Image(systemName: "newspaper.fill")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(EcilyDesign.Colors.gold)
+                        Text(s.headline)
+                            .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                            .foregroundColor(textPrimary)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.10 : 0.08))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(EcilyDesign.Colors.gold.opacity(0.25), lineWidth: 1))
+                    )
+                    .padding(.horizontal, 24)
+
+                    Text("UP or DOWN next?")
                         .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(textPrimary)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
+                        .foregroundColor(textTertiary)
+                        .padding(.top, 2)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.10 : 0.08))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(EcilyDesign.Colors.gold.opacity(0.25), lineWidth: 1))
-                )
-                .padding(.horizontal, 24)
-
-                Text("UP or DOWN next?")
-                    .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                    .foregroundColor(textTertiary)
-                    .padding(.top, 2)
+                .id(round)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                ))
             }
 
-            // Timer
+            // Timer — ring drains continuously, not in discrete chunks
             ZStack {
                 Circle().stroke(textPrimary.opacity(0.1), lineWidth: 5).frame(width: 48, height: 48)
                 Circle()
@@ -1009,6 +1156,7 @@ private struct MarketSprintGameView: View {
                     .stroke(timeLeft <= 2 ? EcilyDesign.Colors.error : EcilyDesign.Colors.gold, lineWidth: 5)
                     .frame(width: 48, height: 48)
                     .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 1), value: timeLeft)
                 Text("\(timeLeft)")
                     .font(EcilyDesign.Fonts.display(17, weight: .black))
                     .foregroundColor(textPrimary)
@@ -1044,6 +1192,7 @@ private struct MarketSprintGameView: View {
             .background(RoundedRectangle(cornerRadius: 20).fill(color.opacity(0.12))
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(color.opacity(0.4), lineWidth: 1.5)))
         }
+        .buttonStyle(PressableButtonStyle())
     }
 
     private var doneView: some View {
@@ -1071,6 +1220,7 @@ private struct MarketSprintGameView: View {
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                 .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
                 .padding(.horizontal, 28)
+                .buttonStyle(PressableButtonStyle())
             Spacer()
         }
     }
@@ -1101,8 +1251,16 @@ private struct MarketSprintGameView: View {
         if correct == true { score += 1 }
         withAnimation { phase = .feedback }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            round += 1
-            if round >= 10 { withAnimation { phase = .done } } else { startRound() }
+            if round + 1 >= 10 {
+                round += 1
+                withAnimation { phase = .done }
+            } else {
+                // Card-deal transition into the next round
+                withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.flow, reduceMotion: reduceMotion)) {
+                    round += 1
+                    startRound()
+                }
+            }
         }
     }
 
@@ -1288,6 +1446,7 @@ private struct CompoundQuestGameView: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: 16).fill(isClose ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold.opacity(0.6)))
                     .padding(.horizontal, 24)
+                    .buttonStyle(PressableButtonStyle())
                     .animation(.easeInOut(duration: 0.2), value: isClose)
                 Spacer().frame(height: 40)
             }
@@ -1332,6 +1491,7 @@ private struct CompoundQuestGameView: View {
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
                 .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
                 .padding(.horizontal, 28)
+                .buttonStyle(PressableButtonStyle())
             Spacer()
         }
     }
@@ -1386,6 +1546,7 @@ private struct ComingSoonGameView: View {
                 Button("Done") { dismiss() }
                     .font(EcilyDesign.Fonts.body(15, weight: .semibold))
                     .foregroundColor(EcilyDesign.Colors.gold)
+                    .buttonStyle(PressableButtonStyle())
                     .padding(.top, 12)
             }
         }

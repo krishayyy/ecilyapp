@@ -4,10 +4,24 @@
 import SwiftUI
 import Charts
 
+// MARK: - Adaptive Chart Ink
+// These visuals render inside LearningPhaseView, which fully adapts to light mode —
+// every label/track/border must resolve through these tiers, never hardcoded .white.
+
+private enum ChartInk {
+    static func primary(_ isDark: Bool) -> Color   { isDark ? .white.opacity(0.92) : Color(hex: "#1A1A1A") }
+    static func secondary(_ isDark: Bool) -> Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+    static func tertiary(_ isDark: Bool) -> Color  { isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35) }
+    static func border(_ isDark: Bool) -> Color    { isDark ? Color.white.opacity(0.15) : Color.black.opacity(0.10) }
+    static func track(_ isDark: Bool) -> Color     { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.07) }
+}
+
 // MARK: - Compound Growth Chart
 
 struct AnimatedCompoundGrowthView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var progress: Double = 0
 
     private struct DataPoint: Identifiable {
@@ -46,7 +60,7 @@ struct AnimatedCompoundGrowthView: View {
                         x: .value("Year", point.year),
                         y: .value("Value", point.simple * progress)
                     )
-                    .foregroundStyle(.white.opacity(0.3))
+                    .foregroundStyle(ChartInk.tertiary(isDark))
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                 }
             }
@@ -56,7 +70,7 @@ struct AnimatedCompoundGrowthView: View {
                         if let v = value.as(Int.self) {
                             Text("Yr \(v)")
                                 .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -67,7 +81,7 @@ struct AnimatedCompoundGrowthView: View {
                         if let v = value.as(Double.self) {
                             Text("$\(Int(v))")
                                 .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -76,7 +90,7 @@ struct AnimatedCompoundGrowthView: View {
 
             HStack(spacing: 20) {
                 legendItem(color: accentColor, label: "Compound Growth", dashed: false)
-                legendItem(color: .white.opacity(0.4), label: "Simple Savings", dashed: true)
+                legendItem(color: ChartInk.tertiary(isDark), label: "Simple Savings", dashed: true)
             }
         }
         .onAppear {
@@ -99,7 +113,7 @@ struct AnimatedCompoundGrowthView: View {
             }
             Text(label)
                 .font(EcilyDesign.Fonts.display(10, weight: .medium))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(ChartInk.secondary(isDark))
         }
     }
 }
@@ -108,13 +122,17 @@ struct AnimatedCompoundGrowthView: View {
 
 struct AnimatedBudgetPieView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
-    private let segments: [(label: String, pct: Double, color: Color)] = [
-        ("Needs 50%", 0.50, Color(hex: "#14B8A6")),
-        ("Wants 30%", 0.30, Color(hex: "#F59E0B")),
-        ("Savings 20%", 0.20, Color(hex: "#8B5CF6"))
-    ]
+    private var segments: [(label: String, pct: Double, color: Color)] {
+        [
+            ("Needs 50%", 0.50, accentColor),
+            ("Wants 30%", 0.30, EcilyDesign.Colors.warning),
+            ("Savings 20%", 0.20, Color(hex: "#9E7EC4"))
+        ]
+    }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -144,17 +162,17 @@ struct AnimatedBudgetPieView: View {
                         x: center.x + radius * cos((endAngle) * .pi / 180),
                         y: center.y + radius * sin((endAngle) * .pi / 180)
                     ))
-                    ctx.stroke(sep, with: .color(.black.opacity(0.3)), lineWidth: 2)
+                    ctx.stroke(sep, with: .color(isDark ? Color.black.opacity(0.3) : Color.white.opacity(0.9)), lineWidth: 2)
 
                     startAngle = endAngle
                     _ = idx
                 }
 
-                // Inner circle cutout
+                // Inner circle cutout — matches the surface in both modes
                 var inner = Path()
                 inner.addEllipse(in: CGRect(x: center.x - radius * 0.5, y: center.y - radius * 0.5,
                                             width: radius, height: radius))
-                ctx.fill(inner, with: .color(Color(hex: "#0A1A1A")))
+                ctx.fill(inner, with: .color(isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F4F0")))
             }
             .frame(width: 160, height: 160)
 
@@ -164,7 +182,7 @@ struct AnimatedBudgetPieView: View {
                         Circle().fill(seg.color).frame(width: 8, height: 8)
                         Text(seg.label)
                             .font(EcilyDesign.Fonts.display(11, weight: .medium))
-                            .foregroundColor(.white.opacity(0.65))
+                            .foregroundColor(ChartInk.secondary(isDark))
                     }
                 }
             }
@@ -181,13 +199,15 @@ struct AnimatedBudgetPieView: View {
 
 struct AnimatedPaycheckView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     private let items: [(String, Double, Color)] = [
-        ("Gross Pay", 1.0, Color(hex: "#22C55E")),
-        ("Federal Tax (12%)", -0.12, Color(hex: "#EF4444")),
-        ("FICA (7.65%)", -0.0765, Color(hex: "#F59E0B")),
-        ("State Tax (~3%)", -0.03, Color(hex: "#8B5CF6"))
+        ("Gross Pay", 1.0, EcilyDesign.Colors.success),
+        ("Federal Tax (12%)", -0.12, EcilyDesign.Colors.error),
+        ("FICA (7.65%)", -0.0765, EcilyDesign.Colors.warning),
+        ("State Tax (~3%)", -0.03, Color(hex: "#9E7EC4"))
     ]
 
     private var netPercent: Double { 1.0 + items.dropFirst().map(\.1).reduce(0, +) }
@@ -201,7 +221,7 @@ struct AnimatedPaycheckView: View {
                 HStack(spacing: 10) {
                     Text(item.0)
                         .font(EcilyDesign.Fonts.display(11, weight: .medium))
-                        .foregroundColor(.white.opacity(0.65))
+                        .foregroundColor(ChartInk.secondary(isDark))
                         .frame(width: 120, alignment: .leading)
 
                     GeometryReader { geo in
@@ -228,12 +248,12 @@ struct AnimatedPaycheckView: View {
                 .animation(.easeInOut(duration: 0.8).delay(Double(idx) * 0.2), value: animProgress)
             }
 
-            Divider().background(Color.white.opacity(0.15)).padding(.vertical, 4)
+            Rectangle().fill(ChartInk.border(isDark)).frame(height: 1).padding(.vertical, 4)
 
             HStack(spacing: 10) {
                 Text("Take-Home Pay")
                     .font(EcilyDesign.Fonts.display(13, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(ChartInk.primary(isDark))
                     .frame(width: 120, alignment: .leading)
                 Spacer()
                 Text("~\(Int(netPercent * 100))%")
@@ -253,6 +273,8 @@ struct AnimatedPaycheckView: View {
 
 struct AnimatedCreditScoreArcView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var scoreProgress: Double = 0
 
     private let targetScore: Double = 720
@@ -268,7 +290,7 @@ struct AnimatedCreditScoreArcView: View {
             ZStack {
                 // Background arc
                 Arc(startAngle: .degrees(150), endAngle: .degrees(30), clockwise: false)
-                    .stroke(Color.white.opacity(0.08), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .stroke(ChartInk.track(isDark), style: StrokeStyle(lineWidth: 14, lineCap: .round))
                     .frame(width: 180, height: 180)
 
                 // Colored score arc (gradient: red → yellow → green)
@@ -277,7 +299,7 @@ struct AnimatedCreditScoreArcView: View {
                     clockwise: false)
                     .stroke(
                         AngularGradient(
-                            colors: [Color(hex: "#EF4444"), Color(hex: "#F59E0B"), Color(hex: "#22C55E")],
+                            colors: [EcilyDesign.Colors.error, EcilyDesign.Colors.warning, EcilyDesign.Colors.success],
                             center: .center,
                             startAngle: .degrees(150),
                             endAngle: .degrees(30)
@@ -290,11 +312,11 @@ struct AnimatedCreditScoreArcView: View {
                 VStack(spacing: 2) {
                     Text("\(Int(minScore + (maxScore - minScore) * sweepFraction * scoreProgress))")
                         .font(EcilyDesign.Fonts.display(36, weight: .black))
-                        .foregroundColor(.white)
+                        .foregroundColor(ChartInk.primary(isDark))
                         .monospacedDigit()
                     Text("CREDIT SCORE")
                         .font(EcilyDesign.Fonts.display(9, weight: .black))
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(ChartInk.tertiary(isDark))
                         .tracking(2)
                 }
             }
@@ -303,7 +325,7 @@ struct AnimatedCreditScoreArcView: View {
                 ForEach(["Poor\n300", "Fair\n580", "Good\n670", "Very Good\n740", "Excellent\n800"], id: \.self) { label in
                     Text(label)
                         .font(EcilyDesign.Fonts.display(8, weight: .medium))
-                        .foregroundColor(.white.opacity(0.3))
+                        .foregroundColor(ChartInk.tertiary(isDark))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
@@ -340,6 +362,8 @@ private struct Arc: Shape {
 
 struct AnimatedStockLineView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var trimEnd: Double = 0
 
     // Realistic S&P 500 shape: volatile, two major crashes, long-run uptrend
@@ -390,7 +414,7 @@ struct AnimatedStockLineView: View {
             HStack {
                 Text("Time →")
                     .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                    .foregroundColor(.white.opacity(0.3))
+                    .foregroundColor(ChartInk.tertiary(isDark))
                 Spacer()
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.up")
@@ -415,13 +439,15 @@ struct AnimatedStockLineView: View {
 
 struct AnimatedTaxBreakdownView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     private let brackets: [(String, Double, Color)] = [
-        ("10% bracket\n$0 – $11,600", 0.10, Color(hex: "#22C55E")),
-        ("12% bracket\n$11,600 – $47,150", 0.12, Color(hex: "#84CC16")),
-        ("22% bracket\n$47,150 – $100,525", 0.22, Color(hex: "#F59E0B")),
-        ("24% bracket\n$100,525+", 0.24, Color(hex: "#EF4444"))
+        ("10% bracket\n$0 – $11,600", 0.10, EcilyDesign.Colors.success),
+        ("12% bracket\n$11,600 – $47,150", 0.12, EcilyDesign.Colors.success),
+        ("22% bracket\n$47,150 – $100,525", 0.22, EcilyDesign.Colors.warning),
+        ("24% bracket\n$100,525+", 0.24, EcilyDesign.Colors.error)
     ]
 
     var body: some View {
@@ -430,7 +456,7 @@ struct AnimatedTaxBreakdownView: View {
                 HStack(spacing: 10) {
                     Text(b.0)
                         .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(ChartInk.secondary(isDark))
                         .frame(width: 110, alignment: .leading)
                         .multilineTextAlignment(.leading)
 
@@ -451,7 +477,7 @@ struct AnimatedTaxBreakdownView: View {
 
             Text("Marginal rate ≠ what you pay on ALL income")
                 .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(ChartInk.tertiary(isDark))
                 .padding(.top, 6)
         }
         .onAppear {
@@ -466,6 +492,8 @@ struct AnimatedTaxBreakdownView: View {
 
 struct AnimatedDebtTrapView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     var body: some View {
@@ -479,7 +507,7 @@ struct AnimatedDebtTrapView: View {
                         x: .value("Month", month),
                         y: .value("Balance", safe * animProgress + (1 - animProgress) * 1000)
                     )
-                    .foregroundStyle(Color(hex: "#EF4444"))
+                    .foregroundStyle(EcilyDesign.Colors.error)
                     .lineStyle(StrokeStyle(lineWidth: 2.5))
                 }
             }
@@ -491,7 +519,7 @@ struct AnimatedDebtTrapView: View {
                         if let i = v.as(Int.self) {
                             Text("Mo \(i)")
                                 .font(EcilyDesign.Fonts.display(9))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -502,7 +530,7 @@ struct AnimatedDebtTrapView: View {
                         if let d = v.as(Double.self) {
                             Text("$\(Int(d))")
                                 .font(EcilyDesign.Fonts.display(9))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -511,7 +539,7 @@ struct AnimatedDebtTrapView: View {
 
             Text("$1,000 debt at 24% APR — minimum payments only")
                 .font(EcilyDesign.Fonts.display(10, weight: .medium))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(ChartInk.tertiary(isDark))
         }
         .onAppear {
             withAnimation(.easeInOut(duration: 1.8)) {
@@ -525,6 +553,8 @@ struct AnimatedDebtTrapView: View {
 
 struct AnimatedSavingsGoalView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     var body: some View {
@@ -533,7 +563,7 @@ struct AnimatedSavingsGoalView: View {
                 HStack {
                     Text("Emergency Fund Goal")
                         .font(EcilyDesign.Fonts.display(12, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(ChartInk.primary(isDark))
                     Spacer()
                     Text("$\(Int(1500 * animProgress)) / $3,000")
                         .font(EcilyDesign.Fonts.display(12, weight: .black))
@@ -543,7 +573,7 @@ struct AnimatedSavingsGoalView: View {
 
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.white.opacity(0.06))
+                        .fill(ChartInk.track(isDark))
                         .frame(height: 20)
 
                     RoundedRectangle(cornerRadius: 8)
@@ -556,11 +586,11 @@ struct AnimatedSavingsGoalView: View {
             HStack(spacing: 24) {
                 statChip(label: "Month 1", value: "$150", color: accentColor)
                 Image(systemName: "arrow.right")
-                    .foregroundColor(.white.opacity(0.2))
+                    .foregroundColor(ChartInk.tertiary(isDark))
                     .font(EcilyDesign.Fonts.display(12))
                 statChip(label: "Month 12", value: "$1,800", color: accentColor)
                 Image(systemName: "arrow.right")
-                    .foregroundColor(.white.opacity(0.2))
+                    .foregroundColor(ChartInk.tertiary(isDark))
                     .font(EcilyDesign.Fonts.display(12))
                 statChip(label: "Month 20", value: "Goal!", color: accentColor)
             }
@@ -579,7 +609,7 @@ struct AnimatedSavingsGoalView: View {
                 .foregroundColor(color)
             Text(label)
                 .font(EcilyDesign.Fonts.display(9, weight: .medium))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(ChartInk.tertiary(isDark))
         }
     }
 }
@@ -588,15 +618,23 @@ struct AnimatedSavingsGoalView: View {
 
 struct AnimatedNeedsWantsView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
-    private let needs: [String] = ["🍔 Food", "🏠 Rent", "🚌 Transport", "💊 Medicine", "⚡ Utilities"]
-    private let wants: [String] = ["👟 New Shoes", "📱 New Phone", "🎮 Gaming", "☕ Starbucks", "🎵 Concerts"]
+    private let needs: [(icon: String, label: String)] = [
+        ("fork.knife", "Food"), ("house.fill", "Rent"), ("bus.fill", "Transport"),
+        ("pills.fill", "Medicine"), ("bolt.fill", "Utilities")
+    ]
+    private let wants: [(icon: String, label: String)] = [
+        ("shoe.2.fill", "New Shoes"), ("iphone", "New Phone"), ("gamecontroller.fill", "Gaming"),
+        ("cup.and.saucer.fill", "Starbucks"), ("music.note", "Concerts")
+    ]
 
     var body: some View {
         HStack(spacing: 12) {
-            categoryColumn(title: "NEEDS", icon: "checkmark.circle.fill", items: needs, color: Color(hex: "#22C55E"))
-            categoryColumn(title: "WANTS", icon: "xmark.circle.fill", items: wants, color: Color(hex: "#F59E0B"))
+            categoryColumn(title: "NEEDS", icon: "checkmark.circle.fill", items: needs, color: EcilyDesign.Colors.success)
+            categoryColumn(title: "WANTS", icon: "star.circle.fill", items: wants, color: EcilyDesign.Colors.warning)
         }
         .opacity(animProgress)
         .onAppear {
@@ -606,7 +644,7 @@ struct AnimatedNeedsWantsView: View {
         }
     }
 
-    private func categoryColumn(title: String, icon: String, items: [String], color: Color) -> some View {
+    private func categoryColumn(title: String, icon: String, items: [(icon: String, label: String)], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
@@ -620,17 +658,22 @@ struct AnimatedNeedsWantsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
-                    Text(item)
-                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
-                        .foregroundColor(.white.opacity(0.7))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(color.opacity(0.08))
-                        )
-                        .opacity(animProgress)
-                        .animation(.easeOut(duration: 0.4).delay(Double(idx) * 0.12), value: animProgress)
+                    HStack(spacing: 6) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(color.opacity(0.8))
+                        Text(item.label)
+                            .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                            .foregroundColor(ChartInk.secondary(isDark))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(color.opacity(0.08))
+                    )
+                    .opacity(animProgress)
+                    .animation(.easeOut(duration: 0.4).delay(Double(idx) * 0.12), value: animProgress)
                 }
             }
         }
@@ -642,14 +685,16 @@ struct AnimatedNeedsWantsView: View {
 
 struct AnimatedInterestRateView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     private let rates: [(String, Double, Color, String)] = [
-        ("Mortgage (home)", 0.065, Color(hex: "#22C55E"), "Good debt"),
-        ("Student Loan", 0.055, Color(hex: "#84CC16"), "Depends"),
-        ("Car Loan", 0.085, Color(hex: "#F59E0B"), "Be careful"),
-        ("Credit Card", 0.240, Color(hex: "#EF4444"), "Danger zone"),
-        ("Payday Loan", 3.91, Color(hex: "#DC2626"), "TRAP")
+        ("Mortgage (home)", 0.065, EcilyDesign.Colors.success, "Good debt"),
+        ("Student Loan", 0.055, EcilyDesign.Colors.success, "Depends"),
+        ("Car Loan", 0.085, EcilyDesign.Colors.warning, "Be careful"),
+        ("Credit Card", 0.240, EcilyDesign.Colors.error, "Danger zone"),
+        ("Payday Loan", 3.91, EcilyDesign.Colors.error, "TRAP")
     ]
 
     var body: some View {
@@ -659,10 +704,10 @@ struct AnimatedInterestRateView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.0)
                             .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                            .foregroundColor(.white.opacity(0.75))
+                            .foregroundColor(ChartInk.primary(isDark))
                         Text(r.3)
                             .font(EcilyDesign.Fonts.display(9))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(ChartInk.tertiary(isDark))
                     }
                     .frame(width: 110, alignment: .leading)
 
@@ -697,6 +742,8 @@ struct LessonVisualView: View {
     let visualType: LessonVisualType
     let accentColor: Color
     let caption: String
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -729,14 +776,14 @@ struct LessonVisualView: View {
 
             Text(caption)
                 .font(EcilyDesign.Fonts.display(11, weight: .medium))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(ChartInk.tertiary(isDark))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)
         }
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.white.opacity(0.04))
+                .fill(isDark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(accentColor.opacity(0.12), lineWidth: 1))
         )
     }
@@ -746,6 +793,8 @@ struct LessonVisualView: View {
 
 struct AnimatedInflationView: View {
     let accentColor: Color
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     @State private var animProgress: Double = 0
 
     var body: some View {
@@ -756,7 +805,7 @@ struct AnimatedInflationView: View {
                     let investedValue = 100.0 * pow(1.07, Double(year)) * animProgress + (1.0 - animProgress) * 100.0
 
                     LineMark(x: .value("Year", year), y: .value("$", cashValue))
-                        .foregroundStyle(Color(hex: "#EF4444"))
+                        .foregroundStyle(EcilyDesign.Colors.error)
 
                     LineMark(x: .value("Year", year), y: .value("$", investedValue))
                         .foregroundStyle(accentColor)
@@ -768,7 +817,7 @@ struct AnimatedInflationView: View {
                         if let i = v.as(Int.self) {
                             Text("Yr \(i)")
                                 .font(EcilyDesign.Fonts.display(9))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -779,7 +828,7 @@ struct AnimatedInflationView: View {
                         if let d = v.as(Double.self) {
                             Text("$\(Int(d))")
                                 .font(EcilyDesign.Fonts.display(9))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(ChartInk.tertiary(isDark))
                         }
                     }
                 }
@@ -791,13 +840,13 @@ struct AnimatedInflationView: View {
                     Rectangle().fill(accentColor).frame(width: 16, height: 2)
                     Text("Invested (7%)")
                         .font(EcilyDesign.Fonts.display(10))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(ChartInk.secondary(isDark))
                 }
                 HStack(spacing: 5) {
-                    Rectangle().fill(Color(hex: "#EF4444")).frame(width: 16, height: 2)
+                    Rectangle().fill(EcilyDesign.Colors.error).frame(width: 16, height: 2)
                     Text("Cash (-3% inflation)")
                         .font(EcilyDesign.Fonts.display(10))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(ChartInk.secondary(isDark))
                 }
             }
         }

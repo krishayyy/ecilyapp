@@ -14,9 +14,7 @@ struct HomeView: View {
     @State private var progressAppeared = false
     @State private var selectedWorld: World? = nil
     @State private var flamePulse = false
-    @State private var flameGlowScale: CGFloat = 1.0
-    @State private var showLevelUp = false
-    @State private var levelUpNumber = 1
+    @State private var celebrationKind: CelebrationKind? = nil
     @State private var headerExpression: CilyExpression = .happy
     @State private var headerPulsed = false
     @State private var showBudgetTracker = false
@@ -188,14 +186,16 @@ struct HomeView: View {
             lessonWorld = world
             selectedLesson = lesson
         } else {
-            selectedWorld = world
+            withAnimation(EcilyMotion.transition) {
+                selectedWorld = world
+            }
         }
     }
 
     // MARK: - Card surface
 
     @ViewBuilder
-    private func card(radius: CGFloat = 26) -> some View {
+    private func card(radius: CGFloat = 24) -> some View {
         if isDark {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(Color.white.opacity(0.07))
@@ -214,6 +214,43 @@ struct HomeView: View {
     // MARK: - Body
 
     var body: some View {
+        ZStack {
+            homeScroll
+
+            // Cinematic world portal — same in-hierarchy transition as WorldsView
+            // so the same object obeys the same physics everywhere.
+            if let world = selectedWorld {
+                WorldDetailView(
+                    world: world,
+                    onDismiss: {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                            selectedWorld = nil
+                        }
+                    }
+                )
+                .environmentObject(userVM)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+                .zIndex(10)
+                .transition(.asymmetric(
+                    insertion: .scale(scale: 0.93, anchor: .center).combined(with: .opacity),
+                    removal:   .scale(scale: 1.04, anchor: .center).combined(with: .opacity)
+                ))
+            }
+        }
+        .celebration($celebrationKind)
+        .onChange(of: userVM.levelUpEvent) { _, newLevel in
+            guard let newLevel else { return }
+            withAnimation(EcilyMotion.cinematic) {
+                celebrationKind = .levelUp(newLevel: newLevel)
+            }
+        }
+        .onChange(of: celebrationKind) { _, kind in
+            if kind == nil { userVM.levelUpEvent = nil }
+        }
+    }
+
+    private var homeScroll: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
 
@@ -295,32 +332,6 @@ struct HomeView: View {
             }
             Task { await userVM.updateStreak() }
         }
-        .onChange(of: userVM.levelUpEvent) { _, newLevel in
-            guard let newLevel else { return }
-            levelUpNumber = newLevel
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.76)) { showLevelUp = true }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
-                withAnimation(.easeOut(duration: 0.3)) { showLevelUp = false }
-                userVM.levelUpEvent = nil
-            }
-        }
-        .overlay {
-            if showLevelUp {
-                levelUpOverlay
-                    .transition(.asymmetric(
-                        insertion: .opacity.combined(with: .scale(scale: 0.88)),
-                        removal: .opacity
-                    ))
-                    .zIndex(200)
-            }
-        }
-        .sheet(item: $selectedWorld) { world in
-            WorldDetailViewSheetWrapper(world: world)
-                .environmentObject(userVM)
-                .presentationDragIndicator(.visible)
-        }
         .fullScreenCover(item: $selectedLesson) { lesson in
             if let world = lessonWorld {
                 if let scenario = LessonView.immersiveScenario(for: lesson, world: world) {
@@ -368,12 +379,16 @@ struct HomeView: View {
                 .environmentObject(spendingStore)
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
         .sheet(isPresented: $showQuickAdd) {
             QuickAddSheet()
                 .environmentObject(spendingStore)
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
         .fullScreenCover(isPresented: $showBudgetCity) {
             BudgetCityTrailView()
@@ -384,50 +399,8 @@ struct HomeView: View {
             ProfileView()
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
-        }
-    }
-
-    // MARK: - Level Up Overlay
-
-    private var levelUpOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.72).ignoresSafeArea()
-            ConfettiView().ignoresSafeArea().allowsHitTesting(false)
-            VStack(spacing: 16) {
-                Image(systemName: "bolt.fill")
-                    .font(EcilyDesign.Fonts.display(52, weight: .bold))
-                    .foregroundStyle(EcilyDesign.Colors.gold)
-                Text("LEVEL UP")
-                    .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundStyle(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-                    .tracking(2)
-                Text("You reached Level \(levelUpNumber)")
-                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
-                    .foregroundStyle(isDark ? Color.white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.55))
-                HStack(spacing: 6) {
-                    Image(systemName: "star.fill")
-                    Text("Keep the streak going")
-                    Image(systemName: "star.fill")
-                }
-                .font(EcilyDesign.Fonts.display(13, weight: .medium))
-                .foregroundStyle(EcilyDesign.Colors.gold.opacity(0.85))
-                .padding(.top, 4)
-            }
-            .padding(40)
-            .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(isDark ? EcilyDesign.Colors.surface2 : Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .stroke(EcilyDesign.Colors.gold.opacity(0.35), lineWidth: 1)
-                    )
-                    .shadow(color: EcilyDesign.Colors.gold.opacity(0.18), radius: 32, y: 8)
-            )
-            .padding(.horizontal, 32)
-            .onTapGesture {
-                withAnimation(.easeOut(duration: 0.25)) { showLevelUp = false }
-                userVM.levelUpEvent = nil
-            }
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
     }
 
@@ -449,7 +422,7 @@ struct HomeView: View {
                 CilyMascotView(size: 82, expression: headerExpression, outfit: cilyOutfit)
                     .frame(width: 82, height: 82)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .accessibilityLabel("Cily, your money coach")
             .accessibilityHint("Gives Cily a hype boost")
 
@@ -587,8 +560,7 @@ struct HomeView: View {
                                         ? max(geo.size.width * fraction, fraction > 0 ? 8 : 0) : 0,
                                     height: 6
                                 )
-                                .shadow(color: world.accentColor.opacity(0.40), radius: 4, y: 1)
-                                .animation(.spring(response: 0.85, dampingFraction: 0.88), value: progressAppeared)
+                                .animation(EcilyMotion.fill, value: progressAppeared)
                         }
                     }
                     .frame(height: 6)
@@ -661,37 +633,26 @@ struct HomeView: View {
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: streak)
                     if streak > 0 {
-                        ZStack {
-                            if streak >= 7 {
-                                Image(systemName: "flame.fill")
-                                    .font(EcilyDesign.Fonts.display(22, weight: .bold))
-                                    .foregroundStyle(EcilyDesign.Colors.streakFire.opacity(0.35))
-                                    .blur(radius: flameGlowScale * (streak >= 30 ? 9 : streak >= 14 ? 7 : 5))
-                                    .scaleEffect(flamePulse ? 1.28 : 1.08)
-                                    .animation(
-                                        reduceMotion
-                                            ? nil
-                                            : .spring(response: 0.55, dampingFraction: 0.65)
-                                                .repeatForever(autoreverses: true),
-                                        value: flamePulse
-                                    )
-                            }
-                            Image(systemName: "flame.fill")
-                                .font(EcilyDesign.Fonts.display(streak >= 30 ? 22 : streak >= 7 ? 20 : 18, weight: .bold))
-                                .foregroundStyle(
-                                    streak >= 30
-                                        ? LinearGradient(colors: [Color(hex: "#FF6B35"), EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
-                                        : LinearGradient(colors: [EcilyDesign.Colors.streakFire, EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
-                                )
-                                .scaleEffect(flamePulse ? 1.18 : 1.0)
-                                .animation(
-                                    reduceMotion
-                                        ? nil
-                                        : .spring(response: 0.45, dampingFraction: 0.72)
-                                            .repeatForever(autoreverses: true),
-                                    value: flamePulse
-                                )
-                        }
+                        // ONE living element: solid flame, single gentle pulse,
+                        // static glow shadow. Under reduce-motion both rest.
+                        Image(systemName: "flame.fill")
+                            .font(EcilyDesign.Fonts.display(streak >= 30 ? 22 : streak >= 7 ? 20 : 18, weight: .bold))
+                            .foregroundStyle(
+                                streak >= 30
+                                    ? LinearGradient(colors: [Color(hex: "#E08A5F"), EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
+                                    : LinearGradient(colors: [EcilyDesign.Colors.streakFire, EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
+                            )
+                            .shadow(
+                                color: EcilyDesign.Colors.streakFire.opacity(streak >= 30 ? 0.45 : 0.30),
+                                radius: streak >= 30 ? 10 : 6
+                            )
+                            .scaleEffect(flamePulse && !reduceMotion ? 1.10 : 1.0)
+                            .animation(
+                                reduceMotion
+                                    ? nil
+                                    : .easeInOut(duration: 1.6).repeatForever(autoreverses: true),
+                                value: flamePulse
+                            )
                     }
                 }
                 Text("Day Streak")
@@ -712,10 +673,18 @@ struct HomeView: View {
                         .foregroundStyle(EcilyDesign.Colors.gold)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: coins)
-                    Image(systemName: "circle.fill")
-                        .font(EcilyDesign.Fonts.display(10, weight: .black))
-                        .foregroundStyle(EcilyDesign.Colors.gold)
-                        .offset(y: -1)
+                    // Two-layer coin mark — reads as currency, not a placeholder dot.
+                    ZStack {
+                        Circle()
+                            .fill(EcilyDesign.Colors.gold.opacity(0.18))
+                        Circle()
+                            .strokeBorder(EcilyDesign.Colors.gold, lineWidth: 1.5)
+                        Image(systemName: "dollarsign")
+                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .foregroundStyle(EcilyDesign.Colors.gold)
+                    }
+                    .frame(width: 17, height: 17)
+                    .offset(y: -1)
                 }
                 Text("Coins")
                     .font(EcilyDesign.Fonts.display(11, weight: .semibold))
@@ -729,30 +698,12 @@ struct HomeView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
-        .background(card(radius: 20))
+        .background(card())
         .onAppear {
-            if streak > 0 {
-                flamePulse = true
-                if reduceMotion {
-                    flameGlowScale = 1.4
-                } else {
-                    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                        flameGlowScale = 1.4
-                    }
-                }
-            }
+            flamePulse = streak > 0
         }
         .onChange(of: streak) { _, new in
             flamePulse = new > 0
-            if new > 0 {
-                if reduceMotion {
-                    flameGlowScale = 1.4
-                } else {
-                    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                        flameGlowScale = 1.4
-                    }
-                }
-            }
         }
     }
 
@@ -786,7 +737,6 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    Spacer().frame(width: 8)
                     ForEach(Array(Curriculum.worlds.enumerated()), id: \.element.id) { index, world in
                         let isActive = world.id == continueWorld?.id
                         let done = isCompleted(for: world)
@@ -796,14 +746,16 @@ struct HomeView: View {
                             .opacity(progressAppeared ? 1 : 0)
                             .offset(y: progressAppeared ? 0 : 10)
                             .animation(
-                                .spring(response: 0.42, dampingFraction: 0.80)
-                                    .delay(Double(index) * 0.07 + 0.12),
+                                EcilyMotion.stagger
+                                    .delay(Double(index) * EcilyMotion.staggerStep + 0.12),
                                 value: progressAppeared
                             )
                     }
-                    Spacer().frame(width: 8)
                 }
+                .scrollTargetLayout()
             }
+            .contentMargins(.horizontal, 28, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
         }
     }
 
@@ -816,7 +768,11 @@ struct HomeView: View {
             fraction: worldProgressFraction(for: world),
             progressAppeared: progressAppeared,
             isDark: isDark,
-            onTap: { selectedWorld = world }
+            onTap: {
+                withAnimation(EcilyMotion.transition) {
+                    selectedWorld = world
+                }
+            }
         )
     }
 
@@ -838,7 +794,7 @@ struct HomeView: View {
                         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: portfolioValue)
 
                     let isUp = portfolioReturn >= 0
-                    let returnColor = isUp ? Color(hex: "#7DAA8A") : Color(hex: "#C46E6E")
+                    let returnColor = isUp ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
                     HStack(spacing: 4) {
                         Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
                             .font(EcilyDesign.Fonts.display(11, weight: .semibold))
@@ -990,10 +946,18 @@ private struct WorldCardView: View {
     }
     private var cardFill: Color {
         if isActive { return world.accentColor.opacity(isDark ? 0.14 : 0.08) }
+        // Unstarted: quieter surface at FULL alpha — content tones carry the
+        // hierarchy; dimming the whole card reads as "disabled."
+        if !isStarted && !isCompleted {
+            return Color.white.opacity(isDark ? 0.04 : 0.80)
+        }
         return isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90)
     }
     private var borderColor: Color {
         if isActive { return world.accentColor.opacity(isDark ? 0.30 : 0.22) }
+        if !isStarted && !isCompleted {
+            return isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)
+        }
         return isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.05)
     }
     private var shadowColor: Color {
@@ -1073,8 +1037,7 @@ private struct WorldCardView: View {
                                         ? (isCompleted ? geo.size.width : max(geo.size.width * fraction, 5)) : 0,
                                     height: 4
                                 )
-                                .shadow(color: world.accentColor.opacity(0.35), radius: 3, y: 1)
-                                .animation(.spring(response: 0.75, dampingFraction: 0.88).delay(0.15), value: progressAppeared)
+                                .animation(EcilyMotion.fill.delay(0.15), value: progressAppeared)
                         }
                     }
                     .frame(height: 4)
@@ -1086,15 +1049,14 @@ private struct WorldCardView: View {
             .padding(16)
             .frame(width: 148, height: 162)
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(cardFill)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .strokeBorder(borderColor, lineWidth: 1)
                     )
                     .shadow(color: shadowColor, radius: isActive ? 18 : 8, y: isActive ? 5 : 2)
             )
-            .opacity(isActive || isStarted || isCompleted ? 1.0 : 0.55)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(world.name)

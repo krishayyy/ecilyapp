@@ -41,20 +41,20 @@ struct LessonQuizBank {
     // MARK: - Budget City
 
     private static let bc01: [QuizQuestion] = [
-        QuizQuestion(id: "bc_01_q1", question: "Which of these is NOT one of money's three main functions?",
-            options: ["Medium of exchange", "Store of value", "Unit of account", "Source of happiness"],
-            correctIndex: 3,
-            explanation: "Money has three jobs: medium of exchange (buy things), store of value (hold worth over time), and unit of account (measure prices). Happiness is a nice side effect, not a function!",
+        QuizQuestion(id: "bc_01_q1", question: "You and a friend trade chores for snacks, but you keep arguing about how many bags of chips mowing the lawn is 'worth.' Which job of money would fix this?",
+            options: ["Medium of exchange — something to hand over instead of chores", "Store of value — a way to save the value for later", "Unit of account — a shared measure so both sides can price things", "Nothing — every trade has this problem"],
+            correctIndex: 2,
+            explanation: "Money's third job is unit of account: a common yardstick for value. Once everything is priced in dollars, 'lawn-mow vs chips' becomes simple math. Its other two jobs: medium of exchange and store of value.",
             difficulty: .easy),
-        QuizQuestion(id: "bc_01_q2", question: "What does it mean when we say money is a 'medium of exchange'?",
-            options: ["Money earns interest over time", "Money is used to buy and sell goods instead of bartering", "Money is only accepted by banks", "Money grows in value automatically"],
+        QuizQuestion(id: "bc_01_q2", question: "Instead of trading your old console straight across for a friend's skateboard, you sell it for $120 cash and buy the exact board you want somewhere else. What job did money just do?",
+            options: ["Store of value — it held worth over time", "Medium of exchange — it sat in the middle so you didn't need a perfect swap", "Unit of account — it measured the prices", "It guaranteed both items were fairly priced"],
             correctIndex: 1,
-            explanation: "A medium of exchange means money lets you trade value without swapping items directly. Instead of trading shoes for food, you use money as the middleman.",
+            explanation: "That's medium of exchange: money is the universal middleman, so you never need to find someone who wants exactly what you have AND has exactly what you want. Bartering dies the moment a third option exists.",
             difficulty: .medium),
-        QuizQuestion(id: "bc_01_q3", question: "Since 1971 the US dollar has been a 'fiat currency.' What does that mean?",
-            options: ["It's backed by gold reserves", "It's backed by government trust and law, not a physical commodity", "It's only usable inside the US", "It's the same as a digital currency"],
+        QuizQuestion(id: "bc_01_q3", question: "If printing money is basically free, why can't the government just print enough to make everyone rich?",
+            options: ["It could — politicians just choose not to", "More dollars chasing the same goods makes every dollar worth less — prices rise to match", "The gold supply limits how much can be printed", "New dollars only go to banks, never to regular people"],
             correctIndex: 1,
-            explanation: "Fiat means the dollar's value comes from government authority and public trust — not gold. Before 1971 (the Nixon Shock), the dollar was tied to gold at $35/ounce.",
+            explanation: "When the money supply grows faster than the stuff there is to buy, prices inflate and each dollar buys less. (The dollar hasn't been tied to gold since 1971 — its value rests entirely on trust, which is exactly why over-printing destroys it.)",
             difficulty: .hard),
     ]
 
@@ -64,10 +64,10 @@ struct LessonQuizBank {
             correctIndex: 2,
             explanation: "A need is something you can't safely function without. Transportation to school is a need. Everything else on this list is a want — nice to have, not necessary to survive.",
             difficulty: .easy),
-        QuizQuestion(id: "bc_02_q2", question: "Why is it important to separate needs from wants when budgeting?",
-            options: ["So you can buy more wants", "To prioritize essential spending and avoid overspending on non-essentials", "Because wants are illegal to buy", "So the government knows what you spend"],
+        QuizQuestion(id: "bc_02_q2", question: "Money's tight this month and something has to be cut. Which category goes first — and why?",
+            options: ["Needs — they're usually the biggest line, so cutting them frees the most", "Wants — needs keep you alive and functioning, so they get cut last", "Both equally — fairness matters", "Neither — cover the gap with a credit card"],
             correctIndex: 1,
-            explanation: "Knowing the difference helps you make sure essential expenses are covered first. People who skip this step often run out of money for rent because they spent it on wants.",
+            explanation: "This is the whole point of the needs/wants split: when money gets tight, the wants column is your shock absorber. People who never sorted them end up cutting groceries to keep subscriptions — or borrowing at 24% APR to keep both.",
             difficulty: .medium),
         QuizQuestion(id: "bc_02_q3", question: "You earn $800/month. Rent is $400, groceries are $150, and you spend $300 on clothes. What's the problem?",
             options: ["Rent is too high", "You're spending $50 more than you earn", "Clothes count as a need", "There is no problem"],
@@ -77,10 +77,10 @@ struct LessonQuizBank {
     ]
 
     private static let bc03: [QuizQuestion] = [
-        QuizQuestion(id: "bc_03_q1", question: "In the 50/30/20 rule, what does the 20% represent?",
-            options: ["Entertainment", "Needs like food and rent", "Savings and investing", "Taxes"],
-            correctIndex: 2,
-            explanation: "The 20% goes to savings and investing — building your future. 50% covers needs, 30% covers wants. This split ensures you're always paying your future self.",
+        QuizQuestion(id: "bc_03_q1", question: "You get paid $200. Put the 50/30/20 rule into action — which split is right?",
+            options: ["$100 needs / $60 wants / $40 savings", "$100 savings / $60 needs / $40 wants", "$120 needs / $60 wants / $20 savings", "$100 wants / $60 savings / $40 needs"],
+            correctIndex: 0,
+            explanation: "50% to needs ($100), 30% to wants ($60), 20% to savings ($40). The order matters as much as the math: the savings slice moves FIRST, before the wants get a chance to eat it.",
             difficulty: .easy),
         QuizQuestion(id: "bc_03_q2", question: "You make $500/month. Using 50/30/20, how much should go to savings?",
             options: ["$50", "$100", "$150", "$200"],
@@ -131,10 +131,10 @@ struct LessonQuizBank {
     ]
 
     private static let bc06: [QuizQuestion] = [
-        QuizQuestion(id: "bc_06_q1", question: "What is opportunity cost?",
-            options: ["The price of an opportunity at work", "What you give up when you choose one option over another", "A hidden fee on investments", "The cost to fix a missed opportunity"],
+        QuizQuestion(id: "bc_06_q1", question: "You're $60 away from the $300 speaker you've saved months for. A concert ticket this Friday costs exactly $60. You buy the ticket. What's the opportunity cost?",
+            options: ["$60 — the price of the ticket", "The speaker — the next-best thing you gave up", "Nothing — you got equal value in fun", "$300 — the full speaker price"],
             correctIndex: 1,
-            explanation: "Opportunity cost is the value of your next best alternative. Every choice you make costs you what you could have done instead — including doing nothing with the money.",
+            explanation: "Opportunity cost isn't the price tag — it's the best alternative you gave up. The ticket cost $60 AND the speaker (for now). Neither choice is wrong, but you can't make a smart trade-off if you only see one side of it.",
             difficulty: .easy),
         QuizQuestion(id: "bc_06_q2", question: "You spend $500 on a new phone instead of investing it at 7% annually. In 30 years, what's your opportunity cost?",
             options: ["$500", "$1,050", "About $3,800", "About $50,000"],
@@ -246,10 +246,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Stock prices are set by supply and demand in real time. Good news = more buyers = price up. Bad news = more sellers = price down. The market is a continuous auction.",
             difficulty: .easy),
-        QuizQuestion(id: "ws_02_q2", question: "US stock market regular trading hours are:",
-            options: ["24/7", "6 AM – 6 PM ET", "9:30 AM – 4:00 PM ET", "10 AM – 3 PM ET"],
-            correctIndex: 2,
-            explanation: "NYSE and NASDAQ trade 9:30 AM to 4:00 PM Eastern Time, Monday–Friday (excluding holidays). Pre-market and after-hours trading exists but has lower volume and wider spreads.",
+        QuizQuestion(id: "ws_02_q2", question: "It's 7 PM and you place a market order to buy a stock. What actually happens?",
+            options: ["It executes instantly at the price you saw", "It waits for the 9:30 AM ET open — and may fill at a noticeably different price", "It's automatically cancelled at midnight", "It routes to overseas markets at the same price"],
+            correctIndex: 1,
+            explanation: "US markets trade 9:30 AM–4:00 PM ET. An overnight market order fills at the next open, where news can gap the price away from what you saw. After-hours trading exists but is thin — one reason limit orders beat market orders outside market hours.",
             difficulty: .medium),
         QuizQuestion(id: "ws_02_q3", question: "A company reports earnings that beat expectations by 20%, but the stock drops 5%. What likely happened?",
             options: ["The earnings were fake", "The strong results were already 'priced in' and investors expected even more", "The market made an error", "The company must have done something illegal"],
@@ -277,10 +277,10 @@ struct LessonQuizBank {
     ]
 
     private static let ws04: [QuizQuestion] = [
-        QuizQuestion(id: "ws_04_q1", question: "What is the 'Rule of 72'?",
-            options: ["Invest 72% of income", "Divide 72 by your annual return rate to estimate years to double your money", "You need 72 stocks to be diversified", "Retire at 72"],
+        QuizQuestion(id: "ws_04_q1", question: "You invest $500 at 8% and never add another cent. About how long until it doubles to $1,000?",
+            options: ["About 4 years", "About 9 years", "About 16 years", "About 25 years"],
             correctIndex: 1,
-            explanation: "Rule of 72: 72 ÷ return rate = years to double. At 7%: 72/7 ≈ 10 years. At 10%: 7.2 years. At 1%: 72 years. Quick mental math for evaluating investment growth.",
+            explanation: "Rule of 72: divide 72 by the return rate to estimate doubling time. 72 ÷ 8 ≈ 9 years. At 10% it's ~7 years; in a 1% savings account it's 72 years. The fastest mental math in investing.",
             difficulty: .easy),
         QuizQuestion(id: "ws_04_q2", question: "$100/month invested at 7% from age 18 to 65 vs starting at 30. How much more does starting at 18 produce?",
             options: ["About $60,000 more", "About $120,000 more", "About $260,000 more", "Identical — same total invested"],
@@ -314,7 +314,7 @@ struct LessonQuizBank {
 
     private static let ws06: [QuizQuestion] = [
         QuizQuestion(id: "ws_06_q1", question: "What is an employer 401k match?",
-            options: ["Your employer invests in stocks on your behalf", "Your employer adds free money to your 401k when you contribute", "A matching 401k at another company", "A penalty for not saving"],
+            options: ["Your employer invests in stocks on your behalf", "Your employer adds free money to your 401k when you contribute", "A bonus that's only paid out when you retire", "A loan from your employer repaid from future paychecks"],
             correctIndex: 1,
             explanation: "Employer match = free money. If your employer matches 3% and you contribute 3%, they add another 3% for free. That's an instant 100% return on that portion. Never leave the match unclaimed.",
             difficulty: .easy),
@@ -377,18 +377,18 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Time horizon is everything. A market crash hurts less when you have decades to recover. A 60-year-old who needs money in 5 years can't wait for a recovery. Time diversifies risk.",
             difficulty: .medium),
-        QuizQuestion(id: "ws_09_q3", question: "The Sharpe ratio measures what?",
-            options: ["Total investment returns", "Risk-adjusted return — how much return per unit of risk taken", "How sharp a portfolio's gains are", "Annual fee on a fund"],
+        QuizQuestion(id: "ws_09_q3", question: "Fund A returned 10% with stomach-churning swings. Fund B returned 9% with far smaller ones. Which was the better risk-adjusted investment?",
+            options: ["Fund A — final return is all that matters", "Fund B — nearly the same return for far less risk taken", "Neither — risk-adjusted performance can't be measured", "Fund A — high volatility means higher future returns"],
             correctIndex: 1,
-            explanation: "Sharpe ratio = (return − risk-free rate) / standard deviation. It tells you how much excess return you're getting per unit of volatility. Higher Sharpe = better risk-adjusted performance.",
+            explanation: "This is what the Sharpe ratio measures: excess return per unit of volatility. Fund B delivered almost the same growth while risking much less — the mark of a better investment. Chasing raw returns while ignoring the risk taken is how portfolios blow up.",
             difficulty: .hard),
     ]
 
     private static let ws10: [QuizQuestion] = [
-        QuizQuestion(id: "ws_10_q1", question: "What is paper trading?",
-            options: ["Trading using physical paper certificates", "Practicing investing with simulated money to learn without real risk", "Trading only on paper-based companies", "A type of penny stock investment"],
+        QuizQuestion(id: "ws_10_q1", question: "You want to start investing but you've never placed a trade in your life. What's the smartest zero-cost first step?",
+            options: ["Start with $50 real money — stakes make you learn faster", "Paper trade — practice with simulated money until your strategy survives a few weeks", "Watch finance influencers until you feel confident", "Wait until you've saved enough to start big"],
             correctIndex: 1,
-            explanation: "Paper trading lets you practice making buy/sell decisions with fake money. You experience real market movements without risking actual cash — the ideal way to learn before using real money.",
+            explanation: "Paper trading gives you real market movements with zero real losses. Your early mistakes — everyone makes them — cost nothing. Pros test every new strategy on paper first, and 'confidence from watching videos' is not a strategy.",
             difficulty: .easy),
         QuizQuestion(id: "ws_10_q2", question: "Most new investors beat the market in paper trading but underperform with real money. Why?",
             options: ["Paper trading uses different prices", "Real money triggers emotional decisions — fear and greed override logic", "Paper trading is rigged to make people feel confident", "Real money earns better returns"],
@@ -423,10 +423,10 @@ struct LessonQuizBank {
     // MARK: - Tax Town
 
     private static let tt01: [QuizQuestion] = [
-        QuizQuestion(id: "tt_01_q1", question: "What is a progressive tax system?",
-            options: ["Everyone pays the same flat percentage", "Higher income earners pay higher tax rates on income above certain thresholds", "Taxes increase based on age", "Only people who earn over $100k pay taxes"],
+        QuizQuestion(id: "tt_01_q1", question: "You get a raise that bumps you into the 22% bracket. A coworker warns: 'Careful — now ALL your income gets taxed at 22%. You might take home less!' Are they right?",
+            options: ["Yes — crossing a bracket can shrink your take-home pay", "No — only the dollars ABOVE the threshold are taxed at 22%; a raise never lowers your take-home", "Yes, unless you file a special exemption", "No — raises are tax-free for the first year"],
             correctIndex: 1,
-            explanation: "Progressive taxation means higher incomes face higher marginal rates. The US uses tax brackets — you pay 10% on the first slice, 12% on the next, 22% on the next, etc. Higher earners pay more on their top dollars.",
+            explanation: "The most common tax myth in America. US brackets are marginal: 10% on the first slice, 12% on the next, 22% only on the top slice. A raise can never reduce your after-tax pay — never turn down money to 'stay in a lower bracket.'",
             difficulty: .easy),
         QuizQuestion(id: "tt_01_q2", question: "What is the difference between your marginal tax rate and your effective tax rate?",
             options: ["They are always the same", "Marginal rate = the rate on your last dollar earned. Effective rate = your actual average % paid on all income", "Effective rate is always higher", "Marginal rate only applies to investment income"],
@@ -477,10 +477,10 @@ struct LessonQuizBank {
     ]
 
     private static let tt04: [QuizQuestion] = [
-        QuizQuestion(id: "tt_04_q1", question: "FICA stands for Federal Insurance Contributions Act. What does it fund?",
-            options: ["Income tax and state programs", "Social Security and Medicare", "Federal housing assistance", "Military spending"],
+        QuizQuestion(id: "tt_04_q1", question: "Your paycheck lands $87 lighter than you calculated. The stub shows deductions labeled 'Soc Sec' and 'Medicare.' What happened?",
+            options: ["A payroll error — ask for the $87 back", "FICA — a mandatory 7.65% of every paycheck that funds Social Security and Medicare", "A penalty for filling out your W-4 wrong", "A temporary bank hold that releases in a few days"],
             correctIndex: 1,
-            explanation: "FICA taxes fund two programs: Social Security (retirement, disability) and Medicare (health insurance for seniors). 6.2% goes to Social Security, 1.45% to Medicare = 7.65% total from your paycheck.",
+            explanation: "FICA (Federal Insurance Contributions Act) takes 6.2% for Social Security and 1.45% for Medicare from every single paycheck — no opt-out, and no refund at filing time. Budget on your net pay, never your gross.",
             difficulty: .easy),
         QuizQuestion(id: "tt_04_q2", question: "You earn $500 in a paycheck. How much is withheld for FICA?",
             options: ["$38.25", "$50.00", "$76.50", "$100.00"],
@@ -495,10 +495,10 @@ struct LessonQuizBank {
     ]
 
     private static let tt05: [QuizQuestion] = [
-        QuizQuestion(id: "tt_05_q1", question: "When is the US federal tax filing deadline for most people?",
-            options: ["January 31", "March 15", "April 15", "June 30"],
-            correctIndex: 2,
-            explanation: "April 15 is Tax Day. You must file your return (or request an extension) by this date. Extensions give you until October 15 to FILE, but you still owe any taxes by April 15.",
+        QuizQuestion(id: "tt_05_q1", question: "It's April 10. You have your W-2 but haven't filed — and you're worried you might owe money you don't have. What's the right move?",
+            options: ["Wait until you can pay, then file", "File by April 15 anyway — the penalty for not FILING is 10x the penalty for not paying", "Skip this year and file two returns next April", "File an extension — that pushes back the payment too"],
+            correctIndex: 1,
+            explanation: "Failure-to-file costs 5% per month; failure-to-pay only 0.5% per month. File on time even if you can't pay — the IRS offers payment plans. And the trap in the last option: an extension moves the paperwork deadline to October, not the payment deadline.",
             difficulty: .easy),
         QuizQuestion(id: "tt_05_q2", question: "Which free filing program does the IRS itself offer for people under its income cap (around $80k)?",
             options: ["TurboTax Free Edition", "H&R Block Online", "IRS Free File", "AARP TaxAide"],
@@ -713,10 +713,10 @@ struct LessonQuizBank {
     ]
 
     private static let cc09: [QuizQuestion] = [
-        QuizQuestion(id: "cc_09_q1", question: "Which of these is one of the '5 Cs of credit' lenders evaluate?",
-            options: ["Charisma", "Capacity — whether your income can realistically handle the payments", "Citizenship", "Convenience"],
+        QuizQuestion(id: "cc_09_q1", question: "You're the loan officer. An applicant has a 780 credit score, but existing debt payments already eat 55% of their monthly income. Approve or deny?",
+            options: ["Approve — a 780 score is elite, the rest is noise", "Deny — capacity is missing: their income can't realistically absorb another payment", "Approve, but make them promise to budget better", "Deny — anyone carrying any debt is a bad risk"],
             correctIndex: 1,
-            explanation: "The 5 Cs: Character (credit history), Capacity (income to repay), Capital (savings and assets), Conditions (loan purpose and the economy), and Collateral (assets securing the loan). Your credit score is just one signal — lenders look at the whole picture.",
+            explanation: "Lenders weigh the '5 Cs': Character (history), Capacity (income vs payments), Capital (savings), Conditions, and Collateral. A great score can't fix a 55% debt load — capacity is the C that kills this application.",
             difficulty: .easy),
         QuizQuestion(id: "cc_09_q2", question: "What's the difference between a secured and an unsecured loan?",
             options: ["Secured loans charge no interest", "Secured loans are backed by collateral the lender can take if you stop paying — which is why they carry lower rates", "Unsecured loans never have to be repaid", "Secured loans skip the credit check"],
@@ -779,10 +779,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Most large companies use ATS to filter resumes automatically. If your resume doesn't include the right keywords from the job description, a human never sees it. Tailor your resume language to match each job posting.",
             difficulty: .medium),
-        QuizQuestion(id: "fj_03_q3", question: "Which resume bullet point is more effective?",
-            options: ["'Responsible for social media' vs 'Grew Instagram following 40% in 3 months by creating weekly Reels content'", "Both are equally effective", "'Responsible for social media' is better — simpler", "Neither works for entry-level roles"],
-            correctIndex: 0,
-            explanation: "Quantified achievements beat vague responsibilities every time. '40% growth in 3 months' proves impact. Recruiters see 'responsible for' in every resume — specific results make you memorable and verifiable.",
+        QuizQuestion(id: "fj_03_q3", question: "Four resume bullets for the same role. Which one gets the interview?",
+            options: ["'Responsible for managing social media accounts'", "'Grew Instagram following 40% in 3 months by creating weekly Reels'", "'Hardworking team player passionate about marketing'", "'Experienced in all aspects of social media'"],
+            correctIndex: 1,
+            explanation: "Quantified achievements beat vague responsibilities every time. '40% in 3 months' proves impact and is verifiable. Recruiters see 'responsible for' and 'team player' on every resume — a specific result is what makes them stop scrolling.",
             difficulty: .hard),
     ]
 
@@ -933,10 +933,10 @@ struct LessonQuizBank {
     ]
 
     private static let cz04: [QuizQuestion] = [
-        QuizQuestion(id: "cz_04_q1", question: "What does 'not your keys, not your coins' mean?",
-            options: ["Always use a physical keyboard for crypto", "If you don't control your private keys, a third party controls your crypto — and can lose or steal it", "You need government keys to use crypto", "Crypto stored on exchanges is always safe"],
+        QuizQuestion(id: "cz_04_q1", question: "You keep $2,000 of crypto on an exchange. Overnight, the exchange freezes all withdrawals — it's happened (FTX, Celsius). What does 'not your keys, not your coins' mean here?",
+            options: ["Nothing — exchange deposits are FDIC-insured like a bank", "The exchange holds the private keys, so it controls — and can lose — your crypto", "Your crypto is safe as long as your password is strong", "A court will force them to return it within days"],
             correctIndex: 1,
-            explanation: "Your crypto private key = access. Exchange holds your keys = they control your coins. FTX, Celsius, and many other exchanges collapsed, taking user funds with them. Self-custody (holding your own keys) is the only truly secure option.",
+            explanation: "Crypto on an exchange is an IOU — the exchange holds the keys. FTX collapsed with $8 billion of customer funds, and no FDIC insurance applies. Self-custody (your own wallet, your own keys) is the only version where you actually control your coins.",
             difficulty: .easy),
         QuizQuestion(id: "cz_04_q2", question: "What is a hardware wallet and why is it the safest storage?",
             options: ["A wallet app on your phone", "A physical device (like a USB drive) that stores your private keys offline, away from internet hackers", "A paper with your password written on it", "Your bank's crypto custody service"],
@@ -1098,7 +1098,7 @@ struct LessonQuizBank {
 
     private static let re06: [QuizQuestion] = [
         QuizQuestion(id: "re_06_q1", question: "What is a REIT (Real Estate Investment Trust)?",
-            options: ["A government program for first-time homebuyers", "A company that owns income-producing real estate and trades like a stock — paying dividends from rent", "A type of mortgage loan", "A real estate licensing exam"],
+            options: ["A government program for first-time homebuyers", "A company that owns income-producing real estate and trades like a stock — paying dividends from rent", "A type of mortgage loan", "A crowdfunding site where you lend money to house flippers"],
             correctIndex: 1,
             explanation: "REITs let you invest in real estate like a stock. A REIT might own hundreds of apartment buildings or commercial properties. By law, they must pay 90% of taxable income as dividends. You get real estate exposure without being a landlord.",
             difficulty: .easy),
@@ -1117,10 +1117,10 @@ struct LessonQuizBank {
     // MARK: - Money Mindset
 
     private static let mm01: [QuizQuestion] = [
-        QuizQuestion(id: "mm_01_q1", question: "Research suggests your core money beliefs were largely formed by what age?",
-            options: ["Age 18", "Age 12", "Age 7", "Age 25"],
-            correctIndex: 2,
-            explanation: "Studies show money attitudes — scarcity vs abundance, risk vs safety, spending vs saving — are largely formed by age 7 through observation of parents and environment. But unlike skills, mindset can be consciously changed at any age.",
+        QuizQuestion(id: "mm_01_q1", question: "You catch yourself thinking 'I'm just bad with money — I always have been.' What does the research actually say?",
+            options: ["Money skill is mostly genetic — some people have it, some don't", "Money habits are learned young, by watching home — and can be deliberately rewired at any age", "Mindset is irrelevant; only income determines outcomes", "Habits lock in permanently once you're an adult"],
+            correctIndex: 1,
+            explanation: "Studies show money attitudes — scarcity vs abundance, spending vs saving — largely form by age 7 through observing the adults around you. But unlike height, they're changeable: people who adopt a growth view of money skills accumulate 2–3x more wealth over time.",
             difficulty: .easy),
         QuizQuestion(id: "mm_01_q2", question: "What is a 'fixed' vs 'growth' money mindset?",
             options: ["Fixed: I can't change my financial situation. Growth: I can learn, improve, and build wealth through effort and strategy", "Fixed: I stick to one investment. Growth: I diversify", "Fixed: I use cash only. Growth: I use credit", "They're the same thing"],
@@ -1158,10 +1158,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "FOMO causes investors to buy assets after massive gains (buying high), then panic-sell during corrections (selling low). The classic wealth-destroying cycle. When everyone you know is excited about an investment, that's often when it's most overvalued.",
             difficulty: .easy),
-        QuizQuestion(id: "mm_03_q2", question: "Warren Buffett's famous advice: 'Be fearful when others are _____, and greedy when others are _____.'",
-            options: ["Happy... sad", "Greedy... fearful", "Selling... buying", "Wrong... right"],
+        QuizQuestion(id: "mm_03_q2", question: "Your group chat won't stop talking about a stock that's up 300% this month. Everyone's buying. Historically, what is this moment?",
+            options: ["A confirmation signal — crowds spot winners early", "Usually near the top — peak excitement tends to mean peak price", "Irrelevant — past gains say nothing either way", "A guaranteed crash within the week"],
             correctIndex: 1,
-            explanation: "Be greedy when others are fearful (market crashes = buying opportunity), fearful when others are greedy (bubbles = sell or avoid). Contrarian thinking is psychologically difficult but historically very profitable.",
+            explanation: "Buffett's rule: 'Be fearful when others are greedy, and greedy when others are fearful.' By the time everyone you know is buying, the easy gains are usually gone — that's exactly how people buy the top. Contrarian thinking is uncomfortable and historically profitable.",
             difficulty: .medium),
         QuizQuestion(id: "mm_03_q3", question: "Loss aversion research by Kahneman and Tversky shows losses are felt how much more intensely than equivalent gains?",
             options: ["Equally", "1.5x more intensely", "2x more intensely", "5x more intensely"],
@@ -1212,10 +1212,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Research shows people spend 25–50% more when shopping with friends vs alone. Social comparison ('lifestyle creep') drives spending on visible goods to match peer standards. Financial peer groups shape long-term outcomes dramatically.",
             difficulty: .easy),
-        QuizQuestion(id: "mm_06_q2", question: "Jim Rohn's famous quote: 'You are the average of...' — what's the financial implication?",
-            options: ["You earn exactly what your friends earn", "Your income and financial habits tend toward the average of your closest social circle — choose wisely", "Financial success requires no social connections", "Average earnings determine your potential"],
+        QuizQuestion(id: "mm_06_q2", question: "Your friend group orders delivery most nights, and your own spending has quietly crept up to match. What's actually happening?",
+            options: ["Coincidence — friends don't influence spending", "Social spending drift — you tend toward the habits of the people closest to you", "Food inflation — it's hitting everyone the same", "Nothing fixable — saying no means losing the friends"],
             correctIndex: 1,
-            explanation: "'You are the average of the 5 people you spend the most time with.' Financially: friends who discuss investments, negotiate salaries, and build wealth influence your financial behavior and ambitions. Your financial peer group is a choice.",
+            explanation: "'You are the average of the 5 people you spend the most time with' applies hard to money — people spend 25–50% more shopping with friends than alone. You don't need new friends; you need to notice the drift and suggest the cheaper hang sometimes.",
             difficulty: .medium),
         QuizQuestion(id: "mm_06_q3", question: "What is 'lifestyle inflation' and why is it financially dangerous?",
             options: ["Inflation that only affects luxury goods", "The tendency to increase spending as income rises, preventing wealth accumulation even at high income levels", "A government economic indicator", "Inflation caused by lifestyle choices"],
@@ -1280,7 +1280,7 @@ struct LessonQuizBank {
 
     private static let mm10: [QuizQuestion] = [
         QuizQuestion(id: "mm_10_q1", question: "A TikTok creator says 'this coin is about to 100x — sign up with my link!' What's the biggest red flag?",
-            options: ["The video quality", "They earn referral money if you follow the advice — a direct conflict of interest", "TikTok doesn't allow finance content", "The coin's name sounds fake"],
+            options: ["Nothing — big accounts can't afford to lie", "They earn referral money if you follow the advice — a direct conflict of interest", "Only that crypto is involved — a stock tip would be fine", "That they posted it publicly instead of privately"],
             correctIndex: 1,
             explanation: "Always ask: does this person profit if I follow their advice? Affiliate links, referral codes, and paid promotions mean you're watching marketing, not advice. Combine that with a 'guaranteed' return and you have the complete scam starter pack.",
             difficulty: .easy),
@@ -1353,15 +1353,15 @@ struct LessonQuizBank {
     ]
 
     private static let ab04: [QuizQuestion] = [
-        QuizQuestion(id: "ab_04_q1", question: "What does FAFSA stand for, and what is its primary purpose?",
+        QuizQuestion(id: "ab_04_q1", question: "Senior year. Your family says 'we earn too much for aid — skip the FAFSA.' What's the smartest move?",
             options: [
-                "Federal Aid Financial Student Application — it files your taxes",
-                "Free Application for Federal Student Aid — it determines your eligibility for grants, loans, and work-study",
-                "Federal Association for Student Advancement — it ranks colleges",
-                "Free Annual Financial Student Assessment — it calculates your GPA"
+                "Skip it — the form is long and you won't qualify anyway",
+                "File it anyway — it's free, and it's the only gateway to work-study, subsidized loans, and some merit scholarships",
+                "Wait until you've committed to a college, then decide",
+                "Only file it if you're applying to private schools"
             ],
             correctIndex: 1,
-            explanation: "FAFSA = Free Application for Federal Student Aid. Submitting it unlocks Pell Grants (free money), subsidized federal loans (lower cost), unsubsidized federal loans, and work-study programs. It's completely free to file and takes about 30 minutes.",
+            explanation: "FAFSA (Free Application for Federal Student Aid) takes about 30 minutes and costs nothing. Many middle-income families qualify for more than they expect — and plenty of schools require it even for merit aid. Skipping it is leaving money on the table unexamined.",
             difficulty: .easy),
         QuizQuestion(id: "ab_04_q2", question: "Roughly how large can a maximum Pell Grant award be per academic year?",
             options: ["$500", "$1,500", "Over $7,000", "$50,000"],
@@ -1392,7 +1392,7 @@ struct LessonQuizBank {
             explanation: "The income premium is $30k/year. $15,000 ÷ $30,000 = half a year to break even. Compare a $120k degree that adds $5k/year: 24-year payback. Neither path is automatically right — but the math is wildly different and almost nobody runs it.",
             difficulty: .medium),
         QuizQuestion(id: "ab_05_q3", question: "Where can you find real median wages and job-growth projections for any career?",
-            options: ["TikTok career-day videos", "The BLS Occupational Outlook Handbook (bls.gov)", "A college's own marketing brochure", "Salaries characters seem to have in movies"],
+            options: ["Asking a few adults you know what they earn", "The BLS Occupational Outlook Handbook (bls.gov)", "A college's own marketing brochure", "The salary range on a single job posting"],
             correctIndex: 1,
             explanation: "The Bureau of Labor Statistics publishes median pay, required training, and 10-year growth projections for essentially every occupation — free. Pair it with one more data move: community college then transfer can save $40–60k for the identical four-year credential.",
             difficulty: .hard),

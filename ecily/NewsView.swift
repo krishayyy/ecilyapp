@@ -46,6 +46,9 @@ struct MarketNewsFeed: View {
                 }
             }
         }
+        // Crossfade the skeleton→content swap instead of a hard cut.
+        .animation(EcilyMotion.reveal, value: isLoading)
+        .animation(EcilyMotion.reveal, value: hasLoaded)
         .task {
             guard !hasLoaded else { return }
             await loadNews()
@@ -73,12 +76,11 @@ struct MarketNewsFeed: View {
 
     private var skeletonCards: some View {
         VStack(spacing: 8) {
-            ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#141414") : Color(hex: "#F0EFEA"))
-                    .frame(height: 82)
+            ForEach(0..<3, id: \.self) { i in
+                NewsCardSkeleton(index: i)
             }
         }
+        .transition(.opacity)
     }
 
     private var emptyLabel: some View {
@@ -141,18 +143,72 @@ struct StockNewsSection: View {
     }
 }
 
+// MARK: - News Card Skeleton
+
+/// Echoes NewsArticleCard's internal structure inside the same terminal card
+/// recipe — two headline bars + a meta bar, pulsing with a per-index delay.
+private struct NewsCardSkeleton: View {
+    let index: Int
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulsing = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var barFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            bar(height: 12)
+                .frame(maxWidth: .infinity)
+            bar(height: 12)
+                .frame(width: 200)
+            bar(height: 8)
+                .frame(width: 96)
+                .padding(.top, 2)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                .fill(isDark ? Color(hex: "#1A1A26") : Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                        .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
+                )
+                .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
+        )
+        .opacity(reduceMotion ? 0.7 : (pulsing ? 0.55 : 1.0))
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(
+                .easeInOut(duration: 1.1)
+                    .repeatForever(autoreverses: true)
+                    .delay(Double(index) * 0.08)
+            ) { pulsing = true }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(barFill)
+            .frame(height: height)
+    }
+}
+
 // MARK: - News Article Card
 
 struct NewsArticleCard: View {
     let item: SimplifiedNews
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var isPressed = false
 
     private var isDark: Bool { colorScheme == .dark }
-    private var bgColor: Color { isDark ? Color(hex: "#141414") : Color(hex: "#F5F4F0") }
+    // Shared terminal card recipe — one material, one radius rhythm with the
+    // stock cards in the same Discover scroll (matches tradingCard).
+    private var bgColor: Color { isDark ? Color(hex: "#1A1A26") : .white }
     private var borderColor: Color {
-        isDark ? Color.white.opacity(0.05) : Color(hex: "#E4E2DC")
+        isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0")
     }
 
     var body: some View {
@@ -204,24 +260,18 @@ struct NewsArticleCard: View {
             }
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
                     .fill(bgColor)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: 0.5)
+                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
+                            .strokeBorder(borderColor, lineWidth: 1)
                     )
+                    .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
             )
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(CardPressStyle())
         .accessibilityLabel("\(item.simple). \(item.take). From \(item.original.publisher).")
         .accessibilityHint("Opens article in browser")
-        .scaleEffect(isPressed ? 0.97 : 1.0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.72), value: isPressed)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded   { _ in isPressed = false }
-        )
     }
 
     private func timeAgo(_ date: Date) -> String {

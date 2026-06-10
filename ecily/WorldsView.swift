@@ -26,8 +26,9 @@ struct WorldsView: View {
                 isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
                 LinearGradient(
                     colors: [
-                        accent.opacity(isDark ? 0.50 : 0.42),
-                        accent.opacity(isDark ? 0.16 : 0.18),
+                        accent.opacity(isDark ? 0.50 : 0.26),
+                        accent.opacity(isDark ? 0.16 : 0.06),
+                        accent.opacity(isDark ? 0.04 : 0.0),
                         .clear
                     ],
                     startPoint: .topLeading,
@@ -50,7 +51,9 @@ struct WorldsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28)
-                    .padding(.top, 60)
+                    // ScrollView already respects the top safe area — a fixed 16pt
+                    // offset stays consistent across Dynamic Island / notch / SE.
+                    .padding(.top, 16)
                     .padding(.bottom, 24)
 
                     // Lead with momentum — surface where to jump back in before the grid
@@ -216,7 +219,7 @@ struct ContinueWorldCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(world.accentColor.opacity(isDark ? 0.22 : 0.14))
                             .frame(width: 64, height: 64)
                         Image(systemName: world.icon)
@@ -272,9 +275,9 @@ struct ContinueWorldCard: View {
             .padding(22)
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(isDark ? Color.white.opacity(0.07) : Color.white.opacity(0.92))
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(
                             LinearGradient(
                                 colors: [
@@ -291,7 +294,7 @@ struct ContinueWorldCard: View {
                     radius: 22, y: 8
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .stroke(
                             isDark ? world.accentColor.opacity(0.24) : world.accentColor.opacity(0.16),
                             lineWidth: 1
@@ -322,9 +325,7 @@ struct WorldCard: View {
     let textSecondary: Color
     let onTap: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAnimated: Double = 0
-    @State private var haloPulse: Bool = false
 
     private var completedCount: Int { Int(progress * Double(world.lessons.count)) }
     private var isMastered: Bool { progress >= 1.0 }
@@ -337,18 +338,6 @@ struct WorldCard: View {
         }) {
             HStack(spacing: 16) {
                 ZStack {
-                    if hasProgress {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(world.accentColor.opacity(haloPulse ? (isDark ? 0.28 : 0.18) : (isDark ? 0.10 : 0.06)))
-                            .frame(width: 78, height: 78)
-                            .blur(radius: 12)
-                            .animation(
-                                reduceMotion
-                                    ? nil
-                                    : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
-                                value: haloPulse
-                            )
-                    }
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(world.accentColor.opacity(isDark ? 0.18 : 0.10))
                         .frame(width: 62, height: 62)
@@ -414,40 +403,33 @@ struct WorldCard: View {
             .padding(18)
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90))
                     if isDark {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .fill(world.accentColor.opacity(0.04))
                     }
-                    TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
-                        let t = timeline.date.timeIntervalSinceReferenceDate
-                        let phase  = (sin(t * 0.35 + Double(index) * 0.8)  + 1) / 2
-                        let phase2 = (cos(t * 0.27 + Double(index) * 1.3) + 1) / 2
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(
-                                RadialGradient(
-                                    colors: [
-                                        world.accentColor.opacity(isDark ? 0.22 : 0.14),
-                                        world.accentColor.opacity(0)
-                                    ],
-                                    center: UnitPoint(x: 0.1 + 0.8 * phase, y: 0.2 + 0.6 * phase2),
-                                    startRadius: 0,
-                                    endRadius: 180
-                                )
+                    // Static accent tint — resting list rows don't animate.
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    world.accentColor.opacity(isDark ? 0.14 : 0.09),
+                                    .clear
+                                ],
+                                center: UnitPoint(x: 0.12, y: 0.2),
+                                startRadius: 0,
+                                endRadius: 180
                             )
-                            .blendMode(isDark ? .plusLighter : .multiply)
-                            .opacity(isMastered ? 0.85 : 0.55)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .allowsHitTesting(false)
+                        )
+                        .allowsHitTesting(false)
                 }
                 .shadow(
                     color: isDark ? .clear : world.accentColor.opacity(0.10),
                     radius: 16, y: 4
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .stroke(
                             isDark
                                 ? world.accentColor.opacity(0.18)
@@ -462,12 +444,8 @@ struct WorldCard: View {
         .accessibilityAddTraits(.isButton)
         .buttonStyle(PressableButtonStyle())
         .onAppear {
-            withAnimation(.spring(response: 1.0, dampingFraction: 0.85).delay(Double(index) * 0.08 + 0.25)) {
+            withAnimation(EcilyMotion.fill.delay(Double(index) * 0.08 + 0.25)) {
                 progressAnimated = progress
-            }
-            guard !reduceMotion else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.18) {
-                haloPulse = true
             }
         }
     }
@@ -488,6 +466,15 @@ struct WorldDetailView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var sheetBg: Color   { isDark ? world.backgroundColor : EcilyDesign.Colors.lightBase }
+
+    /// Status-bar clearance for the full-bleed header. The portal presentation
+    /// ignores safe areas, so derive the inset from the key window — correct on
+    /// Dynamic Island, notch, and home-button devices alike.
+    private var topInset: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first?.safeAreaInsets.top ?? 47
+    }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
@@ -514,7 +501,7 @@ struct WorldDetailView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 // Hero icon — enters at 1.45× and springs to 1.0 with low damping for bounce
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         .fill(world.accentColor.opacity(isDark ? 0.22 : 0.15))
                                         .frame(width: 72, height: 72)
                                     Image(systemName: world.icon)
@@ -540,17 +527,24 @@ struct WorldDetailView: View {
                                     .opacity(headerIn ? 1 : 0)
                                     .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.13), value: headerIn)
 
-                                Text(personalizedIntro ?? worldDescription(world))
-                                    .font(EcilyDesign.Fonts.display(13, weight: .regular))
-                                    .foregroundColor(isDark
-                                        ? Color.white.opacity(0.50)
-                                        : Color(hex: "#1A1A1A").opacity(0.60))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .padding(.top, 2)
-                                    .offset(y: headerIn ? 0 : 10)
-                                    .opacity(headerIn ? 1 : 0)
-                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.18), value: headerIn)
-                                    .animation(.easeInOut(duration: 0.4), value: personalizedIntro)
+                                // Reserved-height container: personalized copy may
+                                // crossfade in, but the lesson list below never shifts.
+                                ZStack(alignment: .topLeading) {
+                                    Text(personalizedIntro ?? worldDescription(world))
+                                        .font(EcilyDesign.Fonts.display(13, weight: .regular))
+                                        .foregroundColor(isDark
+                                            ? Color.white.opacity(0.50)
+                                            : Color(hex: "#1A1A1A").opacity(0.60))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .id(personalizedIntro == nil ? "intro-static" : "intro-personal")
+                                        .transition(.opacity)
+                                }
+                                .frame(minHeight: 48, alignment: .topLeading)
+                                .animation(.easeInOut(duration: 0.3), value: personalizedIntro)
+                                .padding(.top, 2)
+                                .offset(y: headerIn ? 0 : 10)
+                                .opacity(headerIn ? 1 : 0)
+                                .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.18), value: headerIn)
                             }
 
                             Spacer()
@@ -560,18 +554,24 @@ struct WorldDetailView: View {
                                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                                     .frame(width: 34, height: 34)
-                                    .background(isDark
-                                        ? Color.white.opacity(0.12)
-                                        : Color.black.opacity(0.08))
-                                    .clipShape(Circle())
+                                    .background(.ultraThinMaterial, in: Circle())
+                                    .overlay(
+                                        Circle().strokeBorder(
+                                            .white.opacity(isDark ? 0.12 : 0),
+                                            lineWidth: 1
+                                        )
+                                    )
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Circle())
                             }
+                            .buttonStyle(PressableButtonStyle())
                             .accessibilityLabel("Close world")
                             .scaleEffect(headerIn ? 1 : 0.6)
                             .opacity(headerIn ? 1 : 0)
                             .animation(.spring(response: 0.40, dampingFraction: 0.68).delay(0.22), value: headerIn)
                         }
                         .padding(24)
-                        .padding(.top, 60)
+                        .padding(.top, topInset + 16)
                     }
 
                     // Lesson rows — stagger fly-in from below
@@ -646,9 +646,16 @@ struct WorldDetailView: View {
         .onAppear {
             headerIn = true
             contentIn = true
+            let appearedAt = Date()
             Task {
                 if let user = userVM.user {
-                    personalizedIntro = await PersonalizationEngine.shared.worldIntro(world: world, user: user)
+                    let intro = await PersonalizationEngine.shared.worldIntro(world: world, user: user)
+                    // Only swap if it arrives before the user is mid-read of the
+                    // static copy — after 1s, keep the static copy this session.
+                    guard Date().timeIntervalSince(appearedAt) < 1.0 else { return }
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        personalizedIntro = intro
+                    }
                 }
             }
         }
@@ -685,8 +692,14 @@ struct WorldDetailView: View {
 struct WorldDetailViewSheetWrapper: View {
     let world: World
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         WorldDetailView(world: world, onDismiss: { dismiss() })
+            .presentationCornerRadius(32)
+            .presentationBackground(
+                colorScheme == .dark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
+            )
+            .presentationDetents([.large])
     }
 }
 
