@@ -205,8 +205,8 @@ struct LessonView: View {
                     correctAnswers: correctAnswers,
                     totalQuestions: activeQuiz.count,
                     showConfetti: $showConfetti,
-                    onWillNavigateNext: onWillNavigateNext
-                ) {
+                    onWillNavigateNext: onWillNavigateNext,
+                    onComplete: {
                     weeklyStore.bump(.completeLessons)
                     if let streak = userVM.user?.streak { weeklyStore.setExact(.streakDays, value: streak) }
                     Task {
@@ -242,8 +242,24 @@ struct LessonView: View {
                             SKStoreReviewController.requestReview(in: scene)
                         }
                         dismiss()
-                    }
-                }
+                        }
+                    },
+                    onRetry: {
+                        // Re-run the quiz from a clean slate (quizEpoch reshuffles).
+                        correctAnswers = 0
+                        currentQuiz = 0
+                        selectedAnswer = nil
+                        isAnswerRevealed = false
+                        hearts = 3
+                        quizEpoch += 1
+                        showConfetti = false
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                            slideDirection = -1
+                            phase = .quiz
+                        }
+                    },
+                    onExit: { dismiss() }
+                )
                 .transition(slideTransition)
             }
 
@@ -2539,6 +2555,8 @@ struct RewardPhaseView: View {
     @Binding var showConfetti: Bool
     let onWillNavigateNext: (() -> Void)?
     let onComplete: () -> Void
+    let onRetry: () -> Void
+    let onExit: () -> Void
 
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var engine = PersonalizationEngine.shared
@@ -2569,6 +2587,12 @@ struct RewardPhaseView: View {
         if accuracy >= 60 { return 2 }
         return 1
     }
+
+    /// A lesson only counts as complete when the learner clears this accuracy.
+    /// Below it, the reward screen becomes a retry gate — no XP, no completion
+    /// credit — so the quiz can't be skipped past by answering wrong.
+    private let passThreshold = 60
+    var passed: Bool { accuracy >= passThreshold }
 
     var titleText: String {
         if accuracy >= 80 { return "LOCKED IN." }
@@ -2672,18 +2696,18 @@ struct RewardPhaseView: View {
                 Spacer()
 
                 VStack(spacing: 12) {
-                    // Primary CTA — "Keep Going" if next lesson exists, else "Done"
-                    if let next = nextLesson, let onNext = onWillNavigateNext {
+                    if !passed {
+                        // Didn't clear the bar — no completion credit. Force a retry
+                        // so lessons can't be marked done by guessing through.
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                            onNext()
-                            onComplete()
+                            onRetry()
                         }) {
                             HStack(spacing: 8) {
-                                Text("Keep Going")
-                                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
-                                Image(systemName: "arrow.right")
+                                Image(systemName: "arrow.counterclockwise")
                                     .font(.system(size: 15, weight: .bold))
+                                Text("Try Again")
+                                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
                             }
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity)
@@ -2693,20 +2717,22 @@ struct RewardPhaseView: View {
                         }
                         .buttonStyle(PressableButtonStyle())
 
-                        Text("Next: \(next.title)")
+                        Text("Get \(passThreshold)% to pass — you scored \(accuracy)%")
                             .font(EcilyDesign.Fonts.display(12, weight: .medium))
                             .foregroundColor(textTertiary)
 
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            onComplete()
+                            onExit()
                         }) {
-                            Text("Done for now")
+                            Text("Back to map")
                                 .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                                 .foregroundColor(textSecondary)
                         }
                         .buttonStyle(SoftPressStyle())
                     } else {
+                        // Passed — credit the lesson and return to the map. Lessons
+                        // are started deliberately from the map, never auto-chained.
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                             onComplete()
@@ -2736,13 +2762,18 @@ struct RewardPhaseView: View {
             }
         }
         .onAppear {
+            // Confetti only celebrates an actual pass.
+            if !passed { showConfetti = false }
             animateIn()
-            Task {
-                if let user = userVM.user {
-                    await engine.recordLessonCompletion(
-                        lesson: lesson, world: world, user: user,
-                        accuracy: accuracy, userVM: userVM
-                    )
+            // Only record a completion the learner actually earned.
+            if passed {
+                Task {
+                    if let user = userVM.user {
+                        await engine.recordLessonCompletion(
+                            lesson: lesson, world: world, user: user,
+                            accuracy: accuracy, userVM: userVM
+                        )
+                    }
                 }
             }
         }
