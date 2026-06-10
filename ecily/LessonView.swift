@@ -144,6 +144,8 @@ struct LessonView: View {
             return "Action steps: \(steps.joined(separator: "; "))"
         case .interactivePrompt(_, let label):
             return "Interactive prompt: \(label)"
+        case .story(let stage):
+            return stage.contextDescription
         }
     }
 
@@ -513,6 +515,7 @@ struct CinematicIntroView: View {
     let onComplete: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
@@ -540,7 +543,10 @@ struct CinematicIntroView: View {
                         .fill(world.accentColor.opacity(glowPulse ? 0.22 : 0.10))
                         .frame(width: 130, height: 130)
                         .blur(radius: 20)
-                        .animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: glowPulse)
+                        .animation(
+                            EcilyMotion.adapted(.easeInOut(duration: 2).repeatForever(autoreverses: true), reduceMotion: reduceMotion),
+                            value: glowPulse
+                        )
 
                     Circle()
                         .fill(world.accentColor.opacity(0.14))
@@ -615,7 +621,10 @@ struct CinematicIntroView: View {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.76).delay(0.6))          { titleScale = 1; titleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(0.9))                         { subtitleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(1.2))                         { btnOpacity = 1 }
-            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true).delay(0.5)) { glowPulse = true }
+            // Reduce motion: settles into a static glow instead of pulsing
+            withAnimation(
+                EcilyMotion.adapted(.easeInOut(duration: 2).repeatForever(autoreverses: true).delay(0.5), reduceMotion: reduceMotion)
+            ) { glowPulse = true }
         }
     }
 }
@@ -625,6 +634,7 @@ struct CinematicIntroView: View {
 struct WorldCinematicBackground: View {
     let world: World
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     @State private var buildingOffset: CGFloat = 100
     @State private var glowPulse = false
@@ -637,7 +647,10 @@ struct WorldCinematicBackground: View {
                 center: .center, startRadius: 0, endRadius: 300
             )
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: glowPulse)
+            .animation(
+                EcilyMotion.adapted(.easeInOut(duration: 2).repeatForever(autoreverses: true), reduceMotion: reduceMotion),
+                value: glowPulse
+            )
 
             switch world.sceneType {
             case .wallStreet:
@@ -650,7 +663,10 @@ struct WorldCinematicBackground: View {
         }
         .onAppear {
             withAnimation(.spring(response: 1.2, dampingFraction: 0.8)) { buildingOffset = 0 }
-            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) { glowPulse = true }
+            // Reduce motion: settles into a static glow instead of pulsing
+            withAnimation(
+                EcilyMotion.adapted(.easeInOut(duration: 2).repeatForever(autoreverses: true), reduceMotion: reduceMotion)
+            ) { glowPulse = true }
         }
     }
 }
@@ -724,6 +740,7 @@ struct WindowsOverlay: View {
 
 struct CryptoGridView: View {
     let accentColor: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
     private let nodeOffsets: [(CGFloat, CGFloat)] = [
         (-120, -180), (80, -150), (-60, -80), (130, 20),
@@ -755,13 +772,17 @@ struct CryptoGridView: View {
             }
         }
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { pulse = true }
+            // Reduce motion: nodes settle at full brightness, no pulsing
+            withAnimation(
+                EcilyMotion.adapted(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), reduceMotion: reduceMotion)
+            ) { pulse = true }
         }
     }
 }
 
 struct GenericWorldBG: View {
     let accentColor: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
     var body: some View {
         ZStack {
@@ -771,12 +792,16 @@ struct GenericWorldBG: View {
                     .frame(width: CGFloat(100 + i * 60))
                     .scaleEffect(pulse ? 1.1 : 1.0)
                     .animation(
-                        .easeInOut(duration: 2 + Double(i) * 0.4).repeatForever(autoreverses: true),
+                        EcilyMotion.adapted(
+                            .easeInOut(duration: 2 + Double(i) * 0.4).repeatForever(autoreverses: true),
+                            reduceMotion: reduceMotion
+                        ),
                         value: pulse
                     )
             }
         }
-        .onAppear { pulse = true }
+        // Reduce motion: circles stay at rest — no breathing scale loop
+        .onAppear { if !reduceMotion { pulse = true } }
     }
 }
 
@@ -812,7 +837,8 @@ struct LearningPhaseView: View {
 
                 let isInteractive = { if case .interactivePrompt = currentDynamicSlide { return true }; return false }()
                 let isReflection  = { if case .reflection = currentDynamicSlide { return true }; return false }()
-                let blocked = (isInteractive && !simulatorOpened) || (isReflection && !reflectionAnswered)
+                let isStoryChoice = { if case .story(.choice) = currentDynamicSlide { return true }; return false }()
+                let blocked = (isInteractive && !simulatorOpened) || ((isReflection || isStoryChoice) && !reflectionAnswered)
 
                 // Simulator CTA — only shown on interactive prompt slide
                 if case .interactivePrompt(_, let label) = currentDynamicSlide {
@@ -887,6 +913,7 @@ struct LearningPhaseView: View {
                 .onEnded { val in
                     let blocked = { if case .interactivePrompt = currentDynamicSlide { return !simulatorOpened }
                                     if case .reflection = currentDynamicSlide { return true }
+                                    if case .story(.choice) = currentDynamicSlide { return !reflectionAnswered }
                                     return false }()
                     if val.translation.width < -40 && !blocked {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -942,6 +969,12 @@ struct LearningPhaseView: View {
             ActionStepSlideView(world: world, steps: steps)
         case .interactivePrompt(_, let label):
             InteractivePromptSlideView(world: world, label: label)
+        case .story(let stage):
+            StorySlideView(stage: stage, world: world, onChoiceResolved: {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    reflectionAnswered = true
+                }
+            })
         }
     }
 }
@@ -958,6 +991,7 @@ private struct WhyItMattersSlideView: View {
     @State private var glowPulse = false
     @State private var footerIn = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
     private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
@@ -1032,8 +1066,9 @@ private struct WhyItMattersSlideView: View {
             withAnimation(.easeInOut(duration: 1.2).delay(0.1)) { iconRotate = true }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.18)) { cardIn = true }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.42)) { footerIn = true }
+            // Reduce motion: settles into a static glow instead of pulsing
             withAnimation(
-                .easeInOut(duration: 1.6).delay(0.5).repeatForever(autoreverses: true)
+                EcilyMotion.adapted(.easeInOut(duration: 1.6).delay(0.5).repeatForever(autoreverses: true), reduceMotion: reduceMotion)
             ) { glowPulse = true }
         }
     }
@@ -1054,6 +1089,7 @@ private struct MythBusterSlideView: View {
     @State private var checkPop = false
     @State private var truthGlow = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
     private var mythBg: Color { isDark ? Color(hex: "#3A1818").opacity(0.4) : Color(hex: "#FFE8E8") }
@@ -1172,9 +1208,11 @@ private struct MythBusterSlideView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) { checkPop = true }
             }
-            // 7. Truth glow pulse (continuous)
+            // 7. Truth glow pulse (continuous) — static glow under reduce motion
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+                withAnimation(
+                    EcilyMotion.adapted(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), reduceMotion: reduceMotion)
+                ) {
                     truthGlow = true
                 }
             }
@@ -1194,6 +1232,7 @@ private struct ActionStepSlideView: View {
     @State private var visibleSteps = 0
     @State private var numberPops: [Bool] = []
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { isDark ? .white.opacity(0.95) : Color(hex: "#1A1A1A") }
     private var cardFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
@@ -1287,9 +1326,11 @@ private struct ActionStepSlideView: View {
                 }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
-            // Bolt continuous glow
+            // Bolt continuous glow — static glow under reduce motion
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) {
+                withAnimation(
+                    EcilyMotion.adapted(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), reduceMotion: reduceMotion)
+                ) {
                     boltGlow = true
                 }
             }
@@ -1380,16 +1421,14 @@ private struct HookSlideView: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.1)) { appeared = true }
-            // Animate words after icon appears
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { t in
-                    if visibleWords < words.count {
-                        visibleWords += 1
-                    } else {
-                        t.invalidate()
-                    }
-                }
-                RunLoop.main.add(timer, forMode: .common)
+        }
+        .task {
+            // Word-by-word reveal after the icon appears.
+            // `.task` is auto-cancelled on disappear — no leaked timer.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            while !Task.isCancelled && visibleWords < words.count {
+                visibleWords += 1
+                try? await Task.sleep(nanoseconds: 50_000_000)
             }
         }
     }
@@ -1689,18 +1728,18 @@ private struct ReflectionSlideView: View {
                 Text(text)
                     .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                     .foregroundColor(
-                        isRevealed && isCorrect ? Color(hex: "#5EA88A") :
-                        isRevealed && isSelected ? Color(hex: "#C46E6E") :
+                        isRevealed && isCorrect ? EcilyDesign.Colors.success :
+                        isRevealed && isSelected ? EcilyDesign.Colors.error :
                         .primary
                     )
                     .multilineTextAlignment(.leading)
                 Spacer()
                 if isRevealed && isCorrect {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(Color(hex: "#5EA88A"))
+                        .foregroundColor(EcilyDesign.Colors.success)
                 } else if isRevealed && isSelected && !isCorrect {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(Color(hex: "#C46E6E"))
+                        .foregroundColor(EcilyDesign.Colors.error)
                 }
             }
             .padding(.horizontal, 16)
@@ -1708,15 +1747,15 @@ private struct ReflectionSlideView: View {
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(
-                        isRevealed && isCorrect ? Color(hex: "#5EA88A").opacity(0.12) :
-                        isRevealed && isSelected ? Color(hex: "#C46E6E").opacity(0.10) :
+                        isRevealed && isCorrect ? EcilyDesign.Colors.success.opacity(0.12) :
+                        isRevealed && isSelected ? EcilyDesign.Colors.error.opacity(0.10) :
                         surface
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
                             .stroke(
-                                isRevealed && isCorrect ? Color(hex: "#5EA88A").opacity(0.5) :
-                                isRevealed && isSelected ? Color(hex: "#C46E6E").opacity(0.4) :
+                                isRevealed && isCorrect ? EcilyDesign.Colors.success.opacity(0.5) :
+                                isRevealed && isSelected ? EcilyDesign.Colors.error.opacity(0.4) :
                                 isSelected ? world.accentColor.opacity(0.5) :
                                 Color(.separator),
                                 lineWidth: 1.2
@@ -2135,15 +2174,15 @@ private struct EnhancedAnswerButton: View {
 
     var bgColor: Color {
         if !isRevealed { return selected ? world.accentColor.opacity(0.15) : surface }
-        if isCorrect   { return Color(hex: "#22C55E").opacity(0.2) }
-        if selected    { return Color(hex: "#EF4444").opacity(0.15) }
+        if isCorrect   { return EcilyDesign.Colors.success.opacity(0.2) }
+        if selected    { return EcilyDesign.Colors.error.opacity(0.15) }
         return surface  // eliminated: keep normal surface, overall opacity dims the card
     }
 
     var borderColor: Color {
         if !isRevealed { return selected ? world.accentColor.opacity(0.6) : border }
-        if isCorrect   { return Color(hex: "#22C55E") }
-        if selected    { return Color(hex: "#EF4444") }
+        if isCorrect   { return EcilyDesign.Colors.success }
+        if selected    { return EcilyDesign.Colors.error }
         return border
     }
 
@@ -2157,7 +2196,7 @@ private struct EnhancedAnswerButton: View {
             // Green glow behind card for correct answer
             if greenGlow {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(hex: "#22C55E").opacity(0.15))
+                    .fill(EcilyDesign.Colors.success.opacity(0.15))
                     .blur(radius: 8)
                     .padding(-4)
             }
@@ -2173,11 +2212,11 @@ private struct EnhancedAnswerButton: View {
                         if isRevealed && isCorrect {
                             Image(systemName: "checkmark")
                                 .font(EcilyDesign.Fonts.display(13, weight: .black))
-                                .foregroundColor(Color(hex: "#22C55E"))
+                                .foregroundColor(EcilyDesign.Colors.success)
                         } else if isRevealed && selected && !isCorrect {
                             Image(systemName: "xmark")
                                 .font(EcilyDesign.Fonts.display(13, weight: .black))
-                                .foregroundColor(Color(hex: "#EF4444"))
+                                .foregroundColor(EcilyDesign.Colors.error)
                         } else {
                             Text(letters[min(index, 3)])
                                 .font(EcilyDesign.Fonts.display(13, weight: .black))
@@ -2188,8 +2227,8 @@ private struct EnhancedAnswerButton: View {
                     Text(text)
                         .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundColor(
-                            isRevealed && isCorrect ? Color(hex: "#22C55E") :
-                            isRevealed && selected  ? Color(hex: "#EF4444") : textPrimary
+                            isRevealed && isCorrect ? EcilyDesign.Colors.success :
+                            isRevealed && selected  ? EcilyDesign.Colors.error : textPrimary
                         )
                         .multilineTextAlignment(.leading)
 
@@ -2198,11 +2237,11 @@ private struct EnhancedAnswerButton: View {
                     // Trailing icon for revealed state
                     if isRevealed && isCorrect {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(Color(hex: "#22C55E"))
+                            .foregroundColor(EcilyDesign.Colors.success)
                             .font(EcilyDesign.Fonts.display(18))
                     } else if isRevealed && selected && !isCorrect {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(Color(hex: "#EF4444"))
+                            .foregroundColor(EcilyDesign.Colors.error)
                             .font(EcilyDesign.Fonts.display(18))
                     }
                 }
@@ -2481,6 +2520,7 @@ struct RewardPhaseView: View {
     @ObservedObject private var engine = PersonalizationEngine.shared
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
@@ -2699,8 +2739,10 @@ struct RewardPhaseView: View {
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.78).delay(0.55)) { titleScale = 1.0 }
 
-        // Shimmer on loading state
-        withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true).delay(0.6)) {
+        // Shimmer on loading state — static full opacity under reduce motion
+        withAnimation(
+            EcilyMotion.adapted(.easeInOut(duration: 0.75).repeatForever(autoreverses: true).delay(0.6), reduceMotion: reduceMotion)
+        ) {
             shimmerOn = true
         }
 
@@ -2974,6 +3016,7 @@ struct StateInsightCard: View {
 struct AskCilyFloatingButton: View {
     let accent: Color
     let onTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse: Bool = false
 
     var body: some View {
@@ -2997,6 +3040,8 @@ struct AskCilyFloatingButton: View {
         }
         .buttonStyle(.plain)
         .onAppear {
+            // Reduce motion: keep the halo as a static ring — no ping loop
+            guard !reduceMotion else { return }
             withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
                 pulse = true
             }

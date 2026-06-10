@@ -4,7 +4,7 @@ compatibility_date = "2024-09-23"
 
 # Public config — safe to commit
 [vars]
-FIREBASE_PROJECT_ID = "plex-65f11"
+FIREBASE_PROJECT_ID = "ecily-2a679"
 
 # GROQ_API_KEY is a secret — set it once via CLI, never stored in this file:
 #   npx wrangler secret put GROQ_API_KEY

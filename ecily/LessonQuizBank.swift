@@ -1,7 +1,7 @@
 //  LessonQuizBank.swift
 //  ecily
 //
-//  3 quiz questions for every lesson across all 8 worlds.
+//  3 quiz questions for every lesson across all 10 worlds.
 
 import Foundation
 
@@ -14,13 +14,15 @@ struct LessonQuizBank {
     private static let bank: [String: [QuizQuestion]] = [
         "bc_01": bc01, "bc_02": bc02, "bc_03": bc03, "bc_04": bc04,
         "bc_05": bc05, "bc_06": bc06, "bc_07": bc07, "bc_08": bc08,
+        "bc_09": bc09, "bc_10": bc10,
         "ws_01": ws01, "ws_02": ws02, "ws_03": ws03, "ws_04": ws04,
         "ws_05": ws05, "ws_06": ws06, "ws_07": ws07, "ws_08": ws08,
-        "ws_09": ws09, "ws_10": ws10,
+        "ws_09": ws09, "ws_10": ws10, "ws_11": ws11,
         "tt_01": tt01, "tt_02": tt02, "tt_03": tt03, "tt_04": tt04,
         "tt_05": tt05, "tt_06": tt06, "tt_07": tt07, "tt_08": tt08,
         "cc_01": cc01, "cc_02": cc02, "cc_03": cc03, "cc_04": cc04,
-        "cc_05": cc05, "cc_06": cc06, "cc_07": cc07,
+        "cc_05": cc05, "cc_06": cc06, "cc_07": cc07, "cc_08": cc08,
+        "cc_09": cc09,
         "fj_01": fj01, "fj_02": fj02, "fj_03": fj03, "fj_04": fj04,
         "fj_05": fj05, "fj_06": fj06, "fj_07": fj07, "fj_08": fj08,
         "cz_01": cz01, "cz_02": cz02, "cz_03": cz03, "cz_04": cz04,
@@ -28,9 +30,12 @@ struct LessonQuizBank {
         "re_01": re01, "re_02": re02, "re_03": re03, "re_04": re04,
         "re_05": re05, "re_06": re06,
         "mm_01": mm01, "mm_02": mm02, "mm_03": mm03, "mm_04": mm04,
-        "mm_05": mm05, "mm_06": mm06, "mm_07": mm07,
-        "ab_04": ab04,
-        "ir_02": ir02,
+        "mm_05": mm05, "mm_06": mm06, "mm_07": mm07, "mm_08": mm08,
+        "mm_09": mm09, "mm_10": mm10,
+        "ab_01": ab01, "ab_02": ab02, "ab_03": ab03, "ab_04": ab04,
+        "ab_05": ab05,
+        "ir_01": ir01, "ir_02": ir02, "ir_03": ir03, "ir_04": ir04,
+        "ir_05": ir05, "ir_06": ir06,
     ]
 
     // MARK: - Budget City
@@ -116,7 +121,7 @@ struct LessonQuizBank {
         QuizQuestion(id: "bc_05_q2", question: "A High-Yield Savings Account (HYSA) pays 5% APY. A regular savings account pays 0.01% APY. On $1,000, what's the annual difference?",
             options: ["About $0.10", "About $50", "About $500", "About $5,000"],
             correctIndex: 1,
-            explanation: "5% of $1,000 = $50. 0.01% = $0.10. You earn ~$50 more per year in a HYSA. Over decades, that gap compounds dramatically. Banks like Ally, Marcus, and SoFi offer 5%+ HYSAs.",
+            explanation: "5% of $1,000 = $50. 0.01% = $0.10. You earn ~$50 more per year in a HYSA. Over decades, that gap compounds dramatically. Online banks like Ally, Marcus, and SoFi offer high-yield rates — compare current APYs before opening.",
             difficulty: .medium),
         QuizQuestion(id: "bc_05_q3", question: "APY stands for Annual Percentage Yield. What makes it different from a simple interest rate?",
             options: ["APY includes the effect of compounding", "APY only counts monthly payments", "APY is always lower than the interest rate", "APY only applies to checking accounts"],
@@ -176,6 +181,42 @@ struct LessonQuizBank {
             options: ["Spend it on something fun since it's 'extra'", "Roll it to next month's food budget, or redirect to savings/debt", "Leave it in checking and ignore it", "Cancel that budget category"],
             correctIndex: 1,
             explanation: "Budget surpluses should be redirected with intention — to savings, debt payoff, or the next month's same category. Treating it as 'fun money' defeats the whole budget.",
+            difficulty: .hard),
+    ]
+
+    private static let bc09: [QuizQuestion] = [
+        QuizQuestion(id: "bc_09_q1", question: "What do FDIC and NCUA insurance actually protect?",
+            options: ["Your investments from losing value", "Your deposits, up to $250,000 per person per institution, if the bank or credit union fails", "Your credit score", "You from overdraft fees"],
+            correctIndex: 1,
+            explanation: "FDIC insures bank deposits and NCUA insures credit union deposits — both up to $250,000 per depositor, per institution. If the institution collapses, you get your money back. Investments like stocks are never covered. Always confirm a bank is insured before depositing.",
+            difficulty: .easy),
+        QuizQuestion(id: "bc_09_q2", question: "What is a credit union?",
+            options: ["A government-run bank", "A member-owned nonprofit financial institution — profits flow back to members as lower fees and better rates", "A company that issues credit cards", "A bank that only makes loans"],
+            correctIndex: 1,
+            explanation: "Credit unions are owned by their members, not shareholders. No profit motive means typically lower fees, better loan rates, and more forgiving service. Almost anyone can join one through an employer, school, or community group — and deposits are NCUA-insured just like FDIC.",
+            difficulty: .medium),
+        QuizQuestion(id: "bc_09_q3", question: "A bank charges a $12 monthly maintenance fee unless you keep a $1,500 minimum balance. If you can't keep the minimum, what does the account cost you per year?",
+            options: ["$12", "$60", "$144", "$0 — maintenance fees are refundable"],
+            correctIndex: 2,
+            explanation: "$12 × 12 months = $144 a year just to hold your own money — while the account likely pays you almost nothing in interest. Fee-free online banks and credit unions make this cost completely avoidable. Read the fee schedule before opening any account.",
+            difficulty: .hard),
+    ]
+
+    private static let bc10: [QuizQuestion] = [
+        QuizQuestion(id: "bc_10_q1", question: "'Only 3 left in stock!' is an example of which marketing tactic?",
+            options: ["Social proof", "Artificial scarcity", "Price anchoring", "A loyalty reward"],
+            correctIndex: 1,
+            explanation: "Artificial scarcity manufactures urgency so you buy before thinking. The panic you feel is engineered, not real — the warehouse usually has plenty. If a 'deal' requires you to decide in the next five minutes, that's your cue to walk away and decide tomorrow.",
+            difficulty: .easy),
+        QuizQuestion(id: "bc_10_q2", question: "A store displays a $1,000 watch next to a $200 watch, making the $200 one feel like a bargain. What is this tactic?",
+            options: ["Artificial scarcity", "Social proof", "Price anchoring", "A flash sale"],
+            correctIndex: 2,
+            explanation: "Anchoring: the first price you see becomes your reference point, so $200 feels cheap next to $1,000 — even if the $200 watch is overpriced. Defend yourself by deciding what something is worth to YOU before you look at the price tags around it.",
+            difficulty: .medium),
+        QuizQuestion(id: "bc_10_q3", question: "What is a 'dark pattern' in app or website design?",
+            options: ["A dark-mode color scheme", "Design intentionally engineered to extract money — pre-checked add-ons, fees revealed only at checkout, subscriptions that are easy to start but hard to cancel", "Any advertising banned by the FTC", "Ads that only run at night"],
+            correctIndex: 1,
+            explanation: "Dark patterns weaponize design against your wallet: the free trial that auto-renews behind a deliberately confusing cancellation flow is the classic. Each pattern has a name and a dollar value to the company. Recognizing them is the closest thing to immunity.",
             difficulty: .hard),
     ]
 
@@ -242,9 +283,9 @@ struct LessonQuizBank {
             explanation: "Rule of 72: 72 ÷ return rate = years to double. At 7%: 72/7 ≈ 10 years. At 10%: 7.2 years. At 1%: 72 years. Quick mental math for evaluating investment growth.",
             difficulty: .easy),
         QuizQuestion(id: "ws_04_q2", question: "$100/month invested at 7% from age 18 to 65 vs starting at 30. How much more does starting at 18 produce?",
-            options: ["About $50,000 more", "About $150,000 more", "About $280,000 more", "Identical — same total invested"],
+            options: ["About $60,000 more", "About $120,000 more", "About $260,000 more", "Identical — same total invested"],
             correctIndex: 2,
-            explanation: "Starting at 18: ~$525,000. Starting at 30: ~$243,000. That's ~$282,000 more just from starting 12 years earlier — even though you invest the same amount per month. Time is the most powerful variable.",
+            explanation: "Starting at 18 grows to roughly $440,000; starting at 30 reaches about $180,000. That's ~$260,000 more just from starting 12 years earlier — even though you invest the same amount per month. Time is the most powerful variable.",
             difficulty: .medium),
         QuizQuestion(id: "ws_04_q3", question: "What's the difference between simple interest and compound interest?",
             options: ["Simple interest earns more over time", "Compound interest earns returns on your previous returns; simple interest only earns on the principal", "They are identical over long periods", "Compound interest is only available through banks"],
@@ -259,15 +300,15 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Roth IRA: you contribute after-tax money, it grows tax-free, and qualified withdrawals in retirement are tax-free. The government never taxes those gains again. That's the superpower.",
             difficulty: .easy),
-        QuizQuestion(id: "ws_05_q2", question: "What is the 2024 annual Roth IRA contribution limit?",
-            options: ["$3,000", "$5,000", "$7,000", "$23,000"],
-            correctIndex: 2,
-            explanation: "$7,000 for 2024 (or your total earned income if less than $7k). The $23k limit is for 401k. You must have earned income (wages, tips, self-employment) to contribute to a Roth IRA.",
+        QuizQuestion(id: "ws_05_q2", question: "Which statement about Roth IRA contribution limits is true?",
+            options: ["There is no limit — contribute as much as you want", "There's an annual limit (recently around $7,000–$7,500), and you can never contribute more than your earned income", "The limit is over $20,000, like a 401k", "Only people over 21 can contribute"],
+            correctIndex: 1,
+            explanation: "The IRS caps IRA contributions each year — recently around $7,000–$7,500, adjusted for inflation (check IRS.gov for this year's number). And your contribution can never exceed your earned income: earn $3,000 from a summer job, and $3,000 is your personal max.",
             difficulty: .medium),
         QuizQuestion(id: "ws_05_q3", question: "You contribute $7,000/year to a Roth IRA from age 18 to 28 (10 years = $70k invested), then stop. Your friend starts at 28 and contributes $7,000/year until 65. Who likely has more at 65?",
             options: ["Your friend — they invested much more total", "You — the 10 years of early compounding wins", "They're equal", "Depends on the market"],
             correctIndex: 1,
-            explanation: "This is the power of compound interest. Your early $70k invested for 47 years at ~10% grows to ~$2M+. Your friend's $259k invested for 37 years grows to roughly $1.4M. Starting early beats contributing more.",
+            explanation: "This is the power of compound interest. At a ~10% average return, your early $70k grows to roughly $3.8M by 65, while your friend's $259k invested over 37 years reaches roughly $2.3M. At lower returns the gap narrows, but starting a decade earlier is an enormous head start.",
             difficulty: .hard),
     ]
 
@@ -282,7 +323,7 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "Traditional 401k reduces your taxable income now (good if you're in a high bracket). Roth 401k is post-tax but tax-free in retirement. Young people in low brackets often benefit more from Roth.",
             difficulty: .medium),
-        QuizQuestion(id: "ws_06_q3", question: "The 2024 401k contribution limit is $23,000. Your salary is $60k and your employer matches 50% up to 6%. What's the maximum FREE money from your employer per year?",
+        QuizQuestion(id: "ws_06_q3", question: "Your salary is $60k and your employer matches 50% of your 401k contributions up to 6% of salary. What's the maximum FREE money from your employer per year?",
             options: ["$1,800", "$3,600", "$3,000", "$1,380"],
             correctIndex: 0,
             explanation: "6% of $60k = $3,600 from you. Employer matches 50% of that = $1,800 free. To get the full match you contribute $3,600. The $1,800 employer contribution is a guaranteed 50% instant return.",
@@ -361,6 +402,24 @@ struct LessonQuizBank {
             difficulty: .hard),
     ]
 
+    private static let ws11: [QuizQuestion] = [
+        QuizQuestion(id: "ws_11_q1", question: "When you buy a bond, what are you actually doing?",
+            options: ["Buying ownership in a company", "Lending money to a government or company in exchange for regular interest payments", "Betting on interest rate movements", "Buying a type of insurance"],
+            correctIndex: 1,
+            explanation: "A bond is a loan FROM you. You lend $1,000, collect interest payments along the way, and get your $1,000 back at maturity. Stocks make you an owner; bonds make you a lender. Lenders take less risk and earn lower — but steadier — returns.",
+            difficulty: .easy),
+        QuizQuestion(id: "ws_11_q2", question: "Interest rates rise sharply. What happens to the price of bonds people already own?",
+            options: ["They rise too", "They fall — bond prices and interest rates move in opposite directions", "Nothing changes", "The government refunds the difference"],
+            correctIndex: 1,
+            explanation: "If new bonds pay 5% and your old bond pays 3%, nobody will buy yours at full price — its price drops until its yield is competitive. This inverse relationship is the core mechanic of bond markets, and it's why bond funds lost money when rates spiked in 2022.",
+            difficulty: .medium),
+        QuizQuestion(id: "ws_11_q3", question: "What does a bond's credit rating (AAA down to D) measure?",
+            options: ["How long until the bond matures", "The risk that the issuer defaults and fails to pay you back", "The bond's interest rate", "How easily the bond can be sold"],
+            correctIndex: 1,
+            explanation: "Rating agencies grade default risk. US Treasuries sit at the top — backed by the US government. 'High-yield' (junk) bonds pay more interest precisely because the issuer might not pay you back. Higher yield is compensation for risk, never free money.",
+            difficulty: .hard),
+    ]
+
     // MARK: - Tax Town
 
     private static let tt01: [QuizQuestion] = [
@@ -372,7 +431,7 @@ struct LessonQuizBank {
         QuizQuestion(id: "tt_01_q2", question: "What is the difference between your marginal tax rate and your effective tax rate?",
             options: ["They are always the same", "Marginal rate = the rate on your last dollar earned. Effective rate = your actual average % paid on all income", "Effective rate is always higher", "Marginal rate only applies to investment income"],
             correctIndex: 1,
-            explanation: "If you earn $50k, you don't pay 22% on all $50k. You pay 10% on the first $11,600, 12% on the next slice, and 22% only on the amount above $47,150. Your effective rate is much lower than your marginal bracket.",
+            explanation: "If you earn $50k, you don't pay 22% on all $50k. You pay 10% on the first slice, 12% on the next, and 22% only on the top slice — the exact thresholds adjust for inflation every year. Your effective rate is much lower than your marginal bracket.",
             difficulty: .medium),
         QuizQuestion(id: "tt_01_q3", question: "Federal taxes fund national programs. Which of these is primarily funded by federal income tax?",
             options: ["Local garbage collection", "Social Security, Medicare, military, and federal debt interest", "State roads and bridges", "Your city's police department"],
@@ -387,10 +446,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "The W-4 is your withholding instruction to your employer. It determines how much federal tax gets taken out of each paycheck. Get it wrong and you either owe big in April or give the IRS an interest-free loan.",
             difficulty: .easy),
-        QuizQuestion(id: "tt_02_q2", question: "Most teens starting their first job should claim how many allowances on their W-4?",
-            options: ["As many as possible", "0 (zero) — for maximum withholding", "5 or more", "Equal to the number of jobs they have"],
+        QuizQuestion(id: "tt_02_q2", question: "The W-4 was redesigned in 2020. What replaced the old 'withholding allowances' system?",
+            options: ["Nothing — you still claim allowances", "A step-based form: filing status, a multiple-jobs checkbox, and dependent credits", "Your employer picks your withholding for you", "A flat 20% withholding for everyone"],
             correctIndex: 1,
-            explanation: "Claiming 0 means maximum tax is withheld. For most teens this means you get a refund in April rather than owing money. Claiming more allowances increases your take-home pay but risks owing in April.",
+            explanation: "Allowances were eliminated in 2020. The modern W-4 works in steps: Step 1 is your filing status, Step 2 has a checkbox if you work multiple jobs, Step 3 claims dependent credits, and Step 4 lets you request extra withholding. For one simple job, most teens just complete Step 1 and sign.",
             difficulty: .medium),
         QuizQuestion(id: "tt_02_q3", question: "You work two part-time jobs. Why might your withholding be less accurate with a standard W-4?",
             options: ["W-4 only works for one job at a time", "Each employer withholds as if that's your only job, potentially under-withholding your combined income", "Two jobs means you file two tax returns", "The W-4 automatically adjusts for multiple jobs"],
@@ -441,10 +500,10 @@ struct LessonQuizBank {
             correctIndex: 2,
             explanation: "April 15 is Tax Day. You must file your return (or request an extension) by this date. Extensions give you until October 15 to FILE, but you still owe any taxes by April 15.",
             difficulty: .easy),
-        QuizQuestion(id: "tt_05_q2", question: "Which free tool does the IRS offer for people with income under $79,000?",
+        QuizQuestion(id: "tt_05_q2", question: "Which free filing program does the IRS itself offer for people under its income cap (around $80k)?",
             options: ["TurboTax Free Edition", "H&R Block Online", "IRS Free File", "AARP TaxAide"],
             correctIndex: 2,
-            explanation: "IRS Free File partners with tax software companies to offer free filing for incomes under $79k. For simple returns (W-2 only), FreeTaxUSA and IRS Direct File are also completely free.",
+            explanation: "IRS Free File partners with tax software companies to offer free filing for incomes under the annual cap (around $80k — IRS.gov has the current threshold). For simple returns (W-2 only), FreeTaxUSA and IRS Direct File are also completely free.",
             difficulty: .medium),
         QuizQuestion(id: "tt_05_q3", question: "You filed late and owe $500 in taxes. What penalties might apply?",
             options: ["No penalties if it's your first time", "Failure-to-file penalty (5%/month, up to 25%) plus failure-to-pay penalty (0.5%/month)", "A flat $100 fee", "Your refund is forfeited permanently"],
@@ -454,10 +513,10 @@ struct LessonQuizBank {
     ]
 
     private static let tt06: [QuizQuestion] = [
-        QuizQuestion(id: "tt_06_q1", question: "The 2024 standard deduction for a single filer is approximately:",
-            options: ["$6,300", "$10,000", "$14,600", "$20,000"],
+        QuizQuestion(id: "tt_06_q1", question: "The standard deduction for a single filer is approximately:",
+            options: ["$1,000", "$5,000", "$15,000", "$50,000"],
             correctIndex: 2,
-            explanation: "$14,600 for single filers in 2024. This means if you earn $14,600 or less, you owe zero federal income tax (though you still owe FICA). Most teens and young adults fall under this threshold.",
+            explanation: "The single-filer standard deduction has been roughly $14,000–$16,000 in recent years and adjusts annually for inflation — IRS.gov has this year's exact figure. If you earn less than it, you owe zero federal income tax (though you still owe FICA). Most teens fall under this threshold.",
             difficulty: .easy),
         QuizQuestion(id: "tt_06_q2", question: "What does a tax deduction actually do?",
             options: ["Directly reduces the tax you owe dollar-for-dollar", "Reduces your taxable income, which then lowers your tax bill", "Eliminates all taxes for that year", "Only applies to business owners"],
@@ -498,9 +557,9 @@ struct LessonQuizBank {
         QuizQuestion(id: "tt_08_q2", question: "You have a W-2 showing $18,000 income and a 1099-NEC showing $4,000 freelance income. What is your total taxable income (before deductions)?",
             options: ["$18,000", "$4,000", "$22,000", "$14,000"],
             correctIndex: 2,
-            explanation: "$18,000 + $4,000 = $22,000 total income. From this you'd subtract deductions. The standard deduction of $14,600 would bring taxable income to $7,400. You'd also owe self-employment tax on the $4,000 freelance income.",
+            explanation: "$18,000 + $4,000 = $22,000 total income. From this you'd subtract deductions. A standard deduction of $14,600 (the exact figure adjusts yearly) would bring taxable income to $7,400. You'd also owe self-employment tax on the $4,000 freelance income.",
             difficulty: .easy),
-        QuizQuestion(id: "tt_08_q3", question: "You earned $22,000 total. Standard deduction is $14,600. Your taxable income is $7,400. You're in the 10% bracket. How much federal income tax do you owe (before credits)?",
+        QuizQuestion(id: "tt_08_q3", question: "You earned $22,000 total. The standard deduction that year is $14,600, so your taxable income is $7,400. You're in the 10% bracket. How much federal income tax do you owe (before credits)?",
             options: ["$740", "$2,200", "$1,460", "$0"],
             correctIndex: 0,
             explanation: "$7,400 × 10% = $740 in federal income tax. Note: you still owe FICA on your W-2 income ($18,000 × 7.65% = $1,377) and self-employment tax on your $4,000 freelance income. Federal income tax is just one piece.",
@@ -635,6 +694,42 @@ struct LessonQuizBank {
             difficulty: .hard),
     ]
 
+    private static let cc08: [QuizQuestion] = [
+        QuizQuestion(id: "cc_08_q1", question: "In the debt avalanche method, which debt gets every extra dollar first?",
+            options: ["The smallest balance", "The one with the highest interest rate", "The newest debt", "The largest balance"],
+            correctIndex: 1,
+            explanation: "Avalanche: pay minimums on everything, then throw every extra dollar at the highest interest rate. It's the mathematically optimal strategy — it minimizes the total interest you pay over the life of your debts.",
+            difficulty: .easy),
+        QuizQuestion(id: "cc_08_q2", question: "The debt snowball method costs more in interest than avalanche. Why does it still work so well for many people?",
+            options: ["It's secretly cheaper", "Paying off small balances quickly creates wins that build motivation — so people actually stick with the plan", "Lenders forgive snowballed debts", "It raises your credit score faster"],
+            correctIndex: 1,
+            explanation: "Snowball attacks the smallest balance first. The math is slightly worse, but the psychology is better: each paid-off account is a visible victory. Research suggests the momentum effect means snowball users are more likely to finish. The best plan is the one you'll actually complete.",
+            difficulty: .medium),
+        QuizQuestion(id: "cc_08_q3", question: "You have a $300 store card at 26% APR, a $2,000 credit card at 22%, and a $9,000 car loan at 7%. Using avalanche with $200 extra per month, where does the $200 go first?",
+            options: ["The car loan — it's the biggest balance", "The $2,000 card — biggest high-interest balance", "The $300 store card — highest rate at 26%", "Split evenly across all three"],
+            correctIndex: 2,
+            explanation: "Avalanche targets the highest RATE regardless of balance — the 26% store card. It's gone in about six weeks, then the freed-up payment rolls into the 22% card, then the car loan. That waterfall effect is why each payoff accelerates the next.",
+            difficulty: .hard),
+    ]
+
+    private static let cc09: [QuizQuestion] = [
+        QuizQuestion(id: "cc_09_q1", question: "Which of these is one of the '5 Cs of credit' lenders evaluate?",
+            options: ["Charisma", "Capacity — whether your income can realistically handle the payments", "Citizenship", "Convenience"],
+            correctIndex: 1,
+            explanation: "The 5 Cs: Character (credit history), Capacity (income to repay), Capital (savings and assets), Conditions (loan purpose and the economy), and Collateral (assets securing the loan). Your credit score is just one signal — lenders look at the whole picture.",
+            difficulty: .easy),
+        QuizQuestion(id: "cc_09_q2", question: "What's the difference between a secured and an unsecured loan?",
+            options: ["Secured loans charge no interest", "Secured loans are backed by collateral the lender can take if you stop paying — which is why they carry lower rates", "Unsecured loans never have to be repaid", "Secured loans skip the credit check"],
+            correctIndex: 1,
+            explanation: "Mortgages and car loans are secured — stop paying and the lender takes the house or car, so their risk (and your rate) is lower. Credit cards and personal loans are unsecured — no collateral means higher rates. Risk to the lender always shows up in your interest rate.",
+            difficulty: .medium),
+        QuizQuestion(id: "cc_09_q3", question: "Your gross monthly income is $4,000 and your total monthly debt payments are $1,800. Most lenders require DTI under 43%. Do you qualify?",
+            options: ["Yes — your DTI is 25%", "No — your DTI is 45%, above the ceiling", "Yes — DTI only counts mortgage payments", "No — having any debt disqualifies you"],
+            correctIndex: 1,
+            explanation: "DTI = $1,800 ÷ $4,000 = 45%. That's above the typical 43% ceiling, so most lenders decline — even with a great credit score. These hard underwriting limits exist regardless of your FICO. Paying down debt or raising income are the only two levers.",
+            difficulty: .hard),
+    ]
+
     // MARK: - First Job
 
     private static let fj01: [QuizQuestion] = [
@@ -646,7 +741,7 @@ struct LessonQuizBank {
         QuizQuestion(id: "fj_01_q2", question: "You earn $15/hour × 40 hours = $600 gross. After FICA (7.65%), federal tax (12%), and state tax (3%), roughly what's your net pay?",
             options: ["$600", "$540", "$465", "$400"],
             correctIndex: 1,
-            explanation: "FICA is the big one: $600 × 7.65% = $45.90, withheld on every dollar. Federal income tax is tiny here — annualized, $600/wk is ~$31k/year, and after the ~$14.6k standard deduction most of it falls in the 10% bracket, so weekly federal withholding is only a few dollars. A modest state tax adds a little more. Total deductions ≈ $55, so net ≈ $545 — closest to $540. The mistake is applying 12% federal to your full gross; the standard deduction means your effective rate is far lower.",
+            explanation: "FICA is the big one: $600 × 7.65% = $45.90, withheld on every dollar. Federal income tax is tiny here — annualized, $600/wk is ~$31k/year, and after the standard deduction (~$15k) most of it falls in the 10% bracket, so weekly federal withholding is only a few dollars. A modest state tax adds a little more. Total deductions ≈ $55, so net ≈ $545 — closest to $540. The mistake is applying 12% federal to your full gross; the standard deduction means your effective rate is far lower.",
             difficulty: .medium),
         QuizQuestion(id: "fj_01_q3", question: "Your paystub shows a 'pre-tax 401k contribution' of $50. How does this affect your federal income tax?",
             options: ["No effect — it's your money either way", "It reduces your taxable income by $50, lowering your federal income tax", "It increases your taxes since it's extra income", "It's taxed at a special 401k rate"],
@@ -1147,7 +1242,115 @@ struct LessonQuizBank {
             difficulty: .hard),
     ]
 
+    private static let mm08: [QuizQuestion] = [
+        QuizQuestion(id: "mm_08_q1", question: "Inflation is 6% and your savings account pays 1%. What is really happening to your money?",
+            options: ["It's growing 1% in real terms", "It's losing about 5% of its purchasing power every year", "Nothing — savings accounts are always safe", "It's growing 7%"],
+            correctIndex: 1,
+            explanation: "Real return = interest minus inflation: 1% − 6% = −5%. Your balance grows on paper, but it buys 5% less stuff each year. That's why inflation is called the silent tax — and why long-term money needs to earn more than inflation to actually grow.",
+            difficulty: .easy),
+        QuizQuestion(id: "mm_08_q2", question: "When the Federal Reserve raises interest rates, what typically happens?",
+            options: ["Borrowing gets cheaper and prices rise faster", "Borrowing gets more expensive, spending slows, and inflation cools — savings APYs also rise", "The stock market is guaranteed to go up", "Taxes automatically increase"],
+            correctIndex: 1,
+            explanation: "Higher Fed rates ripple everywhere: mortgages, car loans, and credit cards cost more, which slows spending and cools inflation. The silver lining: savings accounts and CDs start paying real interest. Fed policy directly changes your personal finances in both directions.",
+            difficulty: .medium),
+        QuizQuestion(id: "mm_08_q3", question: "A recession hits and your investments drop 30%. Historically, what has been the best move for a long-term investor?",
+            options: ["Sell everything before it gets worse", "Keep investing on schedule — markets have recovered from every US recession, and you're buying at discounted prices", "Move everything into crypto", "Wait until the news declares the recession over, then buy back in"],
+            correctIndex: 1,
+            explanation: "Panic selling locks in losses, and waiting for the 'all clear' means buying back higher — markets move before headlines do. Investors who kept dollar-cost averaging through the March 2020 crash were fully recovered within a year. Time in the market beats timing the market.",
+            difficulty: .hard),
+    ]
+
+    private static let mm09: [QuizQuestion] = [
+        QuizQuestion(id: "mm_09_q1", question: "In the financial order of operations, what comes FIRST?",
+            options: ["Investing in index funds", "A basic budget and a starter emergency fund", "Buying a house", "Picking individual stocks"],
+            correctIndex: 1,
+            explanation: "The order matters: (1) budget, (2) starter emergency fund, (3) kill high-interest debt, (4) invest for the long term. Skipping steps is how people end up selling investments at a loss to cover an emergency. Each step makes the next one safe.",
+            difficulty: .easy),
+        QuizQuestion(id: "mm_09_q2", question: "You have a 401k with a 100% employer match up to 4%, and credit card debt at 22% APR. You can't fully fund both. What's the standard order?",
+            options: ["Pay the card first — debt always comes before investing", "Contribute enough to capture the full match (an instant 100% return), then attack the 22% debt", "Max the 401k completely before touching the debt", "Split every dollar evenly"],
+            correctIndex: 1,
+            explanation: "A 100% match is a guaranteed instant doubling — even 22% debt can't beat that. But after the match, paying off a 22% card is a guaranteed 22% 'return,' which beats the market's historical 7–10%. Match → high-interest debt → then broader investing.",
+            difficulty: .medium),
+        QuizQuestion(id: "mm_09_q3", question: "What does it mean that a financial advisor is a 'fiduciary'?",
+            options: ["They work for free", "They're legally required to act in your best interest — not to sell whatever pays them the biggest commission", "They're employed by the government", "They guarantee your investment returns"],
+            correctIndex: 1,
+            explanation: "Non-fiduciary advisors can legally recommend products that benefit themselves at your expense. Ask any advisor: 'Are you a fiduciary at all times?' Fee-only fiduciary CFPs charge a flat or hourly fee with no commissions — the incentives are aligned with yours.",
+            difficulty: .hard),
+    ]
+
+    private static let mm10: [QuizQuestion] = [
+        QuizQuestion(id: "mm_10_q1", question: "A TikTok creator says 'this coin is about to 100x — sign up with my link!' What's the biggest red flag?",
+            options: ["The video quality", "They earn referral money if you follow the advice — a direct conflict of interest", "TikTok doesn't allow finance content", "The coin's name sounds fake"],
+            correctIndex: 1,
+            explanation: "Always ask: does this person profit if I follow their advice? Affiliate links, referral codes, and paid promotions mean you're watching marketing, not advice. Combine that with a 'guaranteed' return and you have the complete scam starter pack.",
+            difficulty: .easy),
+        QuizQuestion(id: "mm_10_q2", question: "Which of these is a PRIMARY source for tax information?",
+            options: ["A finance influencer's video", "A screenshot shared in a group chat", "IRS.gov", "A friend who 'knows taxes'"],
+            correctIndex: 2,
+            explanation: "Primary sources — IRS.gov for taxes, CFPB and SEC.gov for consumer and investment rules — are authoritative and free. Influencers and friends may mean well, but always trace any financial claim back to the primary source before acting on it.",
+            difficulty: .medium),
+        QuizQuestion(id: "mm_10_q3", question: "Before trusting a financial advisor, which tool shows their registration, complaints, and disciplinary history?",
+            options: ["Their Instagram follower count", "FINRA BrokerCheck (brokercheck.finra.org)", "Google reviews", "Their personal website's testimonials page"],
+            correctIndex: 1,
+            explanation: "BrokerCheck is the official, free registry — licenses, employment history, customer complaints, and disciplinary actions. Verify CFPs at cfp.net. Anyone legitimate will appear in these databases; anyone who doesn't is an automatic no.",
+            difficulty: .hard),
+    ]
+
     // MARK: - Adulting Basics
+
+    private static let ab01: [QuizQuestion] = [
+        QuizQuestion(id: "ab_01_q1", question: "What is a security deposit on an apartment?",
+            options: ["A nonrefundable application fee", "Money (usually 1–2 months' rent) the landlord holds and must return if you leave the unit undamaged", "Your first month's rent", "Optional insurance for the landlord"],
+            correctIndex: 1,
+            explanation: "The deposit is YOUR money held as protection against damage. State law sets the rules — including how fast it must be returned after move-out (usually 14–30 days) and what can legally be deducted. Normal wear and tear generally can't be charged against it.",
+            difficulty: .easy),
+        QuizQuestion(id: "ab_01_q2", question: "What's the single best move to protect your security deposit?",
+            options: ["Pay rent a few days early every month", "Photograph and video every wall, appliance, and surface on day one — and email it all to your landlord", "Never hang anything on the walls", "Offer a larger deposit upfront"],
+            correctIndex: 1,
+            explanation: "Move-in documentation is your evidence. A timestamped email with 100+ photos makes it nearly impossible for a landlord to blame pre-existing damage on you at move-out. Ten minutes of photos routinely saves people over a thousand dollars.",
+            difficulty: .medium),
+        QuizQuestion(id: "ab_01_q3", question: "Your heat breaks in January and the landlord ignores you for weeks. What's true in most states?",
+            options: ["You just have to wait — it's their building", "Heat is part of the legal 'warranty of habitability' — you have enforceable rights, and your state may allow remedies like repair-and-deduct", "You can simply stop paying rent permanently", "You must pay for the repair yourself"],
+            correctIndex: 1,
+            explanation: "Working heat, hot water, and a pest-free unit are legally required living conditions in most states. Put every request in writing, keep copies, and check your state's tenant rights organization before withholding rent — remedies are powerful but state-specific, and doing it wrong can get you evicted.",
+            difficulty: .hard),
+    ]
+
+    private static let ab02: [QuizQuestion] = [
+        QuizQuestion(id: "ab_02_q1", question: "Why does Buy Now Pay Later feel 'free' even though it changes how much you spend?",
+            options: ["Because it actually is free in every case", "Splitting a price into 4 small payments removes the psychological pain of spending — research shows people spend 10–40% more", "Merchants lower prices for BNPL users", "BNPL purchases build your savings"],
+            correctIndex: 1,
+            explanation: "BNPL was engineered to make $200 feel like $50. Merchants pay the BNPL company 2–6% of each sale because it reliably makes people buy more and hesitate less. The 'free' financing is paid for by your changed behavior.",
+            difficulty: .easy),
+        QuizQuestion(id: "ab_02_q2", question: "What happens if you miss a BNPL payment?",
+            options: ["Nothing — BNPL plans are always interest-free", "Late fees, frozen accounts, and potentially damage to your credit report", "The purchase is cancelled and refunded", "You automatically get a payment extension"],
+            correctIndex: 1,
+            explanation: "Klarna charges late fees, Afterpay can freeze your account, Affirm charges interest on longer plans — and missed payments can be reported to credit bureaus. Several invisible $40 payment plans stacking up at once is exactly how the trap is designed to work.",
+            difficulty: .medium),
+        QuizQuestion(id: "ab_02_q3", question: "A BNPL plan advertises '0% APR for 12 months' with deferred interest. You pay off all but $50 by the deadline. What happens?",
+            options: ["You owe interest only on the remaining $50", "Interest on the ENTIRE original balance is charged retroactively, back to the purchase date", "The $50 is forgiven", "Your rate stays 0% as long as you keep paying"],
+            correctIndex: 1,
+            explanation: "Deferred interest is the most predatory clause in consumer finance: miss the deadline by $50 and all 12 months of interest — often 26–30% APR on the full original amount — hits at once. Only use 0% promos if the cash is already set aside to pay in full.",
+            difficulty: .hard),
+    ]
+
+    private static let ab03: [QuizQuestion] = [
+        QuizQuestion(id: "ab_03_q1", question: "You just turned 18 with no credit history. What's the standard first move?",
+            options: ["Apply for five credit cards at once to maximize your limits", "Open one student or secured card, use it for one small recurring purchase, and autopay the full balance", "Take out a personal loan to prove you can repay", "Wait until 21 — credit before then is risky"],
+            correctIndex: 1,
+            explanation: "One card, one small purchase a month, autopay in full — that boring routine is the entire playbook. Twelve months of it typically builds a solid score without paying a cent of interest. Applying for many cards at once tanks your score with hard inquiries.",
+            difficulty: .easy),
+        QuizQuestion(id: "ab_03_q2", question: "Why set autopay for the FULL statement balance instead of the minimum?",
+            options: ["Minimum payments don't count as on-time payments", "Payment history builds either way — but paying in full means you never pay a cent of interest", "Full payments earn double rewards", "Minimum payments are illegal under 21"],
+            correctIndex: 1,
+            explanation: "On-time minimum payments do protect your payment history, but carrying the rest of the balance costs 20%+ APR. Autopay-in-full gets you all of the credit-building with none of the interest. If you can't pay in full, you're spending beyond the card's real purpose.",
+            difficulty: .medium),
+        QuizQuestion(id: "ab_03_q3", question: "Your first card has a $500 limit. For maximum score benefit, what should your reported balance stay under?",
+            options: ["$450 (90%)", "$250 (50%)", "$150 (30%)", "$50 (10%)"],
+            correctIndex: 3,
+            explanation: "Under 10% utilization — about $50 on a $500 limit — produces the best scores. The commonly quoted 30% is a ceiling, not a target. One quirk: 0% can score slightly worse than 1–9%, so a small balance that you pay in full each month is ideal.",
+            difficulty: .hard),
+    ]
 
     private static let ab04: [QuizQuestion] = [
         QuizQuestion(id: "ab_04_q1", question: "What does FAFSA stand for, and what is its primary purpose?",
@@ -1160,10 +1363,10 @@ struct LessonQuizBank {
             correctIndex: 1,
             explanation: "FAFSA = Free Application for Federal Student Aid. Submitting it unlocks Pell Grants (free money), subsidized federal loans (lower cost), unsubsidized federal loans, and work-study programs. It's completely free to file and takes about 30 minutes.",
             difficulty: .easy),
-        QuizQuestion(id: "ab_04_q2", question: "What is the maximum Pell Grant award per year for the 2024–25 academic year?",
-            options: ["$3,500", "$5,000", "$7,395", "$10,000"],
+        QuizQuestion(id: "ab_04_q2", question: "Roughly how large can a maximum Pell Grant award be per academic year?",
+            options: ["$500", "$1,500", "Over $7,000", "$50,000"],
             correctIndex: 2,
-            explanation: "The maximum Pell Grant for 2024–25 is $7,395 per academic year — and it never has to be repaid. Pell Grants are need-based awards for undergraduate students. Filing FAFSA as early as possible (Oct 1) maximizes your chance of receiving the full award.",
+            explanation: "The maximum Pell Grant has been over $7,000 per academic year in recent years (it adjusts annually — studentaid.gov has the current figure) — and it never has to be repaid. Pell Grants are need-based awards for undergraduate students. Filing FAFSA as early as possible (Oct 1) maximizes your aid.",
             difficulty: .medium),
         QuizQuestion(id: "ab_04_q3", question: "What is the key difference between a subsidized and an unsubsidized federal student loan?",
             options: [
@@ -1177,7 +1380,43 @@ struct LessonQuizBank {
             difficulty: .hard),
     ]
 
+    private static let ab05: [QuizQuestion] = [
+        QuizQuestion(id: "ab_05_q1", question: "What's the basic formula for the ROI of any education path?",
+            options: ["Tuition minus the cost of books", "The lifetime earnings boost minus (cost of the education + income you gave up while studying)", "Starting salary divided by four years", "The school's ranking times its acceptance rate"],
+            correctIndex: 1,
+            explanation: "Education is an investment, so run it like one: how much MORE will you earn, minus what it costs AND the income you skip while training. A $200k degree that adds $10k/year takes 20 years to break even. Run the numbers before you sign the loans.",
+            difficulty: .easy),
+        QuizQuestion(id: "ab_05_q2", question: "Trade school costs $15,000 and raises your income from $35k to $65k per year. Roughly how long until the education pays for itself?",
+            options: ["About 6 months", "About 5 years", "About 10 years", "About 20 years"],
+            correctIndex: 0,
+            explanation: "The income premium is $30k/year. $15,000 ÷ $30,000 = half a year to break even. Compare a $120k degree that adds $5k/year: 24-year payback. Neither path is automatically right — but the math is wildly different and almost nobody runs it.",
+            difficulty: .medium),
+        QuizQuestion(id: "ab_05_q3", question: "Where can you find real median wages and job-growth projections for any career?",
+            options: ["TikTok career-day videos", "The BLS Occupational Outlook Handbook (bls.gov)", "A college's own marketing brochure", "Salaries characters seem to have in movies"],
+            correctIndex: 1,
+            explanation: "The Bureau of Labor Statistics publishes median pay, required training, and 10-year growth projections for essentially every occupation — free. Pair it with one more data move: community college then transfer can save $40–60k for the identical four-year credential.",
+            difficulty: .hard),
+    ]
+
     // MARK: - Insurance & Risk
+
+    private static let ir01: [QuizQuestion] = [
+        QuizQuestion(id: "ir_01_q1", question: "What is insurance, fundamentally?",
+            options: ["A savings account for emergencies", "Transferring the risk of a catastrophic loss to a company, in exchange for a small regular premium", "A government benefit program", "An investment that grows over time"],
+            correctIndex: 1,
+            explanation: "Insurance is risk transfer: you pay a known small cost (the premium) so a company absorbs the unknown huge cost (the $30,000 accident). You're not trying to 'win' — you're capping your worst-case scenario at a price you can afford.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_01_q2", question: "What's the relationship between your deductible and your premium?",
+            options: ["Higher deductible = higher premium", "Higher deductible = lower premium — you're taking on more of the small risk yourself", "They're completely unrelated", "Deductibles only exist on health insurance"],
+            correctIndex: 1,
+            explanation: "The deductible is what you pay before insurance kicks in. Agree to absorb more of the small stuff and the insurer charges you less monthly. Smart rule: set your deductible as high as your emergency fund can comfortably cover — never higher.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_01_q3", question: "Which kind of event is insurance actually FOR?",
+            options: ["Predictable small costs, like oil changes", "High-severity, low-frequency events that would wipe you out — like a $30,000 accident", "Everyday purchases you might regret", "Anything you could already cover from savings"],
+            correctIndex: 1,
+            explanation: "Insurers price premiums above the expected cost of claims — that's how they profit. So insuring small, affordable risks loses you money on average; self-insure those with your emergency fund (risk retention). Buy insurance for the losses you genuinely couldn't absorb (risk transfer).",
+            difficulty: .hard),
+    ]
 
     private static let ir02: [QuizQuestion] = [
         QuizQuestion(id: "ir_02_q1", question: "What does the 'out-of-pocket maximum' on a health insurance plan mean?",
@@ -1204,6 +1443,78 @@ struct LessonQuizBank {
             options: ["18", "21", "24", "26"],
             correctIndex: 3,
             explanation: "The ACA allows young adults to remain on a parent's health insurance plan until age 26, regardless of marital status, financial dependence, or whether you live with the parent. This is often the cheapest option for young adults — but once you turn 26, you have a 60-day Special Enrollment Period to find your own coverage through your employer or the ACA marketplace (healthcare.gov).",
+            difficulty: .hard),
+    ]
+
+    private static let ir03: [QuizQuestion] = [
+        QuizQuestion(id: "ir_03_q1", question: "Which car insurance coverage is legally required to drive in nearly every state?",
+            options: ["Comprehensive — theft and weather damage", "Collision — repairs to your own car", "Liability — pays for injuries and damage you cause to OTHERS", "Roadside assistance"],
+            correctIndex: 2,
+            explanation: "Liability coverage is the legal minimum almost everywhere because it protects the people you might hurt. Collision (your car) and comprehensive (theft, hail, deer) are optional add-ons. Driving uninsured is illegal AND financially catastrophic — one accident can mean owing tens of thousands personally.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_03_q2", question: "Your policy reads 25/50/25. What does the middle number mean?",
+            options: ["A $50 monthly premium", "$50,000 maximum for ALL injuries in one accident, no matter how many people are hurt", "50% coinsurance after the deductible", "$50,000 for property damage"],
+            correctIndex: 1,
+            explanation: "25/50/25 = $25k bodily injury per person / $50k total per accident / $25k property damage. One serious multi-person accident can blow far past those caps — and you owe the rest. That's why state minimums are often dangerously low, and higher limits cost surprisingly little more.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_03_q3", question: "When does it make sense to DROP collision and comprehensive coverage on your car?",
+            options: ["Never — always keep full coverage", "When the car's value gets low — a common rule: below roughly 10x what those coverages cost you per year", "The moment the car loan is paid off", "When you turn 25"],
+            correctIndex: 1,
+            explanation: "Collision/comprehensive can only ever pay out your car's value. If your car is worth $2,000 and those coverages cost $600/year, you're paying a third of the car's value annually to protect it. Keep liability always — it protects your whole financial future, not just the car.",
+            difficulty: .hard),
+    ]
+
+    private static let ir04: [QuizQuestion] = [
+        QuizQuestion(id: "ir_04_q1", question: "Your apartment building catches fire. Whose insurance replaces your laptop and clothes?",
+            options: ["Your landlord's — they own the building", "Your renters insurance — the landlord's policy covers the building, never your belongings", "The city's", "Nobody's — you start over"],
+            correctIndex: 1,
+            explanation: "This is the single most common renters-insurance misunderstanding. The landlord's policy rebuilds the walls; everything inside your unit is your problem. Renters insurance runs roughly $15/month — your laptop alone is worth more than a year of premiums.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_04_q2", question: "Besides your belongings, renters insurance also covers:",
+            options: ["Your car's engine repairs", "Liability if a guest is injured in your place, plus hotel costs if your unit becomes unlivable", "Your roommate's belongings automatically", "Your rent if you lose your job"],
+            correctIndex: 1,
+            explanation: "Renters insurance has three parts: personal property (your stuff), liability (someone slips in your kitchen and sues), and additional living expenses (a hotel while fire damage is repaired). Roommates each need their own policy — yours doesn't cover their things.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_04_q3", question: "Your 3-year-old $1,500 laptop is stolen. How do 'replacement cost' and 'actual cash value' (ACV) policies differ?",
+            options: ["They pay the same amount", "Replacement cost pays today's full price for a new equivalent; ACV deducts depreciation and might pay only ~$400", "ACV always pays more", "Replacement cost requires a police report; ACV doesn't"],
+            correctIndex: 1,
+            explanation: "ACV pays what your used laptop was worth — not what a new one costs. Replacement cost coverage pays to actually replace it. The premium difference is small; always choose replacement cost. And keep a photo inventory of your valuables in the cloud — it makes claims fast and complete.",
+            difficulty: .hard),
+    ]
+
+    private static let ir05: [QuizQuestion] = [
+        QuizQuestion(id: "ir_05_q1", question: "When do you actually NEED life insurance?",
+            options: ["The moment you turn 18", "When someone depends on your income — a spouse, kids, or family who couldn't pay the bills without your paycheck", "Whenever a salesperson recommends it", "Only after age 50"],
+            correctIndex: 1,
+            explanation: "Life insurance replaces your income for people who depend on it. No dependents = no need yet, no matter what a salesperson says. A teen buying life insurance is almost always a sign someone earned a commission, not that a real risk got covered.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_05_q2", question: "What does the classic advice 'buy term and invest the difference' mean?",
+            options: ["Buy whole life — its savings component is the 'difference'", "Buy affordable term coverage and invest the premium savings yourself, since whole life costs 5–10x more for the same death benefit", "Term insurance is itself an investment", "Buy both term and whole life for full protection"],
+            correctIndex: 1,
+            explanation: "A healthy 25-year-old might pay ~$25–30/month for a $500k 20-year term policy; whole life with the same death benefit can run $300–400/month. Investing that ~$300 monthly difference in a Roth IRA typically builds far more wealth than a whole life policy's cash value.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_05_q3", question: "Why do insurance agents so often push whole life policies?",
+            options: ["Whole life is the best product for everyone", "Agents can earn 50–100% of the first year's premium in commission — an enormous conflict of interest", "Whole life is required by law for homeowners", "Term policies are illegal to advertise"],
+            correctIndex: 1,
+            explanation: "A $400/month whole life policy can pay the agent thousands in first-year commission; a $25/month term policy pays them very little. That incentive — not your best interest — drives many recommendations. Term life is a commodity: shop on price from multiple insurers.",
+            difficulty: .hard),
+    ]
+
+    private static let ir06: [QuizQuestion] = [
+        QuizQuestion(id: "ir_06_q1", question: "The 6.2% Social Security tax taken from every paycheck funds what?",
+            options: ["A personal savings account with your name on it", "Retirement, disability, and survivor benefits — and you're earning credits toward your own future benefit", "The military budget", "Your state government"],
+            correctIndex: 1,
+            explanation: "Social Security is insurance, not a piggy bank: today's workers fund today's retirees, while you earn work credits toward your own retirement benefit. It also covers you NOW — if you became disabled, SSDI could replace part of your income decades before retirement age.",
+            difficulty: .easy),
+        QuizQuestion(id: "ir_06_q2", question: "You're laid off through no fault of your own. What does unemployment insurance do?",
+            options: ["Pays your full salary indefinitely", "Temporarily replaces roughly 40–50% of your wages — up to about 26 weeks in most states — while you look for work", "Sends a one-time $1,000 check", "Only covers government employees"],
+            correctIndex: 1,
+            explanation: "Apply the same week you're laid off — processing takes 2–3 weeks. Quitting or being fired for cause generally doesn't qualify; layoffs do. Benefit amounts and duration vary a lot by state. It's a bridge, not a salary — which is exactly why the emergency fund exists too.",
+            difficulty: .medium),
+        QuizQuestion(id: "ir_06_q3", question: "What's the difference between Medicare and Medicaid?",
+            options: ["They're two names for the same program", "Medicare is health insurance mainly for people 65+; Medicaid covers low-income individuals at any age", "Medicare is for the poor; Medicaid is for seniors", "Both are private insurance plans you buy at work"],
+            correctIndex: 1,
+            explanation: "Easy mnemonic: MediCARE is for the CAREworn (65+, funded by that 1.45% paycheck tax), MedicAID AIDs people with low incomes at any age. They're separate programs with separate rules — and some people qualify for both. Eligibility details vary by state for Medicaid.",
             difficulty: .hard),
     ]
 }

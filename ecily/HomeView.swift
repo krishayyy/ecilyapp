@@ -10,6 +10,7 @@ struct HomeView: View {
     @ObservedObject private var memory = EcilyMemory.shared
     @Binding var selectedTab: AppTab
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAppeared = false
     @State private var selectedWorld: World? = nil
     @State private var flamePulse = false
@@ -449,6 +450,8 @@ struct HomeView: View {
                     .frame(width: 82, height: 82)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Cily, your money coach")
+            .accessibilityHint("Gives Cily a hype boost")
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(greeting)
@@ -468,6 +471,7 @@ struct HomeView: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityElement(children: .combine)
 
             Spacer(minLength: 0)
 
@@ -483,6 +487,7 @@ struct HomeView: View {
                 }
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("Profile")
             .padding(.top, 4)
         }
     }
@@ -628,6 +633,11 @@ struct HomeView: View {
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(
+            lesson.map { "\(hasStarted ? "Continue" : "Start"): \($0.title), \(world.name)" }
+                ?? "Explore \(world.name)"
+        )
+        .accessibilityValue("\(completed) of \(total) lessons complete")
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: progressAppeared ? 0 : 10)
         .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: progressAppeared)
@@ -659,8 +669,10 @@ struct HomeView: View {
                                     .blur(radius: flameGlowScale * (streak >= 30 ? 9 : streak >= 14 ? 7 : 5))
                                     .scaleEffect(flamePulse ? 1.28 : 1.08)
                                     .animation(
-                                        .spring(response: 0.55, dampingFraction: 0.65)
-                                            .repeatForever(autoreverses: true),
+                                        reduceMotion
+                                            ? nil
+                                            : .spring(response: 0.55, dampingFraction: 0.65)
+                                                .repeatForever(autoreverses: true),
                                         value: flamePulse
                                     )
                             }
@@ -673,8 +685,10 @@ struct HomeView: View {
                                 )
                                 .scaleEffect(flamePulse ? 1.18 : 1.0)
                                 .animation(
-                                    .spring(response: 0.45, dampingFraction: 0.72)
-                                        .repeatForever(autoreverses: true),
+                                    reduceMotion
+                                        ? nil
+                                        : .spring(response: 0.45, dampingFraction: 0.72)
+                                            .repeatForever(autoreverses: true),
                                     value: flamePulse
                                 )
                         }
@@ -686,6 +700,9 @@ struct HomeView: View {
                     .tracking(0.4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Day streak")
+            .accessibilityValue("\(streak) \(streak == 1 ? "day" : "days")")
 
             // Coins
             VStack(alignment: .leading, spacing: 3) {
@@ -706,6 +723,9 @@ struct HomeView: View {
                     .tracking(0.4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Ecily Coins")
+            .accessibilityValue("\(coins) coins")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
@@ -713,16 +733,24 @@ struct HomeView: View {
         .onAppear {
             if streak > 0 {
                 flamePulse = true
-                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                if reduceMotion {
                     flameGlowScale = 1.4
+                } else {
+                    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                        flameGlowScale = 1.4
+                    }
                 }
             }
         }
         .onChange(of: streak) { _, new in
             flamePulse = new > 0
             if new > 0 {
-                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                if reduceMotion {
                     flameGlowScale = 1.4
+                } else {
+                    withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                        flameGlowScale = 1.4
+                    }
                 }
             }
         }
@@ -741,6 +769,9 @@ struct HomeView: View {
                 .tracking(0.4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 
     // MARK: - Worlds scroll
@@ -846,6 +877,14 @@ struct HomeView: View {
             .background(card(radius: 24))
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Practice portfolio")
+        .accessibilityValue(String(
+            format: "$%.2f, %@ %.2f percent",
+            portfolioValue,
+            portfolioReturn >= 0 ? "up" : "down",
+            abs(portfolioReturn)
+        ))
+        .accessibilityHint("Opens the trading tab")
     }
 
     // MARK: - Spending widget
@@ -889,6 +928,9 @@ struct HomeView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("Spending this month")
+            .accessibilityValue("\(EcilyFormat.currency(spendingStore.thisMonthTotal)) of \(EcilyFormat.currency(spendingStore.monthlyBudget)) budget")
+            .accessibilityHint("Opens the budget tracker")
 
             VStack(alignment: .trailing, spacing: 10) {
                 Button {
@@ -1055,5 +1097,14 @@ private struct WorldCardView: View {
             .opacity(isActive || isStarted || isCompleted ? 1.0 : 0.55)
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(world.name)
+        .accessibilityValue(
+            isCompleted
+                ? "Complete"
+                : isStarted
+                    ? "\(Int((fraction * Double(world.lessons.count)).rounded())) of \(world.lessons.count) lessons complete"
+                    : "Not started, \(world.lessons.count) lessons"
+        )
+        .accessibilityHint("Opens this world")
     }
 }

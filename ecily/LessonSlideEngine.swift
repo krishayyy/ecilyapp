@@ -16,6 +16,7 @@ enum DynamicSlide: Identifiable {
     case keyTakeaway(body: String, icon: String, ageGroup: AgeGroup)
     case actionStep(steps: [String])
     case interactivePrompt(type: InteractiveType, label: String)
+    case story(StoryStage)   // story-layer title card / beat / choice — see EcilyStoryEngine.swift
 
     var id: String {
         switch self {
@@ -29,6 +30,7 @@ enum DynamicSlide: Identifiable {
         case .keyTakeaway(let b, _, _): return "takeaway_\(b.prefix(20))"
         case .actionStep(let s): return "action_\(s.first?.prefix(20) ?? "")"
         case .interactivePrompt(let t, _): return "interactive_\(t.rawValue)"
+        case .story(let stage): return "story_\(stage.id)"
         }
     }
 }
@@ -59,7 +61,8 @@ struct LessonSlideEngine {
         personalized: PersonalizedLessonContent? = nil,  // AI-generated content; falls back to static dicts
         explanationStyle: ExplanationStyle = .normal,    // Influences how static content gets surfaced
         primaryGoal: String? = nil,
-        moneySituation: MoneySituation? = nil
+        moneySituation: MoneySituation? = nil,
+        user: EcilyUser? = nil                           // story-layer personalization (tokens, variants, state facts)
     ) -> [DynamicSlide] {
         // The age dict has three slots (youngTeen/midTeen/olderTeen). We use the
         // explanation style to shift which slot we read — `simple` pulls from a
@@ -129,6 +132,23 @@ struct LessonSlideEngine {
         // 10. Interactive prompt — ALWAYS present. Falls back to quickPractice if lesson has no specific simulator.
         let iType: InteractiveType = lesson.interactiveType ?? .quickPractice
         slides.append(.interactivePrompt(type: iType, label: interactiveLabel(for: iType)))
+
+        // 11. Story layer — when this lesson has an authored episode, weave its
+        // resolved beats between the slides (title card → cold open → rising
+        // beats → choice + payoff → cliffhanger). Personalization tokens and
+        // moneySituation/age variants resolve here, before render. Lessons
+        // without an episode return the classic arc untouched.
+        if StoryRegistry.episodes[lesson.id] != nil {
+            let context = StoryContext(
+                user: user,
+                fallbackFirstName: firstName,
+                fallbackAgeGroup: ageGroup,
+                fallbackMoneySituation: moneySituation
+            )
+            if let episode = StoryRegistry.resolvedEpisode(for: lesson.id, context: context) {
+                return StoryWeaver.weave(episode, into: slides)
+            }
+        }
 
         return slides
     }

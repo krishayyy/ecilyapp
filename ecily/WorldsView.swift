@@ -322,6 +322,7 @@ struct WorldCard: View {
     let textSecondary: Color
     let onTap: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAnimated: Double = 0
     @State private var haloPulse: Bool = false
 
@@ -341,7 +342,12 @@ struct WorldCard: View {
                             .fill(world.accentColor.opacity(haloPulse ? (isDark ? 0.28 : 0.18) : (isDark ? 0.10 : 0.06)))
                             .frame(width: 78, height: 78)
                             .blur(radius: 12)
-                            .animation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true), value: haloPulse)
+                            .animation(
+                                reduceMotion
+                                    ? nil
+                                    : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
+                                value: haloPulse
+                            )
                     }
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(world.accentColor.opacity(isDark ? 0.18 : 0.10))
@@ -459,6 +465,7 @@ struct WorldCard: View {
             withAnimation(.spring(response: 1.0, dampingFraction: 0.85).delay(Double(index) * 0.08 + 0.25)) {
                 progressAnimated = progress
             }
+            guard !reduceMotion else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.18) {
                 haloPulse = true
             }

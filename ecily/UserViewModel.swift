@@ -12,6 +12,10 @@ class UserViewModel: ObservableObject {
     @Published var colorScheme: ColorScheme? = .dark
     @Published var saveError: String?
     @Published var levelUpEvent: Int? = nil   // set to new level when user levels up, nil otherwise
+    /// True when an existing user's document couldn't be fetched or decoded.
+    /// RootView shows a retry screen instead of routing into ProfileSetupView,
+    /// where a full-document save could wipe real progress.
+    @Published var loadFailed = false
 
     var accentColor: Color { user?.accentTheme.color ?? AccentTheme.periwinkle.color }
 
@@ -100,15 +104,22 @@ class UserViewModel: ObservableObject {
             return
         }
         isLoadingUser = true
+        loadFailed = false
         do {
             let doc = try await db.collection("users").document(uid).getDocument()
-            if let loaded = try? doc.data(as: EcilyUser.self) {
+            if doc.exists {
+                // Existing user — a decode failure here must surface as
+                // `loadFailed`, never fall through to the setup flow.
+                let loaded = try doc.data(as: EcilyUser.self)
                 self.user = loaded
                 self.isProfileComplete = loaded.isOnboardingComplete
                 self.colorScheme = loaded.colorScheme == .dark ? .dark : .light
             }
+            // No document = genuinely new user — leave `user` nil so RootView
+            // routes to ProfileSetupView.
         } catch {
-            print("Error loading user: \(error)")
+            AppConstants.logError(error, context: "loadUser")
+            loadFailed = true
         }
         isLoadingUser = false
     }
@@ -128,6 +139,8 @@ class UserViewModel: ObservableObject {
     // Full-document write — used for first-time creation and onboarding, where
     // most fields change at once. Routed through the same serialized queue so it
     // can't interleave with field-level updates. Skips Firestore for guests.
+    // Uses merge so a stale/empty in-memory user can never wipe server-side
+    // fields it doesn't carry.
     func saveUser(_ user: EcilyUser) async {
         // Publish locally regardless of auth state (guests stay local-only).
         self.user = user
@@ -138,7 +151,7 @@ class UserViewModel: ObservableObject {
         let ref = db.collection("users").document(uid)
         enqueueWrite { [weak self] in
             do {
-                try ref.setData(from: user)
+                try ref.setData(from: user, merge: true)
             } catch {
                 AppConstants.logError(error, context: "saveUser")
                 self?.saveError = "Failed to save progress. Check your connection."
@@ -349,6 +362,29 @@ class UserViewModel: ObservableObject {
         }
     }
 
+    /// Advances the daily streak on `u` — increments on a consecutive day
+    /// (granting streak coins), auto-burns a streak freeze on a missed day,
+    /// otherwise resets to 1 — and stamps `lastActiveDate` with `now`.
+    /// Shared by `markLessonComplete` and `updateStreak` so the rules can't drift.
+    private func advanceStreak(_ u: inout EcilyUser, now: Date) {
+        if let last = u.lastActiveDate {
+            let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
+            if daysDiff == 1 {
+                u.streak += 1
+                u.ecilyCoins += AppConstants.coinsPerStreak
+            } else if daysDiff > 1 {
+                if u.streakFreezeCount > 0 {
+                    u.streakFreezeCount -= 1   // auto-burn a freeze
+                } else {
+                    u.streak = 1
+                }
+            }
+        } else {
+            u.streak = 1
+        }
+        u.lastActiveDate = now
+    }
+
     func markLessonComplete(lessonID: String, worldID: String, xp: Int, coins: Int) async {
         let prevLevel = user?.level ?? 1
         let prevStreak = user?.streak ?? 0
@@ -381,22 +417,7 @@ class UserViewModel: ObservableObject {
 
             // Streak update (merged into the same write to avoid double-save)
             let now = Date()
-            if let last = u.lastActiveDate {
-                let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
-                if daysDiff == 1 {
-                    u.streak += 1
-                    u.ecilyCoins += AppConstants.coinsPerStreak
-                } else if daysDiff > 1 {
-                    if u.streakFreezeCount > 0 {
-                        u.streakFreezeCount -= 1
-                    } else {
-                        u.streak = 1
-                    }
-                }
-            } else {
-                u.streak = 1
-            }
-            u.lastActiveDate = now
+            self.advanceStreak(&u, now: now)
 
             newLevel = u.level
             newStreak = u.streak
@@ -448,22 +469,7 @@ class UserViewModel: ObservableObject {
         var newStreak = prevStreak
         await applyUpdate { u in
             let now = Date()
-            if let last = u.lastActiveDate {
-                let daysDiff = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
-                if daysDiff == 1 {
-                    u.streak += 1
-                    u.ecilyCoins += AppConstants.coinsPerStreak
-                } else if daysDiff > 1 {
-                    if u.streakFreezeCount > 0 {
-                        u.streakFreezeCount -= 1   // auto-burn a freeze
-                    } else {
-                        u.streak = 1
-                    }
-                }
-            } else {
-                u.streak = 1
-            }
-            u.lastActiveDate = now
+            self.advanceStreak(&u, now: now)
             newStreak = u.streak
             return [
                 "streak": u.streak,

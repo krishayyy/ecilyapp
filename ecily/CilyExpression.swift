@@ -130,24 +130,31 @@ struct CilyMascotView: View {
         }
         .frame(width: size, height: size * 1.5)
         .onAppear { startAnimations() }
+        .task { await blinkLoop() }
     }
 
     private func startAnimations() {
         withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
             floatOffset = -size * 0.06
         }
-        let shouldBlink = expression != .sleeping
-        Timer.scheduledTimer(withTimeInterval: 3.5, repeats: true) { _ in
-            guard shouldBlink else { return }
-            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = false }
-            }
-        }
         if expression == .hype || expression == .celebrating {
             withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
                 rotateAngle = 8
             }
+        }
+    }
+
+    /// Blink loop — `.task` is auto-cancelled when the view disappears,
+    /// so the mascot never leaks a forever-firing timer.
+    private func blinkLoop() async {
+        guard expression != .sleeping else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = true }
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = false }
         }
     }
 }

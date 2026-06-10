@@ -41,7 +41,6 @@ enum AppTab: Int, CaseIterable {
 struct MainTabView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
-    @EnvironmentObject private var stockService: StockService
     @EnvironmentObject private var networkMonitor: NetworkMonitor
     @EnvironmentObject private var groq: GroqService
     @State private var selectedTab: AppTab = .home
@@ -99,6 +98,43 @@ struct MainTabView: View {
                     .zIndex(90)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .animation(.spring(response: 0.4, dampingFraction: 0.8), value: networkMonitor.isConnected)
+                }
+
+                // Save-failure toast — surfaces silent persistence errors,
+                // tap to dismiss, auto-dismisses after a few seconds.
+                if let saveError = userVM.saveError {
+                    VStack {
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                            Text(saveError)
+                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(EcilyDesign.Colors.error))
+                        .padding(.horizontal, 24)
+                        .padding(.top, networkMonitor.isConnected ? 56 : 96)
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                userVM.saveError = nil
+                            }
+                        }
+                        Spacer()
+                    }
+                    .zIndex(91)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: userVM.saveError)
+                    .task(id: saveError) {
+                        try? await Task.sleep(nanoseconds: 4_000_000_000)
+                        guard !Task.isCancelled else { return }
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                            userVM.saveError = nil
+                        }
+                    }
                 }
 
                 if showTour {

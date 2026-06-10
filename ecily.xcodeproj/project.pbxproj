@@ -28,9 +28,7 @@
 		771516BD2FA3159B005DD943 /* Exceptions for "ecily" folder in "ecily" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				ClassroomService.swift,
 				Info.plist,
-				TeacherDashboardView.swift,
 			);
 			target = 77377CC52FA2D79E002DBA3F /* ecily */;
 		};

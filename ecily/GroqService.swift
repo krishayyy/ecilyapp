@@ -193,24 +193,25 @@ class GroqService: ObservableObject {
     /// Called once after onboarding. Returns (orderedWorldIDs, welcomeMessage).
     func generatePersonalizedPath(user: EcilyUser) async -> ([String], String) {
         let allWorldIDs = ["budget_city", "wall_street", "tax_town", "credit_city",
-                           "first_job", "crypto_zone", "real_estate", "money_mindset"]
+                           "first_job", "insurance_risk", "crypto_zone", "real_estate",
+                           "adulting_basics", "money_mindset"]
 
         let prompt = """
-        Rank these 8 worlds from most to least relevant for this student right now.
+        Rank these 10 worlds from most to least relevant for this student right now.
 
-        Worlds (exact IDs): budget_city, wall_street, tax_town, credit_city, first_job, crypto_zone, real_estate, money_mindset
+        Worlds (exact IDs): budget_city, wall_street, tax_town, credit_city, first_job, insurance_risk, crypto_zone, real_estate, adulting_basics, money_mindset
 
         Student: \(user.age)yo in \(user.state.displayName), \(user.moneySituation.rawValue). Goals: \(user.goals.isEmpty ? "none" : user.goals.map(\.rawValue).joined(separator: ", ")).
 
         Also write one sentence (under 18 words) for their home screen — second person, specific to their situation, no praise, no filler. Start with "You" or a dollar amount.
 
-        JSON only: {"order":["id1","id2","id3","id4","id5","id6","id7","id8"],"message":"..."}
+        JSON only: {"order":["id1","id2","id3","id4","id5","id6","id7","id8","id9","id10"],"message":"..."}
         """
 
         guard let content = try? await callGroqFunction(
             messages: [["role": "user", "content": prompt]],
             systemPrompt: nil,
-            maxTokens: 200,
+            maxTokens: 250,
             temperature: 0.3
         ) else {
             return (allWorldIDs, "You've got the right starting point — build from here.")

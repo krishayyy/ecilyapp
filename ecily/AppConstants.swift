@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 import FirebaseCrashlytics
 
 // MARK: - Design System
@@ -116,44 +117,51 @@ struct EcilyDesign {
         }
     }
 
-    // MARK: Typography — 6-step semantic scale, all SF Pro Rounded
+    // MARK: Typography — 6-step semantic scale, all SF Pro Rounded, Dynamic Type-aware
     struct Typography {
+        /// Scales a base point size with the user's Dynamic Type setting,
+        /// anchored to a system text style (display→largeTitle, title→title2,
+        /// headline→headline, body→body, label/caption→caption).
+        fileprivate static func scaled(_ size: CGFloat, relativeTo style: UIFont.TextStyle) -> CGFloat {
+            UIFontMetrics(forTextStyle: style).scaledValue(for: size)
+        }
+
         // Hero moments — splash, level-up, world names
         static func display(_ weight: Font.Weight = .black) -> Font {
-            .system(size: 40, weight: weight, design: .rounded)
+            .system(size: scaled(40, relativeTo: .largeTitle), weight: weight, design: .rounded)
         }
         // Screen titles, reward headlines
         static func title(_ weight: Font.Weight = .bold) -> Font {
-            .system(size: 28, weight: weight, design: .rounded)
+            .system(size: scaled(28, relativeTo: .title2), weight: weight, design: .rounded)
         }
         // Section headers, card titles
         static func headline(_ weight: Font.Weight = .semibold) -> Font {
-            .system(size: 20, weight: weight, design: .rounded)
+            .system(size: scaled(20, relativeTo: .headline), weight: weight, design: .rounded)
         }
         // Lesson content, descriptions, buttons
         static func body(_ weight: Font.Weight = .medium) -> Font {
-            .system(size: 16, weight: weight, design: .rounded)
+            .system(size: scaled(16, relativeTo: .body), weight: weight, design: .rounded)
         }
         // Tags, chips, tab labels, small UI
         static func label(_ weight: Font.Weight = .semibold) -> Font {
-            .system(size: 13, weight: weight, design: .rounded)
+            .system(size: scaled(13, relativeTo: .caption1), weight: weight, design: .rounded)
         }
         // Metadata, legal, timestamps
         static func caption(_ weight: Font.Weight = .regular) -> Font {
-            .system(size: 11, weight: weight, design: .rounded)
+            .system(size: scaled(11, relativeTo: .caption1), weight: weight, design: .rounded)
         }
     }
 
     // Legacy alias — keeps existing call sites working
     struct Fonts {
         static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-            .system(size: size, weight: weight, design: .rounded)
+            .system(size: Typography.scaled(size, relativeTo: .largeTitle), weight: weight, design: .rounded)
         }
         static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            .system(size: size, weight: weight, design: .rounded)
+            .system(size: Typography.scaled(size, relativeTo: .body), weight: weight, design: .rounded)
         }
         static func mono(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-            .system(size: size, weight: weight, design: .rounded)
+            .system(size: Typography.scaled(size, relativeTo: .body), weight: weight, design: .monospaced)
         }
     }
 
@@ -229,7 +237,7 @@ struct EcilyDesign {
 
 // MARK: - App Constants
 enum AppConstants {
-    static let bundleID = "com.ecily.app"
+    static let bundleID = "com.krishay.ecily"
     static let groqModel = "llama-3.3-70b-versatile"           // also enforced server-side
     /// After deploying cloudflare-worker/, replace this with your Workers URL:
     /// e.g. "https://ecily-groq-proxy.<your-subdomain>.workers.dev"
@@ -265,16 +273,13 @@ enum AppConstants {
     - Add a brief reminder when relevant: "For decisions involving your specific finances, checking with a trusted adult or financial professional is always smart."
     - No crypto speculation or get-rich-quick schemes
     - No predicting specific stock prices or market timing
-    - No recommending specific financial products by brand name
+    - You may name well-known institutions generically when it helps teach (the lessons mention Marcus, Ally, and SoFi as examples) — but never push, endorse, or walk a user through signing up for a specific product or brand
     - Off-topic questions (relationships, homework, health, politics): "I only know money stuff! Ask me anything about budgeting, saving, investing, taxes, or credit."
     - If you genuinely don't know an exact figure: give the concept clearly and note "double-check the exact current number at IRS.gov or your state's tax site."
 
-    ## Hard limits (genuinely can't help):
-    - No crypto speculation or get-rich-quick schemes
-    - No predicting specific stock prices or market timing
-    - No recommending specific financial products by brand name
-    - Off-topic questions (relationships, homework, health, politics): "I only know money stuff! Ask me anything about budgeting, saving, investing, taxes, or credit."
-    - If you genuinely don't know an exact figure: give the concept clearly and note "double-check the exact current number at IRS.gov or your state's tax site."
+    ## Teen safety & privacy (always applies):
+    - If a user discloses self-harm, abuse, family financial abuse, or any crisis: respond with care and warmth — don't lecture, don't deflect coldly. Acknowledge what they shared, then point them to real help: the 988 Suicide & Crisis Lifeline (call or text 988) and a trusted adult like a parent, school counselor, or teacher.
+    - Never ask for or store personal details: full name, home address, phone number, school name, or bank/account numbers. If a user volunteers them, don't repeat them back — gently move the conversation forward without them.
 
     ## Tone:
     - Casual, direct, confident — like a friend who actually knows this stuff

@@ -40,6 +40,60 @@ private func tradingCard(_ isDark: Bool) -> some View {
         .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
 }
 
+// MARK: - Inline Error Card (Discover / Portfolio load failures)
+
+/// Quiet, on-brand failure state with a retry action — failures must never
+/// render as a silently empty screen.
+private struct TradingErrorCard: View {
+    let message: String
+    let onRetry: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
+
+    var body: some View {
+        VStack(spacing: EcilyDesign.Spacing.sm) {
+            Image(systemName: "wifi.exclamationmark")
+                .font(EcilyDesign.Fonts.display(24))
+                .foregroundColor(EcilyDesign.Colors.error.opacity(0.75))
+            VStack(spacing: 4) {
+                Text("COULDN'T LOAD QUOTES")
+                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    .foregroundColor(textSecondary)
+                    .tracking(1.2)
+                Text(message)
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                    .foregroundColor(textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                onRetry()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    Text("RETRY")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
+                        .tracking(1)
+                }
+                .foregroundColor(Color(hex: "#050508"))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen))
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, EcilyDesign.Spacing.lg)
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .background(tradingCard(isDark))
+    }
+}
+
 // MARK: - Root Trading View
 
 struct TradingView: View {
@@ -324,17 +378,26 @@ private struct PortfolioTab: View {
     private var startHereList: some View {
         let quotes = Self.starterSymbols.compactMap { stockService.quotes[$0] }
         if quotes.isEmpty {
-            // Still loading quotes — keep a quiet, on-brand placeholder.
-            HStack {
-                ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
-                Text("Loading popular stocks…")
-                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                    .foregroundColor(textTertiary)
+            if let error = stockService.lastError, !stockService.isLoading {
+                // Load failed — say so and offer a way back, never a blank list.
+                TradingErrorCard(message: error) {
+                    Task { await stockService.fetchPopular() }
+                }
+                .opacity(appeared ? 1 : 0)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
+            } else {
+                // Still loading quotes — keep a quiet, on-brand placeholder.
+                HStack {
+                    ProgressView().tint(EcilyDesign.Colors.wallStreetGreen)
+                    Text("Loading popular stocks…")
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                        .foregroundColor(textTertiary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 36)
+                .opacity(appeared ? 1 : 0)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 36)
-            .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
         } else {
             VStack(spacing: 6) {
                 ForEach(Array(quotes.enumerated()), id: \.element.id) { index, q in
@@ -807,6 +870,12 @@ private struct DiscoverTab: View {
                     let quotes  = symbols.compactMap { stockService.quotes[$0] }
                     if stockService.isLoading && quotes.isEmpty {
                         ProgressView().tint(EcilyDesign.Colors.wallStreetGreen).padding(.top, 60)
+                    } else if quotes.isEmpty, let error = stockService.lastError {
+                        // Load failed — inline error with retry, never a blank list.
+                        TradingErrorCard(message: error) {
+                            Task { await stockService.fetchPopular() }
+                        }
+                        .padding(.top, EcilyDesign.Spacing.sm)
                     } else {
                         ForEach(Array(quotes.enumerated()), id: \.element.id) { index, q in
                             StockListRow(quote: q, listIndex: index)
@@ -1975,7 +2044,6 @@ struct BuyOrderSheet: View {
     @State private var isTrading   = false
     @State private var tradeError: String?
     @State private var tradeSuccess = false
-    @State private var showConfetti = false
     @State private var sectionAppeared = false
     @FocusState private var fieldFocused: Bool
 
@@ -2021,14 +2089,6 @@ struct BuyOrderSheet: View {
                         .font(EcilyDesign.Fonts.display(13, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                 }
-            }
-        }
-        .overlay(alignment: .top) {
-            if showConfetti {
-                ConfettiView()
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
             }
         }
         .onAppear {
@@ -2392,11 +2452,11 @@ struct BuyOrderSheet: View {
                 let liveQuote = try await stockService.fetchQuote(symbol: quote.symbol)
                 try await userVM.portfolioBuy(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
                 EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "buy", shares: shares)
+                // Calm "order filled" confirmation — checkmark + success haptic.
+                // No confetti: trading is a tool to practice, not a win to celebrate.
                 await MainActor.run {
                     withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }
                     Haptics.success()
-                    Haptics.heavy()
-                    showConfetti = true
                 }
                 try? await Task.sleep(nanoseconds: 2_600_000_000)
                 dismiss()
@@ -2426,7 +2486,6 @@ struct SellOrderSheet: View {
     @State private var isTrading   = false
     @State private var tradeError: String?
     @State private var tradeSuccess = false
-    @State private var showConfetti = false
     @State private var sectionAppeared = false
     @FocusState private var fieldFocused: Bool
 
@@ -2468,14 +2527,6 @@ struct SellOrderSheet: View {
                         .font(EcilyDesign.Fonts.display(13, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.error)
                 }
-            }
-        }
-        .overlay(alignment: .top) {
-            if showConfetti {
-                ConfettiView()
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
             }
         }
         .onAppear {
@@ -2696,11 +2747,11 @@ struct SellOrderSheet: View {
                 let liveQuote = try await stockService.fetchQuote(symbol: quote.symbol)
                 try await userVM.portfolioSell(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
                 EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "sell", shares: shares)
+                // Calm "order filled" confirmation — checkmark + success haptic.
+                // No confetti: trading is a tool to practice, not a win to celebrate.
                 await MainActor.run {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { tradeSuccess = true }
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                    showConfetti = true
                 }
                 try? await Task.sleep(nanoseconds: 2_200_000_000)
                 dismiss()
@@ -2733,6 +2784,7 @@ struct SymbolChartCard: View {
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
     @State private var chartStyle: ChartStyle = .line
+    @State private var chartError: String?
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -2940,14 +2992,46 @@ struct SymbolChartCard: View {
                 .shadow(color: showCandles ? .clear : lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
                 .opacity(isChartLoading ? 0.35 : 1.0)
             } else if !isChartLoading {
-                VStack(spacing: 8) {
-                    Image(systemName: "chart.line.flattrend.xyaxis")
-                        .font(EcilyDesign.Fonts.display(28))
-                        .foregroundColor(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
-                    Text("AWAITING MARKET DATA")
-                        .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                        .foregroundColor(textSecondary)
-                        .tracking(1.2)
+                if let error = chartError {
+                    // Failed load — inline error, tap anywhere to retry.
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        triggerLoad()
+                    } label: {
+                        VStack(spacing: 8) {
+                            Image(systemName: "wifi.exclamationmark")
+                                .font(EcilyDesign.Fonts.display(24))
+                                .foregroundColor(EcilyDesign.Colors.error.opacity(0.75))
+                            Text(error)
+                                .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                                .foregroundColor(textSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, EcilyDesign.Spacing.lg)
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                                Text("TAP TO RETRY")
+                                    .font(EcilyDesign.Fonts.display(10, weight: .black))
+                                    .tracking(1.2)
+                            }
+                            .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                            .padding(.top, 2)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.opacity)
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: "chart.line.flattrend.xyaxis")
+                            .font(EcilyDesign.Fonts.display(28))
+                            .foregroundColor(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
+                        Text("AWAITING MARKET DATA")
+                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                            .foregroundColor(textSecondary)
+                            .tracking(1.2)
+                    }
                 }
             }
             if isChartLoading {
@@ -3028,11 +3112,19 @@ struct SymbolChartCard: View {
             await MainActor.run {
                 withAnimation(.easeInOut(duration: 0.35)) {
                     chartPoints = pts
+                    chartError = nil
                     draggedPoint = nil
                 }
             }
         } catch {
-            await MainActor.run { chartPoints = [] }
+            // Surface the failure inline with tap-to-retry — never a silent blank chart.
+            await MainActor.run {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    chartPoints = []
+                    chartError = (error as? StockError)?.errorDescription
+                        ?? "Couldn't load the chart — check your connection."
+                }
+            }
         }
     }
 

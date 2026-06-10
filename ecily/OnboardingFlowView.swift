@@ -74,7 +74,7 @@ struct OnboardingFlowView: View {
 
             VStack(spacing: 0) {
                 if currentStep > 0 && currentStep < 8 {
-                    ProgressDots(current: currentStep, total: 7, accent: accentColor)
+                    ProgressDots(current: currentStep, total: 7, accent: accentColor, isDark: isDarkMode)
                         .padding(.horizontal, 32)
                         .padding(.top, 58)
                         .padding(.bottom, 12)
@@ -107,25 +107,26 @@ struct OnboardingFlowView: View {
             WelcomeStep(onSignIn: advance)
                 .id(0)
         case 1:
-            NameStep(firstName: $firstName, username: $username, accent: accentColor, onNext: advance)
+            NameStep(firstName: $firstName, username: $username, accent: accentColor, isDark: isDarkMode, onNext: advance)
                 .id(1)
         case 2:
-            AgeStep(age: $age, accent: accentColor, onNext: advance, onBack: retreat)
+            AgeStep(age: $age, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat)
                 .id(2)
         case 3:
             PersonalizeChoiceStep(
                 firstName: firstName,
                 accent: accentColor,
+                isDark: isDarkMode,
                 onPersonalize: { didPersonalize = true; advance() },
                 onSkip: { didPersonalize = false; finish() },
                 onBack: retreat
             )
             .id(3)
         case 4:
-            IncomeStep(selected: $selectedSituation, accent: accentColor, onNext: advance, onBack: retreat, onSkip: advance)
+            IncomeStep(selected: $selectedSituation, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
                 .id(4)
         case 5:
-            InterestsStep(selected: $selectedInterests, selectedState: $selectedState, accent: accentColor, onNext: advance, onBack: retreat, onSkip: advance)
+            InterestsStep(selected: $selectedInterests, selectedState: $selectedState, accent: accentColor, isDark: isDarkMode, onNext: advance, onBack: retreat, onSkip: advance)
                 .id(5)
         case 6:
             VibeStep(isDarkMode: $isDarkMode, selectedAccent: $selectedAccent, onNext: advance, onBack: retreat, onSkip: advance)
@@ -233,6 +234,9 @@ private struct ProgressDots: View {
     let current: Int
     let total: Int
     let accent: Color
+    var isDark: Bool = true
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     var body: some View {
         HStack(spacing: 6) {
@@ -243,7 +247,7 @@ private struct ProgressDots: View {
                             ? accent
                             : i == current
                                 ? accent
-                                : Color.white.opacity(0.15)
+                                : fg.opacity(0.15)
                     )
                     .frame(
                         width: i == current ? 8 : 6,
@@ -513,7 +517,10 @@ private struct NameStep: View {
     @Binding var firstName: String
     @Binding var username: String
     let accent: Color
+    var isDark: Bool = true
     let onNext: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     @FocusState private var focusedField: NameField?
     @State private var appeared = false
@@ -542,7 +549,7 @@ private struct NameStep: View {
             VStack(spacing: 32) {
                 Text("What should we\ncall you?")
                     .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
                     .multilineTextAlignment(.center)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 16)
@@ -553,13 +560,13 @@ private struct NameStep: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("YOUR NAME")
                             .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(fg.opacity(0.35))
                             .opacity(appeared ? 1 : 0)
                         TextField("", text: $firstName, prompt:
-                            Text("First name").foregroundColor(.white.opacity(0.2))
+                            Text("First name").foregroundColor(fg.opacity(0.2))
                         )
                         .font(EcilyDesign.Fonts.display(26, weight: .black))
-                        .foregroundColor(.white)
+                        .foregroundColor(fg)
                         .focused($focusedField, equals: .name)
                         .tint(EcilyDesign.Colors.gold)
                         .autocorrectionDisabled()
@@ -573,7 +580,7 @@ private struct NameStep: View {
                             }
                         }
                         Rectangle()
-                            .fill(focusedField == .name ? accent : Color.white.opacity(0.18))
+                            .fill(focusedField == .name ? accent : fg.opacity(0.18))
                             .frame(height: 1)
                             .animation(.easeInOut(duration: 0.2), value: focusedField == .name)
                     }
@@ -582,16 +589,16 @@ private struct NameStep: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("YOUR HANDLE")
                             .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(fg.opacity(0.35))
                         HStack(spacing: 2) {
                             Text("@")
                                 .font(EcilyDesign.Fonts.display(26, weight: .black))
                                 .foregroundColor(accent.opacity(0.7))
                             TextField("", text: $username, prompt:
-                                Text("yourhandle").foregroundColor(.white.opacity(0.2))
+                                Text("yourhandle").foregroundColor(fg.opacity(0.2))
                             )
                             .font(EcilyDesign.Fonts.display(26, weight: .black))
-                            .foregroundColor(.white)
+                            .foregroundColor(fg)
                             .focused($focusedField, equals: .handle)
                             .tint(accent)
                             .autocorrectionDisabled()
@@ -611,7 +618,7 @@ private struct NameStep: View {
                             }
                         }
                         Rectangle()
-                            .fill(focusedField == .handle ? accent : Color.white.opacity(0.18))
+                            .fill(focusedField == .handle ? accent : fg.opacity(0.18))
                             .frame(height: 1)
                             .animation(.easeInOut(duration: 0.2), value: focusedField == .handle)
 
@@ -632,7 +639,7 @@ private struct NameStep: View {
                                 .foregroundColor(accent)
                             } else {
                                 Text("3–20 chars, letters, numbers, underscores")
-                                    .foregroundColor(.white.opacity(0.25))
+                                    .foregroundColor(fg.opacity(0.25))
                             }
                         }
                         .font(EcilyDesign.Fonts.display(11, weight: .medium))
@@ -650,12 +657,12 @@ private struct NameStep: View {
             Button { if canContinue { onNext() } } label: {
                 Text("Continue")
                     .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(canContinue ? .black : .white.opacity(0.3))
+                    .foregroundColor(canContinue ? .black : fg.opacity(0.3))
                     .frame(maxWidth: .infinity)
                     .frame(height: 58)
                     .background(
                         RoundedRectangle(cornerRadius: 18)
-                            .fill(canContinue ? EcilyDesign.Colors.gold : Color.white.opacity(0.08))
+                            .fill(canContinue ? EcilyDesign.Colors.gold : fg.opacity(0.08))
                     )
             }
             .buttonStyle(PressableButtonStyle())
@@ -690,8 +697,11 @@ private struct NameStep: View {
 private struct AgeStep: View {
     @Binding var age: Int
     let accent: Color
+    var isDark: Bool = true
     let onNext: () -> Void
     let onBack: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     private let minAge = 13
     private let maxAge = 99
@@ -714,7 +724,7 @@ private struct AgeStep: View {
                         Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
                         Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
                     }
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
                 }
                 Spacer()
             }
@@ -726,11 +736,11 @@ private struct AgeStep: View {
             VStack(spacing: 8) {
                 Text("How old are you?")
                     .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
 
                 Text("This personalizes your experience.")
                     .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
             }
             .multilineTextAlignment(.center)
 
@@ -756,7 +766,7 @@ private struct AgeStep: View {
 
                 Text("\(age)")
                     .font(EcilyDesign.Fonts.display(72, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
                     .contentTransition(.numericText())
                     .animation(.spring(response: 0.4, dampingFraction: 0.85), value: age)
                     .frame(minWidth: 110)
@@ -787,7 +797,7 @@ private struct AgeStep: View {
                 } else {
                     Text(ageGroupLabel)
                         .font(EcilyDesign.Fonts.body(15, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(fg.opacity(0.6))
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: age)
@@ -798,12 +808,12 @@ private struct AgeStep: View {
             Button { onNext() } label: {
                 Text("That's me")
                     .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(age >= minAge ? .black : .white.opacity(0.3))
+                    .foregroundColor(age >= minAge ? .black : fg.opacity(0.3))
                     .frame(maxWidth: .infinity)
                     .frame(height: 58)
                     .background(
                         RoundedRectangle(cornerRadius: 18)
-                            .fill(age >= minAge ? accent : Color.white.opacity(0.08))
+                            .fill(age >= minAge ? accent : fg.opacity(0.08))
                     )
             }
             .buttonStyle(PressableButtonStyle())
@@ -819,9 +829,12 @@ private struct AgeStep: View {
 private struct PersonalizeChoiceStep: View {
     let firstName: String
     let accent: Color
+    var isDark: Bool = true
     let onPersonalize: () -> Void
     let onSkip: () -> Void
     let onBack: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     @State private var appeared = false
 
@@ -846,7 +859,7 @@ private struct PersonalizeChoiceStep: View {
                         Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
                         Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
                     }
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
                 }
                 Spacer()
             }
@@ -862,12 +875,12 @@ private struct PersonalizeChoiceStep: View {
 
                 Text(firstName.isEmpty ? "Make it yours?" : "Make it yours,\n\(firstName)?")
                     .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
                     .multilineTextAlignment(.center)
 
                 Text("Takes about 30 seconds. You can always do this later.")
                     .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -889,10 +902,10 @@ private struct PersonalizeChoiceStep: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(perk.title)
                                 .font(EcilyDesign.Fonts.body(15, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(fg)
                             Text(perk.subtitle)
                                 .font(EcilyDesign.Fonts.body(13))
-                                .foregroundColor(.white.opacity(0.45))
+                                .foregroundColor(fg.opacity(0.45))
                         }
                         Spacer()
                     }
@@ -923,7 +936,7 @@ private struct PersonalizeChoiceStep: View {
                 Button { onSkip() } label: {
                     Text("Skip for now")
                         .font(EcilyDesign.Fonts.body(15, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(fg.opacity(0.45))
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
                 }
@@ -943,9 +956,12 @@ private struct PersonalizeChoiceStep: View {
 private struct IncomeStep: View {
     @Binding var selected: MoneySituation
     let accent: Color
+    var isDark: Bool = true
     let onNext: () -> Void
     let onBack: () -> Void
     let onSkip: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     private struct IncomeOption {
         let situation: MoneySituation
@@ -970,14 +986,14 @@ private struct IncomeStep: View {
                 Button(action: onBack) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(fg.opacity(0.55))
                         .frame(width: 44, height: 44)
                 }
                 Spacer()
                 Button(action: onSkip) {
                     Text("Skip")
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(fg.opacity(0.45))
                         .frame(height: 44)
                         .padding(.horizontal, 4)
                 }
@@ -990,13 +1006,13 @@ private struct IncomeStep: View {
             VStack(spacing: 8) {
                 Text("Where's your money\ncoming from?")
                     .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(fg)
                     .multilineTextAlignment(.center)
                     .padding(.top, 32)
 
                 Text("Helps us personalize your lessons.")
                     .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(fg.opacity(0.45))
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 28)
@@ -1016,20 +1032,20 @@ private struct IncomeStep: View {
                                 Circle()
                                     .fill(selected == option.situation
                                           ? accent.opacity(0.20)
-                                          : Color.white.opacity(0.06))
+                                          : fg.opacity(0.06))
                                     .frame(width: 48, height: 48)
                                 Image(systemName: option.icon)
                                     .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(selected == option.situation ? accent : .white.opacity(0.55))
+                                    .foregroundStyle(selected == option.situation ? accent : fg.opacity(0.55))
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(option.title)
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(fg)
                                 Text(option.subtitle)
                                     .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundStyle(.white.opacity(0.45))
+                                    .foregroundStyle(fg.opacity(0.45))
                             }
 
                             Spacer()
@@ -1047,11 +1063,11 @@ private struct IncomeStep: View {
                             RoundedRectangle(cornerRadius: 16)
                                 .fill(selected == option.situation
                                       ? accent.opacity(0.10)
-                                      : Color.white.opacity(0.05))
+                                      : fg.opacity(0.05))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
                                         .strokeBorder(
-                                            selected == option.situation ? accent.opacity(0.50) : Color.white.opacity(0.10),
+                                            selected == option.situation ? accent.opacity(0.50) : fg.opacity(0.10),
                                             lineWidth: 1
                                         )
                                 )
@@ -1092,9 +1108,12 @@ private struct InterestsStep: View {
     @Binding var selected: [String]
     @Binding var selectedState: USState
     let accent: Color
+    var isDark: Bool = true
     let onNext: () -> Void
     let onBack: () -> Void
     let onSkip: () -> Void
+
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
 
@@ -1106,13 +1125,13 @@ private struct InterestsStep: View {
                         Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
                         Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
                     }
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
                 }
                 Spacer()
                 Button { onSkip() } label: {
                     Text("Skip")
                         .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(fg.opacity(0.4))
                 }
                 .buttonStyle(PressableButtonStyle())
             }
@@ -1122,12 +1141,12 @@ private struct InterestsStep: View {
             VStack(spacing: 8) {
                 Text("What do you want\nto learn?")
                     .font(EcilyDesign.Fonts.display(32, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
                     .multilineTextAlignment(.center)
 
                 Text("Pick everything that interests you.")
                     .font(EcilyDesign.Fonts.body(14))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
             }
             .padding(.top, 8)
 
@@ -1149,18 +1168,18 @@ private struct InterestsStep: View {
                         VStack(spacing: 8) {
                             Image(systemName: interest.icon)
                                 .font(EcilyDesign.Fonts.display(22, weight: .semibold))
-                                .foregroundColor(isSelected ? accent : .white.opacity(0.55))
+                                .foregroundColor(isSelected ? accent : fg.opacity(0.55))
                                 .symbolRenderingMode(.hierarchical)
                             Text(interest.title)
                                 .font(EcilyDesign.Fonts.body(12, weight: .semibold))
-                                .foregroundColor(.white.opacity(isSelected ? 1 : 0.6))
+                                .foregroundColor(fg.opacity(isSelected ? 1 : 0.6))
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 90)
                         .background(
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(isSelected ? accent.opacity(0.18) : Color.white.opacity(0.05))
+                                .fill(isSelected ? accent.opacity(0.18) : fg.opacity(0.05))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
                                         .strokeBorder(
@@ -1185,10 +1204,10 @@ private struct InterestsStep: View {
                 HStack(spacing: 6) {
                     Image(systemName: "location.fill")
                         .font(EcilyDesign.Fonts.display(10))
-                        .foregroundColor(.white.opacity(0.35))
+                        .foregroundColor(fg.opacity(0.35))
                     Text("YOUR STATE")
                         .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                        .foregroundColor(.white.opacity(0.35))
+                        .foregroundColor(fg.opacity(0.35))
                 }
 
                 Menu {
@@ -1199,20 +1218,20 @@ private struct InterestsStep: View {
                     HStack {
                         Text(selectedState.displayName)
                             .font(EcilyDesign.Fonts.body(15, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(fg)
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down")
                             .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.4))
+                            .foregroundColor(fg.opacity(0.4))
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Color.white.opacity(0.07))
+                            .fill(fg.opacity(0.07))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                                    .strokeBorder(fg.opacity(0.12), lineWidth: 1)
                             )
                     )
                 }
@@ -1223,12 +1242,12 @@ private struct InterestsStep: View {
             Button { onNext() } label: {
                 Text(selected.isEmpty ? "Select at least one" : "Continue · \(selected.count) picked")
                     .font(EcilyDesign.Fonts.body(17, weight: .semibold))
-                    .foregroundColor(selected.isEmpty ? .white.opacity(0.3) : .black)
+                    .foregroundColor(selected.isEmpty ? fg.opacity(0.3) : .black)
                     .frame(maxWidth: .infinity)
                     .frame(height: 58)
                     .background(
                         RoundedRectangle(cornerRadius: 18)
-                            .fill(selected.isEmpty ? Color.white.opacity(0.08) : accent)
+                            .fill(selected.isEmpty ? fg.opacity(0.08) : accent)
                     )
             }
             .buttonStyle(PressableButtonStyle())
@@ -1289,13 +1308,13 @@ private struct VibeStep: View {
                         Image(systemName: "chevron.left").font(EcilyDesign.Fonts.display(14, weight: .bold))
                         Text("Back").font(EcilyDesign.Fonts.body(14, weight: .semibold))
                     }
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundColor(fg.opacity(0.45))
                 }
                 Spacer()
                 Button { onSkip() } label: {
                     Text("Skip")
                         .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(fg.opacity(0.45))
                 }
                 .buttonStyle(PressableButtonStyle())
             }
@@ -1307,10 +1326,10 @@ private struct VibeStep: View {
             VStack(spacing: 8) {
                 Text("Your canvas.")
                     .font(EcilyDesign.Fonts.display(36, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(fg)
                 Text("Start with the material.")
                     .font(EcilyDesign.Fonts.body(15))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(fg.opacity(0.4))
             }
 
             Spacer().frame(height: 48)

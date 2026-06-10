@@ -43,6 +43,17 @@ struct RootView: View {
                             .transition(.opacity)
                             .zIndex(2)
 
+                    } else if userVM.loadFailed {
+                        // Fetch/decode failed for an existing user — never fall
+                        // through to ProfileSetupView, where a full-document
+                        // save could wipe real progress.
+                        EcilyLoadFailedView {
+                            guard let uid = authVM.currentUser?.uid else { return }
+                            Task { await userVM.loadUser(uid: uid) }
+                        }
+                        .transition(.opacity)
+                        .zIndex(2)
+
                     } else if userVM.isProfileComplete {
                         MainTabView()
                             .transition(.asymmetric(
@@ -87,6 +98,7 @@ struct RootView: View {
 // MARK: - Ecily Loading View
 
 struct EcilyLoadingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var coinRotation: Double = 0
     @State private var coinScale: CGFloat = 0.7
     @State private var coinOpacity: Double = 0
@@ -257,13 +269,15 @@ struct EcilyLoadingView: View {
         withAnimation(.easeOut(duration: 0.5).delay(0.4)) {
             particleOpacity = 0.5
         }
-        // Spin
-        withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-            coinRotation = 360
-        }
-        // Breathing ring
-        withAnimation(.easeInOut(duration: 1.4).delay(0.5).repeatForever(autoreverses: true)) {
-            ringScale = 1.06
+        // Spin + breathing ring — continuous repeatForever motion, skipped
+        // entirely under Reduce Motion (EcilyMotion accessibility pattern).
+        if !reduceMotion {
+            withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
+                coinRotation = 360
+            }
+            withAnimation(.easeInOut(duration: 1.4).delay(0.5).repeatForever(autoreverses: true)) {
+                ringScale = 1.06
+            }
         }
         // Label
         withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.5)) {
@@ -273,6 +287,7 @@ struct EcilyLoadingView: View {
     }
 
     /// Cancellable dot pulse loop tied to the view lifetime via `.task {}`.
+    /// (Discrete state steps, not continuous movement — kept under Reduce Motion.)
     /// SwiftUI cancels the Task when the view disappears, so the loop stops
     /// firing automatically — replacing the old unbounded recursive
     /// DispatchQueue.main.asyncAfter chain that kept running after teardown.
@@ -285,6 +300,53 @@ struct EcilyLoadingView: View {
             index += 1
             // 0.38s cadence, matching the original timing.
             if (try? await Task.sleep(nanoseconds: 380_000_000)) == nil { return }
+        }
+    }
+}
+
+// MARK: - Load Failed View
+
+/// Shown when an authenticated user's document exists but couldn't be fetched
+/// or decoded (`UserViewModel.loadFailed`). Offers a retry instead of routing
+/// to ProfileSetupView, which could overwrite real progress.
+struct EcilyLoadFailedView: View {
+    var onRetry: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(hex: "#03030A").ignoresSafeArea()
+
+            VStack(spacing: EcilyDesign.Spacing.lg) {
+                Image(systemName: "wifi.exclamationmark")
+                    .font(.system(size: 44, weight: .semibold))
+                    .foregroundColor(EcilyDesign.Colors.gold)
+                    .accessibilityHidden(true)
+
+                VStack(spacing: EcilyDesign.Spacing.sm) {
+                    Text("Couldn't load your progress")
+                        .font(EcilyDesign.Typography.headline())
+                        .foregroundColor(EcilyDesign.Colors.textPrimary)
+
+                    Text("Check your connection and try again — everything you've earned is safe.")
+                        .font(EcilyDesign.Typography.body())
+                        .foregroundColor(EcilyDesign.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button {
+                    Haptics.medium()
+                    onRetry()
+                } label: {
+                    Text("Try Again")
+                        .font(EcilyDesign.Typography.body(.semibold))
+                        .foregroundColor(Color(hex: "#03030A"))
+                        .padding(.horizontal, EcilyDesign.Spacing.xl)
+                        .padding(.vertical, 14)
+                        .background(Capsule().fill(EcilyDesign.Colors.gold))
+                }
+                .padding(.top, EcilyDesign.Spacing.sm)
+            }
+            .padding(.horizontal, EcilyDesign.Spacing.screenH)
         }
     }
 }

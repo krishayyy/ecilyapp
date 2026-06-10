@@ -8,6 +8,22 @@
 
     import SwiftUI
 
+    // MARK: - Year-Sensitive Financial Figures
+    /// Single source of truth for dollar figures that change annually (IRS limits, etc.).
+    /// Update these once a year when the IRS publishes new numbers — lesson copy that
+    /// quotes a hard figure interpolates from here. All other lesson text is written
+    /// year-agnostic on purpose ("check IRS.gov for this year's number").
+    enum FinancialFacts {
+        /// Annual IRA contribution limit, under age 50 (2026). Verify at IRS.gov each fall.
+        static let iraLimit = "$7,500"
+        /// Annual 401(k) employee contribution limit, under age 50 (2026). Verify at IRS.gov.
+        static let limit401k = "$24,500"
+        /// Standard deduction for a single filer (2026). Verify at IRS.gov.
+        static let standardDeductionSingle = "$16,100"
+        /// Federal minimum wage — unchanged since 2009.
+        static let federalMinimumWage = "$7.25"
+    }
+
     // MARK: - World Model
     struct World: Identifiable {
         let id: String
@@ -208,7 +224,7 @@
                        examplesByAge: [
                         .youngTeen: "If you make $200/month: $100 for needs, $60 for fun stuff, $40 goes to savings. Simple.",
                         .midTeen: "With a $500/month part-time job: $250 needs, $150 fun, $100 savings. That $100 every month becomes $1,200 a year.",
-                        .olderTeen: "On $40k/year: ~$20k needs, $12k discretionary, $8k savings. But maxing a Roth IRA ($7k) should be priority in the savings bucket."
+                        .olderTeen: "On $40k/year: ~$20k needs, $12k discretionary, $8k savings. But maxing a Roth IRA (\(FinancialFacts.iraLimit) this year) should be priority in the savings bucket."
                        ]),
                 Lesson(id: "bc_04", title: "Emergency Fund", subtitle: "Your financial safety net", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
@@ -229,12 +245,12 @@
                        contentByAge: [
                         .youngTeen: "Checking is for everyday spending. Savings is where your money grows. They're different accounts for different jobs.",
                         .midTeen: "Checking accounts for daily transactions. Savings accounts earn interest — your money makes more money while it sits there.",
-                        .olderTeen: "Checking for liquidity. HYSA (High-Yield Savings Account) for emergency fund and short-term savings — look for 4-5% APY vs 0.01% at big banks."
+                        .olderTeen: "Checking for liquidity. HYSA (High-Yield Savings Account) for emergency fund and short-term savings — online banks routinely pay hundreds of times the 0.01% APY big banks offer. Compare current rates before opening."
                        ],
                        examplesByAge: [
                         .youngTeen: "Think of checking as your wallet and savings as a piggy bank that pays you just for keeping money in it.",
                         .midTeen: "If you put $1,000 in a savings account with 4% APY, you'd earn $40 just for doing nothing. That's your money working.",
-                        .olderTeen: "Marcus, Ally, SoFi, Discover all offer 4%+ HYSA rates. Traditional banks like Chase pay 0.01%. That's a 400x difference."
+                        .olderTeen: "Online banks like Marcus, Ally, SoFi, and Discover pay competitive HYSA rates. Traditional banks like Chase pay 0.01%. That difference can be hundreds of times — always compare current APYs."
                        ]),
                 Lesson(id: "bc_06", title: "Opportunity Cost", subtitle: "Every choice costs you something", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
@@ -280,9 +296,9 @@
                         .olderTeen: "Banking selection criteria: FDIC/NCUA insurance, monthly maintenance fees, minimum balance requirements, overdraft policies, ATM network, APY on savings, and digital features. Credit unions are member-owned nonprofits — often lower fees and better rates."
                        ],
                        examplesByAge: [
-                        .youngTeen: "Chase charges $12/month unless you keep $1,500 in your account. Marcus (Goldman Sachs) charges $0 and pays 4%+ APY. For a teen, the online bank wins every time.",
+                        .youngTeen: "Chase charges $12/month unless you keep $1,500 in your account. Online banks like Marcus charge $0 and pay a real interest rate. For a teen, the online bank wins every time.",
                         .midTeen: "Credit unions are member-owned nonprofits — they often have lower fees, better rates, and better service than big banks. Anyone can join through employer, school, or community groups.",
-                        .olderTeen: "Optimal setup: local credit union for primary checking (lower fees, human service), online HYSA like Marcus/Ally/SoFi for emergency fund (4-5% APY), separate brokerage for investing. Never keep more than $250k at any single institution — FDIC limit."
+                        .olderTeen: "Optimal setup: local credit union for primary checking (lower fees, human service), online HYSA like Marcus/Ally/SoFi for emergency fund (compare current APYs), separate brokerage for investing. Never keep more than $250k at any single institution — FDIC limit."
                        ]),
                 Lesson(id: "bc_10", title: "How Ads Hack Your Brain", subtitle: "What marketers don't want you to know", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -356,11 +372,11 @@
                        contentByAge: [
                         .youngTeen: "Compound interest is earning money on your money. The longer you wait, the faster it grows.",
                         .midTeen: "Compound interest means you earn returns on your returns. $1,000 at 10% = $1,100. Next year 10% of $1,100 = $1,210. It snowballs.",
-                        .olderTeen: "Compound growth formula: A = P(1 + r/n)^(nt). Key insight: starting early matters more than amount. $5k at 18 > $50k at 35 by retirement."
+                        .olderTeen: "Compound growth formula: A = P(1 + r/n)^(nt). Key insight: time is the biggest multiplier. At 7%, every dollar invested at 18 grows to roughly 3x what the same dollar invested at 35 reaches by retirement."
                        ],
                        examplesByAge: [
                         .youngTeen: "If you invest $1,000 at 18 and never add more, at 7% it's $29,000 by 65. Just by waiting.",
-                        .midTeen: "$100/month from 18 to 65 at 7% = $525,000. Same amount starting at 30 = $243,000. 12 years = $282,000 difference.",
+                        .midTeen: "$100/month from 18 to 65 at 7% grows to roughly $440,000. The same $100/month starting at 30 reaches only about $180,000. Those 12 extra years are worth ~$260,000.",
                         .olderTeen: "Rule of 72: divide 72 by your return rate = years to double. At 7%: 72/7 = ~10 years. At 10%: 7.2 years."
                        ]),
                 Lesson(id: "ws_05", title: "Roth IRA", subtitle: "The teen wealth cheat code", xpReward: 150, coinReward: 40, duration: 8, type: .core,
@@ -368,8 +384,8 @@
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "A Roth IRA is a special account where your money grows completely tax-free. Open one young and future you will be rich.",
-                        .midTeen: "Roth IRA: contribute after-tax money, it grows tax-free forever. $7,000/year max. But you need earned income to contribute.",
-                        .olderTeen: "Roth IRA advantages: tax-free growth, no RMDs, contributions can be withdrawn anytime penalty-free. 2024 limit: $7,000. Must have earned income equal to or greater than contribution."
+                        .midTeen: "Roth IRA: contribute after-tax money, it grows tax-free forever. There's an annual cap (\(FinancialFacts.iraLimit) this year — IRS.gov has the current number). And you need earned income to contribute.",
+                        .olderTeen: "Roth IRA advantages: tax-free growth, no RMDs, contributions can be withdrawn anytime penalty-free. Annual limit: \(FinancialFacts.iraLimit) (adjusts with inflation — verify at IRS.gov). Must have earned income equal to or greater than contribution."
                        ],
                        examplesByAge: [
                         .youngTeen: "Put $1,000 from your job into a Roth IRA at 15. You pay taxes now, but that $1,000 grows to ~$50,000 tax-free by retirement. The government can't touch it.",
@@ -387,7 +403,7 @@
                        examplesByAge: [
                         .youngTeen: "Job pays $30k/year. You put in 5% ($1,500). Boss matches 3% ($900). That's $900 free every year just for saving.",
                         .midTeen: "At $40k salary, 6% contribution = $2,400 from you. 4% match = $1,600 free. $4,000/year invested before taxes.",
-                        .olderTeen: "2024 401k contribution limit: $23,000. With $50k salary and 6% match: $3,000 free. Not contributing to get the match is leaving 100% ROI on the table."
+                        .olderTeen: "The 401k has an annual employee contribution limit (\(FinancialFacts.limit401k) this year — IRS.gov has the current number). With $50k salary and 6% match: $3,000 free. Not contributing to get the match is leaving 100% ROI on the table."
                        ]),
                 Lesson(id: "ws_07", title: "ETFs vs Mutual Funds", subtitle: "Know what you're buying", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -475,7 +491,7 @@
                        examplesByAge: [
                         .youngTeen: "Every road you drive on, every public school, every fire station — all paid for by taxes.",
                         .midTeen: "Your state's tax money funds the public school you go to. Federal taxes fund student loans, military, Medicare.",
-                        .olderTeen: "2024 federal brackets: 10% on first $11,600, 12% on $11,600-$47,150, 22% on $47,150-$100,525. Marginal ≠ effective rate."
+                        .olderTeen: "Federal brackets work in slices: 10% on the first ~$12k, 12% on the next slice, then 22%, and so on — the exact thresholds adjust for inflation every year (IRS.gov has the current table). Marginal ≠ effective rate."
                        ]),
                 Lesson(id: "tt_02", title: "Your First W-4", subtitle: "Fill this out on day one of your job", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -483,11 +499,11 @@
                        contentByAge: [
                         .youngTeen: "Your first day at work they'll hand you a W-4. It tells your boss how much tax to take from your paycheck.",
                         .midTeen: "The W-4 determines your withholding — how much federal tax is taken from each paycheck. Getting it wrong means owing money in April.",
-                        .olderTeen: "W-4 withholding allowances determine estimated tax payments. Claim 0 for maximum withholding (safer, get refund). Claim more for more take-home pay but risk owing in April."
+                        .olderTeen: "The W-4 was redesigned in 2020 — withholding 'allowances' no longer exist. It now works in steps: Step 1 is your filing status, Step 2 has a checkbox for multiple jobs, Step 3 claims dependent credits, Step 4 lets you request extra withholding. For one simple job, completing Step 1 and signing is usually all you need."
                        ],
                        examplesByAge: [
                         .youngTeen: "You earn $500/month. W-4 tells your boss: take $40 for taxes. Then in April the government checks if you paid enough.",
-                        .midTeen: "Most teens should claim 0 allowances on their W-4 — means more taxes taken out but less chance of owing money when you file.",
+                        .midTeen: "With one part-time job, most teens just fill out Step 1 (name, SSN, single filing status) and sign — the default withholding works fine. Working two jobs? Check the box in Step 2 so neither employer under-withholds.",
                         .olderTeen: "Use IRS withholding estimator tool for precision. Multiple jobs, side income, investments complicate withholding significantly."
                        ]),
                 Lesson(id: "tt_03", title: "Reading a W-2", subtitle: "Decode your tax document", xpReward: 125, coinReward: 30, duration: 7, type: .core,
@@ -509,7 +525,7 @@
                        contentByAge: [
                         .youngTeen: "FICA taxes are automatically taken from every paycheck. They pay for Social Security (retirement) and Medicare (health) for older Americans.",
                         .midTeen: "FICA = 7.65% of every paycheck. 6.2% Social Security + 1.45% Medicare. Your employer matches this. You won't see this money until retirement.",
-                        .olderTeen: "Employee FICA: 6.2% SS (up to $168,600 wage base) + 1.45% Medicare. Self-employed pay 15.3% (both sides). Additional 0.9% Medicare surtax above $200k."
+                        .olderTeen: "Employee FICA: 6.2% SS (up to an annual wage base around $180k, adjusted yearly) + 1.45% Medicare. Self-employed pay 15.3% (both sides). Additional 0.9% Medicare surtax above $200k."
                        ],
                        examplesByAge: [
                         .youngTeen: "Make $1,000 at your job. $76.50 goes to FICA automatically. You don't choose this — it's required by law.",
@@ -522,12 +538,12 @@
                        contentByAge: [
                         .youngTeen: "Filing taxes means telling the government what you earned. If they took too much, you get money back (refund!). If too little, you pay the difference.",
                         .midTeen: "File by April 15th every year. Gather W-2s, use free IRS Free File or FreeTaxUSA, enter your info, submit. Most teens get a refund.",
-                        .olderTeen: "Form 1040 structure: income → adjustments → AGI → deductions → taxable income → tax liability → credits → refund or owe. Standard deduction 2024: $14,600 single."
+                        .olderTeen: "Form 1040 structure: income → adjustments → AGI → deductions → taxable income → tax liability → credits → refund or owe. Standard deduction (single): \(FinancialFacts.standardDeductionSingle) this year — it adjusts annually."
                        ],
                        examplesByAge: [
                         .youngTeen: "Use FreeTaxUSA — it's free for most people. Enter your W-2 info, it calculates everything, submit online. Takes 20 minutes.",
-                        .midTeen: "IRS Free File if income under $79k. TurboTax/H&R Block have teen/simple returns free. April 15 deadline. File even if you think you don't owe.",
-                        .olderTeen: "IRS Direct File (new 2024) free for simple returns. TaxAct for DIY complexity. CPA for investments, self-employment, multiple states."
+                        .midTeen: "IRS Free File if your income is under the annual cap (around $80k — check IRS.gov). TurboTax/H&R Block have teen/simple returns free. April 15 deadline. File even if you think you don't owe.",
+                        .olderTeen: "IRS Direct File is free for simple returns in participating states. TaxAct for DIY complexity. CPA for investments, self-employment, multiple states."
                        ]),
                 Lesson(id: "tt_06", title: "Tax Deductions 101", subtitle: "Keep more of your money legally", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -535,12 +551,12 @@
                        contentByAge: [
                         .youngTeen: "Deductions are expenses that reduce how much income the government taxes. Less taxable income = less tax owed.",
                         .midTeen: "Standard deduction vs itemized. Standard is simpler and higher for most people. Deductions reduce your taxable income dollar for dollar.",
-                        .olderTeen: "Above-the-line deductions (student loan interest, IRA contributions) reduce AGI. Below-the-line: standard ($14,600 single 2024) vs itemized (mortgage interest, charitable, SALT up to $10k)."
+                        .olderTeen: "Above-the-line deductions (student loan interest, IRA contributions) reduce AGI. Below-the-line: standard (\(FinancialFacts.standardDeductionSingle) single this year) vs itemized (mortgage interest, charitable, state and local taxes)."
                        ],
                        examplesByAge: [
-                        .youngTeen: "You earned $10,000. Standard deduction is $14,600. Since $10,000 < $14,600, you owe ZERO federal income tax. But you still pay FICA.",
-                        .midTeen: "Most teens earning under $14,600 pay zero federal income tax because the standard deduction wipes it out. Still file to get withholding refunded.",
-                        .olderTeen: "Traditional IRA contribution reduces AGI by up to $7k. Student loan interest deduction up to $2.5k. HSA contributions pre-tax. Strategic deduction stacking."
+                        .youngTeen: "You earned $10,000. The standard deduction is around $15,000. Since you earned less than that, you owe ZERO federal income tax. But you still pay FICA.",
+                        .midTeen: "Most teens earning under the standard deduction (around $15k — it adjusts yearly) pay zero federal income tax because it wipes their taxable income out. Still file to get withholding refunded.",
+                        .olderTeen: "Traditional IRA contribution reduces AGI by up to the annual IRA limit. Student loan interest deduction up to $2.5k. HSA contributions pre-tax. Strategic deduction stacking."
                        ]),
                 Lesson(id: "tt_07", title: "State Taxes Deep Dive", subtitle: "Your state specific guide", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
@@ -757,7 +773,7 @@
                         .olderTeen: "Minimum wage varies by state, city, and industry. Tipped minimum wage differs ($2.13 federal but states vary). Know your state's youth wage (some states allow lower rate for under 20)."
                        ],
                        examplesByAge: [
-                        .youngTeen: "In California minimum wage is $16/hour. In Texas it's $7.25. Same job, same hours — that's $720 more per month in California. Where you live matters.",
+                        .youngTeen: "California's minimum wage is more than double the federal \(FinancialFacts.federalMinimumWage), which is all Texas requires. Same job, same hours — hundreds of dollars more per month in California. Where you live matters.",
                         .midTeen: "If a boss pays you $7.25 in California, that's illegal. You can report to your state labor board. You have protection.",
                         .olderTeen: "Living wage vs minimum wage: MIT Living Wage Calculator shows actual cost of living by county. Minimum wage is often below living wage in major metros."
                        ]),
@@ -797,7 +813,7 @@
                        ],
                        examplesByAge: [
                         .youngTeen: "Earn $3,000 on DoorDash over summer. Think you keep it all? You actually owe ~$460 in self-employment tax alone, plus income tax on top. Save 25-30% of every gig paycheck or you'll owe in April with nothing left.",
-                        .midTeen: "Deductible gig expenses: mileage ($0.67/mile in 2024), phone bill (% used for work), insulated delivery bags, parking fees. These reduce your taxable income. Track every expense — it adds up to hundreds saved at tax time.",
+                        .midTeen: "Deductible gig expenses: mileage (the IRS standard mileage rate — roughly 70¢/mile, updated yearly), phone bill (% used for work), insulated delivery bags, parking fees. These reduce your taxable income. Track every expense — it adds up to hundreds saved at tax time.",
                         .olderTeen: "IRS safe harbor: pay 90% of current year tax OR 100% of prior year tax in quarterly installments to avoid underpayment penalty. The SE Tax Deduction (half of SE tax reduces your AGI) partially offsets the burden. Apps like QuickBooks Self-Employed and Keeper Tax automate expense tracking for gig workers."
                        ])
             ]
@@ -879,18 +895,18 @@
                         .midTeen: "NFT lesson: when celebrities you follow start promoting investments, it usually means the smart money is already out and you're the exit liquidity.",
                         .olderTeen: "Greater Fool Theory in practice: value derived entirely from finding someone to pay more. NFTs had no cash flows, no utility for most holders. Classic speculative mania playbook."
                        ]),
-                Lesson(id: "cz_06", title: "Crypto Strategy", subtitle: "If you invest, invest smart", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                Lesson(id: "cz_06", title: "Crypto Strategy", subtitle: "Understand it before you can trade it", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: false, interactiveType: nil,
                        contentByAge: [
-                        .youngTeen: "If you're going to invest in crypto, start small, only use money you can afford to lose completely, and stick to Bitcoin or Ethereum.",
-                        .midTeen: "Crypto strategy: DCA into BTC/ETH only, 5% max of portfolio, long term hold, cold wallet for significant amounts, ignore altcoins.",
-                        .olderTeen: "Institutional approach: BTC as digital gold allocation, ETH for smart contract exposure. Tax optimization: hold >1 year for long-term capital gains rate. Self-custody via hardware wallet for >$10k."
+                        .youngTeen: "Here's the truth: you can't legally open a crypto exchange account until you're 18 — and that's fine. The smartest move right now is understanding how it works, so IF you ever invest, you already know the risks before a single dollar is at stake.",
+                        .midTeen: "You can't legally trade crypto until 18 (exchanges are required to verify age). Use these years to learn the principles: position sizing (most advisors say 5% of a portfolio max), why long-term holders beat traders, why people stick to BTC/ETH over hyped altcoins, and how scams work.",
+                        .olderTeen: "If you're 18+ and choose to invest: small allocation (≤5%), long-term hold, BTC/ETH over speculative altcoins. Tax note: held >1 year qualifies for long-term capital gains rates. Security: 2FA everywhere, never share a seed phrase, self-custody via hardware wallet for significant amounts. Under 18? None of this is available to you yet — and waiting costs you nothing."
                        ],
                        examplesByAge: [
-                        .youngTeen: "If you have $100 to experiment: put $50 in Bitcoin, $50 in Ethereum. Leave it alone for a year. Don't look at it daily.",
-                        .midTeen: "$50/month DCA into 60% BTC + 40% ETH. Use Coinbase or Kraken (regulated). Enable 2FA. Never share seed phrase.",
-                        .olderTeen: "Tax loss harvesting in crypto (no wash sale rule currently). Roth IRA can hold Bitcoin ETFs (IBIT, FBTC). On-chain vs custodial risk tradeoffs."
+                        .youngTeen: "Practice without money: pick a pretend amount, 'invest' it in Bitcoin on paper, and check it once a month for six months. You'll feel the wild swings — and learn the lesson — without risking a dollar you can't get back.",
+                        .midTeen: "Paper-trade a $50/month DCA plan and watch how your average cost changes as prices swing. Learn the safety rules now: 2FA on everything, never share a seed phrase, and 'guaranteed returns' always means scam. When you're 18 you'll be ready — most adults who lost money in crypto skipped this step.",
+                        .olderTeen: "Tax loss harvesting in crypto (no wash sale rule currently). A Roth IRA can hold spot Bitcoin ETFs for tax-free growth. On-chain self-custody vs custodial exchange risk — exchanges have collapsed and taken customer funds with them (FTX, Celsius)."
                        ])
             ]
         )
@@ -1213,7 +1229,7 @@
                        contentByAge: [
                         .youngTeen: "The government has programs that help people who lose a job, get sick, or retire. You pay into some of them right now from every paycheck — here's what you're actually funding.",
                         .midTeen: "Social Security: retirement income based on lifetime earnings history. Medicare: health insurance for people 65+. Medicaid: health insurance for low-income individuals. Unemployment insurance: temporary income replacement if you're laid off through no fault of your own.",
-                        .olderTeen: "Social Security: 40 quarters of work credits required for retirement benefits. Benefit calculated from highest 35 earning years. Full retirement age: 67 (born after 1960). Claim at 62: permanent 30% reduction. Claim at 70: maximum benefit, 24% higher than full retirement age. Medicare parts: A (hospital, premium-free), B (outpatient ~$175/month), C (Medicare Advantage), D (prescriptions)."
+                        .olderTeen: "Social Security: 40 quarters of work credits required for retirement benefits. Benefit calculated from highest 35 earning years. Full retirement age: 67 (born after 1960). Claim at 62: permanent 30% reduction. Claim at 70: maximum benefit, 24% higher than full retirement age. Medicare parts: A (hospital, premium-free), B (outpatient — monthly premium, adjusts yearly), C (Medicare Advantage), D (prescriptions)."
                        ],
                        examplesByAge: [
                         .youngTeen: "That 6.2% Social Security tax leaving your paycheck every week? It's building credits toward your future retirement benefit. And if you become disabled before retirement, Social Security Disability Insurance (SSDI) can replace part of your income.",
@@ -1279,12 +1295,12 @@
                        contentByAge: [
                         .youngTeen: "FAFSA is a free form that unlocks college money — grants you never have to pay back, and loans at low interest rates. Fill it out no matter what your family's income is. Millions of dollars go unclaimed every year because people assume they won't qualify.",
                         .midTeen: "FAFSA opens October 1 each year — fill it out immediately, because some aid is first-come first-served. It uses your family's tax information to calculate your Student Aid Index (SAI), which determines the size of your financial aid package from every school.",
-                        .olderTeen: "FAFSA determines access to: Pell Grants (up to $7,395/yr in 2024, never repaid), subsidized federal loans (interest paused while enrolled), unsubsidized federal loans, work-study programs, and institutional merit/need aid. Federal loans carry protections private loans never will: income-driven repayment, public service forgiveness, deferment, and forbearance."
+                        .olderTeen: "FAFSA determines access to: Pell Grants (over $7,000/yr at the maximum recently — never repaid; studentaid.gov has the current figure), subsidized federal loans (interest paused while enrolled), unsubsidized federal loans, work-study programs, and institutional merit/need aid. Federal loans carry protections private loans never will: income-driven repayment, public service forgiveness, deferment, and forbearance."
                        ],
                        examplesByAge: [
                         .youngTeen: "FAFSA can give you money for college you NEVER pay back. It's completely free to apply. Takes about 30 minutes. Most schools have February 1 priority deadlines. Don't leave thousands of dollars on the table because you didn't fill out one form.",
                         .midTeen: "Federal loan types: Subsidized (need-based, government pays interest while you're in school — the better deal), Unsubsidized (available to anyone, interest accrues from day one of disbursement), and PLUS loans (for parents). Private loans are the last resort — they have none of the federal protections and typically higher rates.",
-                        .olderTeen: "Income-Driven Repayment: the SAVE plan caps payments at 5% of discretionary income for undergraduate loans and forgives remaining balance after 20 years. PSLF (Public Service Loan Forgiveness): 120 qualifying payments while employed full-time by government or nonprofit = full forgiveness. Capitalization trap: unpaid interest added to principal, which then accrues interest — compounds powerfully against you. Never refinance federal loans to private — you permanently lose all federal protections."
+                        .olderTeen: "Income-Driven Repayment: IDR plans cap payments at a percentage of your discretionary income and forgive the remaining balance after a set number of years — the specific plans keep changing, so check studentaid.gov for current options. PSLF (Public Service Loan Forgiveness): 120 qualifying payments while employed full-time by government or nonprofit = full forgiveness. Capitalization trap: unpaid interest added to principal, which then accrues interest — compounds powerfully against you. Never refinance federal loans to private — you permanently lose all federal protections."
                        ]),
                 Lesson(id: "ab_05", title: "College vs Trade School: Run the Numbers", subtitle: "The decision nobody helps you calculate", xpReward: 175, coinReward: 45, duration: 10, type: .core,
                        slides: [], quiz: [],
@@ -1381,7 +1397,7 @@
         
         static let budgetQuiz3 = [
             QuizQuestion(id: "bq3_1", question: "You earn $600/month. Using 50/30/20, how much should you spend on wants?", options: ["$120", "$180", "$240", "$300"], correctIndex: 1, explanation: "30% of $600 = $180 for wants. $300 for needs, $120 for savings.", difficulty: .easy),
-            QuizQuestion(id: "bq3_2", question: "Why does saving $100/month starting at 18 outperform $1,000/month starting at 30?", options: ["It doesn't", "Lower taxes", "Compound interest has more time to grow", "Market timing"], correctIndex: 2, explanation: "Compound interest snowballs over time. Starting early means your returns earn returns for more years — even small amounts become large with time.", difficulty: .medium)
+            QuizQuestion(id: "bq3_2", question: "Two friends each invest $100/month at 7%. One starts at 18, the other at 30. Who has more at 65?", options: ["The one who started at 30", "They end up about equal", "The 18-year-old — with more than double the money", "Impossible to know"], correctIndex: 2, explanation: "Starting at 18 grows to roughly $440,000 by 65; starting at 30 reaches only about $180,000. Same $100/month — those 12 extra years of compounding more than double the result. Starting early means you need far less per month to hit the same goal.", difficulty: .medium)
         ]
     }
 

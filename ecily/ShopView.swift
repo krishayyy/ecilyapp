@@ -426,6 +426,9 @@ struct ShopView: View {
                         .stroke(EcilyDesign.Colors.gold.opacity(0.18), lineWidth: 1)
                 )
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your stash")
+        .accessibilityValue("\(coins) Ecily Coins")
     }
 
     @ViewBuilder
@@ -611,6 +614,24 @@ private struct ShopItemRow: View {
             .offset(x: shakeOffset)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.name). \(item.description)")
+        .accessibilityValue(
+            isOwned
+                ? "Owned"
+                : item.priceEC == 0
+                    ? "Free"
+                    : canAfford
+                        ? "\(item.priceEC) Ecily Coins"
+                        : "\(item.priceEC) Ecily Coins, not enough coins"
+        )
+        .accessibilityHint(
+            isOwned || item.priceEC == 0
+                ? "Opens this item"
+                : canAfford
+                    ? "Shows purchase confirmation"
+                    : "Earn more coins from lessons and streaks"
+        )
         .onChange(of: shake) { _, newValue in
             guard newValue else { return }
             withAnimation(.default) { shakeOffset = -8 }

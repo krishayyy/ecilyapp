@@ -128,6 +128,41 @@ class StockService: ObservableObject {
     private var cacheExpiry: [String: Date] = [:]
     private let cacheDuration: TimeInterval = 3600
 
+    // MARK: - Networking helpers (run off the main actor)
+
+    /// Builds a Yahoo Finance request with the shared mobile User-Agent.
+    nonisolated private static func yahooRequest(_ url: URL, timeout: TimeInterval = 10) -> URLRequest {
+        var request = URLRequest(url: url, timeoutInterval: timeout)
+        request.setValue(
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+            forHTTPHeaderField: "User-Agent"
+        )
+        return request
+    }
+
+    /// Fetches data and validates the HTTP status code. Retries 429s with
+    /// capped exponential backoff (1s → 2s, 3 attempts) before giving up with
+    /// `.rateLimited`; any other non-2xx surfaces as `.serverError` instead of
+    /// falling through to a misleading parse error.
+    nonisolated private static func validatedData(for request: URLRequest) async throws -> Data {
+        var backoff: UInt64 = 1_000_000_000 // 1s, doubling, capped at 4s
+        for attempt in 0..<3 {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return data }
+            switch http.statusCode {
+            case 200..<300:
+                return data
+            case 429:
+                guard attempt < 2 else { throw StockError.rateLimited }
+                try await Task.sleep(nanoseconds: min(backoff, 4_000_000_000))
+                backoff *= 2
+            default:
+                throw StockError.serverError(http.statusCode)
+            }
+        }
+        throw StockError.rateLimited
+    }
+
     func fetchQuote(symbol: String) async throws -> StockQuote {
         let upper = symbol.uppercased()
 
@@ -136,16 +171,22 @@ class StockService: ObservableObject {
             return cached
         }
 
+        let quote = try await Self.loadQuote(symbol: upper)
+
+        quotes[upper] = quote
+        cacheExpiry[upper] = Date().addingTimeInterval(cacheDuration)
+        return quote
+    }
+
+    /// Builds a fully-formed quote for a symbol. `nonisolated` so the network
+    /// round-trip and JSON decode of the (large) v8 chart payload run off the
+    /// main actor — `StockService` itself is `@MainActor`.
+    nonisolated private static func loadQuote(symbol: String) async throws -> StockQuote {
+        let upper = symbol.uppercased()
         let urlString = "https://query1.finance.yahoo.com/v8/finance/chart/\(upper)?interval=1d&range=1d"
         guard let url = URL(string: urlString) else { throw StockError.invalidURL }
 
-        var request = URLRequest(url: url, timeoutInterval: 10)
-        request.setValue(
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
-
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let data = try await validatedData(for: yahooRequest(url))
 
         // Nested Decodable structs matching Yahoo Finance v8 chart response
         struct YMeta: Decodable {
@@ -181,20 +222,16 @@ class StockService: ObservableObject {
         let change = meta.regularMarketChange ?? (price - prevClose)
         let changePct = meta.regularMarketChangePercent ?? (prevClose != 0 ? (change / prevClose) * 100 : 0)
 
-        let quote = StockQuote(
+        return StockQuote(
             id: upper,
             symbol: upper,
-            name: Self.stockNames[upper] ?? upper,
+            name: stockNames[upper] ?? upper,
             price: price,
             change: change,
             changePercent: changePct,
             previousClose: prevClose,
             fetchedAt: Date()
         )
-
-        quotes[upper] = quote
-        cacheExpiry[upper] = Date().addingTimeInterval(cacheDuration)
-        return quote
     }
 
     // Fetch multiple symbols concurrently — no rate-limit delays needed with Yahoo Finance
@@ -224,12 +261,15 @@ class StockService: ObservableObject {
               let url = URL(string: "https://query1.finance.yahoo.com/v1/finance/search?q=\(encoded)&quotesCount=10&newsCount=0")
         else { return [] }
 
-        var request = URLRequest(url: url, timeoutInterval: 10)
-        request.setValue(
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
+        do {
+            return try await Self.loadTickerSearch(url: url)
+        } catch {
+            return []
+        }
+    }
 
+    /// Decodes search results off the main actor.
+    nonisolated private static func loadTickerSearch(url: URL) async throws -> [TickerSearchResult] {
         struct YQuote: Decodable {
             let symbol: String?
             let shortname: String?
@@ -239,18 +279,14 @@ class StockService: ObservableObject {
         }
         struct YSearch: Decodable { let quotes: [YQuote]? }
 
-        do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            let decoded = try JSONDecoder().decode(YSearch.self, from: data)
-            let quotes = decoded.quotes ?? []
-            return quotes.compactMap { q in
-                guard let sym = q.symbol, !sym.isEmpty else { return nil }
-                let name = q.shortname ?? q.longname ?? sym
-                let exch = q.exchDisp ?? (q.quoteType ?? "")
-                return TickerSearchResult(id: sym, symbol: sym, name: name, exchange: exch)
-            }
-        } catch {
-            return []
+        let data = try await validatedData(for: yahooRequest(url))
+        let decoded = try JSONDecoder().decode(YSearch.self, from: data)
+        let quotes = decoded.quotes ?? []
+        return quotes.compactMap { q in
+            guard let sym = q.symbol, !sym.isEmpty else { return nil }
+            let name = q.shortname ?? q.longname ?? sym
+            let exch = q.exchDisp ?? (q.quoteType ?? "")
+            return TickerSearchResult(id: sym, symbol: sym, name: name, exchange: exch)
         }
     }
 
@@ -263,12 +299,13 @@ class StockService: ObservableObject {
               let url = URL(string: "https://query1.finance.yahoo.com/v1/finance/search?q=\(encoded)&quotesCount=0&newsCount=\(count)&enableFuzzyQuery=false")
         else { return [] }
 
-        var request = URLRequest(url: url, timeoutInterval: 10)
-        request.setValue(
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
+        do {
+            return try await Self.loadNews(url: url)
+        } catch { return [] }
+    }
 
+    /// Decodes news payloads off the main actor.
+    nonisolated private static func loadNews(url: URL) async throws -> [NewsArticle] {
         struct YNews: Decodable {
             let uuid: String?
             let title: String?
@@ -278,43 +315,75 @@ class StockService: ObservableObject {
         }
         struct YSearchResponse: Decodable { let news: [YNews]? }
 
-        do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            let decoded = try JSONDecoder().decode(YSearchResponse.self, from: data)
-            return (decoded.news ?? []).compactMap { n in
-                guard let title = n.title, !title.isEmpty, let link = n.link else { return nil }
-                let ts = n.providerPublishTime.map { TimeInterval($0) } ?? 0
-                let date = ts > 946_684_800 ? Date(timeIntervalSince1970: ts) : Date()
-                return NewsArticle(
-                    id: n.uuid ?? UUID().uuidString,
-                    title: title,
-                    publisher: n.publisher ?? "News",
-                    link: link,
-                    publishedAt: date
-                )
-            }
-        } catch { return [] }
+        let data = try await validatedData(for: yahooRequest(url))
+        let decoded = try JSONDecoder().decode(YSearchResponse.self, from: data)
+        return (decoded.news ?? []).compactMap { n in
+            guard let title = n.title, !title.isEmpty, let link = n.link else { return nil }
+            let ts = n.providerPublishTime.map { TimeInterval($0) } ?? 0
+            let date = ts > 946_684_800 ? Date(timeIntervalSince1970: ts) : Date()
+            return NewsArticle(
+                id: n.uuid ?? UUID().uuidString,
+                title: title,
+                publisher: n.publisher ?? "News",
+                link: link,
+                publishedAt: date
+            )
+        }
     }
 
-    // Fetch all popular symbols concurrently — no chunking or delays required
+    // Fetch all popular symbols in polite chunks of 8. Each wave collects its
+    // results in the task group and assigns the @Published dictionary ONCE —
+    // one objectWillChange per wave instead of ~40 separate bursts.
     func fetchPopular() async {
         isLoading = true
         lastError = nil
         var successCount = 0
+        var firstFailure: Error?
 
-        await withTaskGroup(of: Bool.self) { group in
-            for symbol in Self.popularSymbols {
-                group.addTask {
-                    (try? await self.fetchQuote(symbol: symbol)) != nil
+        for chunk in Self.popularSymbols.chunked(into: 8) {
+            // Skip symbols whose cached quote is still fresh.
+            let now = Date()
+            let stale = chunk.filter { quotes[$0] == nil || (cacheExpiry[$0] ?? .distantPast) <= now }
+            successCount += chunk.count - stale.count
+            guard !stale.isEmpty else { continue }
+
+            let wave: (quotes: [StockQuote], failure: Error?) = await withTaskGroup(
+                of: Result<StockQuote, Error>.self
+            ) { group in
+                for symbol in stale {
+                    group.addTask {
+                        do    { return .success(try await Self.loadQuote(symbol: symbol)) }
+                        catch { return .failure(error) }
+                    }
                 }
+                var collected: [StockQuote] = []
+                var failure: Error?
+                for await outcome in group {
+                    switch outcome {
+                    case .success(let quote): collected.append(quote)
+                    case .failure(let error): failure = error
+                    }
+                }
+                return (collected, failure)
             }
-            for await succeeded in group {
-                if succeeded { successCount += 1 }
+
+            if firstFailure == nil { firstFailure = wave.failure }
+            guard !wave.quotes.isEmpty else { continue }
+            successCount += wave.quotes.count
+
+            // Single dictionary assignment per wave.
+            var updated = quotes
+            let expiry = Date().addingTimeInterval(cacheDuration)
+            for quote in wave.quotes {
+                updated[quote.symbol] = quote
+                cacheExpiry[quote.symbol] = expiry
             }
+            quotes = updated
         }
 
         if successCount == 0 {
-            lastError = "Couldn't load quotes. Check your connection and pull to refresh."
+            lastError = (firstFailure as? StockError)?.errorDescription
+                ?? "Couldn't load quotes. Check your connection and pull to refresh."
         }
         isLoading = false
     }
@@ -366,7 +435,7 @@ enum ChartRange: String, CaseIterable, Identifiable {
     }
 }
 
-struct ChartPoint: Identifiable {
+nonisolated struct ChartPoint: Identifiable {
     let id = UUID()
     let timestamp: Date
     let close: Double
@@ -378,10 +447,18 @@ struct ChartPoint: Identifiable {
     var hasOHLC: Bool { open != nil && high != nil && low != nil }
 }
 
-extension Array {
+nonisolated extension Array {
     /// Bounds-checked access — returns nil instead of crashing.
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+
+    /// Splits the array into consecutive slices of at most `size` elements.
+    func chunked(into size: Int) -> [[Element]] {
+        guard size > 0 else { return [self] }
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0..<Swift.min($0 + size, count)])
+        }
     }
 }
 
@@ -415,13 +492,16 @@ extension StockService {
         let urlString = "https://query1.finance.yahoo.com/v8/finance/chart/\(upper)?interval=\(range.yahooInterval)&range=\(range.yahooRange)"
         guard let url = URL(string: urlString) else { throw StockError.invalidURL }
 
-        var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue(
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
+        let points = try await Self.loadChartPoints(url: url)
 
-        let (data, _) = try await URLSession.shared.data(for: request)
+        await ChartCache.shared.set(cacheKey, points: points)
+        return points
+    }
+
+    /// Fetches and decodes a v8 chart payload off the main actor — these
+    /// responses are large and `StockService` is `@MainActor`.
+    nonisolated private static func loadChartPoints(url: URL) async throws -> [ChartPoint] {
+        let data = try await validatedData(for: yahooRequest(url, timeout: 15))
 
         struct YQuoteArr: Decodable {
             let close: [Double?]?
@@ -461,7 +541,6 @@ extension StockService {
             ))
         }
 
-        await ChartCache.shared.set(cacheKey, points: points)
         return points
     }
 
@@ -570,12 +649,15 @@ enum StockError: LocalizedError {
     case invalidURL
     case parseError
     case rateLimited
+    case serverError(Int)
 
     var errorDescription: String? {
         switch self {
         case .invalidURL:   return "Invalid stock symbol"
         case .parseError:   return "Couldn't load quote — market may be closed"
         case .rateLimited:  return "Too many requests — try again in a bit"
+        case .serverError(let code):
+            return "Market data isn't available right now (error \(code)) — try again."
         }
     }
 }

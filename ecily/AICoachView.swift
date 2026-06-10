@@ -442,6 +442,7 @@ struct AICoachView: View {
 
 private struct OnlineDot: View {
     let isTyping: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulsing = false
 
     var body: some View {
@@ -450,6 +451,7 @@ private struct OnlineDot: View {
             .frame(width: 6, height: 6)
             .scaleEffect(pulsing ? 1.3 : 0.85)
             .onAppear {
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                     pulsing = true
                 }
@@ -695,6 +697,7 @@ private struct RoundedCornerRect: Shape {
 
 struct TypingIndicator: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offsets: [CGFloat] = [0, 0, 0]
 
     var body: some View {
@@ -714,6 +717,7 @@ struct TypingIndicator: View {
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
+            guard !reduceMotion else { return }
             for i in 0..<3 {
                 withAnimation(
                     .interpolatingSpring(stiffness: 180, damping: 9)
