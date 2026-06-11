@@ -2,8 +2,13 @@
 //  JumpStartStandards.swift
 //  ecily
 //
-//  Jump$tart Coalition National Standards in K-12 Personal Finance Education
-//  Fourth Edition mapping for the Ecily curriculum.
+//  Standards mapping for the Ecily curriculum, organized around the
+//  Jump$tart Coalition's six-topic personal finance framework as published
+//  in the older (2015) National Standards taxonomy — Spending and Saving as
+//  a single combined domain, and Financial Decision Making as its own
+//  domain. This is NOT the 4th-edition structure (which reorganized the
+//  topic areas); competency statements below are paraphrases written for
+//  Ecily, not verbatim Jump$tart text.
 //
 //  PURPOSE
 //  -------
@@ -65,12 +70,12 @@ enum JSTopicArea: String, CaseIterable, Codable {
 
     var ecilyWorlds: [String] {
         switch self {
-        case .earningIncome:           return ["tax_town", "first_job"]
-        case .spendingAndSaving:       return ["budget_city"]
-        case .creditAndDebt:           return ["credit_city"]
+        case .earningIncome:           return ["tax_town", "first_job", "adulting_basics"]
+        case .spendingAndSaving:       return ["budget_city", "money_mindset"]
+        case .creditAndDebt:           return ["credit_city", "adulting_basics"]
         case .investing:               return ["wall_street", "crypto_zone", "real_estate"]
-        case .managingRisk:            return ["crypto_zone", "real_estate"]
-        case .financialDecisionMaking: return ["money_mindset"]
+        case .managingRisk:            return ["insurance_risk", "real_estate", "crypto_zone"]
+        case .financialDecisionMaking: return ["money_mindset", "budget_city"]
         }
     }
 }
@@ -84,7 +89,9 @@ enum JSMasteryLevel: String, Codable, Comparable {
     case introduced    = "Introduced"       // student has seen the concept
     case developing    = "Developing"       // completed core lesson(s)
     case proficient    = "Proficient"       // passed scenario quiz at 80%+
-    case mastered      = "Mastered"         // passed challenge + scenario at 90%+
+    case mastered      = "Mastered"         // all covering lessons done + 90%+ assessment
+                                            // (challenge lesson where the world ships one,
+                                            //  quiz average otherwise — see JSStandardTracker)
 
     // Comparable support so views can sort
     private var rank: Int {
@@ -134,7 +141,7 @@ struct JSStandard: Identifiable, Codable, Equatable, Hashable {
     let topicArea: JSTopicArea
 
     // -- Content --
-    /// The official competency statement (paraphrased from 4th edition)
+    /// The competency statement (paraphrased from the Jump$tart six-topic framework)
     let competencyStatement: String
     /// Performance indicators specific to grades 9-12
     let performanceIndicators: [String]
@@ -217,9 +224,11 @@ enum JumpStartStandards {
     //
     // Sources:
     //   Jump$tart Coalition, "National Standards in K-12 Personal Finance
-    //   Education," 4th edition. www.jumpstart.org/resources/standards/
+    //   Education." www.jumpstart.org/resources/standards/
     //
-    //   Standards are organized as they appear in the published framework.
+    //   Organized using the six-topic taxonomy of the 2015 edition
+    //   (Spending and Saving combined; Financial Decision Making as a
+    //   domain). Statements are Ecily paraphrases, not verbatim text.
     //   Performance indicators below are for the Grades 9-12 band.
     // -----------------------------------------------------------------------
 
@@ -325,11 +334,11 @@ enum JumpStartStandards {
                 "Depth of ROI calculation required",
                 "Post-secondary options emphasized"
             ],
-            coveringLessonIDs: ["fj_01", "fj_02"],
-            primaryWorldIDs: ["first_job"],
+            coveringLessonIDs: ["fj_01", "fj_02", "ab_05"],
+            primaryWorldIDs: ["first_job", "adulting_basics"],
             recommendedAssessments: [.scenarioBased, .reflection],
-            requiresNewLesson: true,
-            gapDescription: "First Job world covers resume/interview but lacks an explicit lesson on education-to-income ROI comparison. A lesson titled 'College vs Trade School: Run the Numbers' covering BLS wage data and education ROI is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -360,11 +369,11 @@ enum JumpStartStandards {
                 "Depth of expense tracking instruction",
                 "Whether LLC vs sole proprietor is introduced"
             ],
-            coveringLessonIDs: ["fj_05"],
+            coveringLessonIDs: ["fj_05", "fj_07"],
             primaryWorldIDs: ["first_job"],
             recommendedAssessments: [.scenarioBased, .knowledgeQuiz],
-            requiresNewLesson: true,
-            gapDescription: "fj_05 (Side Hustles) touches on self-employment tax but is not thorough on quarterly estimated taxes or record-keeping. Recommend a dedicated lesson 'Freelance & the Tax Man' covering Form 1040-ES, Schedule C basics, and deduction categories."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -503,11 +512,11 @@ enum JumpStartStandards {
                 "Whether online-only banks are emphasized",
                 "Depth of fee analysis"
             ],
-            coveringLessonIDs: ["bc_05"],
+            coveringLessonIDs: ["bc_05", "bc_09"],
             primaryWorldIDs: ["budget_city"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "bc_05 covers checking vs savings and HYSA rates but does not mention FDIC/NCUA insurance, credit unions as an alternative, or fee comparison. A 'Choosing Your Bank' lesson should add these invariant concepts explicitly."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -538,11 +547,11 @@ enum JumpStartStandards {
                 "Depth of psychological model introduced",
                 "Tone: cautionary vs. empowering"
             ],
-            coveringLessonIDs: ["mm_02", "mm_03", "bc_02"],
-            primaryWorldIDs: ["money_mindset", "budget_city"],
+            coveringLessonIDs: ["bc_10", "mm_02", "mm_03", "bc_02"],
+            primaryWorldIDs: ["budget_city", "money_mindset"],
             recommendedAssessments: [.reflection, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "Behavioral finance (mm_01) and lifestyle inflation (mm_02) cover adjacent content but no lesson directly addresses advertising psychology and dark-pattern marketing as they apply to teen spending. A 'How Ads Hack Your Brain' lesson in Money Mindset would satisfy this standard."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -608,11 +617,11 @@ enum JumpStartStandards {
                 "Level of detail on regulatory agencies",
                 "Whether FTC complaint process is walked through"
             ],
-            coveringLessonIDs: ["bc_07", "cc_07"],
-            primaryWorldIDs: ["budget_city", "credit_city"],
+            coveringLessonIDs: ["bc_07", "cc_07", "mm_07", "bc_11"],
+            primaryWorldIDs: ["budget_city", "credit_city", "money_mindset"],
             recommendedAssessments: [.scenarioBased, .knowledgeQuiz],
-            requiresNewLesson: true,
-            gapDescription: "bc_07 covers scam recognition and cc_07 covers identity theft, but no lesson explains consumer regulatory agencies (CFPB, FTC), the right to dispute charges, or formal complaint processes. A 'Know Your Rights as a Consumer' lesson is the gap."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         // ===================================================================
@@ -717,11 +726,11 @@ enum JumpStartStandards {
                 "Timeline of credit-building steps",
                 "Whether credit-builder loans are introduced"
             ],
-            coveringLessonIDs: ["cc_03", "cc_05"],
-            primaryWorldIDs: ["credit_city"],
+            coveringLessonIDs: ["cc_03", "cc_05", "ab_03"],
+            primaryWorldIDs: ["credit_city", "adulting_basics"],
             recommendedAssessments: [.productionTask, .scenarioBased],
-            requiresNewLesson: false,
-            gapDescription: nil
+            requiresNewLesson: true,
+            gapDescription: "Credit-building strategy is well covered (cc_03, cc_05, ab_03). Remaining gap: co-signing risk — the invariant concept that co-signing creates full liability for the co-signer — is not taught in any shipped lesson."
         ),
 
         JSStandard(
@@ -752,11 +761,11 @@ enum JumpStartStandards {
                 "Which repayment method is shown first",
                 "Depth of legal consequences of default"
             ],
-            coveringLessonIDs: ["cc_05", "cc_06"],
+            coveringLessonIDs: ["cc_05", "cc_06", "cc_08"],
             primaryWorldIDs: ["credit_city"],
             recommendedAssessments: [.simulation, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "cc_05 covers the minimum payment trap well, and cc_06 covers predatory lending. Neither lesson explicitly teaches debt repayment strategy (avalanche vs. snowball) or the formal consequences of default. A 'Getting Out of Debt' lesson is the gap."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -787,11 +796,11 @@ enum JumpStartStandards {
                 "Predatory product examples emphasized",
                 "Whether the 5 Cs are introduced formally or informally"
             ],
-            coveringLessonIDs: ["cc_06"],
+            coveringLessonIDs: ["cc_06", "cc_09", "mm_07"],
             primaryWorldIDs: ["credit_city"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
             requiresNewLesson: true,
-            gapDescription: "cc_06 covers payday loans and BNPL predatory practices but does not mention TILA, the 5 Cs of credit, or CFPB regulatory role. A 'How Lenders Decide' lesson covering creditworthiness assessment and TILA is the gap."
+            gapDescription: "cc_09 (How Lenders Actually Decide) now covers creditworthiness assessment and the 5 Cs, and mm_07 covers the CFPB's regulatory role. Remaining gap: Truth in Lending Act (TILA) disclosure requirements are not taught in any shipped lesson."
         ),
 
         JSStandard(
@@ -822,7 +831,7 @@ enum JumpStartStandards {
                 "Depth of IDR plan explanation",
                 "Whether PLUS loans are covered"
             ],
-            coveringLessonIDs: ["ab_04"],
+            coveringLessonIDs: ["ab_04", "ab_05"],
             primaryWorldIDs: ["adulting_basics"],
             recommendedAssessments: [.scenarioBased, .productionTask],
             requiresNewLesson: false,
@@ -896,11 +905,11 @@ enum JumpStartStandards {
                 "Whether derivatives, commodities, or alternatives are mentioned",
                 "Depth of bond type breakdown (Treasury, corporate, municipal)"
             ],
-            coveringLessonIDs: ["ws_01", "ws_03", "ws_07", "re_06"],
+            coveringLessonIDs: ["ws_01", "ws_03", "ws_07", "ws_11", "re_06"],
             primaryWorldIDs: ["wall_street", "real_estate"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "Bonds are not covered in any current lesson. IV-2 requires understanding bonds as an investment vehicle. A 'Bonds: Lending Money for Returns' lesson covering Treasury, corporate, and municipal bonds, yield, and the bond-stock risk spectrum is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -986,7 +995,7 @@ enum JumpStartStandards {
             ],
             knowledgeAndSkills: [
                 "Distinguish pre-tax (Traditional) from post-tax (Roth) accounts",
-                "Know 2024 IRA and 401k contribution limits",
+                "Know current IRA and 401k contribution limits",
                 "Calculate the value of a 401k employer match",
                 "Explain why a Roth IRA is typically optimal for teens"
             ],
@@ -1075,11 +1084,11 @@ enum JumpStartStandards {
                 "Depth of cost-benefit analysis for insurance",
                 "Whether catastrophic vs. minor risk distinction is formalized"
             ],
-            coveringLessonIDs: ["bc_04"],
-            primaryWorldIDs: ["budget_city"],
+            coveringLessonIDs: ["ir_01", "bc_04"],
+            primaryWorldIDs: ["insurance_risk", "budget_city"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "The emergency fund lesson (bc_04) addresses risk retention but no lesson introduces the four risk management strategies as a framework or covers risk avoidance and reduction. A 'Managing Life's Financial Risks' introductory lesson for the Insurance & Risk world is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1145,11 +1154,11 @@ enum JumpStartStandards {
                 "Whether umbrella policies are mentioned",
                 "Depth of claims process explanation"
             ],
-            coveringLessonIDs: ["re_05"],
-            primaryWorldIDs: ["real_estate"],
+            coveringLessonIDs: ["ir_03", "ir_04", "re_05"],
+            primaryWorldIDs: ["insurance_risk"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "re_05 mentions renters insurance in passing as a budget line item, but no lesson teaches insurance types, coverage, or premium/deductible trade-offs. Full auto and renters insurance lessons are required for MR-3."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1180,11 +1189,11 @@ enum JumpStartStandards {
                 "Whether disability insurance is introduced alongside",
                 "Cost comparison examples used"
             ],
-            coveringLessonIDs: [],
-            primaryWorldIDs: ["real_estate"],
+            coveringLessonIDs: ["ir_05"],
+            primaryWorldIDs: ["insurance_risk"],
             recommendedAssessments: [.knowledgeQuiz, .reflection],
-            requiresNewLesson: true,
-            gapDescription: "No life insurance content exists in the curriculum. While teens rarely need life insurance, understanding its purpose and the term vs. whole distinction is required by Jump$tart MR-4. One focused lesson is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1215,11 +1224,11 @@ enum JumpStartStandards {
                 "Whether disability insurance (SSDI) is covered",
                 "State-level unemployment benefit differences"
             ],
-            coveringLessonIDs: ["tt_04"],
-            primaryWorldIDs: ["tax_town"],
+            coveringLessonIDs: ["ir_06", "tt_04"],
+            primaryWorldIDs: ["insurance_risk", "tax_town"],
             recommendedAssessments: [.knowledgeQuiz, .reflection],
-            requiresNewLesson: true,
-            gapDescription: "tt_04 explains FICA taxes but does not explain what Social Security and Medicare programs actually do, unemployment insurance mechanics, or Medicaid vs. Medicare distinction. A 'Safety Nets: What the Government Covers' lesson is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         // ===================================================================
@@ -1289,11 +1298,11 @@ enum JumpStartStandards {
                 "Depth of monetary policy mechanism explanation",
                 "Whether GDP and economic indicators are defined"
             ],
-            coveringLessonIDs: ["bc_01", "ws_09"],
+            coveringLessonIDs: ["mm_08", "bc_01", "ws_09"],
             primaryWorldIDs: ["money_mindset", "wall_street"],
             recommendedAssessments: [.knowledgeQuiz, .reflection],
-            requiresNewLesson: true,
-            gapDescription: "bc_01 mentions inflation briefly and ws_09 touches on market volatility, but no lesson systematically connects macroeconomic concepts (Fed policy, inflation, recessions) to personal finance decisions. A 'How the Economy Affects Your Money' lesson is the gap."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1324,18 +1333,18 @@ enum JumpStartStandards {
                 "Depth of estate planning introduction",
                 "Whether robo-advisors vs. human advisors are compared"
             ],
-            coveringLessonIDs: ["mm_04", "mm_06"],
+            coveringLessonIDs: ["mm_09", "mm_04", "mm_06"],
             primaryWorldIDs: ["money_mindset"],
             recommendedAssessments: [.productionTask, .reflection],
-            requiresNewLesson: true,
-            gapDescription: "mm_04 covers goal-setting and mm_06 is the capstone summary, but neither teaches the full components of a financial plan, financial professional credentials, or the fiduciary standard. A 'Building Your Financial Plan' capstone lesson is needed."
+            requiresNewLesson: false,
+            gapDescription: nil
             ),
 
         JSStandard(
             id: "FDM-4",
             gradeCode: "12-FDM-4",
             topicArea: .financialDecisionMaking,
-            competencyStatement: "Explain how to find, evaluxrate, and use financial information.",
+            competencyStatement: "Explain how to find, evaluate, and use financial information.",
             performanceIndicators: [
                 "Identify credible sources of financial information (IRS.gov, CFPB, SEC, consumer.gov).",
                 "Evaluate financial advice for conflicts of interest and reliability.",
@@ -1359,11 +1368,11 @@ enum JumpStartStandards {
                 "Depth of conflict-of-interest analysis",
                 "Whether social media financial influencer critique is included"
             ],
-            coveringLessonIDs: ["bc_07", "mm_01"],
+            coveringLessonIDs: ["mm_10", "bc_07", "bc_10", "mm_01"],
             primaryWorldIDs: ["money_mindset", "budget_city"],
             recommendedAssessments: [.reflection, .productionTask],
-            requiresNewLesson: true,
-            gapDescription: "bc_07 covers scam recognition and mm_01 covers behavioral biases, but no lesson teaches how to evaluate financial information sources, recognize conflicts of interest, or use government financial resources. A 'Finding Trustworthy Financial Info' lesson is the gap."
+            requiresNewLesson: false,
+            gapDescription: nil
         )
     ]
 
@@ -1416,7 +1425,12 @@ enum JumpStartStandards {
             live.append(contentsOf: standards(for: .investing))
         }
 
-        // Risk management becomes live at 17+ (approaching insurance independence)
+        // Risk management becomes live at 17+ (approaching insurance independence).
+        // NOTE: This gate only shapes AI-coach guidance (GroqService feeds the
+        // result into the coach prompt). It does NOT block lesson credit,
+        // mastery, or coverage tracking — JSStandardTracker and
+        // coverageMatrix(completedLessons:) count completed ir_*/risk lessons
+        // for all ages, matching the worlds being visible to all ages.
         if user.age >= 17 {
             live.append(contentsOf: standards(for: .managingRisk))
         }
@@ -1481,7 +1495,7 @@ enum JumpStartStandards {
 }
 
 // ---------------------------------------------------------------------------
-// MARK: - World-to-Standard Mapping (the 8 Worlds)
+// MARK: - World-to-Standard Mapping (the 10 Worlds)
 // ---------------------------------------------------------------------------
 
 /// Maps each Ecily world ID to the Jump$tart standards it is designed to
@@ -1500,52 +1514,52 @@ enum JSWorldMappings {
 
         JSWorldMapping(
             worldID: "wall_street",
-            worldName: "Wall Street Basics",
+            worldName: "Wall Street",
             primaryStandardIDs: ["IV-1", "IV-2", "IV-3", "IV-4", "IV-5", "IV-6"],
-            partialStandardIDs: ["FDM-2"],
-            gapStandardIDs: ["IV-2"],  // Bonds lesson missing
-            notes: "Strong coverage of investing standards. Primary gap is bonds as an investment vehicle (IV-2). The paper trading challenge (ws_10) satisfies IV-6 production task requirement."
+            partialStandardIDs: ["SS-2", "FDM-2"],
+            gapStandardIDs: [],
+            notes: "Full coverage of investing standards. Bonds ship as ws_11, closing the former IV-2 gap. The paper trading challenge (ws_10) satisfies the IV-6 production task requirement."
         ),
 
         JSWorldMapping(
             worldID: "budget_city",
-            worldName: "Budgeting",
-            primaryStandardIDs: ["SS-1", "SS-2", "SS-5", "SS-6"],
-            partialStandardIDs: ["SS-3", "SS-4", "MR-1"],
-            gapStandardIDs: ["SS-3", "SS-4", "SS-6"],
-            notes: "Core budgeting standards (SS-1, SS-5) well covered. Gaps: FDIC/credit union content in SS-3, advertising psychology lesson for SS-4, consumer rights lesson for SS-6."
+            worldName: "Budget City",
+            primaryStandardIDs: ["SS-1", "SS-2", "SS-3", "SS-4", "SS-5"],
+            partialStandardIDs: ["MR-1", "FDM-2", "FDM-4"],
+            gapStandardIDs: [],
+            notes: "All spending/saving standards covered: bc_09 (Choose Your Bank) closes SS-3, bc_10 (How Ads Hack Your Brain) closes SS-4, and bc_11 (P2P payment scams) closes the last SS-6 gap alongside bc_07/cc_07/mm_07."
         ),
 
         JSWorldMapping(
             worldID: "tax_town",
-            worldName: "Taxes & Paychecks",
+            worldName: "Tax Town",
             primaryStandardIDs: ["EI-2"],
             partialStandardIDs: ["EI-4", "MR-5"],
-            gapStandardIDs: ["MR-5"],
-            notes: "Strong on pay stub literacy and filing. EI-4 (self-employment tax) partially covered in fj_05. MR-5 (government safety nets) needs a dedicated lesson."
+            gapStandardIDs: [],
+            notes: "Strong on pay stub literacy and filing. EI-4 (self-employment tax) is now fully covered alongside fj_05/fj_07 in First Job, and MR-5 (government safety nets) is covered by ir_06 in Insurance & Risk with tt_04 as support."
         ),
 
         JSWorldMapping(
             worldID: "credit_city",
-            worldName: "Credit & Loans",
-            primaryStandardIDs: ["CD-1", "CD-2", "CD-3", "CD-4"],
-            partialStandardIDs: ["CD-5"],
-            gapStandardIDs: ["CD-4", "CD-5", "CD-6"],
-            notes: "Credit fundamentals are well covered. Gaps: debt repayment strategy lesson (CD-4), lender regulatory framework (CD-5), and a full student loan module (CD-6 — critical for teens)."
+            worldName: "Credit City",
+            primaryStandardIDs: ["CD-1", "CD-2", "CD-3", "CD-4", "CD-5"],
+            partialStandardIDs: ["CD-6", "SS-6"],
+            gapStandardIDs: ["CD-3", "CD-5"],
+            notes: "Credit fundamentals fully covered: cc_08 (Getting Out of Debt) closes CD-4 and cc_09 (How Lenders Actually Decide) covers the 5 Cs for CD-5. Remaining honest gaps: co-signing liability (CD-3) and TILA disclosures (CD-5) are not taught in any lesson. CD-6 (student loans) is primary in Adulting 101 (ab_04)."
         ),
 
         JSWorldMapping(
             worldID: "first_job",
-            worldName: "Jobs & Hustles",
-            primaryStandardIDs: ["EI-1", "EI-5"],
-            partialStandardIDs: ["EI-2", "EI-3", "EI-4"],
-            gapStandardIDs: ["EI-3", "EI-4"],
-            notes: "Resume, interview, negotiation, and side hustle content is strong. Gaps: explicit education-to-income ROI lesson (EI-3) and self-employment tax deep dive (EI-4)."
+            worldName: "First Job",
+            primaryStandardIDs: ["EI-1", "EI-4", "EI-5"],
+            partialStandardIDs: ["EI-2", "EI-3"],
+            gapStandardIDs: [],
+            notes: "Resume, interview, negotiation, and side hustle content is strong. fj_07 (Gig Economy Taxes) closes the former EI-4 gap; ab_05 (College vs Trade School) in Adulting 101 closes EI-3."
         ),
 
         JSWorldMapping(
             worldID: "crypto_zone",
-            worldName: "Crypto & NFTs",
+            worldName: "Crypto Zone",
             primaryStandardIDs: [],
             partialStandardIDs: ["IV-1", "MR-1", "IV-6"],
             gapStandardIDs: [],
@@ -1554,20 +1568,38 @@ enum JSWorldMappings {
 
         JSWorldMapping(
             worldID: "real_estate",
+            worldName: "Real Estate",
+            primaryStandardIDs: [],
+            partialStandardIDs: ["IV-2", "MR-3", "SS-1"],
+            gapStandardIDs: [],
+            notes: "Covers renting vs buying, mortgages, down payments, equity, and REITs. Supports IV-2 (re_06 — REITs as an investment vehicle), MR-3 (re_05 — renters insurance as a budget line), and SS-1 (re_05 — first apartment budgeting). Insurance standards live in the dedicated Insurance & Risk world."
+        ),
+
+        JSWorldMapping(
+            worldID: "insurance_risk",
             worldName: "Insurance & Risk",
-            primaryStandardIDs: ["MR-2", "MR-3", "MR-4"],
-            partialStandardIDs: ["IV-2", "SS-2"],
-            gapStandardIDs: ["MR-1", "MR-2", "MR-3", "MR-4"],
-            notes: "CRITICAL: Real Estate world exists but Insurance & Risk standards (MR-2 through MR-4) have zero direct lesson coverage. All four insurance-focused standards need dedicated lessons. The world currently covers renting/buying and mortgages but not insurance."
+            primaryStandardIDs: ["MR-1", "MR-2", "MR-3", "MR-4", "MR-5"],
+            partialStandardIDs: ["EI-2"],
+            gapStandardIDs: [],
+            notes: "Dedicated risk world covering all five Managing Risk standards: ir_01 (four risk strategies, MR-1), ir_02 (health insurance, MR-2), ir_03/ir_04 (auto and renters insurance, MR-3), ir_05 (life insurance, MR-4), and ir_06 (government safety nets, MR-5). ir_06's paycheck tie-in also reinforces EI-2."
+        ),
+
+        JSWorldMapping(
+            worldID: "adulting_basics",
+            worldName: "Adulting 101",
+            primaryStandardIDs: ["CD-6", "EI-3"],
+            partialStandardIDs: ["CD-3", "CD-4"],
+            gapStandardIDs: [],
+            notes: "ab_04 (FAFSA and Student Loans) is the primary CD-6 coverage and ab_05 (College vs Trade School) closes EI-3 with education-ROI math. ab_03 (Credit at 18) reinforces CD-3 credit building; ab_02 (BNPL Traps) reinforces CD-4 debt consequences. ab_01 covers leases and tenant rights."
         ),
 
         JSWorldMapping(
             worldID: "money_mindset",
             worldName: "Money Mindset",
-            primaryStandardIDs: ["FDM-1", "SS-4", "SS-5"],
-            partialStandardIDs: ["FDM-2", "FDM-3", "FDM-4"],
-            gapStandardIDs: ["FDM-2", "FDM-3", "FDM-4"],
-            notes: "Behavioral finance and goal-setting are strong. Gaps: macroeconomics lesson (FDM-2), comprehensive financial planning lesson (FDM-3), and evaluating financial information lesson (FDM-4)."
+            primaryStandardIDs: ["FDM-1", "FDM-2", "FDM-3", "FDM-4"],
+            partialStandardIDs: ["SS-4", "SS-5", "SS-6", "CD-5"],
+            gapStandardIDs: [],
+            notes: "Behavioral finance and goal-setting are strong, and the former FDM gaps are closed: mm_08 (How the Economy Affects Your Money, FDM-2), mm_09 (Build Your Financial Plan, FDM-3), and mm_10 (Finding Trustworthy Financial Info, FDM-4). mm_07 (Know Your Consumer Rights) supports SS-6 and CD-5."
         )
     ]
 
@@ -1582,8 +1614,32 @@ enum JSWorldMappings {
 
 struct JSStandardTracker {
 
+    /// Lesson IDs of type `.challenge` across the shipped curriculum
+    /// (currently bc_08, ws_10, tt_08 — only 3 of the 10 worlds ship one).
+    private static let challengeLessonIDs: Set<String> = Set(
+        Curriculum.worlds.flatMap { world in
+            world.lessons.filter { $0.type == .challenge }.map(\.id)
+        }
+    )
+
     /// Derive mastery level from completed lesson IDs for a given standard.
-    /// Mastery requires completing all covering lessons + scenario assessment.
+    ///
+    /// MASTERY RULE
+    /// ------------
+    /// Only 3 of the 10 worlds ship a challenge lesson, so requiring a
+    /// challenge pass for every standard would make `.mastered` structurally
+    /// unreachable for most of the catalogue. The rule is therefore split:
+    ///
+    /// 1. CHALLENGE PATH — if the standard's covering lessons include a
+    ///    challenge lesson, mastery = all covering lessons completed AND a
+    ///    score of 90%+ on at least one of them (the challenge being the
+    ///    expected source of that score).
+    /// 2. EQUIVALENT PATH — if no covering lesson is a challenge, mastery =
+    ///    all covering lessons completed AND the average recorded assessment
+    ///    score across those lessons is 90%+ (at least one score required).
+    ///
+    /// Both paths keep the same 90% bar; the equivalent path just sources it
+    /// from quiz/assessment averages instead of a challenge that doesn't exist.
     static func masteryLevel(
         for standard: JSStandard,
         completedLessons: [String],
@@ -1598,17 +1654,22 @@ struct JSStandardTracker {
             return .introduced
         }
 
-        // Check if any covering lesson has a scenario/challenge assessment score
-        let hasHighScore = covered.contains { lessonID in
-            (assessmentScores[lessonID] ?? 0) >= 0.9
-        }
-        let hasProficientScore = covered.contains { lessonID in
-            (assessmentScores[lessonID] ?? 0) >= 0.8
-        }
-
+        let scores = covered.compactMap { assessmentScores[$0] }
+        let hasProficientScore = scores.contains { $0 >= 0.8 }
         let allCovered = covered.count >= standard.coveringLessonIDs.count
 
-        if allCovered && hasHighScore { return .mastered }
+        let isMastered: Bool
+        if standard.coveringLessonIDs.contains(where: { challengeLessonIDs.contains($0) }) {
+            // Challenge path: 90%+ on a covering lesson (challenge included).
+            isMastered = allCovered && scores.contains { $0 >= 0.9 }
+        } else {
+            // Equivalent path: quiz/assessment average of 90%+ across the
+            // completed covering lessons, with at least one recorded score.
+            let average = scores.isEmpty ? 0 : scores.reduce(0, +) / Double(scores.count)
+            isMastered = allCovered && !scores.isEmpty && average >= 0.9
+        }
+
+        if isMastered { return .mastered }
         if allCovered && hasProficientScore { return .proficient }
         if allCovered { return .developing }
         return .introduced

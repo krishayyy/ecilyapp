@@ -155,7 +155,12 @@
         let correctIndex: Int
         let explanation: String
         let difficulty: Difficulty
-        
+        /// Per-option rationale, parallel to `options`. For a wrong pick, the
+        /// player shows this entry (why THAT answer is tempting and wrong)
+        /// instead of the generic `explanation`. nil → fall back to
+        /// `explanation` for every option.
+        var optionExplanations: [String]? = nil
+
         enum Difficulty: String {
             case easy, medium, hard
         }
@@ -228,7 +233,7 @@
                        ]),
                 Lesson(id: "bc_04", title: "Emergency Fund", subtitle: "Your financial safety net", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "An emergency fund is money you never touch unless something goes wrong. Like a phone breaking or losing a job.",
                         .midTeen: "3-6 months of expenses saved for emergencies. This is the difference between a bad week and a financial crisis.",
@@ -267,7 +272,7 @@
                        ]),
                 Lesson(id: "bc_07", title: "Scam Protection", subtitle: "Protect yourself from financial predators", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "If someone promises easy money or asks for your personal info online — it's almost always a scam. Period.",
                         .midTeen: "Financial scams target teens specifically because you're online a lot and less experienced. Know the red flags.",
@@ -278,18 +283,9 @@
                         .midTeen: "Fake job listings that ask for your SSN upfront, check cashing scams, social media investment gurus — know the signs.",
                         .olderTeen: "Verify every financial opportunity independently. Real investments don't need urgency or secrecy. Use FINRA BrokerCheck."
                        ]),
-                Lesson(id: "bc_08", title: "Budget Challenge", subtitle: "Test your money skills", xpReward: 200, coinReward: 50, duration: 10, type: .challenge,
-                       slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .budgetSlider,
-                       contentByAge: [
-                        .youngTeen: "Time to put it all together! Build a real budget and see if your money covers everything.",
-                        .midTeen: "Build a complete monthly budget from scratch and optimize it.",
-                        .olderTeen: "Advanced budgeting challenge: manage variable income, unexpected expenses, and investment contributions simultaneously."
-                       ],
-                       examplesByAge: [:]),
                 Lesson(id: "bc_09", title: "Choose Your Bank", subtitle: "Not all banks are equal", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Same $200, two banks, one year later: Bank A quietly fee'd it down to $56. Bank B grew it to $208. Picking the bank is a 10-minute decision that decides which story is yours — here's how to spot Bank B.",
                         .midTeen: "Here are the accounts you can actually open as a teen: a teen checking account (joint with a parent, usually $0 fees), a custodial savings account, and — if you have any earned income, even babysitting cash — a custodial Roth IRA. Both banks and credit unions insure your money up to $250,000 (FDIC/NCUA).",
@@ -302,7 +298,7 @@
                        ]),
                 Lesson(id: "bc_10", title: "How Ads Hack Your Brain", subtitle: "What marketers don't want you to know", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .dragAndDrop,
                        contentByAge: [
                         .youngTeen: "Companies spend billions studying how to make you buy things you don't need. Learning their tricks is how you protect your money.",
                         .midTeen: "Advertising psychology uses proven techniques to trigger purchases: artificial scarcity, social proof, price anchoring, and FOMO. Recognizing them makes you immune.",
@@ -312,7 +308,29 @@
                         .youngTeen: "'Only 3 left!' creates panic you wouldn't otherwise feel. 'Everyone's buying this!' makes you follow the crowd. These are manufactured feelings, not facts.",
                         .midTeen: "Buy now pay later was engineered to reduce purchase hesitation. Free trials auto-renew because cancellation friction is intentionally high. Every dark pattern has a name and a dollar value to the company.",
                         .olderTeen: "The FTC requires disclosures for paid endorsements but enforcement is limited. TikTok shopping, influencer marketing, and native advertising blur paid content and genuine recommendation. Apply source skepticism to all financial content on social media — assume any recommendation has a financial motive."
-                       ])
+                       ]),
+                Lesson(id: "bc_11", title: "Venmo, Cash App, and the Scams That Live There", subtitle: "Instant money has no undo button", xpReward: 125, coinReward: 30, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .dragAndDrop,
+                       contentByAge: [
+                        .youngTeen: "Venmo and Cash App money moves like cash in a hallway: the second you hand it over, it's gone. No bank teller, no undo button, no dispute department like a credit card has. Between friends, that's fine. With strangers, that's exactly why scammers love it.",
+                        .midTeen: "One rule explains every payment-app scam: P2P transfers are instant and irreversible. A credit card has a chargeback — a fraud department that can claw money back. Venmo, Cash App, and Zelle treat a payment like handed-over cash, so every scam is just a creative way to make you press Send first: fake buyers, fake 'payment pending' screenshots, fake emergencies. The universal tell is pressure — anyone rushing you to send RIGHT NOW is running a script.",
+                        .olderTeen: "The mechanic scammers exploit: federal fraud protections cover UNAUTHORIZED transfers — someone hacking your account — not payments you were tricked into authorizing yourself. That one line is why 'I got scammed' usually ends with 'and the app couldn't help.' Every red flag here — pay-before-you-see, screenshot proof, accidental transfers, manufactured urgency — is someone engineering you into pressing Send. If you do get hit: report the payment in the app immediately, then at reportfraud.ftc.gov. Recovery is rare; reports are how the accounts get shut down."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "A stranger online is 'selling' concert tickets but needs Cash App payment first. You send $60, they vanish — no tickets, no refund, no bank to call. The rule: never send money to someone you've never met for something you don't have yet.",
+                        .midTeen: "You're selling AirPods. The 'buyer' sends a screenshot: 'payment pending — ship them and it'll clear.' Screenshots are free to fake, and real P2P payments land instantly — there is no legitimate 'pending until you ship.' Money in your actual balance, inside the app, is the only proof that counts. No balance, no deal.",
+                        .olderTeen: "The 'accidental transfer' scam, play by play: a stranger sends you $500, then begs 'wrong person, please send it back!' You send $500 of YOUR money. Weeks later the original $500 vanishes — it was funded by a stolen card, and when the real cardholder disputes it, the app claws it back. You're out $500. The counter-move: never send it back yourself. Report it in the app and let the platform reverse it."
+                       ]),
+                Lesson(id: "bc_08", title: "Budget Challenge", subtitle: "Test your money skills", xpReward: 200, coinReward: 50, duration: 10, type: .challenge,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .budgetSlider,
+                       contentByAge: [
+                        .youngTeen: "Time to put it all together! Build a real budget and see if your money covers everything.",
+                        .midTeen: "Build a complete monthly budget from scratch and optimize it.",
+                        .olderTeen: "Advanced budgeting challenge: manage variable income, unexpected expenses, and investment contributions simultaneously."
+                       ],
+                       examplesByAge: [:])
             ]
         )
         
@@ -444,18 +462,9 @@
                         .midTeen: "Your age determines your risk tolerance. At 16 you have 50 years to recover from losses. At 65 you don't. Hence stocks when young, bonds when older.",
                         .olderTeen: "Asset allocation rule of thumb: 110 minus your age = stock percentage. At 18: 92% stocks. At 65: 45% stocks. Adjust based on actual risk tolerance."
                        ]),
-                Lesson(id: "ws_10", title: "Paper Trading Challenge", subtitle: "Trade with $10k fake money", xpReward: 250, coinReward: 75, duration: 15, type: .challenge,
-                       slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .stockTrade,
-                       contentByAge: [
-                        .youngTeen: "Time to invest! You have $10,000 in fake money. Build a portfolio using what you've learned.",
-                        .midTeen: "Paper trading challenge: build a diversified portfolio and beat the S&P 500 return this month.",
-                        .olderTeen: "Advanced paper trading: implement a full investment thesis with allocation percentages, rebalancing rules, and risk management strategy."
-                       ],
-                       examplesByAge: [:]),
                 Lesson(id: "ws_11", title: "Bonds: Lending Money for Returns", subtitle: "The other half of investing", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "2022 was the year boring beat everything: stocks crashed, crypto imploded, and a US government savings bond paid 9.62% — the best safe return in decades. A bond is just you lending money to the government or a company, and them paying you for it. Boring is the secret weapon nobody respects until it wins.",
                         .midTeen: "Start with the upset: I-Bonds paid 9.62% in 2022 while the S&P 500 fell 19%. That's what bonds are FOR — when you lend money (to the US Treasury, a company, or a city) you get paid steady interest no matter what stocks are doing. Different tool, different job.",
@@ -465,7 +474,16 @@
                         .youngTeen: "Lend the US government $1,000 for 10 years and it pays you interest every single year, then hands your $1,000 back at the end. No crash can cancel it — the US has never missed a payment. That's why bonds are where people park money they cannot afford to lose.",
                         .midTeen: "Real menu, real numbers: a 1-year Treasury bill paying ~4% turns $1,000 into $1,040 — guaranteed, in one year. That's how you'd park car-fund money you'll need soon: it grows, and a bad stock year can't touch it.",
                         .olderTeen: "Worked example: $5,000 of car money you'll need in 18 months does NOT belong in stocks — a 2022-style year would turn it into $4,000 right when you need it. A Treasury or CD at ~4% makes it roughly $5,300 instead, guaranteed. Bonds aren't the boring option; they're the right tool when the deadline is real."
-                       ])
+                       ]),
+                Lesson(id: "ws_10", title: "Paper Trading Challenge", subtitle: "Trade with $10k fake money", xpReward: 250, coinReward: 75, duration: 15, type: .challenge,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .stockTrade,
+                       contentByAge: [
+                        .youngTeen: "Time to invest! You have $10,000 in fake money. Build a portfolio using what you've learned.",
+                        .midTeen: "Paper trading challenge: build a diversified portfolio and beat the S&P 500 return this month.",
+                        .olderTeen: "Advanced paper trading: implement a full investment thesis with allocation percentages, rebalancing rules, and risk management strategy."
+                       ],
+                       examplesByAge: [:])
             ]
         )
         
@@ -674,7 +692,7 @@
                        ]),
                 Lesson(id: "cc_07", title: "Identity Theft", subtitle: "Protect your financial identity", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
                         .youngTeen: "Someone stealing your personal info can open credit cards in your name and ruin your credit before you even know.",
                         .midTeen: "Identity theft can destroy a credit score you haven't even built yet. Teens are actually prime targets because they rarely check credit reports.",
@@ -766,7 +784,7 @@
                        ]),
                 Lesson(id: "fj_04", title: "Minimum Wage in Your State", subtitle: "Know your rights", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
                         .youngTeen: "Detective case: is a boss allowed to pay a 14-year-old less than the poster in the break room says? Sometimes YES — legally. There are loopholes (youth wages, tipped wages, training wages), and knowing them is how you catch the difference between a legal loophole and actual wage theft.",
                         .midTeen: "Here's how employers legally pay people less than you'd think: a federal 'youth wage' allows $4.25/hr for the first 90 days under age 20. Tipped workers can be paid as little as $2.13/hr federally if tips cover the rest. Your state may block both — which is exactly why you check YOUR state's rules, not the federal poster.",
@@ -779,7 +797,7 @@
                        ]),
                 Lesson(id: "fj_05", title: "Side Hustles", subtitle: "Multiple income streams", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .taxCalculator,
                        contentByAge: [
                         .youngTeen: "A side hustle is making extra money outside of a regular job. Selling stuff, lawn care, tutoring, content creation.",
                         .midTeen: "Side hustles generate additional income and diversify your earnings. Some grow into full businesses. Tax implications: you're self-employed.",
@@ -815,7 +833,16 @@
                         .youngTeen: "Earn $3,000 on DoorDash over summer. Think you keep it all? You actually owe ~$460 in self-employment tax alone, plus income tax on top. Save 25-30% of every gig paycheck or you'll owe in April with nothing left.",
                         .midTeen: "Deductible gig expenses: mileage (the IRS standard mileage rate — roughly 70¢/mile, updated yearly), phone bill (% used for work), insulated delivery bags, parking fees. These reduce your taxable income. Track every expense — it adds up to hundreds saved at tax time.",
                         .olderTeen: "IRS safe harbor: pay 90% of current year tax OR 100% of prior year tax in quarterly installments to avoid underpayment penalty. The SE Tax Deduction (half of SE tax reduces your AGI) partially offsets the burden. Apps like QuickBooks Self-Employed and Keeper Tax automate expense tracking for gig workers."
-                       ])
+                       ]),
+                Lesson(id: "fj_08", title: "First Job Challenge", subtitle: "Offer letter to first raise — play it right", xpReward: 200, coinReward: 50, duration: 10, type: .challenge,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .mockInterview,
+                       contentByAge: [
+                        .youngTeen: "Time to run a whole first job from start to finish! Negotiate the offer, decode the paycheck, and make your first 90 days count.",
+                        .midTeen: "Full first-job simulation: negotiate the offer, fill out the paperwork right, claim every benefit, and build the 90-day reputation that earns the first raise.",
+                        .olderTeen: "Advanced run-through: negotiate total comp (not just the hourly rate), set your W-4 and 401k on day one, say yes to employer-paid education, and build the 90-day track record that makes the review-time raise conversation easy."
+                       ],
+                       examplesByAge: [:])
             ]
         )
         
@@ -845,7 +872,7 @@
                        ]),
                 Lesson(id: "cz_02", title: "Bitcoin vs Ethereum", subtitle: "The two giants explained", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Bitcoin is digital gold — a store of value. Ethereum is more like a platform where developers build apps and programs.",
                         .midTeen: "One slide is enough: Bitcoin = digital gold (capped at 21 million coins, you mostly hold it). Ethereum = a platform people build apps on. The rest of this lesson is the part that actually protects you: BOTH dropped about 75% in 2022. The 'safer, established' coins still behave like a rollercoaster.",
@@ -884,7 +911,7 @@
                        ]),
                 Lesson(id: "cz_05", title: "NFTs — What Went Wrong", subtitle: "The lesson everyone learned", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "NFTs were digital art files that people paid millions for. Then the market crashed 97%. Here's why it happened and what to learn.",
                         .midTeen: "NFT mania 2021-2022: speculation, celebrity hype, zero utility. Bored Ape Yacht Club down 90%+. Good lesson in bubble dynamics.",
@@ -907,6 +934,19 @@
                         .youngTeen: "Practice in the simulator below: 'invest' a pretend amount, then live through a -75% crash on funny money. Panic-sell or diamond-hand — either way you'll learn YOUR reaction before a single real dollar is ever at stake. That's the homework most adults who lost money skipped.",
                         .midTeen: "Paper-trade a $50/month DCA plan and watch how your average cost changes as prices swing. Learn the safety rules now: 2FA on everything, never share a seed phrase, and 'guaranteed returns' always means scam. When you're 18 you'll be ready — most adults who lost money in crypto skipped this step.",
                         .olderTeen: "Tax loss harvesting in crypto (no wash sale rule currently). A Roth IRA can hold spot Bitcoin ETFs for tax-free growth. On-chain self-custody vs custodial exchange risk — exchanges have collapsed and taken customer funds with them (FTX, Celsius)."
+                       ]),
+                Lesson(id: "cz_07", title: "Crypto and Taxes", subtitle: "Every swap is a taxable event", xpReward: 125, coinReward: 30, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .taxCalculator,
+                       contentByAge: [
+                        .youngTeen: "You can't trade crypto yet — exchanges check at 18 — but bank this fact now: crypto is NOT invisible money. Every trade is recorded on a public ledger forever, and exchanges report directly to the IRS. The 'they'll never know' plan has cost people their savings plus penalties. When you do trade someday, you'll be the one who knew the rules first.",
+                        .midTeen: "The rule almost every new trader learns too late: the IRS treats crypto as PROPERTY, not money. Sell it, swap one coin for another, or buy something with it — each is a taxable event, even if you never touch dollars. Swap Bitcoin you bought for $400 when it's worth $1,000, and tax is owed on the $600 gain the moment you swap. The exchange reports the trade whether you do or not.",
+                        .olderTeen: "Three mechanics to know cold: (1) Cost basis — what you paid — sets every gain or loss: proceeds minus basis, calculated per trade. (2) Form 1099-DA: since 2025, US exchanges report your sales straight to the IRS, so 'forgetting' is now an automatic mismatch letter. (3) Losses work FOR you: realized crypto losses offset gains, plus up to $3,000 of ordinary income per year — and crypto currently has no wash sale rule, so harvesting a loss is legal even if you buy back in."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "Someone swaps their Bitcoin for a meme coin and never cashes out to dollars. No cash ever touched their bank account — and they STILL owe tax on the Bitcoin's gain. That's the trap to remember: in crypto, trading IS cashing out as far as the IRS is concerned.",
+                        .midTeen: "Real sequence: buy $500 of ETH. It grows to $900. You swap it all for SOL. That swap just locked in a $400 taxable gain — reportable this year, even though you own zero extra dollars. If the SOL then drops to $300, that does NOT undo the $400 gain you already realized. Crypto taxes run on each trade, not on your overall vibe.",
+                        .olderTeen: "Loss harvesting in practice: you're up $800 on a coin you sold, down $600 on another you still hold. Sell the loser before December 31 and your taxable gain drops to $200. Bonus: anything held over a year gets long-term capital gains rates — at teen income the 0% bracket is realistic. Track every trade: the exchange's 1099-DA covers sales on its platform, but cost basis across wallets is still your job."
                        ])
             ]
         )
@@ -963,7 +1003,7 @@
                        ]),
                 Lesson(id: "re_04", title: "Building Equity", subtitle: "Your property working for you", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "Equity is how much of your home you actually own. As you pay the mortgage and the home gains value, your equity grows.",
                         .midTeen: "Equity = home value - mortgage balance. It grows through payments and appreciation. Can be accessed via HELOC or cash-out refinance.",
@@ -989,7 +1029,7 @@
                        ]),
                 Lesson(id: "re_06", title: "Real Estate Investing", subtitle: "Beyond your first home", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Real estate investing means buying properties to rent out or sell for profit. REITs let you invest in real estate without buying property.",
                         .midTeen: "Rental properties, house hacking, REITs, real estate crowdfunding. Each has different capital requirements, risk profiles, and time commitment.",
@@ -1016,7 +1056,7 @@
             lessons: [
                 Lesson(id: "mm_01", title: "Behavioral Finance", subtitle: "Why we make dumb money decisions", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Our brains make us bad at money decisions. We're wired to want things NOW even when waiting is smarter.",
                         .midTeen: "Behavioral finance studies why people make irrational financial decisions. Loss aversion, recency bias, herd mentality — you need to know these.",
@@ -1029,7 +1069,7 @@
                        ]),
                 Lesson(id: "mm_02", title: "Lifestyle Inflation", subtitle: "The trap nobody talks about", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "As people earn more, they spend more. The person earning $100k can be just as broke as someone earning $30k if they upgrade everything.",
                         .midTeen: "Lifestyle inflation: every raise gets eaten by a nicer apartment, better car, more expensive nights out. Net worth stays the same despite higher income.",
@@ -1107,7 +1147,7 @@
                        ]),
                 Lesson(id: "mm_09", title: "Build Your Financial Plan", subtitle: "Connect all the dots", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "A financial plan puts all your money goals in one place — income, savings, investments, debt, insurance — all working together toward what you actually want in life.",
                         .midTeen: "A complete financial plan covers: income and budgeting, emergency fund, debt payoff strategy, insurance coverage, investment allocation, and retirement savings. Most people have maybe two of these in place.",
@@ -1214,7 +1254,7 @@
                        ]),
                 Lesson(id: "ir_05", title: "Life Insurance Basics", subtitle: "When you need it and when you don't", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Life insurance pays money to people who depend on you financially if you die. As a teen with no dependents, you probably don't need it yet — but understanding it now means you'll make the right call at 25.",
                         .midTeen: "Two main types: term life (coverage for a fixed period, affordable, pure protection) and whole life (permanent coverage with savings component, expensive, frequently oversold). Most financial advisors agree: buy term, invest the difference.",
@@ -1254,7 +1294,7 @@
             lessons: [
                 Lesson(id: "ab_01", title: "Your First Lease", subtitle: "Sign nothing without reading this first", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "A lease is a legal contract that locks you into paying rent for months or years. Breaking it early can cost thousands of dollars. Read every single line before you sign anything.",
                         .midTeen: "Lease basics: lease length (usually 12 months), security deposit (1-2 months rent, returned if no damage), subletting rules, pet policies, maintenance responsibilities split between you and landlord, and early termination penalties.",

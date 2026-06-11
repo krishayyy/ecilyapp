@@ -6,7 +6,10 @@
 //  Sources: CEE Survey of the States 2024, Jump$tart Coalition, NCSL,
 //  AFNCE/Council for Economic Education, and individual state statutes.
 //  Teen labor law data sourced from US DOL FLSA and state labor agency
-//  regulations current as of early 2025.
+//  regulations. All wage, tax, and benefit figures below were last
+//  verified as of StatePFLData.verifiedAsOf (June 2026). Indexed figures
+//  (minimum wages, estate-tax thresholds, 529 caps) change annually —
+//  prefer the hedged phrasing already baked into each fact string.
 //
 //  NOTE: Education mandates change frequently. States marked with
 //  "// VERIFY" have requirements confirmed from legislative records
@@ -16,6 +19,16 @@
 //
 
 import Foundation
+
+// MARK: - Verification Metadata
+
+/// Namespace for metadata about the 50-state fact layer.
+enum StatePFLData {
+    /// The date the state-by-state figures in this file were last verified.
+    /// Injected into the AI coach's system prompt so the model hedges
+    /// ("as of June 2026") instead of presenting stale numbers as current.
+    static let verifiedAsOf = "June 2026"
+}
 
 // MARK: - PFL Data Model
 
@@ -81,7 +94,7 @@ extension USState {
                     "Alabama's constitution prohibits public school districts from raising property taxes above historical caps without local referendum.",
                     "Alabama has a state Section 529 plan (CollegeCounts) with a state tax deduction up to $5,000/year.",
                     "Teens in Alabama can open custodial savings accounts (UTMA) with a parent/guardian as custodian.",
-                    "Alabama's grocery food is taxed at the full sales tax rate — one of only a handful of states that does this."
+                    "Alabama cut its state sales tax on groceries from 4% to 3% in 2023 and to 2% in 2025 — though local grocery taxes still apply on top."
                 ]
             )
 
@@ -106,8 +119,8 @@ extension USState {
                 curriculumNotes: "Alaska has no statewide mandate for standalone personal finance education. Districts may include it within economics or social studies. The Alaska Permanent Fund Dividend is a uniquely important financial concept for all Alaskan teens. No state income tax makes Alaska unusual.",
                 aiCoachFacts: [
                     "Alaska has NO state income tax AND no state sales tax — residents keep more of every paycheck.",
-                    "Alaska pays eligible residents an annual Permanent Fund Dividend (PFD) — roughly $1,300-$2,100 per year per person, including teens.",
-                    "Alaska's minimum wage is $11.73/hr (2024), indexed to inflation annually.",
+                    "Alaska pays eligible residents an annual Permanent Fund Dividend (PFD) — recent dividends have ranged roughly $1,000-$1,700 per person, including teens.",
+                    "Alaska's minimum wage is $13.00/hr (since July 2025), rising to $14.00 in July 2026 and $15.00 in July 2027 under Ballot Measure 1.",
                     "No work permit is required in Alaska, but federal FLSA rules still apply to workers under 16.",
                     "Alaska has no statewide sales tax, but many municipalities levy local sales taxes (Juneau: 5%).",
                     "Alaska's cost of living is among the highest in the nation — especially groceries and energy.",
@@ -142,7 +155,7 @@ extension USState {
                 curriculumNotes: "Arizona requires financial literacy instruction as part of its economics standards (HB 2288, 2022). A dedicated semester course is strongly encouraged. Arizona's flat 2.5% income tax (as of 2023, reduced from prior graduated rates) is relevant curriculum content. Arizona's minimum wage is among the highest in the Sun Belt.",
                 aiCoachFacts: [
                     "Arizona has a 2.5% flat state income tax as of 2023 — one of the lowest flat rates in the country.",
-                    "Arizona's minimum wage is $14.35/hr (2024), indexed to inflation annually.",
+                    "Arizona's minimum wage is indexed to inflation each January — $14.70/hr in 2025; check Arizona's labor site for the current figure.",
                     "Work permits (Certificates of Employment) are required for minors under 16 in Arizona.",
                     "Arizona has a state sales tax of 5.6% plus local taxes — total can exceed 10% in some cities.",
                     "Arizona allows teens to open custodial UTMA accounts and youth checking accounts at 13+.",
@@ -177,14 +190,14 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Arkansas passed Act 511 of 2023 mandating a standalone half-credit personal finance course for high school graduation beginning 2024-25. Arkansas follows AFNCE-influenced standards. No work permit required but employer must keep age documentation on file.",
                 aiCoachFacts: [
-                    "Arkansas has a graduated state income tax with a top rate of 4.4% (reduced from 5.9% in recent years).",
-                    "Arkansas's minimum wage is $11.00/hr (2024) — above the federal floor via state ballot initiative.",
+                    "Arkansas has a graduated state income tax with a top rate of 3.9% (cut repeatedly in recent years, down from 5.9%).",
+                    "Arkansas's minimum wage is $11.00/hr (set by a 2018 ballot initiative) — above the federal floor.",
                     "Arkansas has one of the highest combined sales tax rates in the nation (~9.48% avg including local).",
                     "No work permit required in Arkansas, but employers must verify age for workers under 16.",
                     "Arkansas teens can participate in the GIFT College Investing Plan (Arkansas 529) with a state deduction.",
                     "Arkansas is home to Walmart HQ — local retail and supply-chain careers are economically dominant.",
                     "Arkansas has no estate tax and is considered a low-cost-of-living state.",
-                    "Grocery food is taxed at a reduced state sales tax rate of 0.125% in Arkansas (effective 2023 cut).",
+                    "Arkansas has cut its state sales tax on groceries to essentially zero (the last 0.125% state rate was repealed effective 2026) — though local grocery taxes may still apply.",
                     "Custodial UTMA accounts are available for teen savers in Arkansas.",
                     "Arkansas's agricultural economy means many teens work in farming — exempted from standard child labor hours under FLSA."
                 ]
@@ -217,14 +230,14 @@ extension USState {
                 curriculumNotes: "California's AB 2591 (2022) requires a standalone semester personal finance course as a graduation requirement for the class of 2031 and beyond, with districts encouraged to begin earlier. California's progressive income tax (highest top rate in the US at 13.3%) and high cost of living make financial literacy especially critical. Work permits (Permit to Employ and Work) are required until age 18.",
                 aiCoachFacts: [
                     "California has the highest state income tax in the US: up to 13.3% on income over $1 million, starting at 1%.",
-                    "California's minimum wage is $16.00/hr (2024) statewide; fast food workers earned $20/hr as of April 2024.",
+                    "California's minimum wage is $16.90/hr statewide (2026), indexed annually; most fast-food workers earn a higher sector minimum of $20.70/hr.",
                     "Work permits (Statement of Intent to Employ a Minor) are required for ALL minors under 18 in California.",
                     "California has a state sales tax of 7.25% plus local taxes — total can reach 10.75% in some areas.",
                     "CalSavers is California's state-run retirement savings program — employers with 5+ employees must offer it.",
                     "California has no estate tax but has a very high cost of living — median home price exceeds $800,000.",
                     "California teens can open custodial UTMA accounts and some banks offer teen checking at age 13.",
                     "California's ScholarShare 529 has no state income tax deduction (CA doesn't offer this deduction).",
-                    "California's 'Franchise Tax Board' collects state income tax — teens with jobs must file if income exceeds $11,500 (2024).",
+                    "California's Franchise Tax Board (FTB) collects state income tax — teens with W-2 jobs may need to file a CA return; the filing thresholds adjust every year, so check the FTB website's filing-requirement tool.",
                     "California community colleges charge only ~$46/unit — among the lowest in the nation, a key college-funding fact."
                 ]
             )
@@ -251,7 +264,7 @@ extension USState {
                 curriculumNotes: "Colorado has PFL standards embedded within its economics graduation requirements, but a standalone course is not a graduation mandate. HB23-1013 (2023) directed the State Board of Education to study a standalone requirement. Districts lead implementation. Colorado's income tax is a flat 4.4%.",
                 aiCoachFacts: [
                     "Colorado has a flat 4.4% state income tax rate.",
-                    "Colorado's minimum wage is $14.42/hr (2024), indexed to inflation.",
+                    "Colorado's minimum wage is indexed to inflation each January — $14.81/hr in 2025; check Colorado's labor site for the current figure.",
                     "Work permits (Youth Employment Certificate) are required for workers under 16 in Colorado.",
                     "Colorado has a state sales tax of 2.9% — one of the lowest state rates — but local taxes add up to 8%+ in Denver.",
                     "Colorado's CollegeInvest 529 plan offers a state income tax deduction for contributions.",
@@ -284,11 +297,11 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 16,
                 curriculumNotes: "Connecticut integrates financial literacy into economics standards but has no standalone graduation mandate for PF as of 2025. SB 1 (2019) strengthened PF content requirements within existing courses. Connecticut's work permit limit of 16 hours/week during school is stricter than the federal 18-hour standard.",
                 aiCoachFacts: [
-                    "Connecticut has a graduated state income tax ranging from 3% to 6.99%.",
-                    "Connecticut's minimum wage is $15.69/hr (2024), one of the highest in New England.",
+                    "Connecticut has a graduated state income tax ranging from 2% to 6.99% (the lowest brackets were cut in 2024).",
+                    "Connecticut's minimum wage is indexed annually — $16.35/hr in 2025, one of the highest in New England; check CT's labor site for the current figure.",
                     "Connecticut requires working papers for minors under 16; limit is 16 hours/week during school.",
                     "Connecticut has a 6.35% state sales tax; groceries and prescription drugs are exempt.",
-                    "Connecticut has an estate tax on estates over $12.92 million (2024) — one of few remaining state estate taxes.",
+                    "Connecticut has an estate tax, but its exemption now tracks the federal exemption (roughly $14 million as of 2025) — one of the few remaining state estate taxes.",
                     "Connecticut's CHET 529 plan offers a state tax deduction up to $5,000/yr (single) or $10,000/yr (joint).",
                     "Connecticut has among the highest per-capita incomes in the US, driving high housing costs.",
                     "Teen workers in CT cannot work before 6am or after 10pm (before age 16) on school nights.",
@@ -321,7 +334,7 @@ extension USState {
                     "Delaware has NO sales tax — one of only five states with no statewide sales tax.",
                     "Delaware's state income tax ranges from 0% to 6.6% (graduated brackets).",
                     "Delaware requires an employment certificate (Ag certificate or standard) for minors under 18.",
-                    "Delaware's minimum wage is $13.25/hr (2024), rising to $15/hr by 2025.",
+                    "Delaware's minimum wage reached $15.00/hr in January 2025 — the final step of its phase-in.",
                     "Delaware is the legal home of more than 65% of Fortune 500 companies, making corporate tax law uniquely relevant.",
                     "Delaware's DCFEA 529 plan (Delaware College Investment Plan) offers a state tax deduction.",
                     "Custodial UTMA accounts are commonly used for teen savings in Delaware.",
@@ -350,15 +363,15 @@ extension USState {
                     "Fraud, scams, and identity theft",
                     "Filing taxes — federal (no FL state income tax)"
                 ],
-                teenWorkPermitRequired: true,
+                teenWorkPermitRequired: false,
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 15,
-                curriculumNotes: "Florida's HB 1023 (2022) made personal finance a standalone half-credit graduation requirement beginning with the class of 2023 — one of the first states to act after Virginia. Florida's weekly school-year limit (15 hrs/week for under 16) is stricter than the federal 18-hr standard. Florida has no state income tax. Employment certificates are required for all minors under 18.",
+                curriculumNotes: "Florida's HB 1023 (2022) made personal finance a standalone half-credit graduation requirement beginning with the class of 2023 — one of the first states to act after Virginia. Florida's weekly school-year limit (15 hrs/week for under 16) is stricter than the federal 18-hr standard. Florida has no state income tax. Florida has no state employment-certificate (work permit) system — instead, employers must obtain and keep proof of age for every minor employee.",
                 aiCoachFacts: [
                     "Florida has NO state income tax — every dollar earned goes further for Florida teens.",
-                    "Florida's minimum wage is $13.00/hr (2024), rising to $15/hr by September 2026 via Amendment 2.",
-                    "Employment certificates are required for ALL minors under 18 in Florida — even at 17.",
+                    "Florida's minimum wage is $14.00/hr (as of September 2025), rising to $15.00/hr in September 2026 under Amendment 2.",
+                    "Florida has no state work-permit system — but employers must keep proof of age on file for every minor employee.",
                     "Florida limits school-year work to 15 hours/week for workers under 16 (stricter than federal 18-hr limit).",
                     "Florida has a 6% state sales tax plus local surtaxes — totaling up to 8% in some counties.",
                     "Florida homeowners pay significant property insurance premiums — among the highest in the nation due to hurricane risk.",
@@ -390,9 +403,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Georgia's SB 220 (2022) requires a standalone semester personal finance course for graduation, phasing in starting with the class of 2026. Georgia is transitioning to a 5.39% flat income tax rate (reduced from graduated rates), which simplifies tax calculations for students. Employment certificates are required for minors under 16.",
+                curriculumNotes: "Georgia's SB 220 (2022) requires a standalone semester personal finance course for graduation, phasing in starting with the class of 2026. Georgia now has a flat income tax (5.19% in 2025, stepping down annually toward 4.99%), which simplifies tax calculations for students. Employment certificates are required for minors under 16.",
                 aiCoachFacts: [
-                    "Georgia is transitioning to a flat 5.39% state income tax rate (down from a graduated top rate of 5.75%).",
+                    "Georgia has a flat state income tax of 5.19% (2025), scheduled to keep stepping down annually toward 4.99%.",
                     "Georgia's minimum wage is $7.25/hr (federal floor) — one of the states that has not enacted a state increase.",
                     "Work permits (Certificates of Age) are required for workers under 16 in Georgia.",
                     "Georgia has a 4% state sales tax plus local taxes — total typically around 7-8%.",
@@ -427,12 +440,12 @@ extension USState {
                 curriculumNotes: "Hawaii has no standalone PF graduation mandate as of 2025. PFL is embedded within economics/social studies. Hawaii has one of the highest costs of living in the US, making budgeting and savings literacy especially important. Hawaii's income tax has a top rate of 11% — one of the highest in the nation.",
                 aiCoachFacts: [
                     "Hawaii has a graduated state income tax from 1.4% to 11% — the second-highest top rate in the US.",
-                    "Hawaii's minimum wage is $14.00/hr (2024), rising to $18/hr by 2028 under HB 2510.",
+                    "Hawaii's minimum wage is $16.00/hr (since January 2026), rising to $18/hr by 2028 under HB 2510.",
                     "No formal work permit is required in Hawaii for teens, but federal FLSA rules apply.",
                     "Hawaii has a 4% General Excise Tax (GET) on most goods and services — functionally similar to a sales tax but applied at the business level.",
                     "Hawaii's cost of living is among the highest in the US — median home price exceeds $800,000.",
                     "Hawaii's HI529 plan allows a state tax deduction of up to $4,000/yr per beneficiary.",
-                    "Hawaii has no estate tax but has an inheritance tax on certain out-of-state property.",
+                    "Hawaii HAS an estate tax (exemption around $5.49 million) but NO inheritance tax.",
                     "Teens in Hawaii often work in tourism and hospitality — tips are taxable income.",
                     "Custodial UTMA accounts are available at Hawaii banks.",
                     "Hawaii's isolation means shipping costs inflate prices — grocery budgeting is essential knowledge for teens."
@@ -457,9 +470,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Idaho has no standalone PF graduation mandate. PFL topics are embedded in economics standards. Idaho's income tax was reduced to a flat 5.8% in 2023. Work permits are required for minors under 16 in Idaho.",
+                curriculumNotes: "Idaho has no standalone PF graduation mandate. PFL topics are embedded in economics standards. Idaho's income tax is a flat rate that has been cut repeatedly in recent years (about 5.3% as of 2025). Work permits are required for minors under 16 in Idaho.",
                 aiCoachFacts: [
-                    "Idaho has a flat 5.8% state income tax (reduced from graduated rates in 2023).",
+                    "Idaho has a flat state income tax of about 5.3% (cut again in 2025, down from 5.8%).",
                     "Idaho's minimum wage is $7.25/hr (federal floor).",
                     "Work permits (Employment Certificate) are required for workers under 16 in Idaho.",
                     "Idaho has a 6% state sales tax; groceries are taxed but residents get a grocery credit on their tax return.",
@@ -497,15 +510,15 @@ extension USState {
                 curriculumNotes: "Illinois SB 1792 (2021) made personal finance a standalone half-credit graduation requirement beginning with the class of 2024. Illinois allows teens 14-15 to work up to 24 hours/week during school year under certain conditions — more permissive than the federal 18-hr guideline for some categories. Work permits (Employment Certificate) are required for workers under 16. Illinois has a 4.95% flat income tax.",
                 aiCoachFacts: [
                     "Illinois has a flat 4.95% state income tax — the state constitution prohibits graduated income tax rates.",
-                    "Illinois's minimum wage is $14.00/hr (2024), rising to $15/hr in 2025.",
+                    "Illinois's minimum wage reached $15.00/hr in January 2025 — the final step of its phase-in.",
                     "Employment certificates (work permits) are required for workers under 16 in Illinois.",
-                    "Illinois has a 6.25% state sales tax; groceries are taxed at a reduced 1% rate.",
-                    "Illinois has both an estate tax (on estates over $4 million) and some counties have local income taxes.",
+                    "Illinois has a 6.25% state sales tax; the statewide 1% grocery tax was eliminated January 1, 2026 (though some localities may levy their own 1%).",
+                    "Illinois has an estate tax on estates over $4 million; there are no local income taxes in Illinois.",
                     "Illinois Bright Start 529 plan offers a state tax deduction of up to $10,000 (single) or $20,000 (joint).",
                     "Chicago's cost of living is high relative to the rest of Illinois — regional variation is significant.",
                     "Custodial UTMA accounts are widely available at Illinois banks.",
                     "Illinois's property taxes are among the highest in the nation, affecting housing costs.",
-                    "Teens working in Chicago are subject to Chicago's local minimum wage ($15.80/hr as of 2024 for larger employers)."
+                    "Teens working in Chicago are subject to Chicago's local minimum wage — higher than the state rate and indexed annually (about $16.60/hr as of mid-2025)."
                 ]
             )
 
@@ -531,13 +544,13 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Indiana HEA 1056 (2021) requires a standalone semester personal finance course for graduation beginning 2023-24. Indiana's flat 3.15% income tax rate is among the lowest in the nation, simplifying tax calculations. Work permits (Employability Certificate) required for workers under 18.",
+                curriculumNotes: "Indiana HEA 1056 (2021) requires a standalone semester personal finance course for graduation beginning 2023-24. Indiana's flat income tax keeps falling — 3.00% in 2025 and 2.95% in 2026 — among the lowest in the nation, simplifying tax calculations. Work permits (Employability Certificate) required for workers under 18.",
                 aiCoachFacts: [
-                    "Indiana has a flat 3.15% state income tax — one of the lowest rates in the US.",
+                    "Indiana has a flat state income tax of 2.95% (2026, down from 3.00% in 2025) — one of the lowest rates in the US.",
                     "Indiana's minimum wage is $7.25/hr (federal floor) with no state increase.",
                     "Employability Certificates (work permits) are required for ALL workers under 18 in Indiana.",
                     "Indiana has a 7% state sales tax — one of the highest single-rate state sales taxes in the US.",
-                    "Indiana's CollegeChoice 529 plan offers a state tax credit of 20% on contributions up to $5,000.",
+                    "Indiana's CollegeChoice 529 plan offers a state tax credit of 20% on contributions up to $7,500 (a maximum credit of $1,500).",
                     "Indiana has no estate or inheritance tax (inheritance tax was repealed in 2013).",
                     "Custodial UTMA accounts are widely available at Indiana banks.",
                     "Indiana's manufacturing economy (automotive, steel, life sciences) provides strong teen employment prospects.",
@@ -568,15 +581,15 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Iowa was one of the early adopters of a personal finance graduation requirement (SF 2315, 2014). Updated 2023 legislation strengthened the requirement. Iowa is transitioning to a flat 3.8% income tax rate by 2025 under SF 2417 (2022). No formal work permit required but federal FLSA age documentation rules apply.",
+                curriculumNotes: "Iowa was one of the early adopters of a personal finance graduation requirement (SF 2315, 2014). Updated 2023 legislation strengthened the requirement. Iowa moved to a flat 3.8% income tax in 2025. No formal work permit required but federal FLSA age documentation rules apply.",
                 aiCoachFacts: [
-                    "Iowa is transitioning to a flat 3.8% state income tax by 2025 (reduced from graduated rates up to 8.98%).",
+                    "Iowa has a flat 3.8% state income tax (since 2025, down from graduated rates that once topped 8.98%).",
                     "Iowa's minimum wage is $7.25/hr (federal floor); state law preempts local minimum wage increases.",
                     "No formal work permit is required in Iowa, but federal FLSA age documentation rules still apply.",
-                    "Iowa has a 6% state sales tax; groceries are taxed at a reduced rate.",
-                    "Iowa's IAdvisor 529 plan offers a state income tax deduction of up to $3,785 per beneficiary per year.",
+                    "Iowa has a 6% state sales tax; most grocery food is exempt.",
+                    "Iowa's 529 plans offer a state income tax deduction per beneficiary, with the cap indexed annually — check the current year's limit.",
                     "Iowa's agricultural economy means many teens work in farming — exempted from some FLSA hour restrictions.",
-                    "Iowa has no estate tax (repealed in 2021).",
+                    "Iowa has no estate tax, and its inheritance tax was fully phased out as of January 1, 2025.",
                     "Custodial UTMA accounts are available at Iowa banks.",
                     "Iowa's cost of living is low relative to national averages — housing, food, and transportation are affordable.",
                     "Iowa's pork, corn, and soybean production are globally significant — commodity price literacy is locally relevant."
@@ -602,9 +615,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Kansas has no standalone PF graduation mandate as of 2025. PFL is embedded within economics courses. Kansas is reducing its income tax rates through legislation passed in 2024 (SB 169 partially enacted). No formal work permit required in Kansas.",
+                curriculumNotes: "Kansas has no standalone PF graduation mandate as of 2025. PFL is embedded within economics courses. A 2024 special session moved Kansas to a simplified two-bracket income tax (5.2% and 5.58%). No formal work permit required in Kansas.",
                 aiCoachFacts: [
-                    "Kansas has a graduated state income tax from 3.1% to 5.7%; recent legislation (2024) seeks further reductions.",
+                    "Kansas has a two-bracket state income tax of 5.2% and 5.58% (simplified from three brackets in a 2024 special session).",
                     "Kansas's minimum wage is $7.25/hr (federal floor).",
                     "No formal work permit is required in Kansas — employers must keep age documentation on file.",
                     "Kansas has a 6.5% state sales tax; groceries were taxed but food tax was eliminated in 2025 (phase-out completed).",
@@ -638,9 +651,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Kentucky HB 114 (2022) requires a semester-long personal finance course for high school graduation, phasing in starting 2023-24. Kentucky moved to a flat 4.5% income tax in 2023, targeting 4% in future years. Work permits required for workers under 16.",
+                curriculumNotes: "Kentucky HB 114 (2022) requires a semester-long personal finance course for high school graduation, phasing in starting 2023-24. Kentucky's flat income tax keeps stepping down via revenue triggers — 4% in 2024-25 and 3.5% in 2026. Work permits required for workers under 16.",
                 aiCoachFacts: [
-                    "Kentucky has a flat 4.5% state income tax (reduced from 5% in 2023).",
+                    "Kentucky has a flat 3.5% state income tax (2026, stepped down from 4% via revenue triggers).",
                     "Kentucky's minimum wage is $7.25/hr (federal floor).",
                     "Work permits (Age Certificates) are required for workers under 16 in Kentucky.",
                     "Kentucky has a 6% state sales tax; groceries are exempt.",
@@ -672,12 +685,12 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Louisiana has no standalone PF graduation mandate as of 2025 — PFL is covered within economics. Louisiana's income tax structure has been subject to legislative debate; a recent referendum sought to replace graduated rates with a flat tax. Work permits (Minor's Employment Certificate) required for workers under 16.",
+                curriculumNotes: "Louisiana has no standalone PF graduation mandate as of 2025 — PFL is covered within economics. Louisiana replaced its graduated income tax with a flat 3% rate effective January 1, 2025. Work permits (Minor's Employment Certificate) required for workers under 16.",
                 aiCoachFacts: [
-                    "Louisiana has a graduated state income tax from 1.85% to 4.25%; 2024 ballot measure aimed to restructure rates.",
+                    "Louisiana has a flat 3% state income tax (since January 2025, replacing the old 1.85%-4.25% graduated brackets).",
                     "Louisiana's minimum wage is $7.25/hr (federal floor).",
                     "Employment certificates are required for workers under 16 in Louisiana.",
-                    "Louisiana has a 4.45% state sales tax plus local taxes — combined rates average 9.55%, among the highest nationally.",
+                    "Louisiana raised its state sales tax to 5% in 2025 — combined with local taxes, rates average around 10%, among the highest nationally.",
                     "Louisiana's START Saving Program (529) offers a state income tax deduction.",
                     "Louisiana has no estate tax.",
                     "Custodial UTMA accounts are available at Louisiana banks.",
@@ -709,11 +722,11 @@ extension USState {
                 curriculumNotes: "Maine has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies standards. Maine has relatively high income tax rates for a small state. Work permits (Employment Certificates) required for workers under 16.",
                 aiCoachFacts: [
                     "Maine has a graduated state income tax from 5.8% to 7.15%.",
-                    "Maine's minimum wage is $14.15/hr (2024), indexed annually to inflation.",
+                    "Maine's minimum wage is indexed annually to inflation — $14.65/hr in 2025; check Maine's labor site for the current figure.",
                     "Employment certificates are required for workers under 16 in Maine.",
                     "Maine has a 5.5% state sales tax; groceries are exempt.",
                     "Maine's NextGen 529 plan offers a state income tax deduction for contributions.",
-                    "Maine has no estate tax below $6.41 million (2024), but above that threshold it applies.",
+                    "Maine has an estate tax only on estates above an exemption of several million dollars (indexed annually — in the $6-7 million range recently).",
                     "Custodial UTMA accounts are available at Maine banks.",
                     "Maine's economy is driven by tourism, fishing, agriculture, and forestry — seasonal employment is common for teens.",
                     "Maine's rural population means limited access to financial institutions — online banking literacy is especially important.",
@@ -743,8 +756,8 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Maryland has no standalone PF graduation mandate as of 2025. SB 1108 (2022) required a task force to study implementation; legislation has been proposed. PFL is embedded within economics. Maryland has a graduated income tax plus a local income tax (county-level) that adds 2-3% more.",
                 aiCoachFacts: [
-                    "Maryland has a graduated state income tax from 2% to 5.75%, PLUS a county income tax of 2-3.2% — making the combined rate 5-9%.",
-                    "Maryland's minimum wage is $15.00/hr (2024) statewide.",
+                    "Maryland has a graduated state income tax (2% to 5.75% for most filers, with new higher brackets on incomes over $500,000 added in 2025), PLUS a county income tax of roughly 2.25-3.2%.",
+                    "Maryland's minimum wage is $15.00/hr statewide (since January 2024).",
                     "Employment certificates (work permits) are required for workers under 16 in Maryland.",
                     "Maryland has a 6% state sales tax; groceries and prescription drugs are exempt.",
                     "Maryland has an estate tax on estates over $5 million.",
@@ -779,7 +792,7 @@ extension USState {
                 curriculumNotes: "Massachusetts has no standalone PF graduation mandate as of 2025. PFL is embedded in economics standards. Massachusetts passed Question 1 (2022) imposing an additional 4% surtax on income over $1 million — a unique 'Millionaires Tax' that is curriculum-relevant. Work permits (Educational Work Permits) required for workers under 18.",
                 aiCoachFacts: [
                     "Massachusetts has a 5% flat state income tax, plus an additional 4% surtax on income over $1 million (Question 1, 2022).",
-                    "Massachusetts's minimum wage is $15.00/hr (2024); tipped employees have a separate tipped minimum wage.",
+                    "Massachusetts's minimum wage is $15.00/hr (unchanged since 2023); tipped employees have a separate tipped minimum wage.",
                     "Educational Work Permits are required for ALL workers under 18 in Massachusetts.",
                     "Massachusetts has a 6.25% state sales tax; groceries and clothing under $175 are exempt.",
                     "Massachusetts has an estate tax on estates over $2 million — one of the lowest thresholds nationally.",
@@ -813,8 +826,8 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Michigan has no standalone PF graduation mandate as of 2025. PFL is embedded in its economics requirement. HB 4065 (2023) was introduced to create a standalone requirement but had not been enacted as of early 2025. Work permits (Age Certificate) required for workers under 18.",
                 aiCoachFacts: [
-                    "Michigan has a flat 4.05% state income tax (reduced from 4.25% in 2023 due to revenue triggers).",
-                    "Michigan's minimum wage is $10.33/hr (2024), rising to $12.48/hr in 2025 under pending legislation.",
+                    "Michigan has a flat 4.25% state income tax (a one-year revenue trigger briefly cut it to 4.05% for 2023 only).",
+                    "Michigan's minimum wage is $13.73/hr as of February 2026, with further scheduled annual increases under the 2025 wage law.",
                     "Age Certificates (work permits) are required for ALL workers under 18 in Michigan.",
                     "Michigan has a 6% state sales tax; groceries are exempt.",
                     "Michigan Education Savings Program (MESP 529) offers a state tax deduction of up to $5,000 (single) or $10,000 (joint).",
@@ -822,7 +835,7 @@ extension USState {
                     "Custodial UTMA accounts are widely available at Michigan banks.",
                     "Detroit's automotive industry (GM, Ford, Stellantis) is a major employer — manufacturing careers are locally relevant.",
                     "Michigan's No-Fault auto insurance is unique — it requires Personal Injury Protection (PIP) on every auto policy.",
-                    "Michigan's Earned Income Tax Credit (EITC) is 6% of the federal credit — worth knowing for working teens."
+                    "Michigan's Earned Income Tax Credit (EITC) is 30% of the federal credit (since tax year 2023) — a big boost for working teens and families."
                 ]
             )
 
@@ -849,7 +862,7 @@ extension USState {
                 curriculumNotes: "Minnesota has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies standards. Minnesota has one of the highest state income tax top rates in the US at 9.85%. No formal work permit required in Minnesota but age documentation rules apply.",
                 aiCoachFacts: [
                     "Minnesota has a graduated state income tax from 5.35% to 9.85% — one of the highest top rates in the US.",
-                    "Minnesota's minimum wage is $10.85/hr (2024) for large employers; $8.85/hr for small employers.",
+                    "Minnesota abolished its lower small-employer wage tier on January 1, 2025 — one statewide minimum wage now applies to nearly all employers (about $11.13/hr in 2025, indexed each January).",
                     "No formal work permit is required in Minnesota — employers must keep age records.",
                     "Minnesota has a 6.875% state sales tax; groceries, prescription drugs, and clothing are exempt.",
                     "Minnesota has an estate tax on estates over $3 million.",
@@ -857,7 +870,7 @@ extension USState {
                     "Custodial UTMA accounts are available at Minnesota banks.",
                     "The Twin Cities (Minneapolis-St. Paul) are a major financial and retail hub — Target, Best Buy, and UnitedHealth Group are headquartered here.",
                     "Minnesota recently enacted a tax on Social Security benefits for higher-income retirees — relevant for financial planning education.",
-                    "Minneapolis has a city minimum wage of $15.57/hr (2024) for large employers — higher than the state rate."
+                    "Minneapolis and St. Paul set their own city minimum wages — higher than the state rate and indexed annually."
                 ]
             )
 
@@ -882,9 +895,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Mississippi made personal finance a graduation requirement via HB 718 (2018), one of the earlier state mandates. Mississippi is phasing out its state income tax on wages entirely by 2030, which is a significant curriculum point. Work permits required for workers under 16.",
+                curriculumNotes: "Mississippi made personal finance a graduation requirement via HB 718 (2018), one of the earlier state mandates. Mississippi's flat income tax is stepping down each year (4% in 2026), with a 2025 law charting a path to 3% by 2030 and eventual elimination — a significant curriculum point. Work permits required for workers under 16.",
                 aiCoachFacts: [
-                    "Mississippi is phasing out its state income tax on wages entirely by 2030 — teens entering the workforce today will see this transition.",
+                    "Mississippi's flat income tax is 4% (2026) and falling — a 2025 law steps it down toward 3% by 2030 with a path to eventual elimination, so teens entering the workforce will see this transition.",
                     "Mississippi's minimum wage is $7.25/hr (federal floor).",
                     "Work permits are required for workers under 16 in Mississippi.",
                     "Mississippi has a 7% state sales tax on most goods; groceries are taxed at the full rate.",
@@ -920,10 +933,10 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Missouri has required personal finance as a graduation requirement since 2010 (RSMo §170.015), making it one of the longest-standing state mandates in the country. Missouri is reducing its top income tax rate annually — the top rate was 4.8% in 2024. No formal work permit required in Missouri.",
+                curriculumNotes: "Missouri has required personal finance as a graduation requirement since 2010 (RSMo §170.015), making it one of the longest-standing state mandates in the country. Missouri keeps trimming its top income tax rate via revenue triggers (about 4.7% in 2025). Proposition A (2024) raised the minimum wage to $13.75 in 2025 and $15.00 in 2026. No formal work permit required in Missouri.",
                 aiCoachFacts: [
-                    "Missouri has a graduated state income tax from 1.5% to 4.8% (top rate reduced from 5.4% in recent years, continuing to drop).",
-                    "Missouri's minimum wage is $12.30/hr (2024); Kansas City and St. Louis have higher local rates.",
+                    "Missouri has a graduated state income tax with a top rate of about 4.7% (2025) — reduced from 5.4% in recent years and continuing to drop via revenue triggers.",
+                    "Missouri's minimum wage is $15.00/hr (2026) under Proposition A (up from $13.75 in 2025); note that state law preempts cities like KC and St. Louis from setting their own minimum wages.",
                     "No formal work permit is required in Missouri — employers must keep age verification records.",
                     "Missouri has a 4.225% state sales tax plus local taxes — total averages around 8-9%.",
                     "Missouri's MOST 529 plan allows a state tax deduction of up to $8,000 (single) or $16,000 (joint).",
@@ -953,11 +966,11 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Montana has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies/economics. Montana has no statewide sales tax — one of only five such states. Montana's income tax structure includes a flat 6.75% rate on most income. No formal work permit required.",
+                curriculumNotes: "Montana has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies/economics. Montana has no statewide sales tax — one of only five such states. Montana moved to a two-bracket income tax (4.7% and 5.9%) in 2024, with the top rate cut further for 2026. No formal work permit required.",
                 aiCoachFacts: [
                     "Montana has NO statewide sales tax — one of only five states with no sales tax.",
-                    "Montana has a flat 6.75% state income tax (restructured in 2021 from graduated rates).",
-                    "Montana's minimum wage is $10.30/hr (2024), indexed to inflation.",
+                    "Montana has a two-bracket state income tax (4.7% and 5.9% since 2024), with the top rate cut to about 5.65% for 2026 under recent legislation.",
+                    "Montana's minimum wage is indexed to inflation each January — $10.55/hr in 2025; check Montana's labor site for the current figure.",
                     "No formal work permit is required in Montana — federal FLSA rules apply.",
                     "Montana's CollegeSure / Achieve Montana 529 plan allows a state tax deduction of up to $3,000 (single) or $6,000 (joint).",
                     "Montana has no estate or inheritance tax.",
@@ -989,8 +1002,8 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Nebraska has no standalone PF graduation mandate as of 2025. PFL is embedded within social studies/economics standards. Nebraska enacted LB 754 (2023) to reduce and eventually flatten its income tax to 3.99% by 2027. No formal work permit required in Nebraska.",
                 aiCoachFacts: [
-                    "Nebraska is reducing its income tax to a flat 3.99% by 2027 (from graduated rates up to 6.84%).",
-                    "Nebraska's minimum wage is $12.00/hr (2024), rising to $15/hr by 2026 via ballot initiative.",
+                    "Nebraska is cutting its top income tax rate every year (about 4.55% in 2026) on the way to 3.99% by 2027.",
+                    "Nebraska's minimum wage reached $15.00/hr in January 2026 — the final step of its 2022 ballot initiative.",
                     "No formal work permit is required in Nebraska — employers verify age via documentation.",
                     "Nebraska has a 5.5% state sales tax plus local taxes — groceries are subject to the full rate.",
                     "Nebraska's NEST 529 plan offers a state tax deduction of up to $10,000 (single) or $20,000 (joint).",
@@ -1025,7 +1038,7 @@ extension USState {
                 curriculumNotes: "Nevada has no standalone PF graduation mandate as of 2025. SB 428 (2021) directed curriculum development for PFL but did not create a graduation requirement. Nevada has no state income tax. Gambling is legal for adults 21+ and gaming industry context is important locally — teaching probability and financial risk is uniquely relevant. Work permits required for workers under 16.",
                 aiCoachFacts: [
                     "Nevada has NO state income tax — one of nine states without it.",
-                    "Nevada's minimum wage is $12.00/hr (2024), with mandatory tip-credit rules in hospitality.",
+                    "Nevada PROHIBITS tip credits — tipped workers must be paid the full $12.00/hr minimum wage BEFORE tips, unlike most states. That's great news for teen servers and hospitality workers.",
                     "Work permits (Employment Certificates) are required for workers under 16 in Nevada.",
                     "Nevada has a 6.85% state sales tax plus local taxes — Clark County (Las Vegas) total is 8.375%.",
                     "Nevada has no estate or inheritance tax.",
@@ -1093,12 +1106,12 @@ extension USState {
                 curriculumNotes: "New Jersey has no standalone PF graduation mandate as of 2025. PFL is embedded in its social studies standards. NJ has a very high income tax top rate (10.75%) and extremely high property taxes. Work permits (Certificates of Employment) required for workers under 16.",
                 aiCoachFacts: [
                     "New Jersey has a graduated income tax from 1.4% to 10.75% — one of the highest top rates in the US.",
-                    "New Jersey's minimum wage is $15.49/hr (2024) for most workers.",
+                    "New Jersey's minimum wage is indexed annually — $15.49/hr for most workers in 2025; check NJ's labor site for the current figure.",
                     "Certificates of Employment are required for workers under 16 in New Jersey.",
                     "New Jersey has a 6.625% state sales tax; groceries are exempt.",
                     "New Jersey has the highest property taxes in the US — average effective rate over 2.2%.",
-                    "New Jersey has an estate tax (for estates over $675,000) and an inheritance tax.",
-                    "New Jersey's NJBEST 529 plan offers no state income tax deduction.",
+                    "New Jersey has NO estate tax (it was repealed January 1, 2018) but still has an inheritance tax on transfers to non-immediate-family heirs.",
+                    "New Jersey's NJBEST 529 plan now offers a state tax deduction of up to $10,000/yr for households with income under $200,000.",
                     "Custodial UTMA accounts are widely available in New Jersey.",
                     "New Jersey's proximity to NYC and Philadelphia means many residents commute — transportation costs are significant.",
                     "New Jersey's pharmaceutical and financial services industries provide strong career paths for teens planning college."
@@ -1126,8 +1139,8 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "New Mexico has no standalone PF graduation mandate as of 2025. PFL is embedded within economics standards. New Mexico has a graduated income tax and introduced a child tax credit for lower-income families in recent years. Work permits required for workers under 16.",
                 aiCoachFacts: [
-                    "New Mexico has a graduated state income tax from 1.7% to 5.9%.",
-                    "New Mexico's minimum wage is $12.00/hr (2024), with higher rates in Albuquerque and Santa Fe.",
+                    "New Mexico has a graduated state income tax topping out at 5.9% (brackets were restructured starting in 2025).",
+                    "New Mexico's minimum wage is $12.00/hr (unchanged since 2023); Santa Fe sets a higher local rate.",
                     "Work permits are required for workers under 16 in New Mexico.",
                     "New Mexico has a 5% state gross receipts tax (similar to sales tax, applied to businesses); effective consumer rate is ~7.5-9% with local add-ons.",
                     "New Mexico's Education Trust Fund (529) allows a state tax deduction for contributions.",
@@ -1166,10 +1179,10 @@ extension USState {
                 curriculumNotes: "New York's Education Law §801-b requires personal finance instruction as part of the high school curriculum, phasing toward a standalone graduation requirement. Pending legislation (A1384/S4476) would create a standalone mandate. New York City residents face a combined state+city income tax of up to 14.776% on high incomes — the highest combined rate in the US. Working papers required for all minors under 18.",
                 aiCoachFacts: [
                     "New York's top state income tax rate is 10.9%; NYC residents pay an additional city tax up to 3.876% — combined can reach 14.776%.",
-                    "New York's minimum wage is $16.00/hr in NYC/Long Island/Westchester; $15.00/hr elsewhere (2024).",
+                    "New York's minimum wage is $17.00/hr in NYC/Long Island/Westchester and $16.00/hr upstate (2026), now indexed to inflation annually.",
                     "Working papers are required for ALL workers under 18 in New York — issued by school officials.",
                     "New York has a 4% state sales tax plus local taxes — NYC rate is 8.875%.",
-                    "New York has an estate tax on estates over $6.94 million (2024), with a 'cliff' effect that taxes the entire estate if value exceeds threshold by 5%.",
+                    "New York has an estate tax on estates over roughly $7 million (threshold indexed annually), with a 'cliff' effect that taxes the entire estate if its value exceeds the threshold by 5%.",
                     "New York's 529 College Savings Program (NY529 Direct) offers a state tax deduction of up to $5,000 (single) or $10,000 (joint).",
                     "Custodial UTMA accounts are widely available; many NY banks offer teen checking at age 13.",
                     "NYC rental market is among the most expensive globally — understanding leases, tenant rights, and security deposits is critical.",
@@ -1200,9 +1213,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "North Carolina has required personal finance as a standalone half-credit graduation requirement since 2011, one of the earliest state mandates in the nation. NC's income tax has been progressively reduced and is now a flat 4.5% (targeting further reductions). Work permits (Youth Employment Certificates) required for workers under 18.",
+                curriculumNotes: "North Carolina has required personal finance as a standalone half-credit graduation requirement since 2011, one of the earliest state mandates in the nation. NC's income tax has been progressively reduced — 4.25% in 2025 and 3.99% in 2026. Work permits (Youth Employment Certificates) required for workers under 18.",
                 aiCoachFacts: [
-                    "North Carolina has a flat 4.5% state income tax (reduced from 5.25% in 2022, targeting 3.99% by 2027).",
+                    "North Carolina has a flat 3.99% state income tax (2026, down from 4.25% in 2025 and 5.25% just a few years ago).",
                     "North Carolina's minimum wage is $7.25/hr (federal floor).",
                     "Youth Employment Certificates are required for ALL workers under 18 in North Carolina.",
                     "North Carolina has a 4.75% state sales tax plus local taxes — typical combined rate is 6.75-7.5%.",
@@ -1235,7 +1248,7 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "North Dakota has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies. North Dakota reduced its top income tax rate to 2.5% in 2023 — among the lowest in the US. No formal work permit required.",
                 aiCoachFacts: [
-                    "North Dakota has a very low graduated income tax from 1.1% to 2.5% — one of the lowest rates in the nation.",
+                    "North Dakota has one of the lowest income taxes in the nation — after a 2023 reform, many earners owe 0% on their first bracket, and the top rate is just 2.5%.",
                     "North Dakota's minimum wage is $7.25/hr (federal floor).",
                     "No formal work permit is required in North Dakota — federal FLSA documentation rules apply.",
                     "North Dakota has a 5% state sales tax; groceries are subject to the full rate.",
@@ -1268,10 +1281,10 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Ohio has no standalone PF graduation mandate as of 2025. HB 96 (2023) was proposed to create a standalone requirement but was still working through the legislature. PFL is embedded in economics. Ohio's top income tax rate was reduced to 3.5% in 2023. Work permits (Age and Schooling Certificates) required for workers under 18.",
+                curriculumNotes: "Ohio has no standalone PF graduation mandate as of 2025. HB 96 (2023) was proposed to create a standalone requirement but was still working through the legislature. PFL is embedded in economics. Ohio moved to a flat 2.75% income tax in 2026 after years of rate cuts. Work permits (Age and Schooling Certificates) required for workers under 18.",
                 aiCoachFacts: [
-                    "Ohio has a graduated income tax from 2.765% to 3.5% (top rate reduced from 5% in recent years).",
-                    "Ohio's minimum wage is $10.45/hr (2024) for non-tipped, non-exempt employees.",
+                    "Ohio has a flat 2.75% state income tax as of 2026 — graduated rates were phased out after years of cuts.",
+                    "Ohio's minimum wage is indexed annually — about $10.70/hr in 2025; check Ohio's Commerce Department site for the current figure.",
                     "Age and Schooling Certificates (work permits) are required for ALL workers under 18 in Ohio.",
                     "Ohio has a 5.75% state sales tax plus local taxes — typical combined rate is 7-8%.",
                     "Ohio's CollegeAdvantage 529 plan allows a state tax deduction of up to $4,000 per beneficiary per year.",
@@ -1306,7 +1319,7 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Oklahoma has required personal finance as a graduation requirement since HB 2535 (2014). Oklahoma is reducing its income tax — the top rate was reduced to 4.75% with proposals to eliminate it entirely. No formal work permit required in Oklahoma.",
                 aiCoachFacts: [
-                    "Oklahoma has a graduated income tax from 0.25% to 4.75%; there are active proposals to eliminate the state income tax.",
+                    "Oklahoma has a graduated income tax with a top rate of 4.75% (a quarter-point cut was enacted to take effect in 2026), and there are active proposals to phase the tax out entirely.",
                     "Oklahoma's minimum wage is $7.25/hr (federal floor).",
                     "No formal work permit is required in Oklahoma — employers verify age with documentation.",
                     "Oklahoma has a 4.5% state sales tax plus local taxes — combined rates can exceed 11% in some cities.",
@@ -1344,11 +1357,11 @@ extension USState {
                 aiCoachFacts: [
                     "Oregon has a graduated income tax from 4.75% to 9.9% — one of the highest top rates in the US.",
                     "Oregon has NO state sales tax — one of only five states without one.",
-                    "Oregon's minimum wage is $14.70/hr (2024) statewide; Portland metro rate is $15.45/hr.",
+                    "Oregon's minimum wage adjusts every July — $15.05/hr standard and $16.30/hr in the Portland metro as of July 2025; check Oregon's BOLI site for the current figures.",
                     "Employment certificates are required for workers under 16 in Oregon.",
                     "OregonSaves is a state-run automatic IRA — employers with 10+ employees must offer it if they don't have a retirement plan.",
                     "Oregon has an estate tax on estates over $1 million — one of the lowest thresholds in the US.",
-                    "Oregon's MFS 529 Savings Plan allows a state income tax deduction of up to $150 (single) or $300 (joint) — very low limit.",
+                    "Oregon replaced its old 529 deduction with a refundable state tax CREDIT for Oregon College Savings Plan contributions — a few hundred dollars at most, scaled by income.",
                     "Custodial UTMA accounts are widely available in Oregon.",
                     "Portland's housing and rental costs have surged significantly in the past decade.",
                     "Oregon's outdoor recreation economy (Nike HQ, Columbia Sportswear) and tech sector (Intel) provide diverse career contexts."
@@ -1411,10 +1424,10 @@ extension USState {
                 curriculumNotes: "Rhode Island has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies. Rhode Island has a graduated income tax and one of the smallest geographic footprints of any state. Work permits (Employment Certificates) required for workers under 16.",
                 aiCoachFacts: [
                     "Rhode Island has a graduated income tax from 3.75% to 5.99%.",
-                    "Rhode Island's minimum wage is $14.00/hr (2024), rising to $15/hr in 2025.",
+                    "Rhode Island's minimum wage reached $15.00/hr in January 2025.",
                     "Employment certificates are required for workers under 16 in Rhode Island.",
                     "Rhode Island has a 7% state sales tax; groceries are exempt.",
-                    "Rhode Island has an estate tax on estates over $1.7 million (2024).",
+                    "Rhode Island has an estate tax on estates over roughly $1.8 million (threshold indexed annually).",
                     "Rhode Island's CollegeBound Saver 529 plan allows a state tax deduction of up to $500 (single) or $1,000 (joint).",
                     "Custodial UTMA accounts are available at Rhode Island banks.",
                     "Rhode Island's tourism, healthcare (Lifespan, Care New England), and defense sectors drive employment.",
@@ -1445,9 +1458,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "South Carolina requires a standalone personal finance course for graduation under SC Code §59-29-170, strengthened in 2020. South Carolina is reducing its income tax — the top rate was reduced to 6.4% in 2023, targeting 6% by 2024. Work permits (Age Certificates) required for workers under 16.",
+                curriculumNotes: "South Carolina requires a standalone personal finance course for graduation under SC Code §59-29-170, strengthened in 2020. South Carolina is stepping its top income tax rate down roughly 0.1% per year (about 6.2% in 2025) on the way to 6%. Work permits (Age Certificates) required for workers under 16.",
                 aiCoachFacts: [
-                    "South Carolina's income tax has a top rate of 6.4% (reducing annually; targeted at 6% by 2024).",
+                    "South Carolina's income tax top rate is stepping down about 0.1% per year — roughly 6.2% as of 2025, headed toward 6.0%.",
                     "South Carolina's minimum wage is $7.25/hr (federal floor).",
                     "Age Certificates (work permits) are required for workers under 16 in South Carolina.",
                     "South Carolina has a 6% state sales tax plus local taxes — total typically 7-9%.",
@@ -1482,7 +1495,7 @@ extension USState {
                 aiCoachFacts: [
                     "South Dakota has NO state income tax — one of nine states without it.",
                     "South Dakota has NO estate or inheritance tax — making it a popular location for trust administration.",
-                    "South Dakota's minimum wage is $11.20/hr (2024), indexed to inflation annually.",
+                    "South Dakota's minimum wage is indexed to inflation each January — $11.50/hr in 2025; check the state labor site for the current figure.",
                     "No formal work permit is required in South Dakota — employers verify age via documentation.",
                     "South Dakota has a 4.2% state sales tax; many common goods are subject to it.",
                     "South Dakota's CollegeAccess 529 plan is available, though no state tax deduction applies since there's no income tax.",
@@ -1586,7 +1599,7 @@ extension USState {
                     "Investing — stocks, bonds, index funds, retirement",
                     "Credit and debt management",
                     "Banking",
-                    "Utah income tax (flat 4.65%)",
+                    "Utah income tax (flat 4.5%)",
                     "Insurance",
                     "Filing taxes — federal and state",
                     "Consumer protection"
@@ -1595,9 +1608,9 @@ extension USState {
                 minWorkAge: 14,
                 schoolDayHoursLimit: 3,
                 weeklyHoursLimitSchoolYear: 18,
-                curriculumNotes: "Utah has had a standalone personal finance graduation requirement since 2004 — one of the oldest state mandates in the country. Utah's curriculum is well-regarded and is aligned with AFNCE/Jump$tart standards. Utah's flat 4.65% income tax simplifies tax calculations. No formal work permit required in Utah.",
+                curriculumNotes: "Utah has had a standalone personal finance graduation requirement since 2004 — one of the oldest state mandates in the country. Utah's curriculum is well-regarded and is aligned with AFNCE/Jump$tart standards. Utah's flat 4.5% income tax (trimmed repeatedly in recent years) simplifies tax calculations. No formal work permit required in Utah.",
                 aiCoachFacts: [
-                    "Utah has a flat 4.65% state income tax — a simple structure to teach teens.",
+                    "Utah has a flat 4.5% state income tax (cut from 4.65% in recent years) — a simple structure to teach teens.",
                     "Utah's minimum wage is $7.25/hr (federal floor).",
                     "No formal work permit is required in Utah — employers use federal age documentation.",
                     "Utah has a 4.85% state sales tax plus local taxes — total is typically 6.75-8.7%.",
@@ -1631,7 +1644,7 @@ extension USState {
                 curriculumNotes: "Vermont has no standalone PF graduation mandate as of 2025. PFL is embedded in social studies standards. Vermont has a progressive income tax with a top rate of 8.75%. Work permits (Employment Certificates) required for workers under 16.",
                 aiCoachFacts: [
                     "Vermont has a graduated income tax from 3.35% to 8.75%.",
-                    "Vermont's minimum wage is $13.67/hr (2024), indexed annually to inflation.",
+                    "Vermont's minimum wage is indexed annually to inflation — $14.01/hr in 2025; check Vermont's labor site for the current figure.",
                     "Employment certificates are required for workers under 16 in Vermont.",
                     "Vermont has a 6% state sales tax; groceries and clothing are exempt.",
                     "Vermont has an estate tax on estates over $5 million.",
@@ -1674,7 +1687,7 @@ extension USState {
                 curriculumNotes: "Virginia enacted landmark legislation in 2022 (HB 827/SB 514) making personal finance a standalone one-semester graduation requirement, beginning with the class of 2028. Virginia's curriculum was nationally recognized as a model for rigor and comprehensiveness. Virginia has a graduated income tax up to 5.75%. No formal work permit required in Virginia — employers verify age.",
                 aiCoachFacts: [
                     "Virginia has a graduated income tax from 2% to 5.75%.",
-                    "Virginia's minimum wage is $12.00/hr (2024), rising to $13.50/hr in 2025.",
+                    "Virginia's minimum wage is indexed to inflation each year (about $12.41/hr in 2025) — a scheduled jump to $13.50 was vetoed in 2024, so CPI indexing applies instead.",
                     "No formal work permit is required in Virginia — employers must verify minors' ages via documentation.",
                     "Virginia has a 4.3% state sales tax plus local taxes — typical combined rate is 5.3% (6% in some localities).",
                     "Virginia has no estate or inheritance tax (estate tax was repealed in 2007).",
@@ -1699,7 +1712,7 @@ extension USState {
                     "Budgeting in a high-cost region",
                     "Saving and investing",
                     "Credit and debt",
-                    "Washington capital gains tax (7%, enacted 2023)",
+                    "Washington capital gains tax (7% on large gains, enacted 2021)",
                     "Insurance",
                     "WA Cares Fund (long-term care insurance)"
                 ],
@@ -1709,11 +1722,11 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 20,
                 curriculumNotes: "Washington has no standalone PF graduation mandate as of 2025. SB 5720 (2021) encouraged development of financial literacy instruction. Washington has no general state income tax but enacted a 7% capital gains tax in 2021 (upheld by WA Supreme Court in 2023). School-year work limit is 20 hours/week for under-16 — more permissive than federal 18-hr guideline. Work permits (Minor Work Permit) required for workers under 18.",
                 aiCoachFacts: [
-                    "Washington has NO state income tax on wages, but has a 7% capital gains tax on gains over $262,000 (2024 threshold).",
-                    "Washington's minimum wage is $16.28/hr (2024) — the highest statewide minimum in the US.",
+                    "Washington has NO state income tax on wages, but levies a 7% capital gains tax on annual gains above an inflation-indexed threshold (roughly $270,000+).",
+                    "Washington's minimum wage is $17.13/hr (2026) — the highest statewide minimum in the US, indexed annually.",
                     "Minor Work Permits are required for ALL workers under 18 in Washington.",
                     "Washington has a 6.5% state sales tax plus local taxes — Seattle total is 10.25%.",
-                    "Washington has no estate tax below $2.193 million; above that, rates from 10% to 20% apply.",
+                    "Washington's estate tax applies above a $3 million exclusion (raised in July 2025), with rates that now reach up to 35% on the largest estates.",
                     "Washington's GET (Guaranteed Education Tuition) plan is a unique prepaid 529 program — units purchased now cover future UW tuition.",
                     "Custodial UTMA accounts are widely available at Washington banks.",
                     "Seattle's tech sector (Amazon, Microsoft, Starbucks HQ) means high-wage career context is locally prominent.",
@@ -1742,7 +1755,7 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "West Virginia has no standalone PF graduation mandate as of 2025. PFL is embedded within economics standards. West Virginia is reducing its income tax aggressively — targeting a near-zero rate over several years via HB 2526 (2023). Work permits required for workers under 16.",
                 aiCoachFacts: [
-                    "West Virginia is in the process of dramatically reducing its income tax — the top rate dropped from 6.5% to 5.12% in 2023, with further cuts planned annually.",
+                    "West Virginia is in the process of dramatically reducing its income tax — the top rate has dropped from 6.5% (2022) to about 4.82% (2025), with further trigger-based cuts planned.",
                     "West Virginia's minimum wage is $8.75/hr — slightly above the federal floor.",
                     "Work permits are required for workers under 16 in West Virginia.",
                     "West Virginia has a 6% state sales tax plus municipal taxes.",
@@ -1782,7 +1795,7 @@ extension USState {
                     "Work Permits are required for workers under 16 in Wisconsin.",
                     "Wisconsin has a 5% state sales tax plus local taxes — grocery food is taxed at the full rate.",
                     "Wisconsin has no estate or inheritance tax.",
-                    "Wisconsin's Edvest 529 plan allows a state income tax deduction of up to $3,560 per beneficiary per year (2024).",
+                    "Wisconsin's Edvest 529 plan allows a state income tax deduction per beneficiary, with the cap indexed annually — check the current year's limit.",
                     "Custodial UTMA accounts are widely available at Wisconsin banks.",
                     "Wisconsin's dairy, manufacturing, and tourism industries provide strong teen employment opportunities.",
                     "Wisconsin has the 'Wisconsin First-Dollar Credit' — a property tax relief credit that appears on homeowner property tax bills.",

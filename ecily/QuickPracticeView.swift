@@ -107,7 +107,7 @@ enum QuickPracticeBank {
                 setup: "Where should your emergency fund live?",
                 choices: ["In stocks — to grow", "In a HYSA — safe and accessible", "In checking — easy to grab"],
                 correctIndex: 1,
-                feedback: "HYSA = 4-5% interest, liquid, FDIC insured. Stocks can drop 30% right when you need the money. Checking earns nothing."
+                feedback: "HYSA = around 4% interest (rates move with the Fed), liquid, FDIC insured. Stocks can drop 30% right when you need the money. Checking earns nothing."
             ),
         ],
         "bc_05": [
@@ -115,7 +115,7 @@ enum QuickPracticeBank {
                 setup: "You have $5,000 sitting in a big bank checking account at 0.01%. After 1 year, you earn…",
                 choices: ["$0.50", "$50", "$250"],
                 correctIndex: 0,
-                feedback: "$5,000 × 0.0001 = $0.50. Half a dollar for a year. Move it to a HYSA and you'd earn $250 instead."
+                feedback: "$5,000 × 0.0001 = $0.50. Half a dollar for a year. Move it to a 4% HYSA and you'd earn around $200 instead."
             ),
             PracticeScenario(
                 setup: "HYSA at 5% vs checking at 0.01% on $10,000 for 10 years (just interest, no compounding)…",
@@ -288,8 +288,8 @@ enum QuickPracticeBank {
                 feedback: "IRS Free File is FREE if your income is under ~$80k. FreeTaxUSA is $0 for federal. Save the CPA money."
             ),
             PracticeScenario(
-                setup: "If you don't file when you should, the IRS…",
-                choices: ["Keeps your refund forever after 3 years", "Sends you the refund automatically", "Charges you penalties"],
+                setup: "You're owed a refund but never file. What happens?",
+                choices: ["After 3 years, the IRS keeps your refund forever", "The IRS sends you the refund automatically", "The IRS charges you penalties"],
                 correctIndex: 0,
                 feedback: "After 3 years, unclaimed refunds become the government's money permanently. File within 3 years or lose it."
             ),
@@ -324,10 +324,10 @@ enum QuickPracticeBank {
                 feedback: "Payment history is 35% of your score. One late payment can drop you 100 points. Autopay everything."
             ),
             PracticeScenario(
-                setup: "Credit utilization (balance ÷ limit) should ideally stay below…",
-                choices: ["80%", "50%", "30%"],
-                correctIndex: 2,
-                feedback: "Under 30% is healthy. Under 10% is great. Maxing out cards tanks your score even if you pay on time."
+                setup: "Credit utilization (balance ÷ limit) — where should you ideally keep it?",
+                choices: ["Under 10% of the limit", "Right at 30%", "Anywhere under 80%"],
+                correctIndex: 0,
+                feedback: "30% is a ceiling, not a target. Under 30% keeps you out of trouble, but under 10% is where the best scores live. Maxing out cards tanks your score even if you pay on time."
             ),
             PracticeScenario(
                 setup: "Checking your OWN credit score…",
@@ -405,7 +405,7 @@ enum QuickPracticeBank {
                 setup: "You see something you want for $80 online. The smartest first move is…",
                 choices: ["Buy it before it sells out", "Add to a 24-hour waitlist", "Ask a friend if they think it's worth it"],
                 correctIndex: 1,
-                feedback: "The 24-hour rule kills 80% of impulse buys. Most things you 'must have' today, you don't care about tomorrow."
+                feedback: "The 24-hour rule kills most impulse buys. Most things you 'must have' today, you don't care about tomorrow."
             ),
             PracticeScenario(
                 setup: "Impulse purchases account for about ___% of consumer spending.",
@@ -785,7 +785,7 @@ enum QuickPracticeBank {
                 setup: "Cheapest legit way to get healthcare without an employer is…",
                 choices: ["Skip it and hope", "ACA marketplace (healthcare.gov)", "Pay cash at the ER"],
                 correctIndex: 1,
-                feedback: "Healthcare.gov has plans subsidized by income. Many young adults qualify for $0-100/month coverage. Way better than gambling on never getting sick."
+                feedback: "Healthcare.gov has plans subsidized by income — for many young adults that's often under a few hundred dollars a month, and the site shows your real price. Way better than gambling on never getting sick."
             ),
         ],
         "ab_03": [
@@ -1241,7 +1241,7 @@ enum QuickPracticeBank {
                 setup: "The 24-hour rule for purchases over $50 saves money because…",
                 choices: ["Prices drop overnight", "Most 'urgent' wants fade within a day", "Companies email coupons"],
                 correctIndex: 1,
-                feedback: "Anticipation triggers dopamine. Once the urge passes (often within hours), the desire to buy fades. The 24-hour rule kills ~80% of impulse buys."
+                feedback: "Anticipation triggers dopamine. Once the urge passes (often within hours), the desire to buy fades. The 24-hour rule kills the majority of impulse buys."
             ),
             PracticeScenario(
                 setup: "If you can't decide between two options, the smart move is to…",

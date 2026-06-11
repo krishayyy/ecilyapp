@@ -13,7 +13,7 @@ Secondary: Parents, mentors, and older siblings who want a teen to build practic
 
 ## Core Surfaces
 - **Home** — Personalized daily hub: greeting, continue-learning hero card, floating stats (XP/streak/lessons), level bar, world carousel, portfolio teaser
-- **Worlds** — Curriculum map: 8 themed financial worlds (Budget City, Wall Street, Tax Town, Credit City, First Job, Crypto Zone, Real Estate, Money Mindset). Each world contains 5-8 lessons.
+- **Worlds** — Curriculum map: 10 themed financial worlds (Budget City, Wall Street, Tax Town, Credit City, First Job, Insurance & Risk, Crypto Zone, Real Estate, Adulting 101, Money Mindset). Each world contains 5-11 lessons.
 - **Trade** — Paper trading terminal: portfolio chart, discover/watchlist/holdings tabs, stock detail sheets, buy/sell order flow. Bloomberg Terminal x Robinhood aesthetic.
 - **Coach (Cily)** — AI chat with a mascot character (Cily). Personalized answers using user's state laws, age, income situation, and learning goals. Powered by Groq/Llama.
 - **Profile** — XP ring, rank badge, world completion grid, settings (dark/light, accent color, explanation style).

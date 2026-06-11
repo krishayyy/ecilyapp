@@ -421,7 +421,7 @@ class GroqService: ObservableObject {
         KEY STATE FACTS (use these when relevant):
         \(topFacts)
 
-        CRITICAL: Always use exact \(st.displayName) figures. Never substitute national averages.
+        These \(st.displayName) figures were verified as of \(StatePFLData.verifiedAsOf). When a student asks for current rates, present them as "as of \(StatePFLData.verifiedAsOf)" and suggest they confirm the latest numbers on \(st.displayName)'s official labor or revenue website (minimum wages and tax thresholds in many states adjust every year). Never invent figures that are not listed here, and never substitute national averages for \(st.displayName) data.
         """
 
         // ── Financial goals ────────────────────────────────────────────────

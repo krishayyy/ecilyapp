@@ -30,6 +30,18 @@ enum UserRole: String, Codable, CaseIterable {
     }
 }
 
+// MARK: - Review Item State (Leitner spaced repetition)
+
+/// Per-question spaced-review state, keyed by quiz-question ID in
+/// `EcilyUser.reviewState`. Box 1-5 Leitner: correct → box+1 (max 5),
+/// wrong → back to box 1. Intervals live in `UserViewModel.reviewIntervalDays`.
+struct ReviewItemState: Codable {
+    var box: Int          // 1-5
+    var nextDue: Date
+    var lastSeen: Date?
+    var missCount: Int
+}
+
 struct EcilyUser: Codable, Identifiable {
     @DocumentID var id: String?
     var uid: String
@@ -95,6 +107,11 @@ struct EcilyUser: Codable, Identifiable {
     var lessonSummaries: [String: String]   // lessonID → "2-bullet summary of key learnings"
     var learningArc: String?                // AI narrative updated after each lesson
 
+    // Daily Review — Leitner spaced repetition, keyed by quiz-question ID.
+    // Seeded lazily by ReviewView (completed-lesson questions without state
+    // are treated as box 1, due now) and advanced via recordReview.
+    var reviewState: [String: ReviewItemState] = [:]
+
     // Live status (for teacher dashboard)
     var currentLessonID: String?    // lesson the student is currently in (nil if idle)
     var currentWorldID: String?     // matching world ID
@@ -151,7 +168,8 @@ struct EcilyUser: Codable, Identifiable {
         currentLessonID: String?,
         currentWorldID: String?,
         lessonSummaries: [String: String] = [:],
-        learningArc: String? = nil
+        learningArc: String? = nil,
+        reviewState: [String: ReviewItemState] = [:]
     ) {
         self.uid = uid
         self.name = name
@@ -197,6 +215,7 @@ struct EcilyUser: Codable, Identifiable {
         self.currentWorldID = currentWorldID
         self.lessonSummaries = lessonSummaries
         self.learningArc = learningArc
+        self.reviewState = reviewState
     }
 
     init(from decoder: Decoder) throws {
@@ -246,6 +265,7 @@ struct EcilyUser: Codable, Identifiable {
         self.currentWorldID = try c.decodeIfPresent(String.self, forKey: .currentWorldID)
         self.lessonSummaries = (try? c.decode([String: String].self, forKey: .lessonSummaries)) ?? [:]
         self.learningArc = try? c.decode(String.self, forKey: .learningArc)
+        self.reviewState = (try? c.decode([String: ReviewItemState].self, forKey: .reviewState)) ?? [:]
     }
 
     enum CodingKeys: String, CodingKey {
@@ -258,6 +278,7 @@ struct EcilyUser: Codable, Identifiable {
         case savedCilyMessages
         case recommendedWorldOrder, personalizedWelcomeMessage, currentLessonID, currentWorldID
         case lessonSummaries, learningArc
+        case reviewState
     }
 
     static func newUser(uid: String, name: String, email: String) -> EcilyUser {

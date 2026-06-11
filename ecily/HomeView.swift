@@ -23,6 +23,7 @@ struct HomeView: View {
     @State private var lessonWorld: World? = nil
     @State private var showBudgetCity = false
     @State private var showProfile = false
+    @State private var showReview = false
 
     private var accent: Color  { userVM.accentColor }
     private var isDark: Bool   { colorScheme == .dark }
@@ -123,6 +124,11 @@ struct HomeView: View {
 
     private func isCompleted(for world: World) -> Bool {
         worldProgressFraction(for: world) >= 1.0
+    }
+
+    /// Spaced-review questions due today (capped at one session).
+    private var reviewDueCount: Int {
+        userVM.user.map { ReviewQueue.dueCount(for: $0) } ?? 0
     }
 
     private var portfolioReturn: Double {
@@ -265,6 +271,10 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                 }
 
+                dailyReviewCard
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+
                 statsRow
                     .padding(.horizontal, 20)
                     .padding(.top, 36)
@@ -379,6 +389,10 @@ struct HomeView: View {
             BudgetCityTrailView()
                 .environmentObject(userVM)
                 .environmentObject(groq)
+        }
+        .fullScreenCover(isPresented: $showReview) {
+            ReviewView()
+                .environmentObject(userVM)
         }
         .sheet(isPresented: $showProfile) {
             ProfileView()
@@ -759,6 +773,85 @@ struct HomeView: View {
                 }
             }
         )
+    }
+
+    // MARK: - Daily review card
+
+    // Always visible — the quiet "All caught up" state teaches the habit
+    // even when there's nothing due.
+    private var dailyReviewCard: some View {
+        let due = reviewDueCount
+        let caughtUp = due == 0
+        let title = caughtUp
+            ? "All caught up"
+            : (due == 1 ? "1 quick question ready" : "\(due) quick questions ready")
+        let subline = caughtUp
+            ? "Your brain's doing the filing."
+            : "Keep old lessons fresh — two minutes, tops."
+
+        return Button {
+            Haptics.medium()
+            showReview = true
+        } label: {
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text("DAILY REVIEW")
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
+                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(caughtUp ? 1 : 0.6))
+                            .tracking(2)
+                        if due > 0 {
+                            Text("\(due)")
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
+                                .foregroundStyle(accent)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(accent.opacity(isDark ? 0.16 : 0.11)))
+                        }
+                    }
+
+                    Text(title)
+                        .font(EcilyDesign.Fonts.display(20, weight: .bold))
+                        .foregroundStyle(caughtUp ? textSecondary : textPrimary)
+
+                    Text(subline)
+                        .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                        .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .trailing, spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(caughtUp
+                                  ? (isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+                                  : accent.opacity(isDark ? 0.12 : 0.08))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: caughtUp ? "checkmark" : "arrow.triangle.2.circlepath")
+                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                            .foregroundStyle(caughtUp ? textSecondary : accent)
+                    }
+                    HStack(spacing: 3) {
+                        Text("Review")
+                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(0.75))
+                        Image(systemName: "chevron.right")
+                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(0.55))
+                    }
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 20)
+            .background(card(radius: 24))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Daily review")
+        .accessibilityValue(caughtUp ? "All caught up" : "\(due) questions due")
+        .accessibilityHint("Opens spaced review of past lessons")
+        .opacity(progressAppeared ? 1 : 0)
+        .offset(y: progressAppeared ? 0 : 10)
+        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: progressAppeared)
     }
 
     // MARK: - Portfolio card

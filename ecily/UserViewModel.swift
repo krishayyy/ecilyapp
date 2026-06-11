@@ -533,6 +533,45 @@ class UserViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Daily Review (Leitner spaced repetition)
+
+    /// Days until a question comes back, per Leitner box.
+    /// box 1: 1d · 2: 3d · 3: 7d · 4: 14d · 5: 30d
+    static func reviewIntervalDays(forBox box: Int) -> Int {
+        switch box {
+        case ...1: return 1
+        case 2:    return 3
+        case 3:    return 7
+        case 4:    return 14
+        default:   return 30
+        }
+    }
+
+    /// Records one Daily Review answer. Correct → box+1 (capped at 5) and the
+    /// question sleeps for that box's interval. Wrong → straight back to box 1,
+    /// due tomorrow, missCount+1. Unseeded questions start life at box 1 here.
+    /// Dot-path write so only this one key in the map is touched.
+    func recordReview(questionID: String, correct: Bool) async {
+        await applyUpdate { u in
+            let now = Date()
+            var s = u.reviewState[questionID]
+                ?? ReviewItemState(box: 1, nextDue: now, lastSeen: nil, missCount: 0)
+            if correct {
+                s.box = min(s.box + 1, 5)
+            } else {
+                s.box = 1
+                s.missCount += 1
+            }
+            let days = UserViewModel.reviewIntervalDays(forBox: s.box)
+            s.nextDue = Calendar.current.date(byAdding: .day, value: days, to: now) ?? now
+            s.lastSeen = now
+            u.reviewState[questionID] = s
+
+            guard let encoded = try? Firestore.Encoder().encode(s) else { return [:] }
+            return ["reviewState.\(questionID)": encoded]
+        }
+    }
+
     // MARK: - Personalization Superagent Helpers
 
     func storeLessonSummary(lessonID: String, summary: String) async {

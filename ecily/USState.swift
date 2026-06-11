@@ -133,35 +133,41 @@ enum USState: String, Codable, CaseIterable, Identifiable {
     }
     
     // Financial data per state
+    // Figures verified as of StatePFLData.verifiedAsOf (June 2026).
+    // Indexed states change every January (Oregon: July) — keep in sync
+    // with the fact strings in StatePFLData.swift.
     var minimumWage: Double {
         switch self {
-        case .california: return 16.00
-        case .washington: return 16.28
-        case .newYork: return 16.00
-        case .massachusetts: return 15.00
-        case .colorado: return 14.42
-        case .arizona: return 14.35
-        case .maine: return 14.15
-        case .newJersey: return 15.49
-        case .connecticut: return 15.69
-        case .illinois: return 14.00
-        case .maryland: return 15.00
-        case .rhodeIsland: return 14.00
-        case .vermont: return 13.67
-        case .michigan: return 10.33
-        case .minnesota: return 10.85
-        case .nevada: return 12.00
-        case .oregon: return 14.70
-        case .hawaii: return 14.00
-        case .delaware: return 13.25
-        case .newMexico: return 12.00
-        case .florida: return 13.00
-        case .missouri: return 12.30
-        case .ohio: return 10.45
-        case .southDakota: return 11.20
-        case .nebraska: return 12.00
-        case .alaska: return 11.73
-        case .virginia: return 12.00
+        case .california: return 16.90      // 2026, indexed; fast food $20.70
+        case .washington: return 17.13      // 2026, indexed
+        case .newYork: return 16.00         // 2026 upstate; $17.00 NYC/LI/Westchester
+        case .massachusetts: return 15.00   // unchanged since 2023
+        case .colorado: return 14.81        // 2025, indexed
+        case .arizona: return 14.70         // 2025, indexed
+        case .maine: return 14.65           // 2025, indexed
+        case .newJersey: return 15.49       // 2025, indexed
+        case .connecticut: return 16.35     // 2025, indexed
+        case .illinois: return 15.00        // since Jan 2025
+        case .maryland: return 15.00        // since Jan 2024
+        case .rhodeIsland: return 15.00     // since Jan 2025
+        case .vermont: return 14.01         // 2025, indexed
+        case .michigan: return 13.73        // Feb 2026, scheduled increases
+        case .minnesota: return 11.13       // 2025, one statewide rate, indexed
+        case .nevada: return 12.00          // fixed; no tip credit allowed
+        case .oregon: return 15.05          // standard rate Jul 2025; Portland metro higher
+        case .hawaii: return 16.00          // Jan 2026; $18 by 2028
+        case .delaware: return 15.00        // since Jan 2025
+        case .newMexico: return 12.00       // unchanged since 2023
+        case .florida: return 14.00         // Sep 2025; $15.00 in Sep 2026
+        case .missouri: return 15.00        // 2026 per Prop A
+        case .ohio: return 10.70            // 2025, indexed
+        case .southDakota: return 11.50     // 2025, indexed
+        case .nebraska: return 15.00        // since Jan 2026 (ballot initiative)
+        case .alaska: return 13.00          // Jul 2025; $14.00 in Jul 2026
+        case .virginia: return 12.41        // 2025, CPI-indexed
+        case .montana: return 10.55         // 2025, indexed
+        case .arkansas: return 11.00        // unchanged since 2021
+        case .westVirginia: return 8.75
         // States at federal minimum
         default: return 7.25
         }
@@ -187,14 +193,21 @@ enum USState: String, Codable, CaseIterable, Identifiable {
         case .newJersey: return "1.4% - 10.75%"
         case .oregon: return "4.75% - 9.9%"
         case .minnesota: return "5.35% - 9.85%"
-        case .massachusetts: return "5% flat"
+        case .massachusetts: return "5% flat (+4% surtax over $1M)"
         case .illinois: return "4.95% flat"
+        case .georgia: return "5.19% flat (stepping down)"
         case .colorado: return "4.4% flat"
-        case .michigan: return "4.05% flat"
-        case .indiana: return "3.15% flat"
+        case .utah: return "4.5% flat"
+        case .michigan: return "4.25% flat"
+        case .iowa: return "3.8% flat"
+        case .kentucky: return "3.5% flat"
         case .pennsylvania: return "3.07% flat"
+        case .louisiana: return "3% flat"
+        case .indiana: return "2.95% flat"
+        case .ohio: return "2.75% flat"
+        case .arizona: return "2.5% flat"
         case .northCarolina:
-            return "4.5% flat"
+            return "3.99% flat"
         default: return "Varies"
         }
     }
@@ -205,7 +218,7 @@ enum USState: String, Codable, CaseIterable, Identifiable {
             return "0% (No sales tax!)"
         case .california: return "7.25% + local"
         case .tennessee: return "7% + local (up to 9.75%)"
-        case .louisiana: return "4.45% + local"
+        case .louisiana: return "5% + local"
         case .arkansas: return "6.5% + local"
         case .washington: return "6.5% + local"
         case .alabama: return "4% + local"
@@ -225,7 +238,7 @@ enum USState: String, Codable, CaseIterable, Identifiable {
         case .texas:
             return "TX follows federal child labor laws. Under 16: max 3hrs on school days, 18hrs per school week."
         case .florida:
-            return "FL requires employment certificates for minors. Under 16: max 3hrs on school days."
+            return "FL has no state work-permit system, but employers must keep proof of age for minors. Under 16: max 3hrs on school days, 15hrs per school week."
         default:
             return "Follows federal child labor laws. Under 16: max 3hrs on school days, 18hrs per school week."
         }

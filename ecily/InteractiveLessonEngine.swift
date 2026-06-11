@@ -10,11 +10,27 @@
 //  Beat sequence per lesson:
 //    hook → predict → concept → interact → check → myth-predict → checks → takeaway
 //
-//  ~6 of 9 beats demand input. Story remains connective tissue elsewhere
+//  ~7 of 9 beats demand input. Story remains connective tissue elsewhere
 //  (immersive scenarios, Budget City) — never the teaching mechanism here.
 //
 
 import SwiftUI
+
+// MARK: - Takeaway Deep Links
+
+/// Where a "DO THIS TODAY" step can jump inside the app. nil destination →
+/// the step lives in the outside world (talk to a parent, read a paystub)
+/// and renders as plain text. Raw values travel through NotificationCenter
+/// to MainTabView, which owns the tab switch.
+enum AppDestination: String {
+    case trade, save, budgetTracker, coach
+}
+
+/// One action step on the takeaway screen, optionally deep-linked.
+struct TakeawayStep {
+    let text: String
+    let destination: AppDestination?
+}
 
 // MARK: - Beat Model
 
@@ -31,7 +47,9 @@ enum LessonBeat {
     case concept(title: String, body: String, visual: (type: LessonVisualType, caption: String)?)
 
     /// An existing simulator embedded inline as the primary teaching unit —
-    /// not an optional sheet.
+    /// not an optional sheet. Continue stays locked until the learner has
+    /// actually touched the sim (plus a short dwell), so the one manipulable
+    /// beat can't be zero-touch skipped.
     case interact(type: InteractiveType, prompt: String)
 
     /// Must answer to continue. Explanation shown after the attempt,
@@ -39,14 +57,16 @@ enum LessonBeat {
     case check(QuizQuestion)
 
     /// Payoff: the takeaway plus the do-this-today steps, one screen.
-    case takeaway(body: String, icon: String, steps: [String])
+    /// Steps carrying a destination render as tappable deep links.
+    case takeaway(body: String, icon: String, steps: [TakeawayStep])
 }
 
 extension LessonBeat {
-    /// Beats that require learner input before Continue unlocks.
+    /// Beats that require learner input before Continue unlocks — an answer
+    /// for predict/check, real engagement (touch + dwell) for interact.
     var demandsInput: Bool {
         switch self {
-        case .predict, .check: return true
+        case .predict, .check, .interact: return true
         default: return false
         }
     }
@@ -58,6 +78,11 @@ enum InteractiveLessonEngine {
 
     /// Builds the beat sequence for any lesson in any world by harvesting the
     /// slide engine's personalized output and re-sequencing it attempt-first.
+    ///
+    /// `mythIsFact` grades the myth beat: false (the default, and true of the
+    /// entire current bank) means the statement is a myth; true lets future
+    /// content slip real facts in so "it's always false" never becomes the
+    /// pattern teens learn instead of the finance.
     static func build(
         lesson: Lesson,
         world: World,
@@ -66,7 +91,8 @@ enum InteractiveLessonEngine {
         personalized: PersonalizedLessonContent?,
         explanationStyle: ExplanationStyle,
         primaryGoal: String?,
-        moneySituation: MoneySituation?
+        moneySituation: MoneySituation?,
+        mythIsFact: Bool = false
     ) -> [LessonBeat] {
 
         let slides = LessonSlideEngine.build(
@@ -146,10 +172,18 @@ enum InteractiveLessonEngine {
         }
 
         if let m = myth {
+            // Graded by the flag, never by position: a stable per-lesson coin
+            // flip decides the option order so the right answer doesn't live
+            // in one slot across the curriculum. The reveal copy carries the
+            // verdict tone from content ("Total myth…" busts; a fact entry
+            // must lead with a confirming line and ship mythIsFact: true).
+            let options = stableHash(lesson.id) % 2 == 0
+                ? ["Myth", "Fact"] : ["Fact", "Myth"]
+            let correctLabel = mythIsFact ? "Fact" : "Myth"
             beats.append(.predict(
-                prompt: "True or false?\n“\(m.myth)”",
-                options: ["True", "False"],
-                correctIndex: 1,
+                prompt: "Myth or fact?\n“\(m.myth)”",
+                options: options,
+                correctIndex: options.firstIndex(of: correctLabel) ?? 0,
                 reveal: m.truth
             ))
         }
@@ -158,10 +192,36 @@ enum InteractiveLessonEngine {
             beats.append(.check(q))
         }
 
-        beats.append(.takeaway(body: takeawayBody ?? lesson.subtitle,
-                               icon: takeawayIcon, steps: steps))
+        beats.append(.takeaway(
+            body: takeawayBody ?? lesson.subtitle,
+            icon: takeawayIcon,
+            steps: steps.map { TakeawayStep(text: $0, destination: destination(for: $0)) }
+        ))
 
         return beats
+    }
+
+    /// Seed-stable FNV-1a over the lesson ID — Swift's Hasher is randomized
+    /// per launch, which would reshuffle the myth options between sessions.
+    private static func stableHash(_ string: String) -> UInt64 {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in string.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01B3
+        }
+        return hash
+    }
+
+    /// Maps an action step's wording onto an in-app destination by keyword.
+    /// Outside-world steps (talk to a parent, read a paystub) stay nil and
+    /// render as plain text.
+    private static func destination(for step: String) -> AppDestination? {
+        let text = step.lowercased()
+        if text.contains("trade tab") || text.contains("paper") { return .trade }
+        if text.contains("savings") || text.contains("save tab") { return .save }
+        if text.contains("budget") { return .budgetTracker }
+        if text.contains("cily") || text.contains("coach") { return .coach }
+        return nil
     }
 
     /// The fact-checked bank is authoritative for checks. AI-generated quiz

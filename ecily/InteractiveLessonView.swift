@@ -25,6 +25,7 @@ struct InteractiveLessonView: View {
     @State private var beatIndex = 0
     @State private var selected: Int? = nil
     @State private var checked = false
+    @State private var interactEngaged = false
     @State private var wasCorrect = false
     @State private var correctCount = 0
     @State private var answeredCount = 0
@@ -146,13 +147,16 @@ struct InteractiveLessonView: View {
                             accent: accent, fg: fg, reduceMotion: reduceMotion)
 
             case .interact(let type, let prompt):
-                InteractBeat(type: type, prompt: prompt, accent: accent, fg: fg)
+                InteractBeat(type: type, prompt: prompt, accent: accent, fg: fg) {
+                    withAnimation(EcilyMotion.snap) { interactEngaged = true }
+                }
 
             case .check(let q):
                 OptionsBeat(
                     eyebrow: "CHECK YOURSELF",
                     prompt: q.question, options: q.options, correctIndex: q.correctIndex,
                     explanation: q.explanation,
+                    optionExplanations: q.optionExplanations,
                     accent: accent, fg: fg, isDark: isDark,
                     streak: streakRun, reduceMotion: reduceMotion,
                     selected: $selected, checked: $checked
@@ -160,7 +164,8 @@ struct InteractiveLessonView: View {
 
             case .takeaway(let body, let icon, let steps):
                 TakeawayBeat(body: body, icon: icon, steps: steps,
-                             accent: accent, fg: fg, reduceMotion: reduceMotion)
+                             accent: accent, fg: fg, reduceMotion: reduceMotion,
+                             onOpenDestination: openDestination)
 
             case nil:
                 EmptyView()
@@ -178,13 +183,20 @@ struct InteractiveLessonView: View {
 
     private var bottomButton: some View {
         let beat = currentBeat
-        let needsAnswer = (beat?.demandsInput ?? false) && !checked
+        var isInteract = false
+        if case .interact = beat { isInteract = true }
+        let needsAnswer = (beat?.demandsInput ?? false) && !checked && !isInteract
         let title: String
         let enabled: Bool
 
         if needsAnswer {
             title = "Check"
             enabled = selected != nil
+        } else if isInteract {
+            // TRY IT gates on engagement, not an answer — Continue stays
+            // locked until the sim reports a real touch plus a short dwell.
+            title = "Continue"
+            enabled = interactEngaged
         } else if beatIndex == beats.count - 1 {
             title = "Finish"
             enabled = true
@@ -197,10 +209,19 @@ struct InteractiveLessonView: View {
         // button itself confirms before the eye reads anything else.
         let ctaAccent = (checked && wasCorrect) ? EcilyDesign.Colors.success : accent
 
-        return EcilyPrimaryCTA(title: title, accent: ctaAccent, isEnabled: enabled, fg: fg) {
-            if needsAnswer { checkAnswer() } else { advance() }
+        return VStack(spacing: 8) {
+            if isInteract && !interactEngaged {
+                Text("Give it a try first")
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                    .foregroundColor(fg.opacity(0.5))
+                    .transition(.opacity)
+            }
+            EcilyPrimaryCTA(title: title, accent: ctaAccent, isEnabled: enabled, fg: fg) {
+                if needsAnswer { checkAnswer() } else { advance() }
+            }
         }
         .animation(EcilyMotion.snap, value: checked)
+        .animation(EcilyMotion.snap, value: interactEngaged)
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
     }
@@ -254,7 +275,21 @@ struct InteractiveLessonView: View {
         Haptics.tap()
         selected = nil
         checked = false
+        interactEngaged = false
         withAnimation(EcilyMotion.transition) { beatIndex += 1 }
+    }
+
+    /// "DO THIS TODAY" deep link: hand the destination to MainTabView over
+    /// the same NotificationCenter route AskCilyAboutStock uses. The takeaway
+    /// is the final beat, so following the link counts as finishing — run the
+    /// completion path (XP, progress) before closing, never instead of it.
+    private func openDestination(_ destination: AppDestination) {
+        NotificationCenter.default.post(
+            name: Notification.Name("EcilyOpenDestination"),
+            object: nil,
+            userInfo: ["destination": destination.rawValue]
+        )
+        complete()
     }
 
     // MARK: - Reward
@@ -431,10 +466,39 @@ private struct ConceptBeat: View {
         self.reduceMotion = reduceMotion
     }
 
+    /// Abbreviations whose trailing period is not a sentence boundary —
+    /// matched against the last word of a fragment after the ". " split.
+    private static let abbreviations: Set<String> = [
+        "u.s", "d.c", "vs", "e.g", "i.e", "etc", "a.m", "p.m"
+    ]
+
+    /// Naive ". " splitting mangles "U.S. economy" into two lines, so
+    /// fragments that clearly end mid-sentence (known abbreviation, a single
+    /// trailing initial like "J.P", or too short to be a sentence) are
+    /// rejoined to the fragment that follows them.
     private var lines: [String] {
-        body_.components(separatedBy: ". ")
-            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            .map { $0.hasSuffix(".") || $0.hasSuffix("!") || $0.hasSuffix("?") ? $0 : $0 + "." }
+        var merged: [String] = []
+        for fragment in body_.components(separatedBy: ". ") {
+            let trimmed = fragment.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else { continue }
+            if let last = merged.last, Self.endsMidSentence(last) {
+                merged[merged.count - 1] = last + ". " + trimmed
+            } else {
+                merged.append(trimmed)
+            }
+        }
+        return merged.map { $0.hasSuffix(".") || $0.hasSuffix("!") || $0.hasSuffix("?") ? $0 : $0 + "." }
+    }
+
+    private static func endsMidSentence(_ fragment: String) -> Bool {
+        if fragment.count < 4 { return true }
+        if let lastWord = fragment.split(whereSeparator: \.isWhitespace).last,
+           abbreviations.contains(lastWord.lowercased()) { return true }
+        // A lone trailing initial ("J.P", "U.S") — capital letter right
+        // after a period — means the split landed inside an abbreviation.
+        let chars = Array(fragment)
+        if let last = chars.last, last.isUppercase, chars[chars.count - 2] == "." { return true }
+        return false
     }
 
     var body: some View {
@@ -502,6 +566,9 @@ private struct OptionsBeat: View {
     let options: [String]
     let correctIndex: Int
     let explanation: String
+    /// Per-option rationale parallel to `options` — nil for predict beats
+    /// and any bank question that hasn't been backfilled yet.
+    var optionExplanations: [String]? = nil
     let accent: Color
     let fg: Color
     let isDark: Bool
@@ -658,7 +725,7 @@ private struct OptionsBeat: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            Text(explanation)
+            Text(resolvedExplanation)
                 .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(fg.opacity(0.8))
                 .lineSpacing(3)
@@ -672,13 +739,27 @@ private struct OptionsBeat: View {
         )
         .accessibilityElement(children: .combine)
     }
+
+    /// Targeted feedback: a wrong pick shows that option's rationale (why it
+    /// tempts, why it fails); a right pick prefers the correct option's
+    /// rationale. The generic explanation covers nil banks, ragged arrays,
+    /// and empty entries.
+    private var resolvedExplanation: String {
+        guard let pick = selected, let perOption = optionExplanations else { return explanation }
+        let index = pick == correctIndex ? correctIndex : pick
+        guard perOption.indices.contains(index) else { return explanation }
+        let targeted = perOption[index].trimmingCharacters(in: .whitespacesAndNewlines)
+        return targeted.isEmpty ? explanation : targeted
+    }
 }
 
 // MARK: - Shake Effect
 
 /// Horizontal shake driven by an incrementing trigger — used on the wrongly
 /// chosen answer row. Zero travel renders as identity for all other rows.
-private struct ShakeEffect: GeometryEffect {
+/// Internal (not file-private) so ReviewView can reuse the same wrong-answer
+/// vocabulary instead of duplicating it.
+struct ShakeEffect: GeometryEffect {
     var travel: CGFloat
     var shakes: CGFloat
     var animatableData: CGFloat
@@ -697,6 +778,13 @@ private struct InteractBeat: View {
     let prompt: String
     let accent: Color
     let fg: Color
+    /// One-shot: fires once the learner has really engaged — a touch inside
+    /// the sim's frame plus a short dwell — and unlocks Continue upstream.
+    let onEngaged: () -> Void
+
+    @State private var hasTouched = false
+    @State private var dwellMet = false
+    @State private var reported = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -715,7 +803,36 @@ private struct InteractBeat: View {
                     RoundedRectangle(cornerRadius: 24)
                         .strokeBorder(fg.opacity(0.10), lineWidth: 1)
                 )
+                // The simulators are sealed external views, so engagement is
+                // observed from outside: simultaneousGesture sees any touch
+                // landing in the sim's frame (minimumDistance 0 catches taps
+                // and drags alike) without stealing it from the sim's own
+                // controls.
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in registerTouch() }
+                )
         }
+        .task {
+            // Forgiving dwell: ~3s on screen plus one real touch is enough —
+            // the gate blocks zero-touch skips, not honest exploration.
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled else { return }
+            dwellMet = true
+            reportIfEngaged()
+        }
+    }
+
+    private func registerTouch() {
+        guard !hasTouched else { return }
+        hasTouched = true
+        reportIfEngaged()
+    }
+
+    private func reportIfEngaged() {
+        guard hasTouched, dwellMet, !reported else { return }
+        reported = true
+        onEngaged()
     }
 
     @ViewBuilder
@@ -744,20 +861,25 @@ private struct InteractBeat: View {
 private struct TakeawayBeat: View {
     let body_: String
     let icon: String
-    let steps: [String]
+    let steps: [TakeawayStep]
     let accent: Color
     let fg: Color
     let reduceMotion: Bool
+    /// Deep link out of the lesson — the player owns dismissal and the
+    /// notification handoff, the beat just reports which step was tapped.
+    let onOpenDestination: (AppDestination) -> Void
 
     @State private var stage = 0
 
-    init(body: String, icon: String, steps: [String], accent: Color, fg: Color, reduceMotion: Bool) {
+    init(body: String, icon: String, steps: [TakeawayStep], accent: Color, fg: Color,
+         reduceMotion: Bool, onOpenDestination: @escaping (AppDestination) -> Void) {
         self.body_ = body
         self.icon = icon
         self.steps = steps
         self.accent = accent
         self.fg = fg
         self.reduceMotion = reduceMotion
+        self.onOpenDestination = onOpenDestination
     }
 
     var body: some View {
@@ -793,17 +915,21 @@ private struct TakeawayBeat: View {
                         .font(EcilyDesign.Fonts.display(11, weight: .bold))
                         .tracking(2)
                         .foregroundColor(accent)
+                    // Steps that map to a place in the app render as tappable
+                    // rows — chevron + accent tint — and jump straight there.
+                    // Outside-world steps stay plain text.
                     ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text("\(i + 1)")
-                                .font(EcilyDesign.Fonts.display(12, weight: .black))
-                                .foregroundColor(accent)
-                                .frame(width: 22, height: 22)
-                                .background(Circle().fill(accent.opacity(0.15)))
-                            Text(step)
-                                .font(EcilyDesign.Fonts.display(15, weight: .medium))
-                                .foregroundColor(fg.opacity(0.8))
-                                .fixedSize(horizontal: false, vertical: true)
+                        if let destination = step.destination {
+                            Button {
+                                Haptics.tap()
+                                onOpenDestination(destination)
+                            } label: {
+                                stepRow(index: i, text: step.text, linked: true)
+                            }
+                            .buttonStyle(PressableButtonStyle())
+                            .accessibilityHint("Opens in the app")
+                        } else {
+                            stepRow(index: i, text: step.text, linked: false)
                         }
                     }
                 }
@@ -820,5 +946,28 @@ private struct TakeawayBeat: View {
                 ).delay(EcilyMotion.beatDelay(s))) { stage = s }
             }
         }
+    }
+
+    private func stepRow(index: Int, text: String, linked: Bool) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("\(index + 1)")
+                .font(EcilyDesign.Fonts.display(12, weight: .black))
+                .foregroundColor(accent)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(accent.opacity(0.15)))
+            Text(text)
+                .font(EcilyDesign.Fonts.display(15, weight: linked ? .semibold : .medium))
+                .foregroundColor(linked ? accent : fg.opacity(0.8))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            if linked {
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(accent.opacity(0.7))
+                    .padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

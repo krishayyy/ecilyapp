@@ -183,6 +183,25 @@ struct MainTabView: View {
                 selectedTab = .coach
             }
         }
+        // "Do this today" deep links — fired from a lesson's takeaway steps
+        // (InteractiveLessonView), received here after the lesson dismisses.
+        // budgetTracker lands on Home, where the budget tracker card lives.
+        .onReceive(NotificationCenter.default.publisher(
+            for: Notification.Name("EcilyOpenDestination"))) { notif in
+            guard let raw = notif.userInfo?["destination"] as? String,
+                  let destination = AppDestination(rawValue: raw)
+            else { return }
+            let tab: AppTab
+            switch destination {
+            case .trade:         tab = .trade
+            case .save:          tab = .save
+            case .coach:         tab = .coach
+            case .budgetTracker: tab = .home
+            }
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                selectedTab = tab
+            }
+        }
         .onAppear {
             withAnimation(EcilyMotion.adapted(EcilyMotion.cinematic, reduceMotion: reduceMotion).delay(0.25)) {
                 tabBarAppeared = true

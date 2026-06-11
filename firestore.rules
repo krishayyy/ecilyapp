@@ -25,7 +25,7 @@ service cloud.firestore {
         'role','classroomCode','ownClassroomCode','isOnboardingComplete',
         'joinDate','savedCilyMessages','recommendedWorldOrder',
         'personalizedWelcomeMessage','lessonSummaries','learningArc',
-        'currentLessonID','currentWorldID','blockedUIDs'
+        'currentLessonID','currentWorldID','blockedUIDs','reviewState'
       ];
       return request.resource.data.keys().hasOnly(allowed);
     }

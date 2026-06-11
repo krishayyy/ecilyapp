@@ -205,12 +205,13 @@ struct LessonSlideEngine {
             "bc_02": "The average American spends $18,000/year on wants they don't need. Tell needs from wants and you're already ahead of most adults.",
             "bc_03": "People who budget are 3x more likely to hit their financial goals. This single rule is the difference between drifting and building.",
             "bc_04": "60% of Americans can't cover a $1,000 emergency without going into debt. An emergency fund is the difference between a setback and a spiral.",
-            "bc_05": "Big banks pay you 0.01% interest. The best online banks pay 5%. Over your lifetime, that's tens of thousands of dollars you're handing over.",
+            "bc_05": "Big banks pay you 0.01% interest. The best online banks pay around 4% — rates move with the Fed. Over your lifetime, that's tens of thousands of dollars you're handing over.",
             "bc_06": "Every dollar you spend now is a dollar you can't invest. Understanding opportunity cost is what makes wealthy people think differently.",
             "bc_07": "Scammers target teens because most teens haven't been taught the warning signs. Pattern recognition here protects your money for life.",
             "bc_08": "Without a plan, your money disappears. With a plan, it builds. The plan IS the difference.",
             "bc_09": "Tracking is what makes budgets actually work. People who track spending save 20% more without trying.",
             "bc_10": "Saving for a specific goal is 3x more effective than vague 'I should save more.' Goals turn wishes into outcomes.",
+            "bc_11": "Venmo, Cash App, and Zelle are how your generation moves money — and unlike a credit card, a P2P payment has no undo. One pressured send to the wrong person is simply gone. Knowing the scripts beats learning them the expensive way.",
 
             // Wall Street
             "ws_01": "Stocks have outperformed every other investment over any 20-year window in history. Starting at 16 vs 26 is worth literal millions.",
@@ -275,7 +276,7 @@ struct LessonSlideEngine {
             "ir_02": "Without health insurance, a single ER visit averages $2,500–$30,000+. One night in the hospital averages $11,700. Health insurance is the difference between a medical event and a financial catastrophe.",
             "ir_03": "Renters insurance costs $15-20/month and covers thousands in losses. Most renters skip it. Most regret it after a fire or break-in.",
             "ir_04": "Health insurance language is intentionally confusing. Deductible, copay, OOP max — knowing what each means decides whether you're protected or fooled.",
-            "ir_05": "Life insurance at 25 costs $20/month. At 45 it costs $200/month. Locking in young is the cheapest mistake-prevention money buys.",
+            "ir_05": "Term life at 25 can cost $20/month — at 45, the same coverage often runs double or triple that. But cheap only matters once someone depends on your income. Knowing when you actually need it is the skill.",
             "ir_06": "Disability is more likely than death for young workers. Most don't have it. It's the single most overlooked insurance for your earning years.",
 
             // Adulting Basics
@@ -286,7 +287,7 @@ struct LessonSlideEngine {
             "ab_05": "Building a personal financial dashboard makes you 4x more likely to hit savings goals. Visibility creates accountability.",
 
             // Money Mindset
-            "mm_01": "90% of financial decisions are emotional, not rational. Knowing this — and overriding it — is the single biggest predictor of wealth.",
+            "mm_01": "Most financial decisions are emotional, not rational. Knowing this — and overriding it — is the single biggest predictor of wealth.",
             "mm_02": "Impulse purchases account for 40% of all consumer spending. The 24-hour rule alone saves the average person thousands per year.",
             "mm_03": "FOMO causes more losses than every crash combined. Spotting it in yourself is how you stop buying the top and selling the bottom.",
             "mm_04": "Goals without numbers are wishes. Specific written goals get achieved 42% more often. The specificity IS the magic.",
@@ -314,12 +315,13 @@ struct LessonSlideEngine {
             "bc_02": ("If I can afford it, I should buy it.", "Affording something doesn't make it a need. Plenty of millionaires went broke buying things they 'could afford.' The question isn't can you — it's should you."),
             "bc_03": ("Budgeting means restricting yourself.", "A budget isn't a cage — it's a plan. It tells your money where to go BEFORE you wonder where it went."),
             "bc_04": ("I'll start saving when I make more money.", "Studies show people who can't save on $30k can't save on $300k either. The habit matters more than the amount. Start now, even with $5."),
-            "bc_05": ("All banks are basically the same.", "Big banks pay 0.01% interest. Online banks pay 5%. On $10,000 that's the difference between $1 and $500 per year. Banks are not the same."),
-            "bc_06": ("A $5 coffee is just $5.", "$5 daily for 40 years invested at 10% = over $1 million. That coffee isn't $5. It's a million-dollar habit."),
+            "bc_05": ("All banks are basically the same.", "Big banks pay 0.01% interest. Online banks pay around 4%. On $10,000 that's the difference between $1 and $400 per year. Banks are not the same."),
+            "bc_06": ("A $5 coffee is just $5.", "$5 daily for 40 years invested at 10% = close to a million dollars. That coffee isn't $5. It's nearly a million-dollar habit."),
             "bc_07": ("Scams only target dumb or old people.", "Teens lose more to online fraud than retirees. Scammers target whoever's online most — and your generation is the most online."),
             "bc_08": ("Budgets need to be perfect to work.", "An imperfect budget you actually use beats a perfect one you abandon. 'Good enough' wins forever."),
             "bc_09": ("Tracking spending is too tedious to keep up with.", "Modern apps auto-categorize everything. The 'tedious' part takes 2 minutes a week. The savings are 20%+."),
             "bc_10": ("Saving for something specific is just nice-to-have.", "Goal-based saving works because your brain treats 'house fund' differently than a generic pile. Specificity is the trick."),
+            "bc_11": ("If I get scammed on Venmo or Cash App, support will refund me like a credit card would.", "P2P payments you authorize are treated like handed-over cash. Fraud protections cover someone hacking your account — not payments you were tricked into sending. The refund department you're imagining doesn't exist, which makes prevention the whole game."),
 
             // Wall Street
             "ws_01": ("The stock market is gambling.", "Gambling is zero-sum — for you to win, someone has to lose. Stocks represent ownership in companies that produce real value. Over 30 years, that's not gambling — it's growth."),
@@ -384,7 +386,7 @@ struct LessonSlideEngine {
             "ir_02": ("The cheapest health insurance plan saves you the most money.", "The cheapest premium often means the highest deductible. On a $500/month HDHP with a $5,000 deductible, one ER trip costs you $5,000 before insurance pays anything. Always compare premium + expected out-of-pocket, not just the monthly bill."),
             "ir_03": ("Renters insurance is only for people with expensive stuff.", "$15/month covers $10,000+ of your stuff PLUS liability if a friend gets hurt at your place. Skip it and one fire wipes out everything you own."),
             "ir_04": ("Pick the lowest premium health plan to save money.", "Low premium often means high deductible. One ER trip on a 'cheap' plan can cost $5,000+. Always compare total potential cost, not just monthly premium."),
-            "ir_05": ("Life insurance is for older people with kids.", "Term life at 25 costs $20/month for $500k coverage. At 45 the same plan is $200+. If anyone depends on your income — locking in young is the cheapest move there is."),
+            "ir_05": ("Life insurance is for older people with kids.", "Term life at 25 costs about $20/month for $500k coverage — at 45 it's often double or triple that. But cheap doesn't mean necessary: most teens don't need it yet because no one depends on their income. The move is knowing WHEN you'll need it (kids, mortgage, partner) — being young and healthy then is what makes it cheap."),
             "ir_06": ("Disability won't happen to me — I'm healthy.", "1 in 4 of today's 20-year-olds will be disabled before retirement. Disability insurance protects your income — the engine of every other financial goal."),
 
             // Adulting Basics
@@ -408,7 +410,7 @@ struct LessonSlideEngine {
 
             // Demo
             "dm_01": ("Money is bad or evil.", "Money is a tool. Hammers can build houses or break windows. Money is the same. What matters is what you do with it."),
-            "dm_02": ("If I want something, it must be important.", "Wants feel like needs in the moment — that's the trap. The 24-hour rule (wait a day before any purchase over $50) destroys 80% of impulse buys."),
+            "dm_02": ("If I want something, it must be important.", "Wants feel like needs in the moment — that's the trap. The 24-hour rule (wait a day before any purchase over $50) destroys most impulse buys."),
             "dm_03": ("I need a big paycheck to start budgeting.", "The earlier you build the habit on $20/week, the more naturally it scales to $20,000/week. Start small. Start now."),
         ]
         return myths[lessonID]
@@ -429,6 +431,7 @@ struct LessonSlideEngine {
             "bc_08": ["List every recurring subscription you have", "Cancel one you forgot about", "Set a recurring 1st-of-the-month review"],
             "bc_09": ["Download a budget app (Copilot, YNAB, or Monarch)", "Link one account to test it", "Categorize one week of transactions"],
             "bc_10": ["Pick one financial goal worth saving for", "Calculate exactly how much it costs", "Divide by months until deadline — that's your monthly save"],
+            "bc_11": ["Turn on the PIN or Face ID lock inside your payment app", "Set your Venmo activity to private — public feeds tell scammers who to target", "Save reportfraud.ftc.gov — where payment scams get reported"],
 
             // Wall Street
             "ws_01": ["Look up the chart for any stock you recognize", "Notice how it moved over 5 years", "That's ownership — not magic"],
@@ -574,10 +577,11 @@ struct LessonSlideEngine {
             "bc_02": [.youngTeen: "Most teens spend 80% of their money on wants without realizing it.", .midTeen: "People who write down their budget before spending save 20% more on average.", .olderTeen: "Research shows spending decisions made without labels cost 23% more on average."],
             "bc_03": [.youngTeen: "The 50/30/20 rule is used by millions of people to manage their money.", .midTeen: "People who follow a budget are 3x more likely to hit their financial goals.", .olderTeen: "Zero-based budgeting can reduce unnecessary spending by 15-20%."],
             "bc_04": [.youngTeen: "60% of Americans can't cover a $1,000 emergency without borrowing.", .midTeen: "Having even $500 saved reduces financial stress significantly.", .olderTeen: "Only 44% of Americans could cover a $1,000 emergency from savings."],
-            "bc_05": [.youngTeen: "High-yield savings accounts pay 400x more interest than regular bank accounts.", .midTeen: "The average big bank savings rate is 0.01%. The best HYSAs pay 5%.", .olderTeen: "Keeping money in a 0.01% savings account costs you ~$490/year per $10k vs a 5% HYSA."],
+            "bc_05": [.youngTeen: "High-yield savings accounts pay 400x more interest than regular bank accounts.", .midTeen: "The average big bank savings rate is 0.01%. The best HYSAs pay around 4% — rates move with the Fed.", .olderTeen: "Keeping money in a 0.01% savings account costs you ~$400/year per $10k vs a 4% HYSA."],
             "bc_06": [.youngTeen: "Every purchase you make costs you not just money, but what else that money could have done.", .midTeen: "The average teen spends $2,300/year. Invested at 10%, that's $500k by retirement.", .olderTeen: "Opportunity cost is why Warren Buffett still clips coupons — he thinks in future value."],
             "bc_07": [.youngTeen: "Teens lose over $1 billion to scams every year.", .midTeen: "People ages 18-29 lose more to fraud than seniors — because they're online more.", .olderTeen: "Crypto scams alone took $3.8 billion in 2023. Your generation is the primary target."],
             "bc_08": [.youngTeen: "People with written budgets save twice as much as those without.", .midTeen: "The average American spends $1,500/year on things they don't remember buying.", .olderTeen: "Zero-based budgeting assigns every dollar a job before the month begins."],
+            "bc_11": [.youngTeen: "Money sent on Venmo or Cash App is like cash handed to a stranger — there is no undo button.", .midTeen: "People reported losing over $200 million to payment-app scams in a single recent year — most of it never came back.", .olderTeen: "A credit card payment can be charged back. A P2P payment can't — that one difference powers almost every Venmo and Cash App scam."],
             "ws_01": [.youngTeen: "If you had put $100 in Apple stock in 2004, it'd be worth $17,000 today.", .midTeen: "Stocks have outperformed every other asset class over any 20-year period in history.", .olderTeen: "The S&P 500 has never had a negative 20-year return in its history."],
             "ws_02": [.youngTeen: "$553 billion worth of stocks trade on US markets every single day.", .midTeen: "The stock market recovers from every crash — it's up 10x since 2009.", .olderTeen: "High-frequency traders execute millions of orders per second — but retail investors still win with patience."],
             "ws_03": [.youngTeen: "Even Warren Buffett tells regular people to just buy an index fund.", .midTeen: "Over 15 years, 92% of actively managed funds fail to beat index funds.", .olderTeen: "A 1% expense ratio costs you 25% of your final wealth over 30 years compared to 0.04%."],
@@ -593,7 +597,7 @@ struct LessonSlideEngine {
             "tt_03": [.youngTeen: "Your W-2 is literally the only thing you need to file your taxes.", .midTeen: "The W-2 form exists since 1944 — the same core information as always.", .olderTeen: "Box 12 on your W-2 has 30+ codes — most people have no idea what they mean."],
             "tt_04": [.youngTeen: "7.65% of every paycheck you earn goes to FICA — and you never see it.", .midTeen: "Self-employed people pay double FICA — 15.3% — because they're their own employer.", .olderTeen: "Social Security's trust fund may be depleted by 2033 — your generation may get reduced benefits."],
             "tt_05": [.youngTeen: "Filing taxes is free for most teens — and takes less than 20 minutes.", .midTeen: "Most teens who worked get a refund when they file. Free money you're leaving unclaimed.", .olderTeen: "The IRS pays you interest if you overpaid — but only if you file."],
-            "tt_06": [.youngTeen: "Most teens owe zero federal income tax — the standard deduction is $14,600.", .midTeen: "Tax deductions can legally reduce your tax bill by thousands of dollars.", .olderTeen: "Above-the-line deductions reduce AGI, which cascades to reduce multiple other taxes."],
+            "tt_06": [.youngTeen: "Most teens owe zero federal income tax — the standard deduction is about $16,000 (it adjusts each year).", .midTeen: "Tax deductions can legally reduce your tax bill by thousands of dollars.", .olderTeen: "Above-the-line deductions reduce AGI, which cascades to reduce multiple other taxes."],
             "tt_07": [.youngTeen: "Some states have zero income tax — where you live affects your paycheck.", .midTeen: "Moving from California to Texas on a $100k salary saves $9,000+ per year.", .olderTeen: "State tax arbitrage is legal and one of the highest-ROI moves available to remote workers."],
             "tt_08": [.youngTeen: "Your first tax return is a 30-minute job — and it usually ends with the IRS sending YOU money.", .midTeen: "Most adults hire someone to do taxes that a smart teen can handle in 30 minutes.", .olderTeen: "Tax optimization is the highest guaranteed ROI you can find — every dollar saved is a dollar earned."],
             "cc_01": [.youngTeen: "Your credit score follows you for life — landlords, employers, and banks check it.", .midTeen: "A credit score of 750+ saves tens of thousands on loans over a lifetime.", .olderTeen: "Credit scores were invented in 1989. Before that, lending decisions were often discriminatory and arbitrary."],
@@ -624,12 +628,12 @@ struct LessonSlideEngine {
             "re_04": [.youngTeen: "Mortgage interest is one of the biggest deductions on your taxes.", .midTeen: "Understanding your mortgage means knowing where $1,000 in payments actually goes.", .olderTeen: "Amortization front-loads interest — in year 1, most of your payment is interest, not principal."],
             "re_05": [.youngTeen: "Buying a property to rent it out is how many people earn passive income.", .midTeen: "Rental properties cash-flow positive when rent exceeds mortgage + expenses.", .olderTeen: "The 1% rule: monthly rent should be ≥1% of purchase price for positive cash flow. Calculate cap rate."],
             "re_06": [.youngTeen: "You can invest in real estate without buying a building through REITs.", .midTeen: "REITs are required by law to pay out 90% of profits as dividends to shareholders.", .olderTeen: "REITs vs direct real estate: liquidity vs leverage. REITs in tax-advantaged accounts maximize after-tax return."],
-            "mm_01": [.youngTeen: "Your money mindset was mostly set by age 7 — but it can absolutely be changed.", .midTeen: "People with growth money mindsets accumulate 2-3x more wealth than those with fixed mindsets.", .olderTeen: "Behavioral economics shows 90% of financial decisions are emotional, not rational."],
+            "mm_01": [.youngTeen: "Your money mindset was mostly set by age 7 — but it can absolutely be changed.", .midTeen: "People with growth money mindsets accumulate 2-3x more wealth than those with fixed mindsets.", .olderTeen: "Behavioral economics shows most money decisions run on fast, emotional 'System 1' thinking — not careful logic."],
             "mm_02": [.youngTeen: "Waiting 24 hours before buying anything over $50 can save you hundreds per year.", .midTeen: "Impulse purchases account for 40% of all consumer spending.", .olderTeen: "Temporal discounting — valuing future rewards less than present ones — is the root of most financial self-sabotage."],
             "mm_03": [.youngTeen: "FOMO is how most people lose money in investments. Others' excitement is your warning sign.", .midTeen: "Herd behavior in investing consistently leads to buying high and selling low.", .olderTeen: "Loss aversion is twice as powerful as equivalent gains — knowing this changes how you invest."],
             "mm_04": [.youngTeen: "Setting a specific financial goal makes you 42% more likely to achieve it.", .midTeen: "SMART financial goals (Specific, Measurable, Achievable, Relevant, Time-bound) work because they create accountability.", .olderTeen: "Implementation intentions ('If X, then Y') dramatically outperform vague goals in behavioral research."],
             "mm_05": [.youngTeen: "Automation is the biggest secret of wealthy people — they save before they spend.", .midTeen: "Automating savings removes willpower from the equation — and willpower always runs out.", .olderTeen: "The 'pay yourself first' principle, when automated, has been shown to increase lifetime savings by 40-60%."],
-            "mm_06": [.youngTeen: "The people you spend time with influence your spending habits more than you think.", .midTeen: "Social spending pressure accounts for 25% of consumer debt according to research.", .olderTeen: "Your income is often the average of your 5 closest friends. Network deliberately."],
+            "mm_06": [.youngTeen: "The people you spend time with influence your spending habits more than you think.", .midTeen: "People spend 25-50% more when shopping with friends than alone — keeping up is expensive.", .olderTeen: "Your income is often the average of your 5 closest friends. Network deliberately."],
             "mm_07": [.youngTeen: "Learning about money is the highest-return investment you can make at your age.", .midTeen: "Financial literacy directly correlates with higher lifetime earnings and lower debt.", .olderTeen: "Financial education ROI is measurable: financially literate individuals retire with 25% more wealth on average."]
         ]
 
@@ -677,6 +681,7 @@ struct LessonSlideEngine {
             "bc_06": "Every dollar you spend today is a future dollar you gave up. Think in future value, not today's prices.",
             "bc_07": "If it sounds too good to be true, it's a scam. Always. No exceptions.",
             "bc_08": "A budget isn't a restriction — it's a plan that gives every dollar a job before you earn it.",
+            "bc_11": "Treat P2P apps like cash: people you know, money in the actual balance, and never let urgency push the Send button. A stranger who needs Venmo RIGHT NOW is a script, not an emergency.",
             "ws_01": "Owning stock means owning a real piece of a real company. You're not gambling — you're becoming an owner.",
             "ws_02": "Markets are driven by fear and greed. Be greedy when others are fearful, fearful when others are greedy.",
             "ws_03": "You don't have to pick winners. Buy the whole market with an index fund and let time do the work.",
@@ -758,7 +763,7 @@ struct LessonSlideEngine {
             "bc_05": ("Where should you keep your emergency fund?",
                       ["Checking account so it's easy to access", "A high-yield savings account", "Invested in the stock market"],
                       1,
-                      "HYSA: earns ~5% interest, stays liquid. Checking earns nothing. Stocks can drop 30% when you need it most."),
+                      "HYSA: earns ~4% interest (rates move with the Fed), stays liquid. Checking earns nothing. Stocks can drop 30% when you need it most."),
             "bc_06": ("$5 coffee every day. You stop for a year. What happened to that money?",
                       ["I saved about $1,825", "Not much, it's just coffee", "About $500 max"],
                       0,
@@ -771,6 +776,10 @@ struct LessonSlideEngine {
                       ["To pay for fun stuff later", "To grow and protect your future", "To cover bills that come up"],
                       1,
                       "Savings is your future self's money — not an emergency spending pool."),
+            "bc_11": ("A stranger 'accidentally' Venmos you $300 and messages: 'Please send it back, that's my rent money!' What's the right move?",
+                      ["Send it back — it's the honest thing to do", "Don't touch it — report it in the app and let support reverse it", "Send half back and wait to see what happens"],
+                      1,
+                      "The 'accident' is the script: that $300 came from a stolen card and will vanish when it's disputed — but money YOU send stays sent. Reporting it in-app is both the honest move and the safe one."),
             "ws_01": ("What does owning stock in Apple actually mean?",
                       ["You own a piece of Apple's physical stores", "You own a tiny fraction of the company", "You've lent Apple money"],
                       1,
@@ -825,7 +834,7 @@ struct LessonSlideEngine {
                       ["Leaving half the free money on the table", "Smart — I don't want to lock up too much", "Getting the full benefit"],
                       0,
                       "Employer match is an instant 100% return. Always contribute enough to capture the full match — always."),
-            "ws_07": ("An ETF and a mutual fund both hold the same stocks. The ETF charges 0.03%, the mutual fund 1.2%. Over 30 years on $10,000, the difference is…",
+            "ws_07": ("An ETF and a mutual fund both hold the same stocks. The ETF charges 0.03%, the mutual fund 1.2%. Over 30 years on $10,000 (assuming ~8% growth), the difference is…",
                       ["A few hundred dollars", "Almost nothing", "Over $25,000"],
                       2,
                       "Fees compound just like returns — against you. 1.2% sounds tiny but destroys tens of thousands over a lifetime. Low-cost index ETFs win."),
@@ -843,10 +852,10 @@ struct LessonSlideEngine {
                       "Paper trading failures are tuition you didn't pay. Every mistake you make with fake money is a lesson that would've cost you real money."),
 
             // Tax Town — missing lessons
-            "tt_02": ("Your new job gives you a W-4. What does claiming '1 allowance' mean?",
-                      ["You have one job", "Less tax withheld each paycheck — but you might owe at year end", "You get a bigger refund"],
+            "tt_02": ("Your new job gives you a W-4. What does this form actually control?",
+                      ["Whether you have to file taxes in April", "How much tax gets withheld from each paycheck", "Your total tax bill for the year"],
                       1,
-                      "W-4 is about withholding, not exemptions. Less withheld = bigger paychecks but a possible tax bill in April. Balance it right."),
+                      "The modern W-4 (redesigned in 2020 — no more 'allowances') walks you through Steps 1-4: filing status, dependents, and any extra withholding. Get it right and your paychecks roughly match your real tax bill — no surprise in April."),
             "tt_03": ("Box 1 on your W-2 is $28,000. Box 2 is $3,200. What does Box 2 represent?",
                       ["What you earned total", "Federal taxes already withheld from your checks", "Your state tax rate"],
                       1,
@@ -860,9 +869,9 @@ struct LessonSlideEngine {
                       1,
                       "Deductions reduce taxable income, not taxes directly. But less taxable income = less tax owed. This is legal, smart, and used by every business."),
             "tt_07": ("You move from Texas (no state income tax) to California (up to 13.3%). Your $60k salary just got…",
-                      ["The same — federal taxes are what matter", "About $4,000-8,000 more expensive per year", "Cheaper because California has more services"],
+                      ["The same — federal taxes are what matter", "About $2,000 more expensive per year", "Cheaper because California has more services"],
                       1,
-                      "State taxes can be bigger than federal for high earners. Where you live is a tax decision. People literally move states to keep more money."),
+                      "California state income tax on a $60k single filer runs roughly $2,000 a year — money Texas never touched. State taxes change your take-home, and where you live is a tax decision. People literally move states to keep more money."),
             "tt_08": ("You forgot to report $500 of freelance income on your taxes. The IRS finds it 3 years later. You owe…",
                       ["Just the $500", "$500 plus potential penalties and interest", "Nothing — it was a mistake"],
                       1,
@@ -913,12 +922,12 @@ struct LessonSlideEngine {
                       ["Ethereum is more trustworthy", "Bitcoin has built-in scarcity like gold; Ethereum's value is more utility-driven", "Bitcoin will always be worth more"],
                       1,
                       "Scarcity drives different value propositions. Bitcoin = digital gold. Ethereum = programmable money. Neither is objectively better — they serve different purposes."),
-            "cz_03": ("You invest $1,000 in crypto. It drops 60% in 3 months. The same drop in the S&P 500 has happened…",
-                      ["Many times — it's normal", "Twice in history", "Never — stocks don't drop that much"],
+            "cz_03": ("You invest $1,000 in crypto. It drops 60% in 3 months. Has the S&P 500 ever lost more than half its value?",
+                      ["Many times — it's normal", "Once — 2007-09, about -57%, and it fully recovered", "Never — stocks don't drop that much"],
                       1,
-                      "60% crypto drops are common. The S&P 500's worst ever was ~57% over years. Crypto can do that in weeks. Size your position with that reality in mind."),
+                      "60% crypto drops are common. The S&P 500's worst drop ever was ~57% in 2007-09 — it took years, and it fully recovered. Crypto can do that in weeks. Size your position with that reality in mind."),
             "cz_04": ("Luna crypto was worth $90 in April 2022. By May it was worth $0.0002. Your $10,000 became…",
-                      ["$100", "$2", "$0.002 — basically zero"],
+                      ["$100", "$2", "About 2 cents — basically zero"],
                       2,
                       "Crypto can go to essentially zero. Stocks in companies have assets, earnings, and legal protections. Many crypto tokens have none of that. Risk is real."),
             "cz_05": ("Someone sells you an NFT for $5,000. It's now worth $12. The most likely reason is…",
