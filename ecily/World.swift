@@ -241,7 +241,7 @@
                        ]),
                 Lesson(id: "bc_05", title: "Banking Basics", subtitle: "Checking vs savings explained", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Here's something you can actually use right now: a savings account literally pays you for doing nothing. Checking is your spending wallet. Savings is the account that pays YOU — and you can open one with a parent today, no job required.",
                         .midTeen: "Checking accounts for daily transactions. Savings accounts earn interest — your money makes more money while it sits there.",
@@ -254,7 +254,7 @@
                        ]),
                 Lesson(id: "bc_06", title: "Opportunity Cost", subtitle: "Every choice costs you something", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Picture two timelines. Timeline A: you buy the $15 game skin today. Timeline B: that $15 goes in your sneaker fund. In six weeks, Timeline A has a skin nobody cares about anymore. Timeline B is holding the shoes. Every purchase quietly picks a timeline.",
                         .midTeen: "Opportunity cost is the timeline you didn't pick. Concert tickets this month vs the car fund — neither is wrong, but you should SEE both futures before choosing, not after.",
@@ -329,7 +329,7 @@
             lessons: [
                 Lesson(id: "ws_01", title: "What Is a Stock?", subtitle: "Own a piece of the world", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "A stock is a tiny piece of a company. Buy Apple stock = you own a tiny piece of Apple.",
                         .midTeen: "Stocks are ownership shares in a company. When the company grows, your stock value grows.",
@@ -355,7 +355,7 @@
                        ]),
                 Lesson(id: "ws_03", title: "Index Funds", subtitle: "The smarter way to invest", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Instead of picking one stock and hoping, an index fund buys a tiny piece of hundreds of companies at once.",
                         .midTeen: "Index funds track a market index like the S&P 500. Instead of picking winners, you own the whole market.",
@@ -381,7 +381,7 @@
                        ]),
                 Lesson(id: "ws_05", title: "Roth IRA", subtitle: "The teen wealth cheat code", xpReward: 200, coinReward: 50, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "A Roth IRA is a special account where money from a real job grows completely tax-free — and here's the part nobody mentions: the money you put in can come back OUT any time, penalty-free. It's not locked away until you're old. It's a tax-free snowball you can still reach.",
                         .midTeen: "Roth IRA: contribute after-tax money, it grows tax-free forever. There's an annual cap (\(FinancialFacts.iraLimit) this year — IRS.gov has the current number). And you need earned income to contribute.",
@@ -394,7 +394,7 @@
                        ]),
                 Lesson(id: "ws_06", title: "401k & Employer Match", subtitle: "Free money you're leaving behind", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Hidden loot, real version: your future boss will owe you free money, and most adults never collect it. It's called a 401k match — your job adds extra money on top of what you save. You don't need it today; you need to be the person who grabs it on day one.",
                         .midTeen: "A 401k lets you invest pre-tax money for retirement. Many employers match up to 3-6% of your salary — that's free money you're leaving if you don't contribute.",
@@ -407,7 +407,7 @@
                        ]),
                 Lesson(id: "ws_07", title: "ETFs vs Mutual Funds", subtitle: "Know what you're buying", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Quick decoder, not a quiz: both are baskets holding hundreds of stocks. ETF = a pizza you can sell any slice of anytime. Mutual fund = whole pizza, sold once a day. For you, the answer is short: when you invest someday, you'll probably buy the ETF. Done.",
                         .midTeen: "You have $50 and want to invest — here's literally what happens: open a brokerage, search an S&P 500 ETF, buy $50 of it (fractional shares make any amount work). The ETF-vs-mutual-fund debate mostly ends there: ETFs are the cheaper, simpler version of the same basket.",
@@ -420,7 +420,7 @@
                        ]),
                 Lesson(id: "ws_08", title: "Dollar Cost Averaging", subtitle: "Invest without timing the market", xpReward: 125, coinReward: 30, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .stockTrade,
                        contentByAge: [
                         .youngTeen: "Instead of trying to buy at the perfect time, just invest the same amount every month. Works better than guessing.",
                         .midTeen: "Dollar cost averaging means investing a fixed amount regularly regardless of price. Buy more shares when cheap, fewer when expensive.",
@@ -433,7 +433,7 @@
                        ]),
                 Lesson(id: "ws_09", title: "Risk vs Reward", subtitle: "The most important investment rule", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Higher risk = chance of bigger rewards AND bigger losses. Lower risk = smaller but safer gains. No such thing as high return with zero risk.",
                         .midTeen: "Risk and return are directly related. Stocks: high risk, high reward. Bonds: lower risk, lower return. Cash: no risk, inflation risk.",
@@ -482,7 +482,7 @@
             lessons: [
                 Lesson(id: "tt_01", title: "What Are Taxes?", subtitle: "Why the government takes your money", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
                         .youngTeen: "Taxes are money you pay to the government to fund schools, roads, hospitals, and everything public.",
                         .midTeen: "Let's kill the most expensive tax myth first: a raise can NEVER make you take home less money. Brackets work in slices — only the dollars inside a higher slice get the higher rate. Win that argument at lunch and you've learned more than most adults know.",
@@ -508,7 +508,7 @@
                        ]),
                 Lesson(id: "tt_03", title: "Reading a W-2", subtitle: "Decode your tax document", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
                         .youngTeen: "Heist puzzle, real version: the government already took a cut of every paycheck — and the W-2 (the paper your job sends every January) is the map showing where each dollar went. Read the map right and some of that money comes BACK to you.",
                         .midTeen: "Your W-2 is a find-the-refund puzzle. Box 1 = what you earned. Box 2 = what got sent to the government for you. If you earned under the standard deduction, most or all of Box 2 is YOUR money waiting to be claimed — Boxes 4 and 6 (Social Security, Medicare) are the part that doesn't come back.",
@@ -521,7 +521,7 @@
                        ]),
                 Lesson(id: "tt_04", title: "FICA Taxes", subtitle: "Social Security and Medicare", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
                         .youngTeen: "A mystery for you: on a $1,000 paycheck, $76.50 vanishes before you ever see it. No one asked. You can't opt out. This lesson is the case file — who took it, where it went, and what you get back someday.",
                         .midTeen: "Case solved: the $76.50 missing from every $1,000 is FICA — 6.2% to Social Security (a retirement check with your name on it, decades out) and 1.45% to Medicare. Your employer secretly pays the same amount again on your behalf. Mandatory, invisible, and — unlike income tax withholding — never refundable.",
@@ -547,7 +547,7 @@
                        ]),
                 Lesson(id: "tt_06", title: "Tax Deductions 101", subtitle: "Keep more of your money legally", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .taxCalculator,
                        contentByAge: [
                         .youngTeen: "Deductions are expenses that reduce how much income the government taxes. Less taxable income = less tax owed.",
                         .midTeen: "Standard deduction vs itemized. Standard is simpler and higher for most people. Deductions reduce your taxable income dollar for dollar.",
@@ -560,7 +560,7 @@
                        ]),
                 Lesson(id: "tt_07", title: "State Taxes Deep Dive", subtitle: "Your state specific guide", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .taxCalculator,
                        contentByAge: [
                         .youngTeen: "Map game: same summer job, same hours — now drag your character across the map. Land in Texas or Florida? Your state takes $0. Land in a state with income tax? A slice disappears. Where you stand on the map changes your take-home, and most people never check.",
                         .midTeen: "Your state's bite on a summer job is the only state-tax number that matters right now. Nine states (including Texas and Florida) take zero income tax. Most others barely touch teen-level income. One lookup tells you yours.",
@@ -596,7 +596,7 @@
             lessons: [
                 Lesson(id: "cc_01", title: "What Is Credit?", subtitle: "Borrowed trust", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
                         .youngTeen: "Credit is the ability to borrow money and pay it back later. Your credit score shows lenders if they can trust you.",
                         .midTeen: "Two people buy the same house. One has a 750 credit score, the other 580. The 750 pays about $150,000 LESS over the loan — for the identical house. That number is what credit is: a score that prices every dollar you'll ever borrow.",
@@ -622,7 +622,7 @@
                        ]),
                 Lesson(id: "cc_03", title: "Building Credit as a Teen", subtitle: "Start early win forever", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
                         .youngTeen: "You can start building credit before 18 by becoming an authorized user on a trusted adult's credit card — or by opening a secured card the moment you turn 18.",
                         .midTeen: "Options: authorized user on a trusted adult's account, secured credit card, credit-builder loan. Start at 18 with a secured card, use it for one purchase/month, pay in full.",
@@ -635,7 +635,7 @@
                        ]),
                 Lesson(id: "cc_04", title: "Good Debt vs Bad Debt", subtitle: "Not all debt is created equal", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "Good debt helps you make more money (like a student loan for a degree). Bad debt costs you money for stuff that loses value (like credit card debt for clothes).",
                         .midTeen: "Good debt: low interest, builds net worth (mortgage, student loans for high-ROI degrees). Bad debt: high interest, depreciating assets (credit cards, car loans for luxury cars).",
@@ -661,7 +661,7 @@
                        ]),
                 Lesson(id: "cc_06", title: "Predatory Lending", subtitle: "Traps designed for you", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "Some places lend money at insane rates that trap people in debt forever. Payday loans, buy-now-pay-later, rent-to-own stores.",
                         .midTeen: "Payday loans: 400%+ APR. They're designed to trap borrowers in cycles of debt. Never use them. Credit unions are the alternative.",
@@ -700,7 +700,7 @@
                        ]),
                 Lesson(id: "cc_09", title: "How Lenders Actually Decide", subtitle: "You're the lender — who gets approved?", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .quickPractice,
+                       hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
                         .youngTeen: "Flip the table: YOU'RE the bank today. Three people want to borrow your money. One pays everything on time but earns very little. One earns a lot but has missed payments. One looks perfect but applied for five other loans this week. Approve or deny? Now you know what banks check — because you just checked it.",
                         .midTeen: "Play the lender and the 5 Cs teach themselves: would they pay you back (history)? CAN they pay you back (income)? Do they have backup money (savings)? Why do they want it (purpose)? Is there something you can take if they bail (collateral)? Every application you'll ever submit gets judged by someone running this exact checklist.",
@@ -832,7 +832,7 @@
             lessons: [
                 Lesson(id: "cz_01", title: "What Is Blockchain?", subtitle: "The technology behind it all", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .quickPractice,
+                       hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "Blockchain is a digital ledger that records transactions. Nobody can change it. Nobody owns it. Everyone can see it.",
                         .midTeen: "Blockchain is a Google Doc thousands of computers share but nobody can edit or delete. That's genuinely it. The part that matters for your money: scammers use the same unchangeable-ness against you — send crypto to the wrong person and there is no bank, no chargeback, no undo button. Ever.",
@@ -845,7 +845,7 @@
                        ]),
                 Lesson(id: "cz_02", title: "Bitcoin vs Ethereum", subtitle: "The two giants explained", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .quickPractice,
+                       hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "Bitcoin is digital gold — a store of value. Ethereum is more like a platform where developers build apps and programs.",
                         .midTeen: "One slide is enough: Bitcoin = digital gold (capped at 21 million coins, you mostly hold it). Ethereum = a platform people build apps on. The rest of this lesson is the part that actually protects you: BOTH dropped about 75% in 2022. The 'safer, established' coins still behave like a rollercoaster.",
@@ -884,7 +884,7 @@
                        ]),
                 Lesson(id: "cz_05", title: "NFTs — What Went Wrong", subtitle: "The lesson everyone learned", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .quickPractice,
+                       hasInteractive: false, interactiveType: nil,
                        contentByAge: [
                         .youngTeen: "NFTs were digital art files that people paid millions for. Then the market crashed 97%. Here's why it happened and what to learn.",
                         .midTeen: "NFT mania 2021-2022: speculation, celebrity hype, zero utility. Bored Ape Yacht Club down 90%+. Good lesson in bubble dynamics.",
@@ -924,7 +924,7 @@
             lessons: [
                 Lesson(id: "re_01", title: "Renting vs Buying", subtitle: "The real math", xpReward: 125, coinReward: 30, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "Renting = paying someone else for a place to live. Buying = you own it and build wealth over time. Both have pros and cons.",
                         .midTeen: "Buying builds equity. Renting gives flexibility. The real answer depends on how long you'll stay, your down payment, and the local market.",
@@ -937,7 +937,7 @@
                        ]),
                 Lesson(id: "re_02", title: "How Mortgages Work", subtitle: "The biggest loan you'll ever take", xpReward: 125, coinReward: 30, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "Plot twist first: a $250,000 house actually costs about $540,000. The extra $289,640 is pure interest on the 30-year loan — almost a second house, paid to the bank. THAT's what a mortgage is, and seeing the trick now is why future-you won't be shocked by it.",
                         .midTeen: "Mortgage basics: principal + interest + PMI (if < 20% down) + property taxes + insurance (PITI). 30-year fixed is most common.",
@@ -950,7 +950,7 @@
                        ]),
                 Lesson(id: "re_03", title: "Down Payments", subtitle: "How much do you actually need?", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "A down payment is the chunk of cash you pay upfront when buying a house. More down = smaller loan = less interest.",
                         .midTeen: "Down payment options: 3% conventional, 3.5% FHA, 0% VA/USDA. Less than 20% means paying PMI (~0.5-1% annually) until you hit 20% equity.",
@@ -1042,7 +1042,7 @@
                        ]),
                 Lesson(id: "mm_03", title: "Delayed Gratification", subtitle: "The one skill that predicts wealth", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "The ability to wait for a bigger reward instead of taking a smaller one now is the biggest predictor of financial success. Literally.",
                         .midTeen: "The Stanford marshmallow study: kids who waited had better life outcomes decades later. Financial success = waiting to spend, investing first.",
@@ -1055,7 +1055,7 @@
                        ]),
                 Lesson(id: "mm_04", title: "Financial Goal Setting", subtitle: "Dreams need numbers", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "A financial goal isn't 'I want to save money.' It's 'I will save $50/month to have $600 for a new phone in 12 months.' Specific goals work. Vague ones don't.",
                         .midTeen: "SMART financial goals: Specific, Measurable, Achievable, Relevant, Time-bound. Break big goals into monthly saving targets.",
@@ -1094,7 +1094,7 @@
                        ]),
                 Lesson(id: "mm_08", title: "How the Economy Affects Your Money", subtitle: "Inflation, interest rates, recessions — decoded", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Big economic events affect your money even when you're not paying attention. Inflation means your money buys less. High interest rates mean borrowing costs more. This stuff matters to you personally.",
                         .midTeen: "The Federal Reserve controls interest rates to manage inflation. When inflation is high, the Fed raises rates — making borrowing expensive, slowing spending, cooling prices. This directly changes your savings APY and loan rates.",
@@ -1227,7 +1227,7 @@
                        ]),
                 Lesson(id: "ir_06", title: "Government Safety Nets", subtitle: "What you're actually paying for with every paycheck", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .paycheck,
                        contentByAge: [
                         .youngTeen: "The government has programs that help people who lose a job, get sick, or retire. You pay into some of them right now from every paycheck — here's what you're actually funding.",
                         .midTeen: "Social Security: retirement income based on lifetime earnings history. Medicare: health insurance for people 65+. Medicaid: health insurance for low-income individuals. Unemployment insurance: temporary income replacement if you're laid off through no fault of your own.",
@@ -1280,7 +1280,7 @@
                        ]),
                 Lesson(id: "ab_03", title: "Credit at 18: Your Action Plan", subtitle: "Day-one guide to building from zero", xpReward: 150, coinReward: 40, duration: 8, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "When you turn 18, you can open real accounts in your name. The specific moves you make in the first year set your credit score trajectory for the next decade.",
                         .midTeen: "Credit-building action plan at 18: (1) Check if authorized user history transferred to your file. (2) Apply for one student or secured card. (3) Use it for one small recurring purchase monthly. (4) Set autopay for the full balance. Repeat for 12 months without variation.",
@@ -1293,7 +1293,7 @@
                        ]),
                 Lesson(id: "ab_04", title: "FAFSA and Student Loans", subtitle: "The most important financial decision of your life", xpReward: 200, coinReward: 60, duration: 12, type: .core,
                        slides: [], quiz: LessonQuizBank.quiz(for: "ab_04"),
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "FAFSA is a free form that unlocks college money — grants you never have to pay back, and loans at low interest rates. Fill it out no matter what your family's income is. Millions of dollars go unclaimed every year because people assume they won't qualify.",
                         .midTeen: "FAFSA opens October 1 each year — fill it out immediately, because some aid is first-come first-served. It uses your family's tax information to calculate your Student Aid Index (SAI), which determines the size of your financial aid package from every school.",
@@ -1306,7 +1306,7 @@
                        ]),
                 Lesson(id: "ab_05", title: "College vs Trade School: Run the Numbers", subtitle: "The decision nobody helps you calculate", xpReward: 175, coinReward: 45, duration: 10, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .debtCalculator,
                        contentByAge: [
                         .youngTeen: "College is not the only path to a good income. Licensed plumbers, electricians, and HVAC technicians earn $60-100k per year with zero student debt and immediate job placement. Run the numbers before you decide.",
                         .midTeen: "Education ROI formula: (lifetime earnings premium over no degree) minus (cost of education + opportunity cost of years not working). A $200k degree that raises your salary $10k/year takes 20 years to break even. Trade school at $15k that raises your income $30k/year breaks even in 6 months.",

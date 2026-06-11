@@ -134,7 +134,10 @@ enum InteractiveLessonEngine {
             beats.append(.concept(title: conceptTitle, body: body, visual: visual))
         }
 
-        if let i = interactive {
+        // Only lessons that declare a fitting simulator get a TRY IT beat —
+        // the slide engine substitutes .quickPractice when none is declared,
+        // and an off-topic interactive is worse than none.
+        if lesson.interactiveType != nil, let i = interactive {
             beats.append(.interact(type: i.type, prompt: i.label))
         }
 

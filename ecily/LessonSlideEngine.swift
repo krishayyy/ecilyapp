@@ -558,6 +558,11 @@ struct LessonSlideEngine {
         if id.contains("cc_02") { return .creditScoreArc }
         if id.contains("cc_05") { return .debtTrap }
         if id.contains("cc_04") { return .interestRate }
+        if id.contains("bc_09") { return .interestRate }      // banks compete on rate
+        if id.contains("ws_11") { return .interestRate }      // bonds = rates
+        if id.contains("cz_02") { return .stockMarketLine }   // BTC vs ETH price action
+        if id.contains("cz_05") { return .stockMarketLine }   // the crash everyone learned from
+        if id.contains("mm_02") { return .inflationErosion }  // lifestyle creep erodes like inflation
         return nil
     }
 
