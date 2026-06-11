@@ -306,12 +306,13 @@ enum AppConstants {
     // In-app educational disclaimer shown in AI Coach tab header
     static let coachDisclaimer = "Cily provides general financial education — not personalized financial advice. For important money decisions, talk to a trusted adult."
 
-    // Non-fatal error logging — routes to Crashlytics in production builds.
+    // Non-fatal error logging — Crashlytics in production, console in debug.
     static func logError(_ error: Error, context: String = "") {
-        #if !DEBUG
+        #if DEBUG
+        print("[\(context)] \(error.localizedDescription)")
+        #else
         Crashlytics.crashlytics().record(error: error)
         #endif
-        print("[\(context)] \(error.localizedDescription)")
     }
 }
 

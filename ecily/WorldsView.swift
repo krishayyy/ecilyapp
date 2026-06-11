@@ -192,7 +192,8 @@ struct ContinueWorldCard: View {
 
     @State private var progressAnimated: Double = 0
 
-    private var completedCount: Int { Int(progress * Double(world.lessons.count)) }
+    // Round, don't truncate — 3/7 complete is 0.428…, and Int() would show "2/7".
+    private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
 
     private var eyebrow: String { isFresh ? "Start here" : "Pick up where you left off" }
 
@@ -327,7 +328,8 @@ struct WorldCard: View {
 
     @State private var progressAnimated: Double = 0
 
-    private var completedCount: Int { Int(progress * Double(world.lessons.count)) }
+    // Round, don't truncate — 3/7 complete is 0.428…, and Int() would show "2/7".
+    private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
     private var isMastered: Bool { progress >= 1.0 }
     private var hasProgress: Bool { progress > 0 }
 
@@ -459,7 +461,6 @@ struct WorldDetailView: View {
     let onDismiss: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedLesson: Lesson? = nil
-    @State private var nextAutoLesson: Lesson? = nil
     @State private var personalizedIntro: String? = nil
     @State private var headerIn = false
     @State private var contentIn = false
@@ -609,7 +610,7 @@ struct WorldDetailView: View {
                 ImmersiveLessonView(
                     scenario: scenario,
                     world: world,
-                    nextLessonTitle: nextLessonAfter(lesson)?.title,
+                    nextLessonTitle: nil,
                     onComplete: { xp, coins in
                         Task {
                             await userVM.markLessonComplete(
@@ -622,7 +623,6 @@ struct WorldDetailView: View {
                             )
                             UINotificationFeedbackGenerator().notificationOccurred(.success)
                         }
-                        nextAutoLesson = nextLessonAfter(lesson)
                         selectedLesson = nil
                     }
                 )
@@ -630,17 +630,9 @@ struct WorldDetailView: View {
             } else {
                 LessonCinematicContainer(
                     world: world,
-                    lesson: lesson,
-                    onWillNavigateNext: { nextAutoLesson = nextLessonAfter(lesson) }
+                    lesson: lesson
                 )
                 .environmentObject(userVM)
-            }
-        }
-        .onChange(of: selectedLesson?.id) { _, newID in
-            guard newID == nil, let next = nextAutoLesson else { return }
-            nextAutoLesson = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                selectedLesson = next
             }
         }
         .onAppear {
@@ -659,12 +651,6 @@ struct WorldDetailView: View {
                 }
             }
         }
-    }
-
-    private func nextLessonAfter(_ lesson: Lesson) -> Lesson? {
-        guard let idx = world.lessons.firstIndex(where: { $0.id == lesson.id }),
-              idx + 1 < world.lessons.count else { return nil }
-        return world.lessons[idx + 1]
     }
 
     private func worldDescription(_ world: World) -> String {

@@ -94,6 +94,10 @@ struct WantsNeedsSwipeGame: View {
                         .rotationEffect(.degrees(Double(dragX / 22)))
                         .gesture(swipeDrag)
                         .overlay(swipeDirectionLabel)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(deck[currentIndex].name), \(deck[currentIndex].amount). Sort as Need or Want.")
+                        .accessibilityAction(named: "Sort as Need") { commitSwipe(true) }
+                        .accessibilityAction(named: "Sort as Want") { commitSwipe(false) }
                 }
                 if showSummary {
                     summaryOverlay
@@ -169,6 +173,9 @@ struct WantsNeedsSwipeGame: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isHurt)
         .opacity(appeared ? 1 : 0)
         .animation(.easeOut(duration: 0.28).delay(0.18), value: appeared)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Balance")
+        .accessibilityValue(EcilyFormat.currency(liveBalance))
     }
 
     private var progressDots: some View {
@@ -180,6 +187,9 @@ struct WantsNeedsSwipeGame: View {
                     .animation(.spring(response: 0.28), value: currentIndex)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(min(currentIndex, deck.count)) of \(deck.count) sorted")
     }
 
     @ViewBuilder
@@ -307,7 +317,9 @@ struct WantsNeedsSwipeGame: View {
     }
 
     private func commitSwipe(_ right: Bool) {
-        guard currentIndex < deck.count else { return }
+        // A non-nil swipeResult means the current card is already graded and
+        // waiting on the advance delay — ignore re-commits (gesture or a11y).
+        guard currentIndex < deck.count, swipeResult == nil else { return }
         let item = deck[currentIndex]
         let correct = right == item.isNeed
         if item.icon == "house.fill" { rentCorrect = correct }
@@ -340,7 +352,7 @@ struct WantsNeedsSwipeGame: View {
             if currentIndex >= deck.count {
                 withAnimation { showSummary = true }
                 let passed = sortedCorrect >= 6 && rentCorrect
-                let quality = Double(sortedCorrect) / Double(deck.count)
+                let quality = min(1.0, max(0.0, Double(sortedCorrect) / Double(deck.count)))
                 try? await Task.sleep(for: .milliseconds(1800))
                 guard !Task.isCancelled else { return }
                 onResult(passed, quality)
@@ -356,9 +368,12 @@ struct ThreeJarsGame: View {
     let onResult: (Bool, Double) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var savePct: Double = 0.05
+    @State private var savePct: Double = 0.05      // savings as a fraction of the whole paycheck
+    @State private var billsPct: Double = 0.50     // bills   as a fraction of the whole paycheck
     @State private var appeared = false
-    @State private var dragStartPct: Double = 0.05
+    @State private var dragging = false
+    @State private var startSave: Double = 0.05
+    @State private var startBills: Double = 0.50
     @State private var lastFeedbackPct: Double = -1
 
     private let jarHeight: CGFloat = 140
@@ -370,11 +385,37 @@ struct ThreeJarsGame: View {
     // $300/week × biweekly = $600 gross; ~$480 net after 12% federal + 7.65% FICA
     // Consistent with bc_jobcenter's $15/hr × 20hr/week paycheck story.
     private let paycheck: Double = 480
-    private var bills: Double      { paycheck * 0.50 }
-    private var savingsAmt: Double { (paycheck - bills) * savePct }
-    private var funAmt: Double     { paycheck - bills - savingsAmt }
+    private var funPct: Double     { max(0, 1 - billsPct - savePct) }
+    private var bills: Double      { paycheck * billsPct }
+    private var savingsAmt: Double { paycheck * savePct }
+    private var funAmt: Double     { paycheck * funPct }
     private var tenYear: Double    { savingsAmt * pow(1.07, 10) }
     private var isPassing: Bool    { savePct >= 0.20 }
+
+    private enum JarKind { case bills, fun, savings }
+
+    // All three jars are draggable and always sum to one full paycheck.
+    // Dragging BILLS or SAVINGS pulls from FUN; dragging FUN trades against SAVINGS.
+    private func applyDrag(_ kind: JarKind, translationHeight: CGFloat) {
+        if !dragging { dragging = true; startBills = billsPct; startSave = savePct }
+        let delta = Double(-translationHeight / 160)   // full jar travel ≈ 100% of the paycheck
+        switch kind {
+        case .savings:
+            savePct = min(1 - billsPct, max(0, startSave + delta))
+        case .bills:
+            billsPct = min(1 - savePct, max(0, startBills + delta))
+        case .fun:
+            let startFun = max(0, 1 - startBills - startSave)
+            let newFun = min(1 - billsPct, max(0, startFun + delta))
+            savePct = min(1, max(0, 1 - billsPct - newFun))
+        }
+        let feedbackVal: Double = (kind == .bills) ? billsPct : (kind == .fun ? funPct : savePct)
+        let rounded = (feedbackVal * 10).rounded() / 10
+        if rounded != lastFeedbackPct {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            lastFeedbackPct = rounded
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -382,21 +423,21 @@ struct ThreeJarsGame: View {
                 Text("PAY YOURSELF FIRST")
                     .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
-                Text("Biweekly net: $480. Drag the SAVINGS jar to fill it before you spend.")
+                Text("Biweekly net: $480. Drag any jar — pay SAVINGS first before you spend.")
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 32)
             }.padding(.top, 88)
 
             Spacer()
 
-            // Jars — SAVINGS jar is draggable
+            // Jars — all three are draggable; they always sum to one paycheck
             HStack(alignment: .bottom, spacing: 16) {
-                jar("BILLS", "$\(Int(bills))", "lock.fill", EcilyDesign.Colors.error, 0.50,
-                    draggable: false)
+                jar("BILLS", "$\(Int(bills))", "doc.text.fill", EcilyDesign.Colors.error, billsPct,
+                    kind: .bills, draggable: true)
                 jar("FUN", "$\(Int(funAmt))", "gamecontroller.fill", EcilyDesign.Colors.warning,
-                    max(0, (paycheck - bills - savingsAmt) / paycheck), draggable: false)
+                    funPct, kind: .fun, draggable: true)
                 jar("SAVINGS", "$\(Int(savingsAmt))", "banknote.fill", EcilyDesign.Colors.wallStreetGreen,
-                    max(0, savingsAmt / paycheck), draggable: true)
+                    savePct, kind: .savings, draggable: true)
             }
             .padding(.horizontal, 32)
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 18)
@@ -420,6 +461,9 @@ struct ThreeJarsGame: View {
                 .padding(.top, 20)
                 .transition(.opacity.combined(with: .offset(y: 6)))
                 .animation(.spring(response: 0.42, dampingFraction: 0.82), value: savingsAmt)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Compound growth")
+                .accessibilityValue("$\(Int(tenYear)) in 10 years at 7 percent")
             }
 
             Spacer()
@@ -468,22 +512,14 @@ struct ThreeJarsGame: View {
     }
 
     private func jar(_ label: String, _ amount: String, _ icon: String,
-                     _ col: Color, _ fill: Double, draggable: Bool) -> some View {
+                     _ col: Color, _ fill: Double, kind: JarKind, draggable: Bool) -> some View {
         let fillH = CGFloat(max(0.08, fill)) * jarHeight
         let dragGesture = DragGesture(minimumDistance: 4)
-            .onChanged { v in
-                let delta = -v.translation.height / 80
-                let newPct = min(1.0, max(0.0, dragStartPct + delta))
-                savePct = newPct
-                let rounded = (newPct * 10).rounded() / 10
-                if rounded != lastFeedbackPct {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    lastFeedbackPct = rounded
-                }
-            }
-            .onEnded { _ in dragStartPct = savePct }
+            .onChanged { v in applyDrag(kind, translationHeight: v.translation.height) }
+            .onEnded { _ in dragging = false }
+        let highlight = kind == .savings && isPassing
 
-        return VStack(spacing: 8) {
+        let jarStack = VStack(spacing: 8) {
             if draggable {
                 HStack(spacing: 3) {
                     Image(systemName: "arrow.up.arrow.down")
@@ -503,16 +539,17 @@ struct ThreeJarsGame: View {
                     .frame(width: 72, height: jarHeight)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(draggable && isPassing ? col : col.opacity(0.25),
-                                    lineWidth: draggable && isPassing ? 1.5 : 1)
+                            .stroke(highlight ? col : col.opacity(0.25),
+                                    lineWidth: highlight ? 1.5 : 1)
                     )
                 RoundedRectangle(cornerRadius: 10).fill(col.opacity(isDark ? 0.55 : 0.45))
                     .frame(width: 68, height: fillH)
                     .animation(.spring(response: 0.28, dampingFraction: 0.80), value: fill)
             }
+            .contentShape(Rectangle())
             .gesture(draggable ? dragGesture : nil)
             .scaleEffect(draggable ? 1.04 : 1.0)
-            .animation(.spring(response: 0.30, dampingFraction: 0.80), value: draggable && isPassing)
+            .animation(.spring(response: 0.30, dampingFraction: 0.80), value: highlight)
             Text(amount)
                 .font(.system(size: 13, weight: .black, design: .monospaced)).foregroundStyle(col)
                 .contentTransition(.numericText())
@@ -520,6 +557,25 @@ struct ThreeJarsGame: View {
             Text(label)
                 .font(.system(size: 10, weight: .bold, design: .rounded)).tracking(1.5)
                 .foregroundStyle(ts)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) jar")
+        .accessibilityValue("\(Int((fill * 100).rounded())) percent to \(label.lowercased()) — \(amount)")
+
+        return Group {
+            if kind == .savings {
+                jarStack
+                    .accessibilityHint("Swipe up or down to adjust")
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment: savePct = min(1 - billsPct, max(0, savePct + 0.05))
+                        case .decrement: savePct = min(1 - billsPct, max(0, savePct - 0.05))
+                        @unknown default: break
+                        }
+                    }
+            } else {
+                jarStack
+            }
         }
     }
 }

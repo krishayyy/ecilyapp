@@ -21,7 +21,6 @@ struct HomeView: View {
     @State private var showQuickAdd = false
     @State private var selectedLesson: Lesson? = nil
     @State private var lessonWorld: World? = nil
-    @State private var nextAutoLesson: Lesson? = nil
     @State private var showBudgetCity = false
     @State private var showProfile = false
 
@@ -48,7 +47,8 @@ struct HomeView: View {
     private var greeting: String {
         let h = Calendar.current.component(.hour, from: Date())
         switch h {
-        case 0..<12: return "Good morning"
+        case 0..<5:   return "Up late?"
+        case 5..<12:  return "Good morning"
         case 12..<17: return "Good afternoon"
         default:      return "Good evening"
         }
@@ -105,12 +105,6 @@ struct HomeView: View {
         guard let world = continueWorld else { return nil }
         let completed = userVM.user?.worldProgress[world.id]?.completedLessons ?? []
         return world.lessons.first { !completed.contains($0.id) }
-    }
-
-    private func nextLessonAfterLesson(_ lesson: Lesson, in world: World) -> Lesson? {
-        guard let idx = world.lessons.firstIndex(where: { $0.id == lesson.id }),
-              idx + 1 < world.lessons.count else { return nil }
-        return world.lessons[idx + 1]
     }
 
     private var hasStarted: Bool {
@@ -338,9 +332,8 @@ struct HomeView: View {
                     ImmersiveLessonView(
                         scenario: scenario,
                         world: world,
-                        nextLessonTitle: nextLessonAfterLesson(lesson, in: world)?.title,
+                        nextLessonTitle: nil,
                         onComplete: { xp, coins in
-                            nextAutoLesson = nextLessonAfterLesson(lesson, in: world)
                             Task {
                                 await userVM.markLessonComplete(
                                     lessonID: lesson.id, worldID: world.id,
@@ -360,18 +353,10 @@ struct HomeView: View {
                 } else {
                     LessonCinematicContainer(
                         world: world,
-                        lesson: lesson,
-                        onWillNavigateNext: { nextAutoLesson = nextLessonAfterLesson(lesson, in: world) }
+                        lesson: lesson
                     )
                     .environmentObject(userVM)
                 }
-            }
-        }
-        .onChange(of: selectedLesson?.id) { _, newID in
-            guard newID == nil, let next = nextAutoLesson else { return }
-            nextAutoLesson = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                selectedLesson = next
             }
         }
         .sheet(isPresented: $showBudgetTracker) {
@@ -480,7 +465,7 @@ struct HomeView: View {
             ZStack(alignment: .bottomLeading) {
 
                 // ── Background gradient ──────────────────────────────
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [
@@ -593,16 +578,16 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                     .fill(isDark ? Color(hex: "#111118") : Color.white)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                             .strokeBorder(world.accentColor.opacity(isDark ? 0.22 : 0.16), lineWidth: 1)
                     )
             )
             .shadow(color: world.accentColor.opacity(isDark ? 0.18 : 0.12), radius: 24, y: 8)
             .shadow(color: .black.opacity(isDark ? 0.40 : 0.06), radius: 12, y: 4)
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(

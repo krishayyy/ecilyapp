@@ -72,7 +72,7 @@ extension USState {
                 weeklyHoursLimitSchoolYear: 18,
                 curriculumNotes: "Alabama enacted SB 202 (2022) requiring a standalone half-credit personal finance course as a high school graduation requirement beginning with the class of 2024. The course must be at least one semester. Alabama follows AFNCE-aligned standards.",
                 aiCoachFacts: [
-                    "Alabama has a 5% flat state income tax — one of the few states that taxes federal income tax payments as a deduction.",
+                    "Alabama has a graduated state income tax with brackets of 2%, 4%, and 5% (the 5% rate kicks in at just $3,000 of taxable income for single filers) — and it's one of the few states that lets you deduct your federal income tax payments.",
                     "Alabama's minimum wage is $7.25 (federal floor) with no state-level increase scheduled.",
                     "Alabama requires work permits for minors under 16; employers keep the permit on file.",
                     "Alabama has a 4% state sales tax plus local levies that can push total to 10%+.",

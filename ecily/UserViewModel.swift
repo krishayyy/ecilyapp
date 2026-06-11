@@ -125,15 +125,12 @@ class UserViewModel: ObservableObject {
     }
 
     private func isUsernameTaken(_ username: String) async -> Bool {
-        let snap = try? await db.collection("users")
-            .whereField("username", isEqualTo: username)
-            .limit(to: 1)
-            .getDocuments()
+        // The usernames/{handle} index doc ID IS the handle, so a direct get
+        // both checks uniqueness and works under the locked-down users rules.
+        let doc = try? await db.collection("usernames").document(username).getDocument()
         // If current user already owns this handle, it's not "taken"
-        if let docs = snap?.documents, let first = docs.first {
-            return first.documentID != (Auth.auth().currentUser?.uid ?? "")
-        }
-        return false
+        guard let doc, doc.exists else { return false }
+        return (doc.data()?["uid"] as? String) != (Auth.auth().currentUser?.uid ?? "")
     }
 
     // Full-document write — used for first-time creation and onboarding, where
@@ -142,6 +139,9 @@ class UserViewModel: ObservableObject {
     // Uses merge so a stale/empty in-memory user can never wipe server-side
     // fields it doesn't carry.
     func saveUser(_ user: EcilyUser) async {
+        // Capture the old handle before publishing so a rename can clean up
+        // its usernames/{handle} index doc after the write below.
+        let previousUsername = self.user?.username ?? ""
         // Publish locally regardless of auth state (guests stay local-only).
         self.user = user
         self.isProfileComplete = user.isOnboardingComplete
@@ -155,6 +155,24 @@ class UserViewModel: ObservableObject {
             } catch {
                 AppConstants.logError(error, context: "saveUser")
                 self?.saveError = "Failed to save progress. Check your connection."
+            }
+            guard let self else { return }
+            // Keep the public usernames/{handle} index in sync — it's what
+            // friend search and the friends list read now that users/{uid}
+            // is owner-only. Field set must match the rules exactly.
+            if !user.username.isEmpty {
+                try? await self.db.collection("usernames").document(user.username).setData([
+                    "uid": uid,
+                    "username": user.username,
+                    "displayName": user.name,
+                    "level": user.level,
+                    "streak": user.streak
+                ])
+            }
+            // Handle changed — drop the old index doc (rules only allow the
+            // owner to delete, so a stale/foreign handle just no-ops).
+            if previousUsername != user.username, !previousUsername.isEmpty {
+                try? await self.db.collection("usernames").document(previousUsername).delete()
             }
         }
     }

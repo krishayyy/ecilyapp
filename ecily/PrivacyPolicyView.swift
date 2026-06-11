@@ -189,15 +189,15 @@ struct PrivacyPolicyView: View {
                 icon: "iphone",
                 category: "Device & Usage Data",
                 examples: "Device model, OS version, crash logs, feature usage",
-                why: "To fix bugs and improve performance. All analytics are aggregated and anonymized.",
-                retention: "Crash logs kept 90 days. Anonymized aggregates kept up to 2 years."
+                why: "To fix bugs and improve performance. Analytics events are tied to your app instance, never sold or used for ads.",
+                retention: "Crash logs kept 90 days. Usage analytics kept up to 2 years."
             )
             DataRow(
                 icon: "bell.fill",
-                category: "Push Notification Token",
-                examples: "APNs device token",
-                why: "To send streak reminders and learning nudges, only if you grant permission.",
-                retention: "Refreshed automatically. Removed on account deletion or notification opt-out."
+                category: "Reminders",
+                examples: "Locally scheduled streak and learning reminders",
+                why: "Scheduled on your device, only if you grant permission. Nothing leaves your phone.",
+                retention: "Stored only on-device. Cleared when you disable notifications or delete the app."
             )
 
             // Sharing
@@ -255,7 +255,7 @@ struct PrivacyPolicyView: View {
             )
             LegalCard(
                 title: "Contact",
-                text: "Privacy questions: privacy@ecily.app\nEcily Inc., 1234 Finance Blvd, Wilmington, DE 19801"
+                text: "Privacy questions: privacy@ecily.app"
             )
         }
     }
@@ -318,7 +318,7 @@ struct TermsOfServiceView: View {
             )
             LegalCard(
                 title: "14. Contact",
-                text: "Questions? Email legal@ecily.app or write to Ecily Inc., 1234 Finance Blvd, Wilmington, DE 19801."
+                text: "Questions? Email legal@ecily.app."
             )
         }
     }

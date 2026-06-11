@@ -45,7 +45,7 @@ enum ShopCatalog {
             description: "How the bank ends up buying your house for you",
             priceEC: 500,
             icon: "house.fill",
-            accent: Color(hex: "#FF8A65"),
+            accent: EcilyDesign.Colors.realEstateBrown,
             bodyContent: """
 **Real estate is the wealth-building tool most Americans use without ever calling it that.** A mortgage is a forced savings plan: every payment turns rent into equity, and equity is yours.
 
@@ -67,7 +67,7 @@ Real estate isn't passive. It's leveraged, illiquid, and concentrated. But over 
             description: "What it actually is — minus the guy in your DMs",
             priceEC: 750,
             icon: "bitcoinsign.circle.fill",
-            accent: Color(hex: "#A78BFA"),
+            accent: EcilyDesign.Colors.periwinkle,
             bodyContent: """
 **Crypto is two things at once: a technology and a casino.** Most people only see the casino. Strip away the noise and the technology is genuinely interesting.
 
@@ -93,7 +93,7 @@ Crypto can be 1-5% of a portfolio for a teen with a 50-year horizon. More than t
             description: "Tell your money where to go before it ghosts you",
             priceEC: 400,
             icon: "chart.pie.fill",
-            accent: Color(hex: "#34D399"),
+            accent: EcilyDesign.Colors.wallStreetGreen,
             bodyContent: """
 **Most budgets fail because they're a list of restrictions, not a plan.** A real budget is a forecast — a deliberate decision about where every dollar goes before the month starts.
 
@@ -117,7 +117,7 @@ The deepest budgeting insight: a good budget grows your wants over time. The goa
             description: "Your age is a cheat code. Here's how to use it.",
             priceEC: 600,
             icon: "doc.text.fill",
-            accent: Color(hex: "#60A5FA"),
+            accent: EcilyDesign.Colors.taxBlue,
             bodyContent: """
 **Teens have the single biggest tax advantage in America: time.** A Roth IRA opened at 16 has 50 years to compound — and every dollar of growth is tax-free forever.
 
@@ -141,7 +141,7 @@ A side benefit: as self-employed, you can deduct legitimate business expenses (m
             description: "The math behind quitting work way before 65",
             priceEC: 1000,
             icon: "flame.fill",
-            accent: Color(hex: "#F87171"),
+            accent: EcilyDesign.Colors.streakFire,
             bodyContent: """
 **FIRE — Financial Independence, Retire Early — is a math problem, not a lifestyle.** The math is simple. The discipline is brutal.
 
@@ -169,7 +169,7 @@ Index funds are the FIRE engine. VTI or VOO. Boring. Cheap. Diversified. You don
             description: "How the pros do it — and why they still lose",
             priceEC: 800,
             icon: "chart.line.uptrend.xyaxis",
-            accent: Color(hex: "#22D3EE"),
+            accent: EcilyDesign.Colors.infoBlue,
             bodyContent: """
 **Most professional stock pickers underperform a simple index fund.** Over 20 years, around 90% of actively managed funds lose to the S&P 500 — net of fees. That's the most important fact in investing.
 
@@ -204,7 +204,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Split $1,000 five ways without blowing it. Go.",
             priceEC: 0,
             icon: "gamecontroller.fill",
-            accent: Color(hex: "#34D399"),
+            accent: EcilyDesign.Colors.budgetTeal,
             bodyContent: nil
         ),
         ShopItem(
@@ -214,7 +214,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Up or down? Trust your gut, beat the clock.",
             priceEC: 0,
             icon: "timer",
-            accent: Color(hex: "#F59E0B"),
+            accent: EcilyDesign.Colors.warning,
             bodyContent: nil
         ),
         ShopItem(
@@ -224,7 +224,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Dial in the rate and years 'til the number clicks",
             priceEC: 0,
             icon: "arrow.up.right.circle.fill",
-            accent: Color(hex: "#A78BFA"),
+            accent: EcilyDesign.Colors.mindsetViolet,
             bodyContent: nil
         ),
         ShopItem(
@@ -246,7 +246,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Life happened? Miss a day, keep your streak.",
             priceEC: AppConstants.streakFreezePrice,
             icon: "snowflake",
-            accent: Color(hex: "#60A5FA"),
+            accent: EcilyDesign.Colors.infoBlue,
             bodyContent: nil
         ),
         ShopItem(
@@ -256,7 +256,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Next lesson counts double. Pick a big one.",
             priceEC: 150,
             icon: "bolt.fill",
-            accent: Color(hex: "#FBBF24"),
+            accent: EcilyDesign.Colors.xpBlue,
             bodyContent: nil
         ),
         ShopItem(
@@ -266,7 +266,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Give me a neon glow-up. Purely for the drip.",
             priceEC: 300,
             icon: "paintpalette.fill",
-            accent: Color(hex: "#A78BFA"),
+            accent: EcilyDesign.Colors.periwinkle,
             bodyContent: nil
         ),
     ]
@@ -1440,7 +1440,7 @@ private struct CompoundQuestGameView: View {
                 .padding(.horizontal, 24)
                 Text("A = P × (1 + r)^t")
                     .font(EcilyDesign.Fonts.display(13)).foregroundColor(textTertiary)
-                Button(isClose ? "Submit ✓" : "Submit Anyway") { submitRound() }
+                Button(isClose ? "Submit" : "Submit Anyway") { submitRound() }
                     .font(EcilyDesign.Fonts.body(17, weight: .bold))
                     .foregroundColor(EcilyDesign.Colors.darkBase)
                     .frame(maxWidth: .infinity).padding(.vertical, 16)

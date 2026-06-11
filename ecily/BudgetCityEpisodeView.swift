@@ -534,7 +534,8 @@ struct BudgetCityEpisodeView: View {
     // MARK: - Transitions
 
     private var expectedCashDelta: Double {
-        let q = resolvedQuality
+        // Same defensive clamp as expectedSavingsDelta below.
+        let q = min(1.0, max(0.0, resolvedQuality))
         if resolvedOk {
             return episode.cashWrong + (episode.cashCorrect - episode.cashWrong) * q
         } else {
@@ -543,7 +544,9 @@ struct BudgetCityEpisodeView: View {
     }
 
     private var expectedSavingsDelta: Double {
-        let q = resolvedQuality
+        // Games report quality 0...1, but clamp defensively — an out-of-range
+        // value would extrapolate the interpolation past the designed deltas.
+        let q = min(1.0, max(0.0, resolvedQuality))
         if resolvedOk {
             return episode.savingsWrong + (episode.savingsCorrect - episode.savingsWrong) * q
         } else {

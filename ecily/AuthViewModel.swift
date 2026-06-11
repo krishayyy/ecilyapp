@@ -140,12 +140,47 @@ class AuthViewModel: NSObject, ObservableObject {
     }
 
     // MARK: - Delete Account
-    // Deletes Firestore user doc + Firebase Auth account. Apple requires this for App Store.
+    // Deletes everything the account left behind — public leaderboard entry,
+    // username handle, playlists, challenges, personalization cache — then the
+    // user doc, then the Auth account. Apple (5.1.1(v)) and our own privacy
+    // policy require full removal, not just the user doc.
     func deleteAccount(uid: String) async throws {
-        let db = Firestore.firestore()
-        try await db.collection("users").document(uid).delete()
-
         guard let user = Auth.auth().currentUser else { throw AuthError.notAuthenticated }
+
+        // Firebase refuses account deletion on stale credentials. Check up
+        // front so we fail BEFORE purging data, never halfway through.
+        let tokenResult = try await user.getIDTokenResult()
+        if let authTime = (tokenResult.claims["auth_time"] as? NSNumber)?.doubleValue,
+           Date().timeIntervalSince1970 - authTime > 5 * 60 {
+            throw AuthError.recentLoginRequired
+        }
+
+        let db = Firestore.firestore()
+
+        // Public footprint first (visible to other users) — best-effort so one
+        // missing doc can't strand the rest of the deletion.
+        try? await db.collection("leaderboard").document(uid).delete()
+        if let handles = try? await db.collection("usernames")
+            .whereField("uid", isEqualTo: uid).getDocuments() {
+            for doc in handles.documents { try? await doc.reference.delete() }
+        }
+        if let playlists = try? await db.collection("playlists")
+            .whereField("ownerUID", isEqualTo: uid).getDocuments() {
+            for doc in playlists.documents { try? await doc.reference.delete() }
+        }
+        for field in ["creatorID", "opponentID"] {
+            if let duels = try? await db.collection("challenges")
+                .whereField(field, isEqualTo: uid).getDocuments() {
+                for doc in duels.documents { try? await doc.reference.delete() }
+            }
+        }
+        if let cache = try? await db.collection("users").document(uid)
+            .collection("personalization_cache").getDocuments() {
+            for doc in cache.documents { try? await doc.reference.delete() }
+        }
+
+        // The user doc and the Auth account are the source of truth — strict.
+        try await db.collection("users").document(uid).delete()
         try await user.delete()
 
         GIDSignIn.sharedInstance.signOut()
@@ -177,6 +212,7 @@ enum AuthError: LocalizedError {
     case missingIDToken
     case appleSignInFailed
     case notAuthenticated
+    case recentLoginRequired
 
     var errorDescription: String? {
         switch self {
@@ -185,6 +221,7 @@ enum AuthError: LocalizedError {
         case .missingIDToken:            return "ID token missing."
         case .appleSignInFailed:         return "Apple Sign In failed."
         case .notAuthenticated:          return "No authenticated user found."
+        case .recentLoginRequired:       return "For your security, sign out and back in first, then try deleting again."
         }
     }
 }

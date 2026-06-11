@@ -196,6 +196,9 @@ struct SubscriptionAuditGame: View {
             .scaleEffect(isOn ? 1.01 : 1.0)
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("\(sub.wrappedValue.name), $\(String(format: "%.2f", sub.wrappedValue.monthly)) per month")
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityHint(isOn ? "Double tap to cut this subscription" : "Double tap to add it back")
     }
 
     private func emitMoment() {
@@ -471,6 +474,7 @@ struct MallPullGame: View {
                         )
                 }
                 .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("Buy it — $\(price) gone today")
 
                 Button {
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
@@ -498,6 +502,7 @@ struct MallPullGame: View {
                         )
                 }
                 .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("Walk away — keep the $\(price), worth $\(tenYearValue) in 10 years")
             }
             .padding(.horizontal, 24)
             .opacity(appeared ? 1 : 0)

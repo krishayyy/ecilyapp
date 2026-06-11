@@ -81,8 +81,8 @@ struct LeagueView: View {
             guard let user = userVM.user, let uid = user.id else { return }
             socialService.bootstrap(uid: uid)
             Task {
-                await socialService.loadFriends(friendIDs: user.friendIDs)
-                await socialService.refreshLeaderboard(currentUID: uid)
+                await socialService.loadFriends(friendIDs: user.friendIDs, blockedUIDs: user.blockedUIDs)
+                await socialService.refreshLeaderboard(currentUID: uid, blockedUIDs: user.blockedUIDs)
             }
         }
     }
@@ -265,7 +265,7 @@ private struct LeaderboardTab: View {
                 Spacer(minLength: 120)
             }
         }
-        .refreshable { await socialService.refreshLeaderboard(currentUID: user?.id ?? "") }
+        .refreshable { await socialService.refreshLeaderboard(currentUID: user?.id ?? "", blockedUIDs: user?.blockedUIDs ?? []) }
         .onAppear {
             withAnimation { appeared = true }
         }
@@ -453,6 +453,15 @@ private struct LeaderboardRow: View {
     let entry: LeaderboardEntry
     let isDark: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject private var socialService: SocialService
+    @State private var showReportReasons = false
+    @State private var showBlockConfirm = false
+
+    // Report reasons surfaced in the confirmation dialog (rules cap at 100 chars)
+    private static let reportReasons = [
+        "Inappropriate name", "Harassment", "Cheating", "Something else"
+    ]
 
     var body: some View {
         HStack(spacing: 12) {
@@ -530,6 +539,68 @@ private struct LeaderboardRow: View {
                 .fill(isDark ? Color.white.opacity(0.05) : Color.black.opacity(0.04))
                 .frame(height: 1)
                 .padding(.leading, 72)
+        }
+        .contextMenu {
+            if !entry.isCurrentUser {
+                Button {
+                    showReportReasons = true
+                } label: {
+                    Label("Report", systemImage: "flag")
+                }
+                Button(role: .destructive) {
+                    showBlockConfirm = true
+                } label: {
+                    Label("Block", systemImage: "hand.raised")
+                }
+            }
+        }
+        .confirmationDialog(
+            "Report @\(entry.username)",
+            isPresented: $showReportReasons,
+            titleVisibility: .visible
+        ) {
+            ForEach(Self.reportReasons, id: \.self) { reason in
+                Button(reason) { submitReport(reason: reason) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Tell us what happened. We look at every report.")
+        }
+        .confirmationDialog(
+            "Block @\(entry.username)?",
+            isPresented: $showBlockConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Block", role: .destructive) { blockUser() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("They disappear from your leaderboard and friends. They won't know.")
+        }
+    }
+
+    private func submitReport(reason: String) {
+        guard let myUID = userVM.user?.id else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Task {
+            try? await socialService.reportUser(
+                reporterUID: myUID,
+                reportedUID: entry.id,
+                reportedUsername: entry.username,
+                reason: reason,
+                context: "Reported from the leaderboard"
+            )
+        }
+    }
+
+    private func blockUser() {
+        guard let myUID = userVM.user?.id else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        // Keep the local model in sync so the next refresh stays filtered
+        userVM.user?.blockedUIDs.append(entry.id)
+        socialService.leaderboard.removeAll { $0.id == entry.id }
+        socialService.friends.removeAll { $0.id == entry.id }
+        Task {
+            try? await socialService.blockUser(currentUID: myUID, blockedUID: entry.id)
         }
     }
 

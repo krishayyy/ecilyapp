@@ -553,9 +553,13 @@ private struct WelcomeStep: View {
                 LegalLinksText()
 
                 Button { authVM.startGuestMode() } label: {
-                    Text("Explore first →")
-                        .font(EcilyDesign.Fonts.body(14, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.40))
+                    HStack(spacing: 5) {
+                        Text("Explore first")
+                            .font(EcilyDesign.Fonts.body(14, weight: .semibold))
+                        Image(systemName: "arrow.right")
+                            .font(EcilyDesign.Fonts.body(12, weight: .semibold))
+                    }
+                    .foregroundColor(Color.white.opacity(0.40))
                 }
                 .buttonStyle(PressableButtonStyle())
                 .padding(.top, 4)

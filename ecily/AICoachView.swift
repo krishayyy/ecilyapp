@@ -45,7 +45,7 @@ struct AICoachView: View {
         case .noIncomeYet:
             prompts.append("How do I start saving with zero income?")
         case .allowanceGifts:
-            prompts.append("Best way to grow $\(user.state.displayName == "California" ? "50" : "40") allowance?")
+            prompts.append("Best way to grow my allowance?")
         case .partTimeJob:
             prompts.append("Why did taxes come out of my paycheck in \(user.state.displayName)?")
         case .fullTimeJob:
@@ -182,7 +182,7 @@ struct AICoachView: View {
                         .foregroundColor(textPrimary)
                     HStack(spacing: 5) {
                         OnlineDot(isTyping: groq.isTyping)
-                        Text(groq.isTyping ? "Typing..." : "Here for your money questions")
+                        Text(groq.isTyping ? "Typing…" : "Here for your money questions")
                             .font(EcilyDesign.Fonts.body(11))
                             .foregroundColor(textSecondary)
                             .animation(.easeInOut(duration: 0.2), value: groq.isTyping)
@@ -385,7 +385,7 @@ struct AICoachView: View {
                 .frame(height: 0.5)
 
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Message Cily...", text: $inputText, axis: .vertical)
+                TextField("Message Cily…", text: $inputText, axis: .vertical)
                     .font(EcilyDesign.Fonts.body(15))
                     .foregroundColor(textPrimary)
                     .tint(userVM.accentColor)

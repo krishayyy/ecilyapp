@@ -27,6 +27,15 @@ struct BudgetCityTrailView: View {
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
 
+    /// Status-bar clearance for the full-bleed header. The cover presentation
+    /// ignores safe areas, so derive the inset from the key window — correct on
+    /// Dynamic Island, notch, and home-button devices alike.
+    private var topInset: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first?.safeAreaInsets.top ?? 47
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             atmosphericBackground.ignoresSafeArea()
@@ -220,7 +229,7 @@ struct BudgetCityTrailView: View {
             )
         }
         .padding(.horizontal, 20)
-        .padding(.top, 60)
+        .padding(.top, topInset + 8)
         .padding(.bottom, 12)
     }
 

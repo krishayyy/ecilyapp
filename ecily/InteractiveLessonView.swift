@@ -30,6 +30,7 @@ struct InteractiveLessonView: View {
     @State private var answeredCount = 0
     @State private var streakRun = 0
     @State private var showReward = false
+    @State private var rewardStage = 0
     @State private var confirmExit = false
 
     private var isDark: Bool { colorScheme == .dark }
@@ -262,26 +263,65 @@ struct InteractiveLessonView: View {
         answeredCount == 0 ? 100 : Int(Double(correctCount) / Double(answeredCount) * 100)
     }
 
+    // The climax of the loop — trophy, title, and chips land in staggered beats
+    // and the XP counts up, so finishing feels earned rather than reported.
     private var rewardView: some View {
         VStack(spacing: 20) {
             Spacer()
             Image(systemName: "trophy.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(accent)
+                .opacity(rewardStage >= 1 ? 1 : 0)
+                .scaleEffect(rewardStage >= 1 || reduceMotion ? 1.0 : 0.8)
             Text("Lesson complete")
                 .font(EcilyDesign.Fonts.display(28, weight: .black))
                 .foregroundColor(fg)
+                .opacity(rewardStage >= 2 ? 1 : 0)
+                .offset(y: rewardStage >= 2 || reduceMotion ? 0 : 12)
             HStack(spacing: 18) {
-                rewardChip(icon: "bolt.fill", text: "+\(lesson.xpReward) XP")
+                xpChip
                 rewardChip(icon: "circle.hexagongrid.fill", text: "+\(lesson.coinReward)")
                 rewardChip(icon: "target", text: "\(accuracy)%")
             }
+            .opacity(rewardStage >= 3 ? 1 : 0)
+            .offset(y: rewardStage >= 3 || reduceMotion ? 0 : 12)
             Spacer()
             EcilyPrimaryCTA(title: "Done", accent: accent, isEnabled: true, fg: fg) {
                 complete()
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
+        }
+        .onAppear { runRewardStages() }
+    }
+
+    // XP rolls up to its target once the chips land (RollingNumber snaps to the
+    // final value under reduce motion).
+    private var xpChip: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "bolt.fill").font(.system(size: 13))
+            RollingNumber(
+                value: rewardStage >= 3 ? Double(lesson.xpReward) : 0,
+                font: EcilyDesign.Fonts.display(15, weight: .bold),
+                color: fg.opacity(0.85),
+                format: { "+\(Int($0.rounded())) XP" }
+            )
+        }
+        .foregroundColor(fg.opacity(0.85))
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Capsule().fill(fg.opacity(0.08)))
+    }
+
+    private func runRewardStages() {
+        rewardStage = 0
+        for s in 1...3 {
+            withAnimation(EcilyMotion.adapted(
+                EcilyMotion.entry(at: s), reduceMotion: reduceMotion
+            ).delay(EcilyMotion.beatDelay(s))) { rewardStage = s }
+        }
+        // The win lands with the trophy, a beat after the Finish tap's heavy.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            Haptics.success()
         }
     }
 
@@ -398,6 +438,18 @@ private struct ConceptBeat: View {
     }
 
     var body: some View {
+        // Small screens scroll; larger screens keep the Spacer-centered layout
+        // (minHeight pins the stack to the viewport so the spacers still work).
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
             Text("THE IDEA")
@@ -462,6 +514,18 @@ private struct OptionsBeat: View {
     @State private var shakeTrigger = 0
 
     var body: some View {
+        // Small screens scroll (option lists + explanation outgrow an SE);
+        // larger screens keep the centered layout via the minHeight pin.
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer(minLength: 12)
             Text(eyebrow)
@@ -656,18 +720,21 @@ private struct InteractBeat: View {
 
     @ViewBuilder
     private var simulator: some View {
+        // isEmbedded hides each simulator's own header — the beat provides the
+        // title and the lesson owns the close chrome, so the simulator's
+        // dismiss would otherwise tear down the whole lesson cover.
         switch type {
-        case .paycheck:         PaycheckCalculatorView()
-        case .compoundInterest: CompoundInterestView()
-        case .creditSimulator:  CreditScoreSimulatorView()
-        case .budgetSlider:     BudgetSliderView()
-        case .stockTrade:       StockTradeSimulatorView()
-        case .taxCalculator:    TaxCalculatorView()
-        case .resumeBuilder:    ResumeBuilderView()
-        case .mockInterview:    MockInterviewView()
-        case .debtCalculator:   LoanAmortizationView()
+        case .paycheck:         PaycheckCalculatorView(isEmbedded: true)
+        case .compoundInterest: CompoundInterestView(isEmbedded: true)
+        case .creditSimulator:  CreditScoreSimulatorView(isEmbedded: true)
+        case .budgetSlider:     BudgetSliderView(isEmbedded: true)
+        case .stockTrade:       StockTradeSimulatorView(isEmbedded: true)
+        case .taxCalculator:    TaxCalculatorView(isEmbedded: true)
+        case .resumeBuilder:    ResumeBuilderView(isEmbedded: true)
+        case .mockInterview:    MockInterviewView(isEmbedded: true)
+        case .debtCalculator:   LoanAmortizationView(isEmbedded: true)
         case .dragAndDrop, .quickPractice:
-            NeedsWantsActivityView()
+            NeedsWantsActivityView(isEmbedded: true)
         }
     }
 }
@@ -694,6 +761,18 @@ private struct TakeawayBeat: View {
     }
 
     var body: some View {
+        // Small screens scroll (body + steps outgrow an SE); larger screens
+        // keep the Spacer-centered layout via the minHeight pin.
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Image(systemName: icon)

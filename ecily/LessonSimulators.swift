@@ -23,6 +23,9 @@ struct SimulatorLauncher: View {
 // MARK: - Simulator 1: Paycheck Calculator
 
 struct PaycheckCalculatorView: View {
+    /// True when hosted inside a lesson beat — the beat owns the title/close
+    /// chrome, so the simulator's own header (and its dismiss) is hidden.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var hourlyWage: Double = 15
     @State private var hoursPerWeek: Double = 20
@@ -60,7 +63,9 @@ struct PaycheckCalculatorView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Paycheck Calculator", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Paycheck Calculator", dismiss: dismiss)
+                    }
 
                     // Sliders
                     SimCard {
@@ -120,12 +125,17 @@ struct PaycheckCalculatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Canvas is always-dark, so pin the scheme — adaptive chrome (SimCard,
+        // SimSlider, SimulatorHeader) then agrees with it in light mode too.
+        .environment(\.colorScheme, .dark)
     }
 }
 
 // MARK: - Simulator 2: Compound Interest
 
 struct CompoundInterestView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var principal: Double = 1000
     @State private var monthly: Double = 100
@@ -173,7 +183,9 @@ struct CompoundInterestView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Compound Interest", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Compound Interest", dismiss: dismiss)
+                    }
                     SimCard {
                         VStack(spacing: EcilyDesign.Spacing.md) {
                             SimSlider(label: "Starting $", value: $principal, range: 100...10000, step: 100, format: "$%.0f")
@@ -275,12 +287,16 @@ struct CompoundInterestView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 }
 
 // MARK: - Simulator 3: Credit Score
 
 struct CreditScoreSimulatorView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var paymentHistory: Int = 0       // 0=ontime, 1=sometimes, 2=often
     @State private var utilization: Int = 0           // 0=<30, 1=30-50, 2=>50
@@ -332,7 +348,9 @@ struct CreditScoreSimulatorView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Credit Score", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Credit Score", dismiss: dismiss)
+                    }
                     SimCard {
                         VStack(spacing: 8) {
                             CreditGauge(score: score, color: scoreColor)
@@ -371,12 +389,16 @@ struct CreditScoreSimulatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 }
 
 // MARK: - Simulator 4: Loan Amortization
 
 struct LoanAmortizationView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var loanAmount: Double = 25000
     @State private var annualRate: Double = 0.06
@@ -414,7 +436,9 @@ struct LoanAmortizationView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Loan Amortization", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Loan Amortization", dismiss: dismiss)
+                    }
                     SimCard {
                         VStack(spacing: EcilyDesign.Spacing.md) {
                             SimSlider(label: "Loan Amount", value: $loanAmount, range: 1000...500000, step: 500, format: "$%.0f")
@@ -477,6 +501,8 @@ struct LoanAmortizationView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -681,6 +707,8 @@ private struct StatBadge: View {
 // MARK: - Needs vs Wants Swipe Activity
 
 struct NeedsWantsActivityView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     private struct NWItem: Identifiable {
@@ -716,12 +744,16 @@ struct NeedsWantsActivityView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             if finished { finishedView } else { gameView }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 
     private var gameView: some View {
         VStack(spacing: 0) {
-            SimulatorHeader(title: "Needs vs Wants", dismiss: dismiss)
-                .padding([.horizontal, .top], EcilyDesign.Spacing.md)
+            if !isEmbedded {
+                SimulatorHeader(title: "Needs vs Wants", dismiss: dismiss)
+                    .padding([.horizontal, .top], EcilyDesign.Spacing.md)
+            }
 
             // Progress bar
             HStack(spacing: 4) {
@@ -848,10 +880,14 @@ struct NeedsWantsActivityView: View {
     private var finishedView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Text(correctCount >= 9 ? "💰" : correctCount >= 7 ? "🎯" : "📚")
-                .font(EcilyDesign.Fonts.display(72))
-            Text(correctCount >= 9 ? "Money Genius!" : correctCount >= 7 ? "Nice Work!" : "Keep Going!")
+            Image(systemName: correctCount >= 9 ? "dollarsign.circle.fill" : correctCount >= 7 ? "target" : "book.fill")
+                .font(EcilyDesign.Fonts.display(52, weight: .semibold))
+                .foregroundColor(correctCount >= 9 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
+                .symbolRenderingMode(.hierarchical)
+            Text(correctCount >= 9 ? "You know a need when you see one." : correctCount >= 7 ? "Solid instincts — a few gray areas got you." : "The line's blurrier than it looks — run it back.")
                 .font(EcilyDesign.Fonts.display(26, weight: .bold)).foregroundColor(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, EcilyDesign.Spacing.md)
             Text("\(correctCount) / \(items.count) correct")
                 .font(EcilyDesign.Fonts.body(15)).foregroundColor(.white.opacity(0.55))
 

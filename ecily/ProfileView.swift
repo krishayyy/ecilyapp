@@ -66,7 +66,7 @@ struct ProfileView: View {
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
                         .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.24), value: appeared)
-                    Text("Ecily v1.0.0")
+                    Text("Ecily v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(EcilyDesign.Fonts.body(12))
                         .foregroundColor(textSecondary.opacity(0.45))
                         .padding(.bottom, 4)

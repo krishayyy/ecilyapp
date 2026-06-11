@@ -61,8 +61,13 @@ struct LessonView: View {
         case cinematic, learning, quiz, reward
     }
 
-    // Quiz from AI engine (with fallback to bank, then embedded quiz)
+    // The fact-checked bank is authoritative; AI-generated questions only fill
+    // in when the bank and the embedded quiz have nothing for this lesson
+    // (mirrors InteractiveLessonEngine.activeQuiz precedence).
     private var activeQuiz: [QuizQuestion] {
+        let bank = LessonQuizBank.quiz(for: lesson.id)
+        if !bank.isEmpty { return bank }
+        if !lesson.quiz.isEmpty { return lesson.quiz }
         if let ai = engine.currentLessonContent?.quizQuestions, !ai.isEmpty {
             return ai.map {
                 QuizQuestion(id: UUID().uuidString, question: $0.question,
@@ -70,8 +75,7 @@ struct LessonView: View {
                              explanation: $0.explanation, difficulty: .medium)
             }
         }
-        let bank = LessonQuizBank.quiz(for: lesson.id)
-        return bank.isEmpty ? lesson.quiz : bank
+        return []
     }
 
     // Dynamically generated slides — AI-personalized when available, static fallback

@@ -73,6 +73,7 @@ struct EcilyUser: Codable, Identifiable {
     var pendingFriendRequests: [FriendRequest]   // requests received
     var isLeaderboardPublic: Bool
     var activeChallengeIDs: [String]             // for badge count
+    var blockedUIDs: [String]                    // users hidden from leaderboard/friends
 
     // Role
     var role: UserRole
@@ -138,6 +139,7 @@ struct EcilyUser: Codable, Identifiable {
         pendingFriendRequests: [FriendRequest] = [],
         isLeaderboardPublic: Bool = false,
         activeChallengeIDs: [String] = [],
+        blockedUIDs: [String] = [],
         role: UserRole,
         classroomCode: String?,
         ownClassroomCode: String?,
@@ -182,6 +184,7 @@ struct EcilyUser: Codable, Identifiable {
         self.pendingFriendRequests = pendingFriendRequests
         self.isLeaderboardPublic = isLeaderboardPublic
         self.activeChallengeIDs = activeChallengeIDs
+        self.blockedUIDs = blockedUIDs
         self.role = role
         self.classroomCode = classroomCode
         self.ownClassroomCode = ownClassroomCode
@@ -230,6 +233,7 @@ struct EcilyUser: Codable, Identifiable {
         self.pendingFriendRequests = (try? c.decode([FriendRequest].self, forKey: .pendingFriendRequests)) ?? []
         self.isLeaderboardPublic = (try? c.decode(Bool.self, forKey: .isLeaderboardPublic)) ?? false
         self.activeChallengeIDs = (try? c.decode([String].self, forKey: .activeChallengeIDs)) ?? []
+        self.blockedUIDs = (try? c.decode([String].self, forKey: .blockedUIDs)) ?? []
         self.role = try c.decode(UserRole.self, forKey: .role)
         self.classroomCode = try c.decodeIfPresent(String.self, forKey: .classroomCode)
         self.ownClassroomCode = try c.decodeIfPresent(String.self, forKey: .ownClassroomCode)
@@ -249,7 +253,7 @@ struct EcilyUser: Codable, Identifiable {
         case xp, level, streak, lastActiveDate, completedLessons, worldProgress, portfolio, sandbox
         case ecilyCoins, unlockedCosmetics, equippedSkin, streakFreezeCount, watchlist
         case ownedShopItemIDs, hasXPBoost
-        case username, friendIDs, pendingFriendRequests, isLeaderboardPublic, activeChallengeIDs
+        case username, friendIDs, pendingFriendRequests, isLeaderboardPublic, activeChallengeIDs, blockedUIDs
         case role, classroomCode, ownClassroomCode, isOnboardingComplete, joinDate
         case savedCilyMessages
         case recommendedWorldOrder, personalizedWelcomeMessage, currentLessonID, currentWorldID
@@ -490,13 +494,23 @@ struct Portfolio: Codable {
     var balance: Double
     var holdings: [Holding]
     var isPermanent: Bool
-    var snapshots: [PortfolioSnapshot]
+    var snapshots: [PortfolioSnapshot] = []
 
     init(balance: Double, holdings: [Holding], isPermanent: Bool, snapshots: [PortfolioSnapshot] = []) {
         self.balance = balance
         self.holdings = holdings
         self.isPermanent = isPermanent
         self.snapshots = snapshots
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.balance = try c.decode(Double.self, forKey: .balance)
+        self.holdings = try c.decode([Holding].self, forKey: .holdings)
+        self.isPermanent = try c.decode(Bool.self, forKey: .isPermanent)
+        // Older docs predate snapshots — synthesized Decodable would fail the
+        // ENTIRE user decode on the missing key, so default it here.
+        self.snapshots = try c.decodeIfPresent([PortfolioSnapshot].self, forKey: .snapshots) ?? []
     }
 
     var totalValue: Double {

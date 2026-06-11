@@ -61,7 +61,7 @@ class SocialService: ObservableObject {
 
     // MARK: - Leaderboard
 
-    func refreshLeaderboard(currentUID: String) async {
+    func refreshLeaderboard(currentUID: String, blockedUIDs: [String] = []) async {
         isLoading = true
         defer { isLoading = false }
         do {
@@ -70,8 +70,12 @@ class SocialService: ObservableObject {
                 .limit(to: 100)
                 .getDocuments()
 
+            // Drop blocked users before ranking so ranks stay contiguous
+            let blocked = Set(blockedUIDs)
+            let visibleDocs = snap.documents.filter { !blocked.contains($0.documentID) }
+
             var entries: [LeaderboardEntry] = []
-            for (idx, doc) in snap.documents.enumerated() {
+            for (idx, doc) in visibleDocs.enumerated() {
                 let d = doc.data()
                 let entry = LeaderboardEntry(
                     id: doc.documentID,
@@ -119,12 +123,13 @@ class SocialService: ObservableObject {
         let lower = username.lowercased().trimmingCharacters(in: .whitespaces)
         guard !lower.isEmpty else { return nil }
         do {
-            let snap = try await db.collection("users")
-                .whereField("username", isEqualTo: lower)
-                .limit(to: 1)
-                .getDocuments()
-            guard let doc = snap.documents.first else { return nil }
-            return friendProfile(from: doc)
+            // users/{uid} is owner-only now — search the public usernames index
+            // instead (doc ID is the handle).
+            let doc = try await db.collection("usernames").document(lower).getDocument()
+            guard doc.exists, let d = doc.data(),
+                  let uid = d["uid"] as? String, !uid.isEmpty else { return nil }
+            let lb = try? await db.collection("leaderboard").document(uid).getDocument()
+            return friendProfile(fromIndex: d, returnPct: lb?.data()?["returnPct"] as? Double ?? 0)
         } catch { return nil }
     }
 
@@ -162,19 +167,57 @@ class SocialService: ObservableObject {
             .updateData(["friendIDs": FieldValue.arrayRemove([currentUID])])
     }
 
-    func loadFriends(friendIDs: [String]) async {
-        guard !friendIDs.isEmpty else { friends = []; return }
+    // MARK: - Block & Report (Apple guideline 1.2 — teen UGC safety)
+
+    func blockUser(currentUID: String, blockedUID: String) async throws {
+        try await db.collection("users").document(currentUID)
+            .updateData(["blockedUIDs": FieldValue.arrayUnion([blockedUID])])
+        // Blocking also severs the friendship both ways
+        try? await removeFriend(currentUID: currentUID, friendUID: blockedUID)
+    }
+
+    func reportUser(reporterUID: String, reportedUID: String, reportedUsername: String, reason: String, context: String) async throws {
+        // Rules cap reason ≤ 100 / context ≤ 500 chars — truncate client-side
+        // so a long string can't turn into a silent permission failure.
+        let data: [String: Any] = [
+            "reporterUID": reporterUID,
+            "reportedUID": reportedUID,
+            "reportedUsername": reportedUsername,
+            "reason": String(reason.prefix(100)),
+            "context": String(context.prefix(500)),
+            "createdAt": FieldValue.serverTimestamp()
+        ]
+        try await db.collection("reports").document().setData(data)
+    }
+
+    func loadFriends(friendIDs: [String], blockedUIDs: [String] = []) async {
+        let visibleIDs = friendIDs.filter { !blockedUIDs.contains($0) }
+        guard !visibleIDs.isEmpty else { friends = []; return }
         do {
             // Firestore whereIn supports max 30; chunk if needed
             var profiles: [FriendProfile] = []
-            let chunks = stride(from: 0, to: friendIDs.count, by: 30).map {
-                Array(friendIDs[$0..<min($0 + 30, friendIDs.count)])
+            let chunks = stride(from: 0, to: visibleIDs.count, by: 30).map {
+                Array(visibleIDs[$0..<min($0 + 30, visibleIDs.count)])
             }
             for chunk in chunks {
-                let snap = try await db.collection("users")
+                // users/{uid} is owner-only now — read the public usernames
+                // index, then merge each friend's leaderboard return (if any).
+                let snap = try await db.collection("usernames")
                     .whereField("uid", in: chunk)
                     .getDocuments()
-                profiles += snap.documents.compactMap { friendProfile(from: $0) }
+                var returns: [String: Double] = [:]   // uid → returnPct
+                if let lbSnap = try? await db.collection("leaderboard")
+                    .whereField(FieldPath.documentID(), in: chunk)
+                    .getDocuments() {
+                    for doc in lbSnap.documents {
+                        returns[doc.documentID] = doc.data()["returnPct"] as? Double ?? 0
+                    }
+                }
+                profiles += snap.documents.compactMap { doc in
+                    let d = doc.data()
+                    let uid = d["uid"] as? String ?? ""
+                    return friendProfile(fromIndex: d, returnPct: returns[uid] ?? 0)
+                }
             }
             friends = profiles.sorted { $0.portfolioReturnPct > $1.portfolioReturnPct }
         } catch { self.error = error.localizedDescription }
@@ -447,18 +490,11 @@ class SocialService: ObservableObject {
             .updateData(["pendingFriendRequests": filtered])
     }
 
-    private func friendProfile(from doc: QueryDocumentSnapshot) -> FriendProfile? {
-        let d = doc.data()
+    private func friendProfile(fromIndex d: [String: Any], returnPct: Double) -> FriendProfile? {
         guard let uid = d["uid"] as? String else { return nil }
-        let portfolio = (try? Firestore.Decoder().decode(Portfolio.self, from: d["portfolio"] as? [String: Any] ?? [:]))
-            ?? Portfolio(balance: 10_000, holdings: [], isPermanent: true)
-        let returnPct = AppConstants.startingPortfolioValue > 0
-            ? ((portfolio.totalValue - AppConstants.startingPortfolioValue)
-               / AppConstants.startingPortfolioValue) * 100
-            : 0
         return FriendProfile(
             id: uid,
-            displayName: d["name"] as? String ?? "—",
+            displayName: d["displayName"] as? String ?? "—",
             username: d["username"] as? String ?? "—",
             level: d["level"] as? Int ?? 1,
             streak: d["streak"] as? Int ?? 0,

@@ -7,6 +7,9 @@ import Charts
 // MARK: - Budget Slider Simulator
 
 struct BudgetSliderView: View {
+    /// True when hosted inside a lesson beat — the beat owns the title/close
+    /// chrome, so the simulator's own header (and its dismiss) is hidden.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     @State private var housing:       Double = 700
@@ -50,7 +53,9 @@ struct BudgetSliderView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Budget Simulator", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Budget Simulator", dismiss: dismiss)
+                    }
 
                     // Income + remaining
                     SimCard {
@@ -125,6 +130,9 @@ struct BudgetSliderView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Canvas is always-dark, so pin the scheme — adaptive chrome (SimCard,
+        // SimSlider, SimulatorHeader) then agrees with it in light mode too.
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -189,6 +197,8 @@ private struct RuleBar: View {
 // MARK: - Stock Trade Simulator
 
 struct StockTradeSimulatorView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     struct MockStock: Identifiable {
@@ -240,7 +250,9 @@ struct StockTradeSimulatorView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Stock Trader", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Stock Trader", dismiss: dismiss)
+                    }
 
                     // Portfolio summary
                     SimCard {
@@ -412,6 +424,8 @@ struct StockTradeSimulatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 
     private func advanceDay() {
@@ -430,6 +444,8 @@ struct StockTradeSimulatorView: View {
 // MARK: - Tax Calculator Simulator
 
 struct TaxCalculatorView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     @State private var grossIncome: Double = 45_000
@@ -478,7 +494,9 @@ struct TaxCalculatorView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Tax Calculator", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Tax Calculator", dismiss: dismiss)
+                    }
 
                     // Controls
                     SimCard {
@@ -585,6 +603,8 @@ struct TaxCalculatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -611,6 +631,8 @@ private extension Int {
 // MARK: - Resume Builder Simulator
 
 struct ResumeBuilderView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     @State private var fullName    = ""
@@ -647,7 +669,9 @@ struct ResumeBuilderView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: EcilyDesign.Spacing.md) {
-                    SimulatorHeader(title: "Resume Builder", dismiss: dismiss)
+                    if !isEmbedded {
+                        SimulatorHeader(title: "Resume Builder", dismiss: dismiss)
+                    }
 
                     // Score bar
                     SimCard {
@@ -721,6 +745,8 @@ struct ResumeBuilderView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 
     private var resumePreview: some View {
@@ -820,6 +846,8 @@ private struct ResumeTextArea: View {
 // MARK: - Mock Interview Simulator
 
 struct MockInterviewView: View {
+    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
     struct InterviewQuestion {
@@ -939,12 +967,16 @@ struct MockInterviewView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             if finished { finishedView } else { practiceView }
         }
+        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        .environment(\.colorScheme, .dark)
     }
 
     private var practiceView: some View {
         ScrollView {
             VStack(spacing: EcilyDesign.Spacing.md) {
-                SimulatorHeader(title: "Mock Interview", dismiss: dismiss)
+                if !isEmbedded {
+                    SimulatorHeader(title: "Mock Interview", dismiss: dismiss)
+                }
 
                 // Progress
                 HStack(spacing: 4) {
@@ -1050,10 +1082,14 @@ struct MockInterviewView: View {
     private var finishedView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Text(avgConfidence >= 4 ? "🎤" : avgConfidence >= 3 ? "💪" : "📚")
-                .font(EcilyDesign.Fonts.display(72))
-            Text(avgConfidence >= 4 ? "Interview Ready!" : avgConfidence >= 3 ? "Getting There!" : "Keep Practicing!")
+            Image(systemName: avgConfidence >= 4 ? "checkmark.seal.fill" : avgConfidence >= 3 ? "chart.line.uptrend.xyaxis" : "book.fill")
+                .font(EcilyDesign.Fonts.display(52, weight: .semibold))
+                .foregroundColor(avgConfidence >= 4 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
+                .symbolRenderingMode(.hierarchical)
+            Text(avgConfidence >= 4 ? "You'd walk in ready." : avgConfidence >= 3 ? "You're getting there — drill the weak spots." : "Confidence is reps. Run the questions again.")
                 .font(EcilyDesign.Fonts.display(26, weight: .bold)).foregroundColor(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, EcilyDesign.Spacing.md)
             Text(String(format: "Avg confidence: %.1f / 5", avgConfidence))
                 .font(EcilyDesign.Fonts.body(15)).foregroundColor(.white.opacity(0.55))
 

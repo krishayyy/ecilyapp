@@ -164,9 +164,14 @@ enum InteractiveLessonEngine {
         return beats
     }
 
-    /// AI-personalized quiz when available, else the fact-checked bank,
-    /// else the lesson's embedded quiz — same precedence LessonView uses.
+    /// The fact-checked bank is authoritative for checks. AI-generated quiz
+    /// questions only fill in when the bank has nothing for this lesson —
+    /// they pass only a JSON-shape check, and an unreviewed wrong answer in a
+    /// check is worse than a less-personalized right one.
     static func activeQuiz(lesson: Lesson, personalized: PersonalizedLessonContent?) -> [QuizQuestion] {
+        let bank = LessonQuizBank.quiz(for: lesson.id)
+        if !bank.isEmpty { return bank }
+        if !lesson.quiz.isEmpty { return lesson.quiz }
         if let ai = personalized?.quizQuestions, !ai.isEmpty {
             return ai.map {
                 QuizQuestion(id: UUID().uuidString, question: $0.question,
@@ -174,7 +179,6 @@ enum InteractiveLessonEngine {
                              explanation: $0.explanation, difficulty: .medium)
             }
         }
-        let bank = LessonQuizBank.quiz(for: lesson.id)
-        return bank.isEmpty ? lesson.quiz : bank
+        return []
     }
 }

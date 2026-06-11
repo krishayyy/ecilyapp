@@ -23,6 +23,10 @@ struct SwipeSortGameView: View {
     @State private var cardScale: CGFloat = 1.0
     @State private var appeared = false
     @State private var headerVisible = false
+    // In-flight guard — a card can only be graded once per swipe, no matter how
+    // fast the gesture and accessibility actions stack up.
+    @State private var isCommitting = false
+    @State private var advanceTask: Task<Void, Never>? = nil
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -59,6 +63,7 @@ struct SwipeSortGameView: View {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.2)) { headerVisible = true }
         }
+        .onDisappear { advanceTask?.cancel() }
     }
 
     // MARK: - Header
@@ -80,6 +85,9 @@ struct SwipeSortGameView: View {
                             .animation(.spring(response: 0.28), value: currentIndex)
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Progress")
+                .accessibilityValue("\(min(currentIndex, challenge.items.count)) of \(challenge.items.count) sorted")
             }
             Spacer()
             comboBadge
@@ -110,6 +118,9 @@ struct SwipeSortGameView: View {
                                                 : cardBorder, lineWidth: 1))
         )
         .animation(.spring(response: 0.30, dampingFraction: 0.80), value: currentCombo)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Combo")
+        .accessibilityValue("\(currentCombo)")
     }
 
     private var progressBar: some View {
@@ -125,6 +136,9 @@ struct SwipeSortGameView: View {
             }
         }
         .frame(height: 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(min(currentIndex, challenge.items.count)) of \(challenge.items.count) sorted")
     }
 
     // MARK: - Card Stack
@@ -138,6 +152,10 @@ struct SwipeSortGameView: View {
                     .scaleEffect(cardScale)
                     .gesture(dragGesture)
                     .overlay(swipeOverlay)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(item.label). Sort as Need or Want.")
+                    .accessibilityAction(named: "Sort as Need") { commitSwipe(isNeed: true) }
+                    .accessibilityAction(named: "Sort as Want") { commitSwipe(isNeed: false) }
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .offset(y: 24)),
                         removal: .opacity
@@ -258,7 +276,8 @@ struct SwipeSortGameView: View {
     }
 
     private func commitSwipe(isNeed: Bool) {
-        guard let item = currentItem else { return }
+        guard let item = currentItem, !isCommitting else { return }
+        isCommitting = true
         let correct = item.isNeed == isNeed
         let flyX: CGFloat = isNeed ? 500 : -500
 
@@ -280,24 +299,30 @@ struct SwipeSortGameView: View {
             cardScale = 0.94
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) {
+        // Single cancellable advance — cancelled on disappear so a stale timer
+        // can never grade twice, skip a card, or fire onComplete more than once.
+        advanceTask?.cancel()
+        advanceTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(380))
+            guard !Task.isCancelled else { return }
             showFeedback = false
             dragOffset = .zero
             cardRotation = 0
             cardScale = 1.0
             currentIndex += 1
+            isCommitting = false
 
             if currentIndex >= challenge.items.count {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-                    let score = Int(Double(correctCount) / Double(challenge.items.count) * 80)
-                        + min(bestCombo * 2, 20)
-                    onComplete(GameResult(
-                        score: min(score, 100),
-                        bestCombo: bestCombo,
-                        totalCorrect: correctCount,
-                        totalItems: challenge.items.count
-                    ))
-                }
+                try? await Task.sleep(for: .milliseconds(550))
+                guard !Task.isCancelled else { return }
+                let score = Int(Double(correctCount) / Double(challenge.items.count) * 80)
+                    + min(bestCombo * 2, 20)
+                onComplete(GameResult(
+                    score: min(score, 100),
+                    bestCombo: bestCombo,
+                    totalCorrect: correctCount,
+                    totalItems: challenge.items.count
+                ))
             }
         }
     }

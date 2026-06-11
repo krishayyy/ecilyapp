@@ -46,6 +46,10 @@ struct MainTabView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedTab: AppTab = .home
+    /// Tabs the user has opened at least once. Roots stay mounted after first
+    /// visit so switching back preserves scroll position and in-flight state
+    /// instead of tearing down and rebuilding the whole tree.
+    @State private var visitedTabs: Set<AppTab> = [.home]
     @State private var tabBarAppeared = false
     @AppStorage("hasSeenTour") private var hasSeenTour = false
     @AppStorage("hasSeenCoachIntro") private var hasSeenCoachIntro = false
@@ -71,19 +75,19 @@ struct MainTabView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             ZStack {
-                switch selectedTab {
-                case .home:   HomeView(selectedTab: $selectedTab)
-                case .worlds: WorldsView()
-                case .trade:  TradingView()
-                case .coach:  AICoachView(pendingMessage: $pendingCilyMessage)
-                case .save:   SaveView()
+                // Lazy mount: a tab joins the hierarchy on first visit and is
+                // never removed — hidden tabs just go transparent + untouchable.
+                // The entrance transition therefore plays once per tab.
+                ForEach(AppTab.allCases, id: \.self) { tab in
+                    if visitedTabs.contains(tab) || selectedTab == tab {
+                        tabRoot(for: tab)
+                            .opacity(selectedTab == tab ? 1 : 0)
+                            .allowsHitTesting(selectedTab == tab)
+                            .accessibilityHidden(selectedTab != tab)
+                            .transition(.opacity.combined(with: .scale(scale: 0.985, anchor: .center)))
+                    }
                 }
             }
-            .id(selectedTab)
-            .transition(.asymmetric(
-                insertion: .opacity.combined(with: .scale(scale: 0.985, anchor: .center)),
-                removal: .opacity
-            ))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(
                 EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion),
@@ -154,6 +158,11 @@ struct MainTabView: View {
         }
         .preferredColorScheme(userVM.colorScheme)
         .ignoresSafeArea(edges: .bottom)
+        // Record the visit after the switch transaction so the first-visit
+        // mount animates with the tab change, then stays resident.
+        .onChange(of: selectedTab) { _, tab in
+            visitedTabs.insert(tab)
+        }
         // "Ask Cily about stock" — fired from StockDetailSheet, received here
         .onReceive(NotificationCenter.default.publisher(
             for: Notification.Name("AskCilyAboutStock"))) { notif in
@@ -193,6 +202,19 @@ struct MainTabView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: Tab roots
+
+    @ViewBuilder
+    private func tabRoot(for tab: AppTab) -> some View {
+        switch tab {
+        case .home:   HomeView(selectedTab: $selectedTab)
+        case .worlds: WorldsView()
+        case .trade:  TradingView()
+        case .coach:  AICoachView(pendingMessage: $pendingCilyMessage)
+        case .save:   SaveView()
         }
     }
 

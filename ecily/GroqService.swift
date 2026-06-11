@@ -342,7 +342,9 @@ class GroqService: ObservableObject {
             messages.append(ChatMessage(role: .assistant,
                 content: "Sign in to chat with Cily!"))
         } catch {
+            #if DEBUG
             print("[Groq] Send error: \(error)")
+            #endif
             messages.append(ChatMessage(role: .assistant,
                 content: "Having trouble connecting right now — try again in a sec!"))
         }
@@ -610,7 +612,9 @@ class GroqService: ObservableObject {
         if let http = response as? HTTPURLResponse {
             if http.statusCode == 429 { throw GroqError.rateLimited }
             if !(200...299).contains(http.statusCode) {
+                #if DEBUG
                 print("[Groq] HTTP \(http.statusCode): \(String(data: responseData, encoding: .utf8) ?? "")")
+                #endif
                 throw GroqError.decodingFailed
             }
         }
@@ -623,7 +627,9 @@ class GroqService: ObservableObject {
 
         guard let r = try? JSONDecoder().decode(FunctionResponse.self, from: responseData),
               !r.result.content.isEmpty else {
+            #if DEBUG
             print("[Groq] Decode failed. Raw: \(String(data: responseData, encoding: .utf8) ?? "")")
+            #endif
             throw GroqError.decodingFailed
         }
 

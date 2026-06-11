@@ -27,7 +27,13 @@ DerivedData/
 Pods/
 
 # Firebase
-GoogleService-Info.plist
+# GoogleService-Info.plist is intentionally committed — it holds only public
+# client identifiers (the API key is restricted per-bundle in Google Cloud).
 
 # Claude worktrees
 ecily/.claude/
+
+# Agent tooling — local telemetry, never commit
+.claude-flow/
+.swarm/
+.hive-mind/
