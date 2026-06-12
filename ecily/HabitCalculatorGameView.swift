@@ -109,7 +109,7 @@ struct HabitCalculatorGameView: View {
             )
             .tint(accentColor)
             .onChange(of: dailySpend) { _ in
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
             }
 
             HStack {
@@ -177,7 +177,7 @@ struct HabitCalculatorGameView: View {
 
     private var seeQuizButton: some View {
         Button {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             withAnimation(EcilyMotion.flow) { showQuiz = true }
         } label: {
             Text("TEST YOUR KNOWLEDGE")
@@ -263,7 +263,7 @@ struct HabitCalculatorGameView: View {
     // MARK: - Actions
 
     private func answerQuiz(_ option: HabitCalculatorChallenge.QuizOption) {
-        UIImpactFeedbackGenerator(style: option.isCorrect ? .heavy : .medium).impactOccurred()
+        Haptics.impact(option.isCorrect ? .heavy : .medium)
         withAnimation(EcilyMotion.slam) {
             selectedOption = option
             quizAnswered = true

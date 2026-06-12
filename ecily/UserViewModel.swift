@@ -461,7 +461,7 @@ class UserViewModel: ObservableObject {
             )
             return ["savedCilyMessages": self.encodeArray(u.savedCilyMessages)]
         }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     func unsaveCilyMessage(id: String) async {

@@ -1013,7 +1013,7 @@ struct ScenarioLibrary {
                 intro: "Brands spend billions studying psychology. Can you name their moves in under 3 seconds?",
                 rounds: [
                     TacticSpotterChallenge.Round(
-                        message: "⚡ ONLY 3 LEFT IN YOUR SIZE",
+                        message: "ONLY 3 LEFT IN YOUR SIZE",
                         options: ["FAKE SCARCITY", "SOCIAL PROOF", "PRICE ANCHORING"],
                         correctIndex: 0,
                         explanation: "Scarcity makes your brain panic. 'Only 3 left' is often reset daily or fake entirely."

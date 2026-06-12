@@ -68,7 +68,7 @@ struct WorldsView: View {
                             textSecondary: textSecondary
                         ) {
                             if resume.id == "budget_city" {
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                                 showBudgetCity = true
                             } else {
                                 withAnimation(EcilyMotion.transition) {
@@ -108,10 +108,10 @@ struct WorldsView: View {
                             ) {
                                 if locked {
                                     // Locked worlds stay tappable — the tap explains the lock.
-                                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                                    Haptics.warning()
                                     lockedWorldInfo = world
                                 } else if world.id == "budget_city" {
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                     showBudgetCity = true
                                 } else {
                                     withAnimation(EcilyMotion.transition) {
@@ -242,7 +242,7 @@ struct ContinueWorldCard: View {
     // itself is the affordance — no play pill, no arrow.
     var body: some View {
         Button(action: {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             onTap()
         }) {
             ZStack(alignment: .bottomLeading) {
@@ -433,7 +433,7 @@ struct WorldCard: View {
         if isLocked {
             if !reduceMotion { shakeTick += 1 }
         } else {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         }
         onTap()
     }
@@ -922,7 +922,7 @@ struct LessonRowCard: View {
     var body: some View {
         Button(action: {
             guard !isLocked else { return }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             onTap()
         }) {
             HStack(spacing: 14) {

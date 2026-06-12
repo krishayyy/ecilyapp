@@ -229,7 +229,7 @@ struct BudgetCityEpisodeView: View {
 
             Button {
                 phase = .game
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             } label: {
                 Text("START")
                     .font(EcilyDesign.Fonts.display(18, weight: .black)).tracking(2.5)
@@ -403,7 +403,7 @@ struct BudgetCityEpisodeView: View {
         }
         .onAppear {
             withAnimation { resultVisible = true }
-            UINotificationFeedbackGenerator().notificationOccurred(ok ? .success : .error)
+            if ok { Haptics.success() } else { Haptics.error() }
             if ok {
                 ctaUnlocked = true
             } else {

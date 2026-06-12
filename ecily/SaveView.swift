@@ -389,7 +389,7 @@ struct SaveView: View {
             VStack(spacing: 8) {
                 ForEach(Array(store.categoriesWithLimits.enumerated()), id: \.element.0.rawValue) { index, pair in
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         selectedCategoryDetail = pair.0
                     } label: {
                         categoryRow(cat: pair.0, limit: pair.1, index: index)
@@ -536,7 +536,7 @@ struct SaveView: View {
 
             // Voice — premium, full haptic
             Button {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
                 showVoiceEntry = true
             } label: {
                 premiumCaptureLabel(icon: "waveform", label: "Voice", color: budgetHealthColor)
@@ -955,7 +955,7 @@ struct AddTransactionSheet: View {
             withAnimation(EcilyMotion.toggle) {
                 selectedCategory = cat
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: cat.icon)
@@ -988,7 +988,7 @@ struct AddTransactionSheet: View {
             date: Date()
         )
         store.add(entry)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }
@@ -1140,7 +1140,7 @@ struct VoiceEntrySheet: View {
     }
 
     private func toggleListening() {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         if speech.isListening {
             speech.stop()
             return
@@ -1155,14 +1155,14 @@ struct VoiceEntrySheet: View {
     private func parseTranscript() {
         guard let p = VoiceEntryParser.parse(speech.transcript) else { return }
         withAnimation(EcilyMotion.slam) { parsed = p }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     private func logParsed() {
         guard let p = parsed else { return }
         let entry = SpendingEntry(amount: p.amount, category: p.category, note: p.note, date: Date())
         store.add(entry)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }
@@ -1194,7 +1194,7 @@ struct SavingsGoalsSheet: View {
     private var otherGoals: [SavingsGoal] { sortedGoals.filter { $0.id != leadGoal?.id } }
 
     private func select(_ goal: SavingsGoal) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         selectedGoal = goal
     }
 
@@ -1262,7 +1262,7 @@ struct SavingsGoalsSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         showNewGoal = true
                     } label: {
                         Image(systemName: "plus")
@@ -1302,7 +1302,7 @@ struct SavingsGoalsSheet: View {
                     .multilineTextAlignment(.center)
             }
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
                 showNewGoal = true
             } label: {
                 Label("Create a goal", systemImage: "plus")
@@ -1462,7 +1462,7 @@ struct SavingsGoalsSheet: View {
 
     private var newGoalButton: some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             showNewGoal = true
         } label: {
             HStack(spacing: 8) {
@@ -1521,7 +1521,7 @@ struct SavingsGoalsSheet: View {
     }
 
     private func quickSave(_ amount: Double, to goal: SavingsGoal) {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         withAnimation(EcilyMotion.flow) {
             store.contribute(to: goal.id, amount: amount, source: .foundMoney)
             savedFlash = true
@@ -1901,7 +1901,7 @@ struct OCRReviewSheet: View {
         let fg: Color = isSelected ? cat.color : (isDark ? Color.white.opacity(0.42) : Color.black.opacity(0.36))
         return Button {
             withAnimation(EcilyMotion.toggle) { selectedCategory = cat }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: cat.icon).font(EcilyDesign.Fonts.sans(15, weight: .semibold)).foregroundStyle(fg)
@@ -2052,7 +2052,7 @@ struct OCRReviewSheet: View {
         )
         store.add(entry)
         rawText = ""   // drop the recognized text the instant we're done with it
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }

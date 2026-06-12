@@ -82,7 +82,7 @@ struct LeaguesTab: View {
                             .opacity(appeared ? 1 : 0)
                             .animation(EcilyMotion.flow.delay(0.08 + Double(idx) * 0.05), value: appeared)
                             .onTapGesture {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.tap()
                                 selectedLeague = league
                             }
                     }
@@ -130,7 +130,7 @@ struct LeaguesTab: View {
     }
 
     private func actionButton(icon: String, title: String, subtitle: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: { UIImpactFeedbackGenerator(style: .medium).impactOccurred(); action() }) {
+        Button(action: { Haptics.medium(); action() }) {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: icon)
                     .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
@@ -324,7 +324,7 @@ struct LeagueDetailSheet: View {
                 if league.status == .active, myStats != nil {
                     VStack {
                         Spacer()
-                        Button { showTrade = true; UIImpactFeedbackGenerator(style: .heavy).impactOccurred() } label: {
+                        Button { showTrade = true; Haptics.heavy() } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "chart.line.uptrend.xyaxis")
                                     .font(EcilyDesign.Fonts.sans(14, weight: .bold))
@@ -494,11 +494,11 @@ struct LeagueDetailSheet: View {
             if isCommissioner && league.canStart {
                 Button {
                     isStarting = true
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    Haptics.heavy()
                     Task {
                         do {
                             try await socialService.startSeason(league)
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Haptics.success()
                         } catch {
                             errorMessage = error.localizedDescription
                         }
@@ -789,7 +789,7 @@ struct CreateLeagueSheet: View {
                         Button {
                             guard !isCreating, let user = userVM.user else { return }
                             isCreating = true
-                            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                            Haptics.heavy()
                             Task {
                                 do {
                                     _ = try await socialService.createLeague(
@@ -799,7 +799,7 @@ struct CreateLeagueSheet: View {
                                         seasonWeeks: seasonWeeks,
                                         maxMembers: maxMembers
                                     )
-                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                    Haptics.success()
                                     dismiss()
                                 } catch {
                                     self.error = error.localizedDescription
@@ -863,7 +863,7 @@ struct CreateLeagueSheet: View {
 
     private func segButton(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button { withAnimation(EcilyMotion.snap) { action() }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             Text(title)
                 .font(EcilyDesign.Typography.caption(.black))
@@ -945,11 +945,11 @@ struct JoinLeagueCodeSheet: View {
                         guard canJoin, let user = userVM.user else { return }
                         focused = false
                         isJoining = true
-                        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                        Haptics.heavy()
                         Task {
                             do {
                                 try await socialService.joinLeague(code: code, user: user)
-                                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                Haptics.success()
                                 joined = true
                                 try? await Task.sleep(nanoseconds: 900_000_000)
                                 dismiss()

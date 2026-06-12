@@ -142,7 +142,7 @@ struct LeagueView: View {
                     withAnimation(EcilyMotion.toggle) {
                         selectedTab = tab
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                 } label: {
                     VStack(spacing: 6) {
                         HStack(spacing: 4) {
@@ -361,7 +361,7 @@ private struct LeaderboardTab: View {
 
     private var optInCard: some View {
         Button {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             showOptIn = true
         } label: {
             HStack(spacing: 16) {
@@ -586,7 +586,7 @@ private struct LeaderboardRow: View {
 
     private func submitReport(reason: String) {
         guard let myUID = userVM.user?.id else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         Task {
             try? await socialService.reportUser(
                 reporterUID: myUID,
@@ -600,7 +600,7 @@ private struct LeaderboardRow: View {
 
     private func blockUser() {
         guard let myUID = userVM.user?.id else { return }
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         // Keep the local model in sync so the next refresh stays filtered
         userVM.user?.blockedUIDs.append(entry.id)
         socialService.leaderboard.removeAll { $0.id == entry.id }
@@ -712,7 +712,7 @@ private struct ChallengesTab: View {
     }
 
     private var createButton: some View {
-        Button { showCreate = true; UIImpactFeedbackGenerator(style: .medium).impactOccurred() } label: {
+        Button { showCreate = true; Haptics.medium() } label: {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -864,8 +864,8 @@ private struct PendingChallengeCard: View {
                 Button {
                     guard !isActing else { return }
                     isActing = true
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    Haptics.success()
+                    Haptics.heavy()
                     Task {
                         try? await socialService.acceptChallenge(challenge)
                         isActing = false
@@ -1093,7 +1093,7 @@ private struct FriendsTab: View {
                 // Add friend button
                 Button {
                     showAddFriend = true
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "person.badge.plus.fill")
@@ -1239,7 +1239,7 @@ private struct FriendRequestRow: View {
                 Button {
                     guard !isActing, let uid = userVM.user?.id else { return }
                     isActing = true
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     Task {
                         try? await socialService.acceptFriendRequest(currentUID: uid, requesterUID: request.id)
                         socialService.pendingRequests.removeAll { $0.id == request.id }
@@ -1310,7 +1310,7 @@ private struct FriendRow: View {
                     .foregroundStyle(friend.returnColor)
                 Button {
                     showChallenge = true
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                 } label: {
                     Text("CHALLENGE")
                         .font(EcilyDesign.Fonts.display(8, weight: .black))
@@ -1486,7 +1486,7 @@ struct CreateChallengeSheet: View {
             if let result = searchResult {
                 Button {
                     selectedFriend = result
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                     withAnimation(EcilyMotion.slam) { step = 1 }
                 } label: {
                     HStack(spacing: 12) {
@@ -1534,7 +1534,7 @@ struct CreateChallengeSheet: View {
                             ForEach(socialService.friends) { friend in
                                 Button {
                                     selectedFriend = friend
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                     withAnimation(EcilyMotion.slam) { step = 1 }
                                 } label: {
                                     VStack(spacing: 6) {
@@ -1594,7 +1594,7 @@ struct CreateChallengeSheet: View {
                         ForEach(amountOptions, id: \.self) { amt in
                             let isSelected = startingAmount == amt
                             Button { withAnimation(EcilyMotion.snap) { startingAmount = amt }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.tap()
                             } label: {
                                 Text("$\(Int(amt))")
                                     .font(EcilyDesign.Fonts.display(12, weight: .black))
@@ -1620,7 +1620,7 @@ struct CreateChallengeSheet: View {
                         ForEach(durationOptions, id: \.days) { opt in
                             let isSelected = durationDays == opt.days
                             Button { withAnimation(EcilyMotion.snap) { durationDays = opt.days }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.tap()
                             } label: {
                                 Text(opt.label)
                                     .font(EcilyDesign.Fonts.display(11, weight: .black))
@@ -1657,7 +1657,7 @@ struct CreateChallengeSheet: View {
 
                 // Next button
                 Button {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                     withAnimation(EcilyMotion.slam) { step = 2 }
                 } label: {
                     Text("REVIEW CHALLENGE →")
@@ -1752,7 +1752,7 @@ struct CreateChallengeSheet: View {
                 Button {
                     guard !isSending, let friend = selectedFriend, let user = userVM.user else { return }
                     isSending = true
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    Haptics.heavy()
                     Task {
                         try? await socialService.createChallenge(
                             creator: user,
@@ -1764,7 +1764,7 @@ struct CreateChallengeSheet: View {
                             targetReturnPct: nil,
                             message: challengeMessage.isEmpty ? nil : challengeMessage
                         )
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         sent = true
                         try? await Task.sleep(nanoseconds: 1_400_000_000)
                         dismiss()
@@ -1919,8 +1919,8 @@ struct AddFriendSheet: View {
                             }
                             Button {
                                 guard !sent, let user = userVM.user else { return }
-                                UINotificationFeedbackGenerator().notificationOccurred(.success)
-                                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                                Haptics.success()
+                                Haptics.heavy()
                                 Task {
                                     try? await socialService.sendFriendRequest(from: user, toUID: result.id)
                                     sent = true
@@ -2039,7 +2039,7 @@ struct ChallengeDetailSheet: View {
                     HStack(spacing: 12) {
                         if challenge.status == .active {
                             Button {
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                                 showTrade = true
                             } label: {
                                 Text("TRADE")
@@ -2051,7 +2051,7 @@ struct ChallengeDetailSheet: View {
                         }
                         Button {
                             isRefreshing = true
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             Task {
                                 try? await socialService.refreshChallengePrices(challenge, stockService: stockService)
                                 isRefreshing = false
@@ -2428,7 +2428,7 @@ struct JoinLeagueSheet: View {
         let handle = username.trimmingCharacters(in: .whitespaces).lowercased()
         guard !handle.isEmpty else { return }
         isJoining = true
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
 
         Task {
             guard var u = userVM.user else { isJoining = false; return }
@@ -2437,7 +2437,7 @@ struct JoinLeagueSheet: View {
             await userVM.saveUser(u)
             await socialService.publishToLeaderboard(user: u)
             await socialService.refreshLeaderboard(currentUID: u.id ?? "")
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             dismiss()
         }
     }

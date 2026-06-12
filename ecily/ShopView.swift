@@ -620,7 +620,7 @@ private struct PurchaseConfirmSheet: View {
                 guard !confirmed else { return }
                 // Celebration lands at the moment of commitment — haptic fires
                 // with the checkmark morph, not 0.6s later with the toast.
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.snap, reduceMotion: reduceMotion)) {
                     confirmed = true
                 }
@@ -686,7 +686,7 @@ private struct ShopItemRow: View {
 
     var body: some View {
         Button(action: {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             onTap()
         }) {
             HStack(spacing: 14) {
@@ -816,7 +816,7 @@ private struct ShopItemRow: View {
         )
         .onChange(of: shake) { _, newValue in
             guard newValue else { return }
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            Haptics.error()
             guard !reduceMotion else { return }
             shakeTick += 1
         }
@@ -996,7 +996,7 @@ struct KnowledgePackReader: View {
         u.level = max(1, u.xp / AppConstants.xpPerLevel + 1)
         Task { await userVM.saveUser(u) }
         hasMarkedRead = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 }
 
@@ -1596,7 +1596,7 @@ private struct CompoundQuestGameView: View {
 
     private func submitRound() {
         if isClose { score += 1 }
-        UIImpactFeedbackGenerator(style: isClose ? .medium : .light).impactOccurred()
+        Haptics.impact(isClose ? .medium : .light)
         if roundIndex + 1 < rounds.count { roundIndex += 1; rate = 5.0; years = 10.0 }
         else { withAnimation { phase = .done } }
     }

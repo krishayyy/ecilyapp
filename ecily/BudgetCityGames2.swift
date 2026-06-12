@@ -3,6 +3,24 @@
 
 import SwiftUI
 
+// MARK: - Game Layout
+
+/// The episode shell (`BudgetCityEpisodeView`) renders edge-to-edge with
+/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding` — the inset is
+/// zeroed in this subtree. Instead, read the device's real top inset from the
+/// key window and add modest breathing room, so headers sit correctly on both
+/// an SE (small inset) and Dynamic Island devices (59pt inset).
+private enum GameLayout {
+    static var headerTopInset: CGFloat {
+        let topInset = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .safeAreaInsets.top ?? 47
+        return topInset + 16
+    }
+}
+
 // MARK: - Game 5: Subscription Audit — Subscriptions Stack Silently (bc_coffeeshop)
 
 private struct SubItem: Identifiable {
@@ -62,7 +80,7 @@ struct SubscriptionAuditGame: View {
                     .foregroundStyle(accent.opacity(0.75))
                 Text("This is what you'd spend. Cut what you can.")
                     .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
-            }.padding(.top, 88)
+            }.padding(.top, GameLayout.headerTopInset)
 
             // Live cost HUD
             HStack(spacing: 0) {
@@ -160,7 +178,7 @@ struct SubscriptionAuditGame: View {
         let col: Color = isOn ? EcilyDesign.Colors.error : (isDark ? Color.white.opacity(0.55) : Color.black.opacity(0.40))
 
         Button {
-            UIImpactFeedbackGenerator(style: isOn ? .medium : .light).impactOccurred()
+            if isOn { Haptics.medium() } else { Haptics.tap() }
             withAnimation(EcilyMotion.toggle) {
                 sub.wrappedValue.on.toggle()
             }
@@ -283,7 +301,7 @@ struct MallPullGame: View {
                     .foregroundStyle(accent.opacity(0.75))
                 Text("You have $\(price). Both futures are real.")
                     .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
-            }.padding(.top, 88)
+            }.padding(.top, GameLayout.headerTopInset)
 
             Spacer()
 
@@ -328,7 +346,7 @@ struct MallPullGame: View {
 
             VStack(spacing: 10) {
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     withAnimation(EcilyMotion.slam) { phase = .deciding }
                 } label: {
                     Text("He's got a point...")
@@ -344,7 +362,7 @@ struct MallPullGame: View {
                 .buttonStyle(PressableButtonStyle())
 
                 Button {
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    Haptics.heavy()
                     onMoment?(BudgetMomentDraft(
                         tag: .walkedAway,
                         headline: "You didn't even need to think about it.",
@@ -449,7 +467,7 @@ struct MallPullGame: View {
             // Two irreversible buttons
             HStack(spacing: 12) {
                 Button {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                     onMoment?(BudgetMomentDraft(
                         tag: .splurge,
                         headline: "You bought the \(item.name)",
@@ -477,7 +495,7 @@ struct MallPullGame: View {
                 .accessibilityLabel("Buy it — $\(price) gone today")
 
                 Button {
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                    Haptics.heavy()
                     onMoment?(BudgetMomentDraft(
                         tag: .walkedAway,
                         headline: "You walked away from the \(item.name)",
@@ -660,7 +678,7 @@ struct ShockAbsorberGame: View {
                 VStack(spacing: 12) {
                     if cash >= 100 {
                         Button {
-                            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                            Haptics.heavy()
                             extraSavings = 100
                             withAnimation(EcilyMotion.slam) { preImpactDone = true }
                         } label: {
@@ -679,7 +697,7 @@ struct ShockAbsorberGame: View {
                         .buttonStyle(PressableButtonStyle())
                     }
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         withAnimation(EcilyMotion.slam) { preImpactDone = true }
                     } label: {
                         Text("Keep going as-is")
@@ -733,7 +751,7 @@ struct ShockAbsorberGame: View {
                         .foregroundStyle(EcilyDesign.Colors.error.opacity(0.80))
                     Text("It's never a good time. It never warns you.")
                         .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
-                }.padding(.top, 88)
+                }.padding(.top, GameLayout.headerTopInset)
 
                 Spacer()
 
@@ -744,7 +762,7 @@ struct ShockAbsorberGame: View {
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .symbolRenderingMode(.hierarchical)
                             .opacity(billDropped ? 1 : 0)
-                            .scaleEffect(billDropped ? 1 : 0.55)
+                            .scaleEffect(billDropped ? 1 : 0.94)
                             .offset(x: shake)
                             .animation(EcilyMotion.slam, value: billDropped)
 
@@ -768,7 +786,7 @@ struct ShockAbsorberGame: View {
                             .font(EcilyDesign.Fonts.mono(56, weight: .black))
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .opacity(billDropped ? 1 : 0)
-                            .scaleEffect(billDropped ? 1 : 0.80)
+                            .scaleEffect(billDropped ? 1 : 0.94)
                             .animation(EcilyMotion.flow.delay(0.10), value: billDropped)
                     }
 
@@ -856,8 +874,8 @@ struct ShockAbsorberGame: View {
 
                 if !billDropped {
                     Button {
-                        UINotificationFeedbackGenerator().notificationOccurred(.warning)
-                        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                        Haptics.warning()
+                        Haptics.heavy()
                         withAnimation { billDropped = true }
                         withAnimation(.interpolatingSpring(stiffness: 600, damping: 8).delay(0.10)) {
                             shake = 10

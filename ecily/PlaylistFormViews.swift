@@ -148,7 +148,7 @@ struct CreatePlaylistSheet: View {
                         withAnimation(EcilyMotion.toggle) {
                             selectedAccent = hex
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         ZStack {
                             Circle()
@@ -222,7 +222,7 @@ struct CreatePlaylistSheet: View {
         Button {
             guard canCreate, !isSaving else { return }
             isSaving = true
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             let user = userVM.user
             Task {
                 try? await playlistService.createPlaylist(
@@ -371,7 +371,7 @@ struct AddToPlaylistSheet: View {
     private func toggle(symbol: String, in playlist: StockPlaylist) {
         guard let id = playlist.id else { return }
         actionInProgress = id
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         let alreadyIn = playlist.symbols.contains(symbol)
         Task {
             if alreadyIn {
@@ -521,7 +521,7 @@ struct AddSymbolToPlaylistSheet: View {
                             let contains = playlist.symbols.contains(symbol)
                             Button {
                                 guard let id = playlist.id else { return }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.tap()
                                 Task {
                                     if contains {
                                         try? await playlistService.removeSymbol(symbol, from: id)

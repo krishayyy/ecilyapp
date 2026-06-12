@@ -25,7 +25,6 @@ struct PortfolioChartCard: View {
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
-    @State private var scrubHaptic = UISelectionFeedbackGenerator()
     @State private var chartError: String?
 
     private var isDark: Bool { colorScheme == .dark }
@@ -334,11 +333,10 @@ struct PortfolioChartCard: View {
                 if let newX = proxy.position(forX: nearest.timestamp),
                    let oldX = proxy.position(forX: prev.timestamp),
                    abs(newX - oldX) >= 4 {
-                    scrubHaptic.selectionChanged()
+                    Haptics.tick()
                 }
             } else {
-                scrubHaptic.prepare()
-                scrubHaptic.selectionChanged()
+                Haptics.tick()
             }
         }
     }

@@ -140,7 +140,7 @@ struct SaveOnboardingView: View {
     // MARK: - Advance logic
 
     private func advance() {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         if step == totalSteps - 1 {
             finishSetup()
             return
@@ -279,7 +279,7 @@ struct SaveOnboardingView: View {
             withAnimation(EcilyMotion.toggle) {
                 selectedStage = stage
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             HStack(spacing: 14) {
                 ZStack {
@@ -360,7 +360,7 @@ struct SaveOnboardingView: View {
             withAnimation(EcilyMotion.toggle) {
                 selectedFramework = fw
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {

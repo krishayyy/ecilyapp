@@ -208,7 +208,7 @@ struct BudgetSetupView: View {
                 HStack(spacing: 8) {
                     ForEach([200, 500, 1000, 2000], id: \.self) { amt in
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             withAnimation(EcilyMotion.toggle) {
                                 incomeText = "\(amt)"
                             }
@@ -282,7 +282,7 @@ struct BudgetSetupView: View {
     }
 
     private func selectPreset(_ preset: BudgetPreset) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         withAnimation(EcilyMotion.toggle) {
             selectedPreset = preset
             if let allocs = preset.allocs {
@@ -495,7 +495,7 @@ struct BudgetSetupView: View {
                     value: pct,
                     in: 0...1,
                     onEditingChanged: { _ in
-                        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                        Haptics.soft()
                     }
                 )
                 .tint(bucket.color)
@@ -596,7 +596,7 @@ struct BudgetSetupView: View {
     }
 
     private func next() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         switch step {
         case .income:
             withAnimation { step = .strategy }
@@ -606,13 +606,13 @@ struct BudgetSetupView: View {
             store.setIncome(income)
             store.setAllocations(needs: needsPct, wants: wantsPct, savings: savingsPct)
             store.markSetupComplete()
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             dismiss()
         }
     }
 
     private func back() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         switch step {
         case .income: break
         case .strategy: withAnimation { step = .income }

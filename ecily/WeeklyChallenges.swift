@@ -304,8 +304,8 @@ struct WeeklyChallengesSection: View {
 
     private func claim(_ challenge: WeeklyChallenge) {
         guard store.claim(challenge) else { return }
-        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.heavy()
+        Haptics.success()
         Task { await userVM.awardWeeklyReward(xp: challenge.xpReward, coins: challenge.coinReward) }
     }
 }

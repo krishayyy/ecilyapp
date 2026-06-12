@@ -288,12 +288,12 @@ struct SwipeSortGameView: View {
         let flyX: CGFloat = isNeed ? 500 : -500
 
         if correct {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             correctCount += 1
             currentCombo += 1
             bestCombo = max(bestCombo, currentCombo)
         } else {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            Haptics.error()
             currentCombo = 0
             feedbackText = item.explanation
             withAnimation(EcilyMotion.slam) { showFeedback = true }

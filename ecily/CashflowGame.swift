@@ -696,7 +696,7 @@ private struct ScenarioCard: View {
 
     var body: some View {
         Button(action: {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
             onTap()
         }) {
             HStack(spacing: 16) {
@@ -920,7 +920,7 @@ private struct CashflowPlayView: View {
                             if day == state.currentDay {
                                 Text("\(day)")
                                     .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color(hex: "#1A1A1A"))
                             }
                         }
                         .id(day)
@@ -1049,7 +1049,7 @@ private struct CashflowPlayView: View {
                         .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1.5)
                 }
-                .foregroundColor(.white)
+                .foregroundColor(Color(hex: "#1A1A1A"))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(event.category.color))
@@ -1077,7 +1077,7 @@ private struct CashflowPlayView: View {
                 VStack(spacing: 10) {
                     ForEach(Array(event.choices.enumerated()), id: \.offset) { _, choice in
                         Button(action: {
-                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            Haptics.medium()
                             withAnimation(EcilyMotion.transition) {
                                 state.chooseOption(choice)
                             }
@@ -1193,14 +1193,14 @@ private struct CashflowPlayView: View {
                 }
 
                 Button(action: {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     withAnimation(EcilyMotion.transition) {
                         state.advance()
                     }
                 }) {
                     Text("Continue")
                         .font(EcilyDesign.Fonts.body(16, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Color(hex: "#1A1A1A"))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(
@@ -1274,14 +1274,14 @@ private struct CashflowPlayView: View {
                 .padding(.top, 14)
 
             Button(action: {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
                 withAnimation(EcilyMotion.transition) {
                     state.advance()
                 }
             }) {
                 Text(state.currentDay >= state.totalDays ? "See How You Did" : "Next Day →")
                     .font(EcilyDesign.Fonts.body(16, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Color(hex: "#1A1A1A"))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .background(RoundedRectangle(cornerRadius: 14).fill(state.scenario.accent))
@@ -1373,12 +1373,12 @@ private struct CashflowPlayView: View {
                                 : "You couldn't handle a $500 emergency.")
 
             Button(action: {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 onFinish(state.finalNetWorth, state.savings, state.stress)
             }) {
                 Text("Done")
                     .font(EcilyDesign.Fonts.body(16, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Color(hex: "#1A1A1A"))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .background(RoundedRectangle(cornerRadius: 14).fill(v.accent))

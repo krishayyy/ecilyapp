@@ -94,7 +94,7 @@ struct BudgetCityIntroView: View {
 
                 // CTA
                 Button {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                     if slide < slides.count - 1 {
                         withAnimation(EcilyMotion.flow) {
                             appeared = false

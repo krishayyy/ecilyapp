@@ -294,7 +294,7 @@ struct TacticSpotterGameView: View {
     // MARK: - Actions
 
     private func startPlaying() {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         withAnimation(.easeInOut(duration: 0.30)) { phase = .playing }
         showRound()
     }
@@ -330,7 +330,7 @@ struct TacticSpotterGameView: View {
         let elapsed = Date().timeIntervalSince(answerStartTime)
         let speedBonus = elapsed < 2.0 ? 3 : (elapsed < 4.0 ? 1 : 0)
 
-        UIImpactFeedbackGenerator(style: idx == correctIdx ? .heavy : .medium).impactOccurred()
+        Haptics.impact(idx == correctIdx ? .heavy : .medium)
 
         withAnimation(EcilyMotion.toggle) {
             selectedIndex = idx

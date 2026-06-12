@@ -196,7 +196,7 @@ struct BudgetTrackerView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         showSetup = true
                     } label: {
                         Image(systemName: "slider.horizontal.3")
@@ -214,7 +214,7 @@ struct BudgetTrackerView: View {
                 HStack(spacing: 12) {
                     // "Got paid" secondary button
                     Button {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                         showGotPaid = true
                     } label: {
                         HStack(spacing: 6) {
@@ -234,7 +234,7 @@ struct BudgetTrackerView: View {
 
                     // "Log a spend" primary button
                     Button {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                         showQuickAdd = true
                     } label: {
                         HStack(spacing: 8) {
@@ -349,7 +349,7 @@ struct BudgetTrackerView: View {
                 Text("SAVINGS GOALS").sectionHeader()
                 Spacer()
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     showNewGoal = true
                 } label: {
                     HStack(spacing: 4) {
@@ -371,13 +371,13 @@ struct BudgetTrackerView: View {
                         ForEach(store.savingsGoals) { goal in
                             GoalRingCard(goal: goal, accent: accent, isDark: isDark)
                                 .onTapGesture {
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.tap()
                                     selectedGoal = goal
                                 }
                         }
                         // Add goal card
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             showNewGoal = true
                         } label: {
                             VStack(spacing: 10) {
@@ -408,7 +408,7 @@ struct BudgetTrackerView: View {
 
     private var goalsEmptyState: some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             showNewGoal = true
         } label: {
             HStack(spacing: 14) {
@@ -616,7 +616,7 @@ struct NewGoalSheet: View {
                             HStack(spacing: 8) {
                                 ForEach(templates, id: \.name) { t in
                                     Button {
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.tap()
                                         withAnimation(EcilyMotion.toggle) {
                                             name = t.name
                                             selectedIcon = t.icon
@@ -651,7 +651,7 @@ struct NewGoalSheet: View {
                             HStack(spacing: 10) {
                                 ForEach(icons, id: \.self) { icon in
                                     Button {
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.tap()
                                         withAnimation(EcilyMotion.toggle) { selectedIcon = icon }
                                     } label: {
                                         Image(systemName: icon)
@@ -708,7 +708,7 @@ struct NewGoalSheet: View {
                         HStack(spacing: 8) {
                             ForEach([50.0, 100, 250, 500], id: \.self) { amt in
                                 Button {
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.tap()
                                     targetText = amt.truncatingRemainder(dividingBy: 1) == 0
                                         ? String(Int(amt)) : String(amt)
                                 } label: {
@@ -759,7 +759,7 @@ struct NewGoalSheet: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         guard canSave, let target = Double(targetText) else { return }
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         store.addGoal(SavingsGoal(
                             name: name,
                             emoji: selectedIcon,
@@ -802,7 +802,7 @@ struct GoalDetailSheet: View {
 
     private func contribute(_ amount: Double) {
         let prevProgress = live.progress
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         withAnimation(EcilyMotion.slam) {
             store.contribute(to: live.id, amount: amount)
         }
@@ -811,7 +811,7 @@ struct GoalDetailSheet: View {
         let milestones: [Double] = [0.25, 0.50, 0.75, 1.0]
         for m in milestones {
             if prevProgress < m && newProgress >= m {
-                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                Haptics.heavy()
                 withAnimation(EcilyMotion.flow) {
                     milestoneHit = Int(m * 100)
                 }
@@ -1088,7 +1088,7 @@ struct GoalDetailSheet: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         confirmDelete = true
                     } label: {
                         Image(systemName: "trash")
@@ -1108,7 +1108,7 @@ struct GoalDetailSheet: View {
                 if let pct = milestoneHit {
                     milestoneOverlay(percent: pct)
                         .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .scale(scale: 0.88)),
+                            insertion: .opacity.combined(with: .scale(scale: 0.94)),
                             removal: .opacity
                         ))
                         .onTapGesture {
@@ -1252,7 +1252,7 @@ struct QuickAddSheet: View {
                 HStack(spacing: 8) {
                     ForEach(SpendingCategory.allCases, id: \.self) { cat in
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             withAnimation(EcilyMotion.toggle) {
                                 selectedCategory = cat
                             }
@@ -1284,7 +1284,7 @@ struct QuickAddSheet: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 14) {
                     ForEach(merchants) { merchant in
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             withAnimation(EcilyMotion.toggle) {
                                 selectedMerchant = merchant
                                 showCustom = false
@@ -1305,7 +1305,7 @@ struct QuickAddSheet: View {
 
                     // Custom merchant tile
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         withAnimation(EcilyMotion.toggle) {
                             customMerchantName = ""
                             showCustomMerchantEntry = true
@@ -1346,7 +1346,7 @@ struct QuickAddSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     withAnimation(EcilyMotion.toggle) {
                         showCustomMerchantEntry = false
                         customMerchantName = ""
@@ -1397,7 +1397,7 @@ struct QuickAddSheet: View {
                     }
 
                 Button {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                     commitCustomMerchant()
                 } label: {
                     Text("Next →")
@@ -1450,7 +1450,7 @@ struct QuickAddSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     withAnimation(EcilyMotion.toggle) {
                         selectedMerchant = nil; showCustom = false; customAmountText = ""
                     }
@@ -1499,7 +1499,7 @@ struct QuickAddSheet: View {
                 HStack(spacing: 10) {
                     ForEach(merchant.defaultAmounts, id: \.self) { amount in
                         Button {
-                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            Haptics.medium()
                             logEntry(merchant: merchant, amount: amount)
                         } label: {
                             Text(EcilyFormat.currency(amount))
@@ -1523,7 +1523,7 @@ struct QuickAddSheet: View {
                                 .keyboardType(.decimalPad).frame(width: 64)
                             if let v = Double(customAmountText), v > 0 {
                                 Button {
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                     logEntry(merchant: merchant, amount: v)
                                 } label: {
                                     Image(systemName: "checkmark.circle.fill")
@@ -1538,7 +1538,7 @@ struct QuickAddSheet: View {
                                 .strokeBorder(accent.opacity(0.40), lineWidth: 1.5)))
                     } else {
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             withAnimation(EcilyMotion.toggle) { showCustom = true }
                         } label: {
                             Text("Custom")
@@ -1613,7 +1613,7 @@ struct QuickAddSheet: View {
     // MARK: Log
 
     private func logEntry(merchant: Merchant, amount: Double) {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         store.add(SpendingEntry(amount: amount, category: merchant.category, note: merchant.name, date: Date()))
         cilyMessage = cilyReaction(amount: amount, merchant: merchant)
         withAnimation(EcilyMotion.flow) { logged = true }
@@ -1705,7 +1705,7 @@ struct GotPaidSheet: View {
                 HStack(spacing: 10) {
                     ForEach([250.0, 500, 750, 1000, 1500, 2000], id: \.self) { chip in
                         Button {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.tap()
                             amountText = chip.truncatingRemainder(dividingBy: 1) == 0
                                 ? String(Int(chip)) : String(chip)
                         } label: {
@@ -1725,7 +1725,7 @@ struct GotPaidSheet: View {
 
             Button {
                 guard let v = amount, v > 0 else { return }
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 store.setIncome(v)
                 withAnimation(EcilyMotion.flow) { saved = true }
             } label: {

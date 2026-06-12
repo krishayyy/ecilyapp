@@ -910,7 +910,7 @@ struct NeedsWantsActivityView: View {
                     currentIndex = 0; correctCount = 0
                     dragOffset = 0; feedbackCorrect = nil; finished = false
                 }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             }
             .font(EcilyDesign.Fonts.body(16, weight: .bold))
             .foregroundColor(.black)
@@ -926,7 +926,7 @@ struct NeedsWantsActivityView: View {
     private func commit(isNeed: Bool, item: NWItem) {
         let correct = isNeed == item.isNeed
         if correct { correctCount += 1 }
-        UINotificationFeedbackGenerator().notificationOccurred(correct ? .success : .error)
+        if correct { Haptics.success() } else { Haptics.error() }
         withAnimation(.easeOut(duration: 0.22)) {
             dragOffset = isNeed ? 460 : -460
             feedbackCorrect = correct
@@ -937,7 +937,7 @@ struct NeedsWantsActivityView: View {
                 withAnimation { feedbackCorrect = nil }
                 if currentIndex >= items.count {
                     withAnimation(EcilyMotion.transition) { finished = true }
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                 }
             }
         }

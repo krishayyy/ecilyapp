@@ -220,7 +220,7 @@ struct AICoachView: View {
                 HStack(spacing: 6) {
                     // Saved
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         showSaved = true
                     } label: {
                         ZStack(alignment: .topTrailing) {
@@ -233,7 +233,7 @@ struct AICoachView: View {
                                     .fill(userVM.accentColor)
                                     .frame(width: 8, height: 8)
                                     .offset(x: 2, y: -2)
-                                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                                    .transition(.scale(scale: 0.94).combined(with: .opacity))
                             }
                         }
                     }
@@ -242,7 +242,7 @@ struct AICoachView: View {
                     // Clear
                     Button {
                         guard !groq.messages.isEmpty else { return }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         confirmClear = true
                     } label: {
                         Image(systemName: "square.and.pencil")
@@ -254,7 +254,7 @@ struct AICoachView: View {
                     .confirmationDialog("Start a new chat?", isPresented: $confirmClear, titleVisibility: .visible) {
                         Button("Clear chat", role: .destructive) {
                             withAnimation(.easeOut(duration: 0.22)) { groq.clearChat() }
-                            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                            Haptics.warning()
                             // Cancellable re-greet — same 0.35s beat, but never
                             // fires into a dismissed view.
                             deferredGreet?.cancel()
@@ -475,7 +475,7 @@ struct AICoachView: View {
                 Button {
                     if groq.isTyping {
                         groq.cancelRequest()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } else {
                         sendIfNotEmpty()
                     }
@@ -525,7 +525,7 @@ struct AICoachView: View {
     private func send(_ text: String) {
         inputText = ""
         cilyExpression = .thinking
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         EcilyEvent.coachMessageSent()
         groq.send(text, user: userVM.user)
         // Defer dismiss so message animation leads, not trails, the keyboard
@@ -734,7 +734,7 @@ struct MessageBubble: View {
                         Image(systemName: "bookmark.fill")
                             .font(EcilyDesign.Fonts.sans(9, weight: .regular))
                             .foregroundColor(EcilyDesign.Colors.gold)
-                            .transition(.scale(scale: 0.4).combined(with: .opacity))
+                            .transition(.scale(scale: 0.94).combined(with: .opacity))
                     }
                 }
                 .animation(EcilyMotion.toggle, value: isSaved)

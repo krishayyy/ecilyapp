@@ -189,16 +189,16 @@ struct TensionTimerBar: View {
             guard val > 0 else { return }
             if val <= 3 {
                 // Digit pop
-                withAnimation(.spring(response: 0.10, dampingFraction: 0.58)) { digitPulse = 1.22 }
+                withAnimation(.spring(response: 0.10, dampingFraction: 0.70)) { digitPulse = 1.22 }
                 withAnimation(EcilyMotion.tap.delay(0.10)) { digitPulse = 1.0 }
                 // Bar glow flash
                 withAnimation(.easeIn(duration: 0.06)) { barGlowing = true }
                 withAnimation(.easeOut(duration: 0.35).delay(0.06)) { barGlowing = false }
                 // Escalating haptics — each second gets heavier
                 switch val {
-                case 3: UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                case 2: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                case 1: UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                case 3: Haptics.tap()
+                case 2: Haptics.medium()
+                case 1: Haptics.heavy()
                 default: break
                 }
             }
@@ -710,8 +710,8 @@ struct ImmersiveConfettiPiece: Identifiable {
 
 // MARK: - Lesson Cinematic Container
 
-/// State-machine wrapper: shows CinematicIntroView (defined in LessonView.swift)
-/// first, then transitions to LessonView when the user taps "DROP IN".
+/// State-machine wrapper: shows CinematicIntroView (defined in LessonCinematicViews.swift)
+/// first, then transitions to InteractiveLessonView when the user taps "DROP IN".
 struct LessonCinematicContainer: View {
     let world: World
     let lesson: Lesson

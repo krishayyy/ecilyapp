@@ -124,7 +124,7 @@ enum EcilyMotion {
     static let impactFlashDecaySeconds: Double = 0.30
 
     /// Recommended haptic style for a "slam" beat entry.
-    /// Caller: `UIImpactFeedbackGenerator(style: .heavy).impactOccurred()`
+    /// Caller: `Haptics.heavy()`
 
     // -------------------------------------------------------------------------
     // MARK: Accessibility — Reduce Motion Support
@@ -204,7 +204,7 @@ struct EcilyImpactModifier: ViewModifier {
             .onChange(of: trigger) { _, fired in
                 guard fired else { return }
                 // Fire haptic immediately
-                UIImpactFeedbackGenerator(style: hapticStyle).impactOccurred()
+                Haptics.impact(hapticStyle)
                 // Reduce motion: haptic only — no full-screen flash
                 guard !reduceMotion else { return }
                 // Flash on

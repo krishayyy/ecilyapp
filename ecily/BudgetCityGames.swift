@@ -4,6 +4,24 @@
 
 import SwiftUI
 
+// MARK: - Game Layout
+
+/// The episode shell (`BudgetCityEpisodeView`) renders edge-to-edge with
+/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding` — the inset is
+/// zeroed in this subtree. Instead, read the device's real top inset from the
+/// key window and add modest breathing room, so headers sit correctly on both
+/// an SE (small inset) and Dynamic Island devices (59pt inset).
+private enum GameLayout {
+    static var headerTopInset: CGFloat {
+        let topInset = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .safeAreaInsets.top ?? 47
+        return topInset + 16
+    }
+}
+
 // MARK: - Swipe Card Item
 
 private struct SwipeItem: Identifiable {
@@ -150,7 +168,7 @@ struct WantsNeedsSwipeGame: View {
             Text("Swipe right for NEED · left for WANT")
                 .font(EcilyDesign.Fonts.body(14, weight: .medium))
                 .foregroundStyle(ts)
-        }.padding(.top, 88)
+        }.padding(.top, GameLayout.headerTopInset)
     }
 
     private var balancePill: some View {
@@ -374,8 +392,8 @@ struct WantsNeedsSwipeGame: View {
         }
 
         withAnimation(EcilyMotion.tap) { swipeResult = correct }
-        UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
-        if !correct { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+        if correct { Haptics.heavy() } else { Haptics.medium() }
+        if !correct { Haptics.error() }
 
         // VoiceOver: result, running score, and balance impact — one announcement,
         // identical for swipe, tap button, and custom-action commits.
@@ -471,7 +489,7 @@ struct ThreeJarsGame: View {
         let feedbackVal: Double = (kind == .bills) ? billsPct : (kind == .fun ? funPct : savePct)
         let rounded = (feedbackVal * 10).rounded() / 10
         if rounded != lastFeedbackPct {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             lastFeedbackPct = rounded
         }
     }
@@ -485,7 +503,7 @@ struct ThreeJarsGame: View {
                 Text("Biweekly net: $480. Drag a jar or tap − and + — pay SAVINGS first.")
                     .font(EcilyDesign.Fonts.body(14, weight: .medium))
                     .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 32)
-            }.padding(.top, 88)
+            }.padding(.top, GameLayout.headerTopInset)
 
             Spacer()
 
@@ -654,7 +672,7 @@ struct ThreeJarsGame: View {
             let newFun = min(1 - billsPct, max(0, funPct + step))
             savePct = min(1, max(0, 1 - billsPct - newFun))
         }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         announceAllocation(changed: kind)
     }
 
@@ -771,7 +789,7 @@ struct CartBuilderGame: View {
                     }
                 }.frame(height: 6).padding(.horizontal, 32)
             }
-            .padding(.top, 80).padding(.bottom, 16)
+            .padding(.top, GameLayout.headerTopInset).padding(.bottom, 16)
 
             // Grid — essentials first, extras below
             ScrollView {
@@ -819,7 +837,7 @@ struct CartBuilderGame: View {
     private func groceryCell(_ item: GroceryItem) -> some View {
         let sel = selected.contains(item.id)
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             withAnimation(EcilyMotion.toggle) {
                 if sel { selected.remove(item.id) } else { selected.insert(item.id) }
             }
@@ -959,7 +977,7 @@ struct PaycheckRevealGame: View {
                     .foregroundStyle(accent.opacity(0.75))
                 Text("$15/hr · 20 hours/week · \(stateName)")
                     .font(EcilyDesign.Fonts.body(14, weight: .medium)).foregroundStyle(ts)
-            }.padding(.top, 88)
+            }.padding(.top, GameLayout.headerTopInset)
 
             Spacer()
 
@@ -992,7 +1010,7 @@ struct PaycheckRevealGame: View {
             .animation(EcilyMotion.flow, value: appeared)
 
             Button {
-                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                Haptics.heavy()
                 withAnimation { phase = .revealing }
                 startReveal()
             } label: {
@@ -1094,8 +1112,8 @@ struct PaycheckRevealGame: View {
             withAnimation(EcilyMotion.tap) {
                 tappedAnswer = text
             }
-            UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
-            if !correct { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+            if correct { Haptics.heavy() } else { Haptics.medium() }
+            if !correct { Haptics.error() }
             UIAccessibility.post(notification: .announcement,
                                  argument: correct ? "Correct." : "Incorrect.")
             Task { @MainActor in
@@ -1129,7 +1147,7 @@ struct PaycheckRevealGame: View {
             for i in 1...deductions.count {
                 try? await Task.sleep(for: .milliseconds(650))
                 withAnimation { revealedCount = i }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
                 let d = deductions[i - 1]
                 UIAccessibility.post(notification: .announcement, argument: "\(d.0), minus $\(Int(d.1))")
             }

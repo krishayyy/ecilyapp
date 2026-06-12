@@ -251,7 +251,7 @@ struct BudgetCityTrailView: View {
                     .contentTransition(.numericText())
                     .animation(EcilyMotion.fill, value: displayedCash)
                     .scaleEffect(cashFlashing ? 1.10 : 1.0)
-                    .animation(.spring(response: 0.30, dampingFraction: 0.62), value: cashFlashing)
+                    .animation(EcilyMotion.snap, value: cashFlashing)
 
                 // Identity label
                 HStack(spacing: 5) {
@@ -503,7 +503,7 @@ struct BudgetCityTrailView: View {
     // MARK: - Actions
 
     private func tapEpisode(_ episode: BudgetEpisode) {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         selectedEpisode = episode
         if let user = userVM.user, groq.content(for: episode.id) == nil {
             Task { await groq.generatePersonalizedEpisode(episode, user: user,
@@ -587,7 +587,7 @@ struct BudgetCityTrailView: View {
             .animation(EcilyMotion.transition.delay(0.3), value: appeared)
 
             Button {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
                 let card = SeasonCompleteCard(
                     identity: storyStore.identity,
                     moneyIQ: storyStore.moneyIQ,

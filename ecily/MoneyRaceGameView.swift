@@ -257,18 +257,18 @@ struct MoneyRaceGameView: View {
 
     private func startRace() {
         isRacing = true
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
 
         for year in 1...challenge.totalYears {
             choreo.run(after: Double(year) * 0.42) {
                 withAnimation { currentYear = year }
-                if year <= 3 { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                if year <= 3 { Haptics.tap() }
             }
         }
 
         let totalDelay = Double(challenge.totalYears) * 0.42 + 0.5
         choreo.run(after: totalDelay) {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             raceFinished = true
             withAnimation(EcilyMotion.flow) {
                 showQuiz = true
@@ -290,7 +290,7 @@ struct MoneyRaceGameView: View {
     }
 
     private func answerQuiz(_ account: MoneyRaceChallenge.Account) {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         selectedAccount = account
         quizAnswered = true
 

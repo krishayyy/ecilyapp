@@ -215,7 +215,7 @@ struct PaycheckDecoderGameView: View {
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .scaleEffect(netPulse ? 1.06 : 1.0)
                     .animation(EcilyMotion.slam, value: netPulse)
-                    .transition(.opacity.combined(with: .scale(scale: 0.88)))
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
             } else {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(isDark ? Color.white.opacity(0.10) : Color(hex: "#1A1A1A").opacity(0.08))
@@ -289,7 +289,7 @@ struct PaycheckDecoderGameView: View {
     // MARK: - Actions
 
     private func revealDeduction(_ ded: PaycheckDecoderChallenge.Deduction) {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
 
         withAnimation(EcilyMotion.slam) {
             revealedIDs.insert(ded.id)
@@ -304,7 +304,7 @@ struct PaycheckDecoderGameView: View {
         }
 
         if revealedIDs.count == challenge.deductions.count {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             choreo.run(after: 0.4) {
                 netPulse = true
                 choreo.run(after: 0.3) { netPulse = false }

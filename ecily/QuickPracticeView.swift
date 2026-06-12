@@ -1309,6 +1309,7 @@ struct QuickPracticeView: View {
     var lessonID: String = ""
     var accentColor: Color = EcilyDesign.Colors.gold
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var currentIndex = 0
     @State private var selectedChoice: Int?
     @State private var revealed = false
@@ -1322,9 +1323,16 @@ struct QuickPracticeView: View {
     private var scenario: PracticeScenario { scenarios[currentIndex] }
     private var progress: Double { Double(currentIndex + (revealed ? 1 : 0)) / Double(scenarios.count) }
 
+    // Adaptive surfaces — follows the BudgetCityGames pattern (tp/ts + adaptive fills).
+    private var isDark: Bool      { colorScheme == .dark }
+    private var tp: Color         { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var ts: Color         { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
+    private var surfaceFill: Color { isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
+    private var trackFill: Color   { isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.08) }
+
     var body: some View {
         ZStack {
-            Color(hex: "#0A0A0F").ignoresSafeArea()
+            (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Top bar
@@ -1332,16 +1340,16 @@ struct QuickPracticeView: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
                             .font(EcilyDesign.Fonts.sans(14, weight: .bold))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(tp.opacity(0.6))
                             .frame(width: 34, height: 34)
-                            .background(Circle().fill(Color.white.opacity(0.08)))
+                            .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)))
                     }
                     .accessibilityLabel("Close practice")
 
                     // Progress bar
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.10))
+                            Capsule().fill(trackFill)
                             Capsule()
                                 .fill(accentColor)
                                 .frame(width: max(8, geo.size.width * progress))
@@ -1369,7 +1377,6 @@ struct QuickPracticeView: View {
             .animation(EcilyMotion.flow, value: currentIndex)
             .animation(EcilyMotion.flow, value: finished)
         }
-        .preferredColorScheme(.dark)
     }
 
     // MARK: Scenario
@@ -1383,7 +1390,7 @@ struct QuickPracticeView: View {
                     .tracking(2.4)
                 Text(scenario.setup)
                     .font(EcilyDesign.Fonts.display(21, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(tp)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1431,12 +1438,14 @@ struct QuickPracticeView: View {
                 Button { submitChoice() } label: {
                     Text("Submit Answer")
                         .font(EcilyDesign.Fonts.display(17, weight: .bold))
-                        .foregroundColor(selectedChoice == nil ? .white.opacity(0.5) : .black)
+                        .foregroundColor(selectedChoice == nil ? ts : .black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
                         .background(
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(selectedChoice == nil ? Color.white.opacity(0.08) : accentColor)
+                                .fill(selectedChoice == nil
+                                      ? (isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
+                                      : accentColor)
                                 .shadow(color: selectedChoice == nil ? .clear : accentColor.opacity(0.4),
                                         radius: 14, y: 5)
                         )
@@ -1457,27 +1466,31 @@ struct QuickPracticeView: View {
         let isCorrect = idx == scenario.correctIndex
         let showResult = revealed
         let bg: Color = {
-            if showResult && isCorrect { return Color(hex: "#1E4F38") }
-            if showResult && isSelected && !isCorrect { return Color(hex: "#522020") }
+            if showResult && isCorrect {
+                return isDark ? Color(hex: "#1E4F38") : EcilyDesign.Colors.success.opacity(0.16)
+            }
+            if showResult && isSelected && !isCorrect {
+                return isDark ? Color(hex: "#522020") : EcilyDesign.Colors.error.opacity(0.14)
+            }
             if isSelected { return accentColor.opacity(0.18) }
-            return Color.white.opacity(0.06)
+            return surfaceFill
         }()
         let border: Color = {
             if showResult && isCorrect { return EcilyDesign.Colors.success }
             if showResult && isSelected && !isCorrect { return EcilyDesign.Colors.error }
             if isSelected { return accentColor.opacity(0.6) }
-            return Color.white.opacity(0.10)
+            return EcilyDesign.Colors.adaptiveBorder(colorScheme)
         }()
 
         return Button {
             guard !revealed else { return }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             selectedChoice = idx
         } label: {
             HStack(spacing: 12) {
                 Text(scenario.choices[idx])
                     .font(EcilyDesign.Fonts.display(15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(tp)
                     .multilineTextAlignment(.leading)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1530,7 +1543,7 @@ struct QuickPracticeView: View {
         withAnimation(EcilyMotion.transition) {
             revealed = true
         }
-        UINotificationFeedbackGenerator().notificationOccurred(isCorrect ? .success : .warning)
+        if isCorrect { Haptics.success() } else { Haptics.warning() }
     }
 
     private var feedbackCard: some View {
@@ -1547,7 +1560,7 @@ struct QuickPracticeView: View {
                     .tracking(1.8)
                 Text(scenario.feedback)
                     .font(EcilyDesign.Fonts.display(14, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.92))
+                    .foregroundColor(tp.opacity(0.92))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1557,7 +1570,7 @@ struct QuickPracticeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.white.opacity(0.06))
+                .fill(surfaceFill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(
@@ -1587,10 +1600,10 @@ struct QuickPracticeView: View {
             VStack(spacing: 8) {
                 Text(allRight ? "Perfect!" : "Practice Complete")
                     .font(EcilyDesign.Typography.title(.black))
-                    .foregroundColor(.white)
+                    .foregroundColor(tp)
                 Text("You got \(scoreStr) right")
                     .font(EcilyDesign.Typography.body(.semibold))
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(ts)
             }
 
             // Score bar — shows which specific questions were right vs wrong (not count-based)
@@ -1600,7 +1613,7 @@ struct QuickPracticeView: View {
                     RoundedRectangle(cornerRadius: 6)
                         .fill(result == true ? EcilyDesign.Colors.success
                               : result == false ? EcilyDesign.Colors.error
-                              : Color.white.opacity(0.12))
+                              : trackFill)
                         .frame(height: 8)
                 }
             }
@@ -1612,7 +1625,7 @@ struct QuickPracticeView: View {
                     ? "Solid practice. The misses are where the real learning happens."
                     : "Don't sweat the score — scrolling back through is how it locks in.")
                 .font(EcilyDesign.Fonts.display(14, weight: .medium))
-                .foregroundColor(.white.opacity(0.55))
+                .foregroundColor(ts)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
 
@@ -1635,14 +1648,14 @@ struct QuickPracticeView: View {
             .padding(.bottom, 32)
         }
         .onAppear {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
         }
     }
 
     // MARK: Advance
 
     private func advance() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         if currentIndex == scenarios.count - 1 {
             withAnimation(EcilyMotion.cinematic) {
                 finished = true

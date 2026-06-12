@@ -378,7 +378,7 @@ struct ProfileView: View {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(Array(Curriculum.worlds.enumerated()), id: \.element.id) { idx, world in
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         selectedWorldToNavigate = world
                     } label: {
                         worldProgressCell(world: world, index: idx)
@@ -537,7 +537,7 @@ struct ProfileView: View {
                 ForEach(AccentTheme.allCases, id: \.self) { theme in
                     Button {
                         Task { await userVM.updateAccentTheme(theme) }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         Circle()
                             .fill(theme.color)

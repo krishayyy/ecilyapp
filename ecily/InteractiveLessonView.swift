@@ -39,10 +39,22 @@ struct InteractiveLessonView: View {
     @State private var starsVisible = [false, false, false]
     @State private var showConfetti = false
     @State private var confirmExit = false
+    /// Set by the exit sheet's "Exit lesson" — the dismiss runs after the
+    /// sheet finishes closing so the cover and the sheet never tear down
+    /// in the same transaction.
+    @State private var pendingExit = false
     @State private var showCilyChat = false
     /// Bumped on each retry so beats revisited at the same index re-mount
     /// (re-run their entry choreography) instead of appearing pre-answered.
     @State private var retryGeneration = 0
+    /// High-water mark: the furthest beat the learner has reached. Beats
+    /// behind it are revisits — gates stay open, verdict haptics stay quiet.
+    @State private var maxBeatReached = 0
+    /// stagesDone/totalStages from the current bespoke canvas, so the top
+    /// bar's segment can fill fractionally through a multi-stage centerpiece.
+    @State private var bespokeStageProgress: Double = 0
+    /// +1 forward, -1 back — drives the slide direction of beat transitions.
+    @State private var navDirection = 1
     @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
@@ -74,9 +86,21 @@ struct InteractiveLessonView: View {
         .animation(EcilyMotion.transition, value: beatIndex)
         .animation(EcilyMotion.transition, value: showReward)
         .task { await prepare() }
-        .confirmationDialog("Leave this lesson?", isPresented: $confirmExit, titleVisibility: .visible) {
-            Button("Keep learning", role: .cancel) {}
-            Button("Leave", role: .destructive) { dismiss() }
+        .sheet(isPresented: $confirmExit, onDismiss: {
+            if pendingExit { dismiss() }
+        }) {
+            ExitConfirmSheet(
+                accent: accent,
+                onKeepGoing: { confirmExit = false },
+                onExit: {
+                    pendingExit = true
+                    confirmExit = false
+                }
+            )
+            .presentationDetents([.height(330)])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(32)
+            .presentationBackground(isDark ? Color(hex: "#141414") : Color(hex: "#FAFAF8"))
         }
         .sheet(isPresented: $showCilyChat) {
             LessonCilyChatSheet(
@@ -120,16 +144,35 @@ struct InteractiveLessonView: View {
             }
             .accessibilityLabel("Close lesson")
 
+            // Quiet back affordance: re-read the concept before answering.
+            // Hidden mid-verdict and whenever no honest target exists —
+            // stepping back never lands on an already-answered check.
+            if backTargetIndex != nil {
+                Button { goBack() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                        .foregroundColor(fg.opacity(0.6))
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(fg.opacity(0.07)))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .transition(.opacity)
+                .accessibilityLabel("Previous step")
+            }
+
             // Segmented: one tick per beat, so the learner sees the lesson's
-            // shape — how many moves remain, not just a percentage.
+            // shape — how many moves remain, not just a percentage. The
+            // current segment fills fractionally while a multi-stage bespoke
+            // canvas is underway, so minutes of work visibly move the bar.
             HStack(spacing: 4) {
                 ForEach(beats.indices, id: \.self) { i in
-                    Capsule()
-                        .fill(i < beatIndex + (showReward ? 1 : 0) ? accent
-                              : (i == beatIndex && !showReward ? accent.opacity(0.45)
-                                                               : fg.opacity(0.10)))
-                        .frame(height: 5)
-                        .animation(EcilyMotion.fill, value: beatIndex)
+                    ProgressSegment(
+                        isFilled: segmentFilled(i),
+                        isCurrent: i == beatIndex && !showReward,
+                        fraction: segmentFraction(i),
+                        accent: accent, fg: fg
+                    )
+                    .animation(EcilyMotion.fill, value: beatIndex)
                 }
             }
             .accessibilityElement()
@@ -153,6 +196,42 @@ struct InteractiveLessonView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    /// A segment is solid once its beat is behind the learner — including
+    /// beats ahead of the cursor during a backward revisit, which stay lit so
+    /// stepping back never looks like losing progress.
+    private func segmentFilled(_ i: Int) -> Bool {
+        if i < beatIndex + (showReward ? 1 : 0) { return true }
+        return i != beatIndex && i < maxBeatReached
+    }
+
+    /// Fractional fill for the current segment: only while the frontier beat
+    /// is a bespoke canvas reporting stage progress. Beats without stages
+    /// keep the binary fill.
+    private func segmentFraction(_ i: Int) -> Double? {
+        guard i == beatIndex, !showReward, beatIndex == maxBeatReached,
+              case .bespoke? = currentBeat else { return nil }
+        return bespokeStageProgress
+    }
+
+    /// Where back lands: the nearest previous beat that is not an answered
+    /// predict/check — completed graded beats are skipped entirely so their
+    /// answered state is never re-entered. nil (no affordance) at the first
+    /// beat and mid-verdict on the current beat.
+    private var backTargetIndex: Int? {
+        guard beatIndex > 0, !checked else { return nil }
+        var i = beatIndex - 1
+        while i >= 0 {
+            if isGraded(beats[i]) { i -= 1 } else { return i }
+        }
+        return nil
+    }
+
+    private func isGraded(_ beat: LessonBeat) -> Bool {
+        if case .check = beat { return true }
+        if case .predict = beat { return true }
+        return false
     }
 
     /// What Cily "sees" — the current beat's text, handed to the chat sheet so
@@ -225,7 +304,10 @@ struct InteractiveLessonView: View {
                 BespokeBeat(
                     lessonID: lessonID, eyebrow: eyebrow,
                     accent: accent, fg: fg, isDark: isDark,
-                    reduceMotion: reduceMotion
+                    reduceMotion: reduceMotion,
+                    onStageProgress: { p in
+                        withAnimation(EcilyMotion.fill) { bespokeStageProgress = p }
+                    }
                 ) {
                     withAnimation(EcilyMotion.snap) { bespokeDone = true }
                 }
@@ -261,8 +343,8 @@ struct InteractiveLessonView: View {
         }
         .id(retryGeneration * 1000 + beatIndex)
         .transition(.asymmetric(
-            insertion: .move(edge: .trailing).combined(with: .opacity),
-            removal: .move(edge: .leading).combined(with: .opacity)
+            insertion: .move(edge: navDirection >= 0 ? .trailing : .leading).combined(with: .opacity),
+            removal: .move(edge: navDirection >= 0 ? .leading : .trailing).combined(with: .opacity)
         ))
         .padding(.horizontal, 24)
     }
@@ -279,13 +361,19 @@ struct InteractiveLessonView: View {
         case .bespoke:  isBespoke = true
         default: break
         }
-        let needsAnswer = (beat?.demandsInput ?? false) && !checked
+        // Beats behind the high-water mark were already cleared once — on a
+        // revisit Continue stays open and no gate (or its haptic) re-arms.
+        let revisiting = beatIndex < maxBeatReached
+        let needsAnswer = (beat?.demandsInput ?? false) && !checked && !revisiting
                           && !isInteract && !isGuess && !isExplore && !isBespoke
         let title: String
         let enabled: Bool
         var hint: String? = nil
 
-        if needsAnswer {
+        if revisiting {
+            title = "Continue"
+            enabled = true
+        } else if needsAnswer {
             title = "Check"
             enabled = selected != nil
         } else if isGuess && !guessCommitted {
@@ -332,7 +420,9 @@ struct InteractiveLessonView: View {
                     .transition(.opacity)
             }
             EcilyPrimaryCTA(title: title, accent: ctaAccent, isEnabled: enabled, fg: fg) {
-                if needsAnswer {
+                if revisiting {
+                    advance()
+                } else if needsAnswer {
                     checkAnswer()
                 } else if isGuess && !guessCommitted {
                     Haptics.medium()
@@ -382,7 +472,10 @@ struct InteractiveLessonView: View {
                 default:                    return false
                 }
             }
-            if let index { beatIndex = index }
+            if let index {
+                beatIndex = index
+                maxBeatReached = index
+            }
         }
         #endif
     }
@@ -425,6 +518,30 @@ struct InteractiveLessonView: View {
             return
         }
         Haptics.tap()
+        resetBeatState()
+        // Moving forward through visited territory skips answered graded
+        // beats — re-entering a completed check would render it unanswered
+        // with a free Continue, which is dishonest both ways.
+        var next = beatIndex + 1
+        while next < maxBeatReached, isGraded(beats[next]) { next += 1 }
+        navDirection = 1
+        withAnimation(EcilyMotion.transition) { beatIndex = next }
+        maxBeatReached = max(maxBeatReached, next)
+    }
+
+    /// Step back to the previous non-graded beat so a learner can re-read
+    /// the concept before answering. Score, streak, and the high-water mark
+    /// are untouched — back is a re-read, never an undo.
+    private func goBack() {
+        guard let target = backTargetIndex else { return }
+        Haptics.tap()
+        resetBeatState()
+        navDirection = -1
+        withAnimation(EcilyMotion.transition) { beatIndex = target }
+    }
+
+    /// Re-arm the per-beat gates for whichever beat shows next.
+    private func resetBeatState() {
         selected = nil
         checked = false
         interactEngaged = false
@@ -432,7 +549,7 @@ struct InteractiveLessonView: View {
         guessCommitted = false
         exploreGoalMet = false
         bespokeDone = false
-        withAnimation(EcilyMotion.transition) { beatIndex += 1 }
+        bespokeStageProgress = 0
     }
 
     /// "DO THIS TODAY" deep link: hand the destination to MainTabView over
@@ -690,6 +807,12 @@ struct InteractiveLessonView: View {
             return false
         }
         let target = firstCheck ?? firstGraded ?? 0
+        // Rewinding the high-water mark re-arms every gate on the retaken
+        // stretch — without this the revisit logic would hand out free
+        // Continues straight through the retried checks.
+        maxBeatReached = target
+        bespokeStageProgress = 0
+        navDirection = 1
         withAnimation(EcilyMotion.transition) {
             beatIndex = target
             showReward = false
@@ -1412,6 +1535,10 @@ private struct BespokeBeat: View {
     let fg: Color
     let isDark: Bool
     let reduceMotion: Bool
+    /// Reports stagesDone/totalStages (0...1) upward on every stage landing,
+    /// so the lesson's top progress bar can fill fractionally through the
+    /// canvas instead of sitting still for minutes.
+    let onStageProgress: (Double) -> Void
     let onAllComplete: () -> Void
 
     @State private var stagesDone = 0
@@ -1450,12 +1577,15 @@ private struct BespokeBeat: View {
                     onStageComplete: { _ in
                         Haptics.success()
                         burstTrigger += 1
-                        withAnimation(EcilyMotion.snap) { stagesDone += 1 }
+                        let done = stagesDone + 1
+                        withAnimation(EcilyMotion.snap) { stagesDone = done }
+                        onStageProgress(totalStages > 0 ? Double(done) / Double(totalStages) : 1)
                     },
                     onAllComplete: {
                         withAnimation(EcilyMotion.snap) {
                             stagesDone = totalStages
                         }
+                        onStageProgress(1)
                         onAllComplete()
                     }
                 )
@@ -1467,5 +1597,90 @@ private struct BespokeBeat: View {
             Spacer(minLength: 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Progress Segment
+
+/// One capsule of the top bar. Completed beats are solid accent, the current
+/// beat shows a dim accent track — and, while a multi-stage bespoke canvas is
+/// underway, an accent fill sweeping fractionally across it stage by stage.
+private struct ProgressSegment: View {
+    let isFilled: Bool
+    let isCurrent: Bool
+    /// 0...1 partial fill for the current beat when it exposes stages;
+    /// nil keeps the binary fill.
+    let fraction: Double?
+    let accent: Color
+    let fg: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(trackColor)
+                if let fraction, fraction > 0, !isFilled {
+                    Capsule()
+                        .fill(accent)
+                        .frame(width: max(5, geo.size.width * min(fraction, 1)))
+                }
+            }
+            .animation(EcilyMotion.fill, value: fraction)
+        }
+        .frame(height: 5)
+    }
+
+    private var trackColor: Color {
+        if isFilled { return accent }
+        if isCurrent { return accent.opacity(0.45) }
+        return fg.opacity(0.10)
+    }
+}
+
+// MARK: - Exit Confirm Sheet
+
+/// The designed quit moment: a small house-style sheet in place of the stock
+/// confirmation dialog — Cily worried, one honest line, Keep going as the
+/// primary path. Same semantics as before: exiting abandons the beat run.
+private struct ExitConfirmSheet: View {
+    let accent: Color
+    let onKeepGoing: () -> Void
+    let onExit: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
+    private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            CilyMascotView(size: 84, expression: .worried)
+                .padding(.top, 30)
+            Text("Leaving mid-lesson?")
+                .font(EcilyDesign.Fonts.display(21, weight: .black))
+                .foregroundColor(fg)
+                .padding(.top, 18)
+            Text("Your progress here won't save.")
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
+                .foregroundColor(fg.opacity(0.55))
+                .padding(.top, 6)
+            Spacer(minLength: 20)
+            EcilyPrimaryCTA(title: "Keep going", accent: accent, isEnabled: true, fg: fg) {
+                onKeepGoing()
+            }
+            Button {
+                Haptics.tap()
+                onExit()
+            } label: {
+                Text("Exit lesson")
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                    .foregroundColor(fg.opacity(0.55))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.top, 4)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 16)
     }
 }

@@ -362,7 +362,7 @@ struct StockTradeSimulatorView: View {
                                     stocks[selectedIdx].held += shareQty
                                     withAnimation { flashGreen = true }
                                     choreo.run(after: 0.4) { flashGreen = false }
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                 } label: {
                                     Text("BUY").font(EcilyDesign.Fonts.body(14, weight: .black))
                                         .frame(maxWidth: .infinity).frame(height: 44)
@@ -376,7 +376,7 @@ struct StockTradeSimulatorView: View {
                                     stocks[selectedIdx].held -= shareQty
                                     withAnimation { flashRed = true }
                                     choreo.run(after: 0.4) { flashRed = false }
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                 } label: {
                                     Text("SELL").font(EcilyDesign.Fonts.body(14, weight: .black))
                                         .frame(maxWidth: .infinity).frame(height: 44)
@@ -397,7 +397,7 @@ struct StockTradeSimulatorView: View {
                     // Next Day button
                     Button {
                         advanceDay()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "forward.end.fill")
@@ -730,7 +730,7 @@ struct ResumeBuilderView: View {
                     // Preview toggle
                     Button {
                         withAnimation(EcilyMotion.flow) { showPreview.toggle() }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: showPreview ? "eye.slash" : "eye.fill")
@@ -1020,7 +1020,7 @@ struct MockInterviewView: View {
                 if !revealed {
                     Button {
                         withAnimation(EcilyMotion.flow) { revealed = true }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "lightbulb.fill")
@@ -1061,7 +1061,7 @@ struct MockInterviewView: View {
                                 Button {
                                     withAnimation { confidence[currentIndex] = n }
                                     choreo.run(after: 0.35) { advanceQuestion() }
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    Haptics.medium()
                                 } label: {
                                     Text("\(n)")
                                         .font(EcilyDesign.Fonts.mono(16, weight: .bold))
@@ -1117,7 +1117,7 @@ struct MockInterviewView: View {
                 withAnimation(EcilyMotion.flow) {
                     currentIndex = 0; revealed = false; confidence = [:]; finished = false
                 }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             }
             .font(EcilyDesign.Fonts.body(16, weight: .bold))
             .foregroundColor(.black)
@@ -1133,7 +1133,7 @@ struct MockInterviewView: View {
         let next = currentIndex + 1
         if next >= questions.count {
             withAnimation(EcilyMotion.transition) { finished = true }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
         } else {
             withAnimation(EcilyMotion.slam) { currentIndex = next; revealed = false }
         }
