@@ -13,6 +13,7 @@ struct WorldsView: View {
     @State private var selectedWorld: World? = nil
     @State private var appeared = false
     @State private var showBudgetCity = false
+    @State private var lockedWorldInfo: World? = nil
 
     private var accent: Color { userVM.accentColor }
     private var isDark: Bool  { colorScheme == .dark }
@@ -95,15 +96,21 @@ struct WorldsView: View {
 
                     VStack(spacing: 18) {
                         ForEach(Array(Curriculum.worlds.enumerated()), id: \.offset) { index, world in
+                            let locked = isWorldLocked(world)
                             WorldCard(
                                 world: world,
                                 progress: worldProgress(world),
                                 index: index,
                                 isDark: isDark,
                                 textPrimary: textPrimary,
-                                textSecondary: textSecondary
+                                textSecondary: textSecondary,
+                                isLocked: locked
                             ) {
-                                if world.id == "budget_city" {
+                                if locked {
+                                    // Locked worlds stay tappable — the tap explains the lock.
+                                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                                    lockedWorldInfo = world
+                                } else if world.id == "budget_city" {
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                     showBudgetCity = true
                                 } else {
@@ -151,6 +158,9 @@ struct WorldsView: View {
                 .environmentObject(userVM)
                 .environmentObject(groq)
         }
+        .sheet(item: $lockedWorldInfo) { world in
+            WorldLockSheet(world: world)
+        }
     }
 
     private func worldProgress(_ world: World) -> Double {
@@ -159,20 +169,27 @@ struct WorldsView: View {
         return Double(completed) / Double(max(1, world.lessons.count))
     }
 
+    /// Prerequisite gating — `isWorldUnlocked` already honors the grandfather
+    /// clause for worlds the learner has started.
+    private func isWorldLocked(_ world: World) -> Bool {
+        !Curriculum.isWorldUnlocked(world, completedLessonIDs: userVM.user?.completedLessons ?? [])
+    }
+
     /// True once the learner has finished at least one lesson anywhere.
     private var hasAnyProgress: Bool {
         Curriculum.worlds.contains { worldProgress($0) > 0 }
     }
 
     /// Where to jump back in: the furthest-along world that isn't mastered yet,
-    /// falling back to the first world for a fresh start.
+    /// falling back to the first *unlocked* world for a fresh start — the hero
+    /// card never features a world the learner can't enter.
     private var continueWorld: World? {
         let inFlight = Curriculum.worlds
             .filter { p in let v = worldProgress(p); return v > 0 && v < 1.0 }
             .max(by: { worldProgress($0) < worldProgress($1) })
         if let inFlight { return inFlight }
-        // Nothing in progress — point at the first world that isn't fully mastered.
-        return Curriculum.worlds.first(where: { worldProgress($0) < 1.0 })
+        // Nothing in progress — point at the first unlocked world that isn't mastered.
+        return Curriculum.worlds.first(where: { worldProgress($0) < 1.0 && !isWorldLocked($0) })
             ?? Curriculum.worlds.first
     }
 }
@@ -324,6 +341,7 @@ struct WorldCard: View {
     let isDark: Bool
     let textPrimary: Color
     let textSecondary: Color
+    var isLocked: Bool = false
     let onTap: () -> Void
 
     @State private var progressAnimated: Double = 0
@@ -332,10 +350,12 @@ struct WorldCard: View {
     private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
     private var isMastered: Bool { progress >= 1.0 }
     private var hasProgress: Bool { progress > 0 }
+    private var lockReason: String? { Curriculum.lockReason(for: world.id) }
 
     var body: some View {
         Button(action: {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            // Locked cards still fire — the parent shows the lock reason.
+            if !isLocked { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
             onTap()
         }) {
             HStack(spacing: 16) {
@@ -348,12 +368,14 @@ struct WorldCard: View {
                         .foregroundStyle(world.accentColor)
                         .symbolRenderingMode(.hierarchical)
                 }
+                .saturation(isLocked ? 0.2 : 1)
+                .opacity(isLocked ? 0.45 : 1)
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         Text(world.name)
                             .font(EcilyDesign.Fonts.display(17, weight: .semibold))
-                            .foregroundStyle(textPrimary)
+                            .foregroundStyle(isLocked ? textSecondary : textPrimary)
                         if isMastered {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(EcilyDesign.Fonts.display(13))
@@ -362,27 +384,46 @@ struct WorldCard: View {
                     }
                     Text(world.subtitle)
                         .font(EcilyDesign.Fonts.display(13, weight: .regular))
-                        .foregroundStyle(textSecondary)
+                        .foregroundStyle(textSecondary.opacity(isLocked ? 0.7 : 1))
                         .lineLimit(1)
 
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(world.accentColor.opacity(0.12))
-                                .frame(height: 3)
-                            Capsule()
-                                .fill(world.accentColor)
-                                .frame(width: geo.size.width * progressAnimated, height: 3)
+                    if isLocked {
+                        // No progress bar on a gated world — the row reads as
+                        // "not yet," not "0% behind."
+                        Spacer().frame(height: 3).padding(.top, 4)
+                    } else {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule()
+                                    .fill(world.accentColor.opacity(0.12))
+                                    .frame(height: 3)
+                                Capsule()
+                                    .fill(world.accentColor)
+                                    .frame(width: geo.size.width * progressAnimated, height: 3)
+                            }
                         }
+                        .frame(height: 3)
+                        .padding(.top, 4)
                     }
-                    .frame(height: 3)
-                    .padding(.top, 4)
                 }
 
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    if hasProgress {
+                    if isLocked {
+                        HStack(spacing: 4) {
+                            Image(systemName: "lock.fill")
+                                .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                            Text("Locked")
+                                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        }
+                        .foregroundStyle(textSecondary)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
+                        )
+                    } else if hasProgress {
                         Text("\(completedCount)/\(world.lessons.count)")
                             .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
                             .foregroundStyle(world.accentColor)
@@ -396,7 +437,7 @@ struct WorldCard: View {
                                 Capsule().fill(world.accentColor.opacity(isDark ? 0.16 : 0.10))
                             )
                     }
-                    Image(systemName: "chevron.right")
+                    Image(systemName: isLocked ? "info.circle" : "chevron.right")
                         .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                         .foregroundStyle(textSecondary.opacity(0.5))
                 }
@@ -441,8 +482,12 @@ struct WorldCard: View {
                 )
             )
         }
-        .accessibilityLabel("\(world.name). \(world.subtitle). \(completedCount) of \(world.lessons.count) lessons complete.")
-        .accessibilityHint("Opens lesson list")
+        .accessibilityLabel(
+            isLocked
+                ? "Locked. \(lockReason ?? "Finish the previous world to unlock \(world.name).")"
+                : "\(world.name). \(world.subtitle). \(completedCount) of \(world.lessons.count) lessons complete."
+        )
+        .accessibilityHint(isLocked ? "Shows why \(world.name) is locked" : "Opens lesson list")
         .accessibilityAddTraits(.isButton)
         .buttonStyle(PressableButtonStyle())
         .onAppear {
@@ -450,6 +495,78 @@ struct WorldCard: View {
                 progressAnimated = progress
             }
         }
+    }
+}
+
+// MARK: - World Lock Sheet
+
+/// Small sheet explaining why a world is gated — shown when a locked world
+/// card is tapped (from WorldsView or the HomeView carousel).
+struct WorldLockSheet: View {
+    let world: World
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
+
+    private var reason: String {
+        Curriculum.lockReason(for: world.id)
+            ?? "Finish the previous world to unlock \(world.name)."
+    }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(world.accentColor.opacity(isDark ? 0.18 : 0.12))
+                    .frame(width: 68, height: 68)
+                Image(systemName: "lock.fill")
+                    .font(EcilyDesign.Fonts.display(28, weight: .semibold))
+                    .foregroundStyle(world.accentColor)
+                    .symbolRenderingMode(.hierarchical)
+            }
+            .padding(.top, 30)
+
+            Text("\(world.name) is locked")
+                .font(EcilyDesign.Fonts.display(21, weight: .bold))
+                .foregroundStyle(textPrimary)
+                .multilineTextAlignment(.center)
+
+            Text(reason)
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .foregroundStyle(textSecondary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 32)
+
+            Button {
+                dismiss()
+            } label: {
+                Text("Got it")
+                    .font(EcilyDesign.Fonts.display(16, weight: .bold))
+                    .foregroundStyle(isDark ? Color(hex: "#0F0F0F") : .white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(
+                        Capsule().fill(world.accentColor)
+                    )
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.horizontal, 28)
+            .padding(.top, 6)
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .presentationDetents([.height(310)])
+        .presentationCornerRadius(32)
+        .presentationBackground(
+            isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
+        )
+        .presentationDragIndicator(.visible)
     }
 }
 

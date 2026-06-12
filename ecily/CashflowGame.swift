@@ -201,7 +201,7 @@ final class CashflowGameState: ObservableObject {
         }
         if savings >= 500 && stress <= 4 {
             return ("Built a Foundation",
-                    "Positive cash, low stress, and \(Int(savings.rounded())) saved. That \(Int(savings.rounded())) is the difference between a flat tire being annoying vs catastrophic.",
+                    "Positive cash, low stress, and $\(Int(savings.rounded())) saved. That $\(Int(savings.rounded())) is the difference between a flat tire being annoying vs catastrophic.",
                     Color(hex: "#5FA88A"))
         }
         if savings >= 200 {
@@ -299,7 +299,7 @@ enum CashflowEventBank {
             choices: [
                 CashflowChoice(label: "Take it — put it all in savings", cashImpact: 0, savingsImpact: 90, stressDelta: 1,
                                outcome: "You worked the shift and moved $90 straight to savings before you could spend it.",
-                               insight: "Money you don't see, you don't spend. Moving extra income to savings before it touches your account is the #1 wealth-building habit."),
+                               insight: "Money you don't see, you don't spend. Moving extra income to savings before it touches your account is one of the most reliable wealth-building habits there is."),
                 CashflowChoice(label: "Take it — spend half, save half", cashImpact: 45, savingsImpact: 45, stressDelta: 1,
                                outcome: "$45 to cash, $45 to savings. Balanced.",
                                insight: nil),
@@ -396,7 +396,7 @@ enum CashflowEventBank {
                                insight: nil),
                 CashflowChoice(label: "Set a 24-hour timer first", cashImpact: 0, savingsImpact: 0, stressDelta: 0,
                                outcome: "By tomorrow you'd forgotten about them.",
-                               insight: "The 24-hour rule kills ~80% of impulse buys. Most things you 'have to have' today don't matter tomorrow."),
+                               insight: "Most impulse urges fade within a day. The things you 'have to have' right now rarely matter tomorrow."),
                 CashflowChoice(label: "Use Afterpay — 4 payments of $35", cashImpact: -35, savingsImpact: 0, stressDelta: 1,
                                outcome: "Only $35 hits now. But you owe $105 over the next 6 weeks.",
                                insight: "Buy now pay later makes the purchase feel free today and stressful later. The total is the same, the psychology isn't.")

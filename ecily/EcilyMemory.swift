@@ -177,6 +177,94 @@ final class EcilyMemory: ObservableObject {
         save()
     }
 
+    // MARK: Coach Digest
+
+    /// Distills the journal into a compact, token-efficient digest for Cily's
+    /// system prompt — most recent + most significant moments, one human line
+    /// each, newest first, capped at `maxChars` (~600 chars ≈ 150 tokens).
+    /// Returns "" when nothing is recorded yet.
+    ///
+    /// Privacy: lines contain only in-app activity (lesson titles, world names,
+    /// streaks, paper-trade tickers/amounts) — no PII beyond what the system
+    /// prompt already carries (first name, state).
+    func coachDigest(now: Date = Date(), maxChars: Int = 600) -> String {
+        guard !moments.isEmpty else { return "" }
+
+        // Pick per category so one noisy surface can't crowd out the rest.
+        var picked: [EcilyMoment] = []
+        func pick(_ tags: [EcilyMomentTag], limit: Int) {
+            picked.append(contentsOf: moments.filter { tags.contains($0.tag) }.suffix(limit))
+        }
+        if let streak = moment(anyOf: [.streakHit, .streakBroken]) {
+            picked.append(streak)              // current streak state, incl. recent breaks
+        }
+        pick([.lessonAced], limit: 2)
+        pick([.lessonStruggled], limit: 2)
+        pick([.tradeWin, .tradeLoss], limit: 2)
+        pick([.worldCompleted], limit: 2)
+        pick([.firstTimeMilestone], limit: 1)  // surfaces review/level milestones once recorded
+        if let last = lastMoment, last.tag == .returnedAfterGap { picked.append(last) }
+
+        var seen = Set<String>()
+        let ordered = picked
+            .sorted { $0.date > $1.date }
+            .filter { seen.insert($0.id).inserted }
+
+        var lines: [String] = []
+        var total = 0
+        for m in ordered {
+            let line = digestLine(for: m, now: now)
+            if total + line.count + 1 > maxChars { break }
+            lines.append(line)
+            total += line.count + 1
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// One human-readable digest line for a moment.
+    private func digestLine(for m: EcilyMoment, now: Date) -> String {
+        let when = Self.relativeDays(from: m.date, to: now)
+        switch m.tag {
+        case .lessonAced, .lessonStruggled:
+            // detail looks like "World Name · 4/5"
+            let world = m.detail.components(separatedBy: " · ").first ?? ""
+            return world.isEmpty ? "\(m.headline) \(when)." : "\(m.headline) (\(world)) \(when)."
+        case .streakHit:
+            // headline looks like "12-day streak"
+            return "Current streak: \(m.headline), last hit \(when)."
+        case .streakBroken:
+            // detail looks like "Was at 12 days"
+            let was = m.detail.isEmpty ? "" : " (\(m.detail.lowercased()))"
+            return "Streak broken \(when)\(was)."
+        case .tradeWin, .tradeLoss:
+            // headline looks like "Green on AAPL"; dollars = abs P/L
+            let verb = m.tag == .tradeWin ? "won" : "lost"
+            let amount = m.dollars.map { " $\(Int($0.rounded()))" } ?? ""
+            let symbol = m.headline.components(separatedBy: " on ").last ?? m.headline
+            return "Paper trade: \(verb)\(amount) on \(symbol) \(when)."
+        case .worldCompleted:
+            return "\(m.headline) \(when)."     // "Finished Tax Town 3 days ago."
+        case .returnedAfterGap:
+            return "Returned after a quiet stretch \(when)."
+        default:
+            let tail = m.detail.isEmpty ? "" : " — \(m.detail.lowercased())"
+            return "\(m.headline)\(tail), \(when)."
+        }
+    }
+
+    /// "today" / "yesterday" / "3 days ago" / "last week" / "2 weeks ago".
+    static func relativeDays(from date: Date, to now: Date = Date()) -> String {
+        let days = max(0, Int(now.timeIntervalSince(date) / 86_400))
+        switch days {
+        case 0:        return "today"
+        case 1:        return "yesterday"
+        case 2...6:    return "\(days) days ago"
+        case 7...13:   return "last week"
+        case 14...55:  return "\(days / 7) weeks ago"
+        default:       return "a while back"
+        }
+    }
+
     // MARK: Persistence (mirrors BudgetCityMemory)
 
     private func save() {
@@ -307,5 +395,84 @@ enum CilyMemoryRecorder {
             dollars: dollars,
             worldID: worldID
         )
+    }
+}
+
+// MARK: - Coach Conversation Log
+// Rolling summary of recent Cily chats — last 5 topics, one line each — so a
+// returning user gets continuity ("last time we talked Roth IRAs"). Condensed
+// locally, no extra API call. Same UserDefaults/JSON pattern as EcilyMemory.
+
+struct CoachTopic: Codable {
+    let question: String   // condensed user question
+    let advice: String     // condensed first beat of Cily's reply
+    let date: Date
+}
+
+@MainActor
+final class CoachConversationLog: ObservableObject {
+
+    static let shared = CoachConversationLog()
+
+    @Published private(set) var topics: [CoachTopic] = []
+
+    private let key = "ecily_coach_topics_v1"
+    private let maxTopics = 5
+
+    init() { load() }
+
+    /// Records one user → Cily exchange. The raw exchange already went to the
+    /// server inside chat history — this stores nothing new, just less of it.
+    func recordExchange(question: String, reply: String, date: Date = Date()) {
+        let q = Self.condense(question, max: 50)
+        let a = Self.condense(reply, max: 70)
+        guard !q.isEmpty else { return }
+        topics.append(CoachTopic(question: q, advice: a, date: date))
+        if topics.count > maxTopics {
+            topics.removeFirst(topics.count - maxTopics)
+        }
+        save()
+    }
+
+    /// Most recent topic — used by the offline greeting template.
+    var lastTopic: CoachTopic? { topics.last }
+
+    /// Prompt-ready digest, newest first, one line per topic. "" if empty.
+    func continuityDigest(now: Date = Date()) -> String {
+        guard !topics.isEmpty else { return "" }
+        return topics.reversed().map { t in
+            "• \(EcilyMemory.relativeDays(from: t.date, to: now)): asked \"\(t.question)\" — you covered: \(t.advice)"
+        }.joined(separator: "\n")
+    }
+
+    func reset() {
+        topics = []
+        save()
+    }
+
+    // MARK: Helpers
+
+    /// Single line, collapsed whitespace, hard cap with ellipsis.
+    private static func condense(_ text: String, max: Int) -> String {
+        let oneLine = text
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        guard oneLine.count > max else { return oneLine }
+        return String(oneLine.prefix(max)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    // MARK: Persistence (mirrors EcilyMemory)
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(topics) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+
+    private func load() {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let decoded = try? JSONDecoder().decode([CoachTopic].self, from: data) else { return }
+        topics = decoded
     }
 }

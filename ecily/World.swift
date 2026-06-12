@@ -22,6 +22,17 @@
         static let standardDeductionSingle = "$16,100"
         /// Federal minimum wage — unchanged since 2009.
         static let federalMinimumWage = "$7.25"
+
+        // Federal income tax bracket tops, single filer, TAXABLE income
+        // (2026 figures — verify at IRS.gov each fall). Numeric so the
+        // bespoke tax canvases compute real marginal math from one source
+        // of truth; any lesson copy quoting these hedges as "2026 figures".
+        /// Top of the 10% bracket (2026, single).
+        static let bracket10Top: Double = 12_400
+        /// Top of the 12% bracket (2026, single).
+        static let bracket12Top: Double = 50_400
+        /// Top of the 22% bracket (2026, single).
+        static let bracket22Top: Double = 105_700
     }
 
     // MARK: - World Model
@@ -1441,6 +1452,54 @@
             QuizQuestion(id: "bq3_1", question: "You earn $600/month. Using 50/30/20, how much should you spend on wants?", options: ["$120", "$180", "$240", "$300"], correctIndex: 1, explanation: "30% of $600 = $180 for wants. $300 for needs, $120 for savings.", difficulty: .easy),
             QuizQuestion(id: "bq3_2", question: "Two friends each invest $100/month at 7%. One starts at 18, the other at 30. Who has more at 65?", options: ["The one who started at 30", "They end up about equal", "The 18-year-old — with more than double the money", "Impossible to know"], correctIndex: 2, explanation: "Starting at 18 grows to roughly $440,000 by 65; starting at 30 reaches only about $180,000. Same $100/month — those 12 extra years of compounding more than double the result. Starting early means you need far less per month to hit the same goal.", difficulty: .medium)
         ]
+    }
+
+    // MARK: - World Prerequisites
+    //
+    // A light prerequisite order on top of the existing unlockLevel mechanics
+    // (unlockLevel is untouched — this layers concept readiness over it):
+    //
+    //     Budget City ──► Wall Street
+    //     Budget City ──► Crypto Zone
+    //     First Job   ──► Tax Town
+    //
+    // "Unlocked" means: the world has no prerequisite, OR the prerequisite
+    // world's core lessons are all complete, OR the learner already started
+    // the world (grandfather clause — nobody gets locked out mid-progress).
+    // Views consult `isWorldUnlocked` for gating and `lockReason` for the
+    // copy explaining why a locked world is locked.
+    extension Curriculum {
+
+        /// worldID → (prerequisite worldID, the reason shown on the lock).
+        static let worldPrerequisites: [String: (worldID: String, reason: String)] = [
+            "wall_street": ("budget_city",
+                "Finish Budget City first — you'll need the 50/30/20 muscle before you put money to work."),
+            "crypto_zone": ("budget_city",
+                "Finish Budget City first — crypto punishes anyone who skipped the 50/30/20 muscle."),
+            "tax_town": ("first_job",
+                "Finish First Job first — taxes only click once you've watched a paycheck get taxed.")
+        ]
+
+        /// The lock copy for a world, or nil when it has no prerequisite.
+        static func lockReason(for worldID: String) -> String? {
+            worldPrerequisites[worldID]?.reason
+        }
+
+        /// Whether the prerequisite layer allows entry into `world`.
+        /// Callers still apply their existing unlockLevel rules on top.
+        static func isWorldUnlocked(_ world: World, completedLessonIDs: [String]) -> Bool {
+            guard let prereq = worldPrerequisites[world.id] else { return true }
+
+            // Grandfather clause: a world the learner already made progress
+            // in stays unlocked forever — never break someone mid-journey.
+            let completed = Set(completedLessonIDs)
+            if world.lessons.contains(where: { completed.contains($0.id) }) { return true }
+
+            guard let prereqWorld = worlds.first(where: { $0.id == prereq.worldID })
+            else { return true }
+            let coreLessons = prereqWorld.lessons.filter { $0.type == .core }
+            return coreLessons.allSatisfy { completed.contains($0.id) }
+        }
     }
 
     // Extension for lessons array init

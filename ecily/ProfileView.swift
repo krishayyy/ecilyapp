@@ -54,6 +54,12 @@ struct ProfileView: View {
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
                         .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.07), value: appeared)
+                    if let user {
+                        TrophyShelfView(user: user)
+                            .opacity(appeared ? 1 : 0)
+                            .offset(y: appeared ? 0 : 10)
+                            .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.10), value: appeared)
+                    }
                     worldProgressSection
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)

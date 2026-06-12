@@ -170,6 +170,9 @@ struct TacticSpotterGameView: View {
                         .animation(.spring(response: 0.28), value: roundIndex)
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Score so far")
+            .accessibilityValue("\(correctCount) of \(roundIndex) correct")
         }
     }
 
@@ -311,6 +314,16 @@ struct TacticSpotterGameView: View {
 
         withAnimation(.spring(response: 0.35, dampingFraction: 0.82).delay(0.35)) {
             showExplanation = true
+        }
+
+        // VoiceOver: result + explanation in one announcement, since the
+        // explanation text appears mid-card after the answer locks in.
+        if let round = currentRound {
+            let outcome = idx == correctIdx
+                ? "Correct. \(round.options[correctIdx])."
+                : "Not quite. It was \(round.options[correctIdx])."
+            UIAccessibility.post(notification: .announcement,
+                                 argument: "\(outcome) \(round.explanation)")
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {

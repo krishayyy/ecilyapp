@@ -196,16 +196,16 @@ struct LessonQuizBank {
                 "Fees depend on the bank, not the account type — plenty of checking accounts are free and some savings accounts aren't. That's not the dividing line.",
                 "If they were identical, banks wouldn't offer both. One is built for constant transactions, the other for storing money and earning interest."
             ]),
-        QuizQuestion(id: "bc_05_q2", question: "A High-Yield Savings Account (HYSA) pays 5% APY. A regular savings account pays 0.01% APY. On $1,000, what's the annual difference?",
-            options: ["About $0.10", "About $50", "About $500", "About $5,000"],
+        QuizQuestion(id: "bc_05_q2", question: "A High-Yield Savings Account (HYSA) pays 4% APY. A regular savings account pays 0.01% APY. On $1,000, what's the annual difference?",
+            options: ["About $0.10", "About $40", "About $400", "About $4,000"],
             correctIndex: 1,
-            explanation: "5% of $1,000 = $50. 0.01% = $0.10. You earn ~$50 more per year in a HYSA. Over decades, that gap compounds dramatically. Online banks like Ally, Marcus, and SoFi offer high-yield rates — compare current APYs before opening.",
+            explanation: "4% of $1,000 = $40. 0.01% = $0.10. You earn ~$40 more per year in a HYSA. Over decades, that gap compounds dramatically. Online banks like Ally, Marcus, and SoFi offer high-yield rates that move with the Fed — compare current APYs before opening.",
             difficulty: .medium,
             optionExplanations: [
-                "$0.10 is what the 0.01% account pays — that's the sad half of the comparison, not the difference. The HYSA earns about $50 more.",
-                "Right — 5% of $1,000 is $50, versus a dime at 0.01%. Same money, same risk, 500x the interest — just for picking a better bank.",
-                "$500 would be a 50% return — no savings account pays that. Move the decimal: 5% of $1,000 is $50.",
-                "$5,000 would mean your money grew 5x in a year in a savings account. If anyone promises that, it's a scam — the real answer is about $50."
+                "$0.10 is what the 0.01% account pays — that's the sad half of the comparison, not the difference. The HYSA earns about $40 more.",
+                "Right — 4% of $1,000 is $40, versus a dime at 0.01%. Same money, same risk, 400x the interest — just for picking a better bank.",
+                "$400 would be a 40% return — no savings account pays that. Move the decimal: 4% of $1,000 is $40.",
+                "$4,000 would mean your money quadrupled in a year in a savings account. If anyone promises that, it's a scam — the real answer is about $40."
             ]),
         QuizQuestion(id: "bc_05_q3", question: "APY stands for Annual Percentage Yield. What makes it different from a simple interest rate?",
             options: ["APY includes the effect of compounding", "APY only counts monthly payments", "APY is always lower than the interest rate", "APY only applies to checking accounts"],
@@ -1680,14 +1680,14 @@ struct LessonQuizBank {
                 "Credit scores don't care how many income sources you have — they track how you handle debt. The benefit here is stability, not score points.",
                 "Side income is fully taxable — the IRS wants its share from dollar one. Believing otherwise is how freelancers get surprise tax bills."
             ]),
-        QuizQuestion(id: "fj_07_q2", question: "The average side hustle earns $483/month. For a teen with low expenses, what's the most powerful use of that money?",
+        QuizQuestion(id: "fj_07_q2", question: "Surveys put typical side-hustle income around $500/month. For a teen with low expenses, what's the most powerful use of that money?",
             options: ["Spend it on lifestyle improvements", "Invest all of it — it compounds dramatically over time starting young", "Save half, spend half", "Use it for college tuition only"],
             correctIndex: 1,
-            explanation: "$483/month invested at 7% from age 17 to 65 = over $2 million. Side hustle income for teens is unique because living costs are low — every dollar invested early compounds for 48 years.",
+            explanation: "$500/month invested at 7% from age 17 to 65 = over $2 million. Side hustle income for teens is unique because living costs are low — every dollar invested early compounds for 48 years.",
             difficulty: .medium,
             optionExplanations: [
                 "Lifestyle upgrades feel earned, but they convert a once-in-a-lifetime compounding window into stuff. At 17, time is the superpower.",
-                "Right — $483 a month at 7% from 17 to 65 compounds past $2 million, because low teen expenses make every dollar investable.",
+                "Right — $500 a month at 7% from 17 to 65 compounds past $2 million, because low teen expenses make every dollar investable.",
                 "Half-and-half sounds balanced, but teens already have most needs covered — this is the one life stage where near-total investing is realistic.",
                 "College is one good use, not the only one — and locking every dollar to tuition ignores Roth IRAs and decades of compounding."
             ]),
@@ -2273,16 +2273,16 @@ struct LessonQuizBank {
                 "More investing over time isn't the concept — temporal discounting is the bias that makes waiting feel like losing.",
                 "Discounted cash flow is the finance-class cousin — the behavioral version is about your BRAIN undervaluing future you."
             ]),
-        QuizQuestion(id: "mm_02_q3", question: "Impulse purchases account for roughly what percentage of consumer spending?",
-            options: ["5%", "15%", "40%", "60%"],
+        QuizQuestion(id: "mm_02_q3", question: "Studies of shopper behavior find roughly what share of purchases are unplanned?",
+            options: ["Almost none — under 5%", "Around 10%", "Somewhere between a third and a half — estimates vary, but it's massive", "Over 90%"],
             correctIndex: 2,
-            explanation: "Research estimates ~40% of all consumer purchases are unplanned impulse buys. Retailers exploit this with checkout displays, limited-time offers, and one-click buying. Designing friction into your spending (e.g., removing saved credit cards) reduces impulse purchases.",
+            explanation: "Estimates differ by study and category, but researchers consistently land somewhere between a third and half of purchases being unplanned. Retailers exploit this with checkout displays, limited-time offers, and one-click buying. Designing friction into your spending (e.g., removing saved credit cards) reduces impulse purchases.",
             difficulty: .hard,
             optionExplanations: [
-                "5% would make impulse buying a rounding error — and retailers wouldn't redesign entire stores around a rounding error.",
-                "15% still understates it — research puts unplanned purchases near 40% of consumer spending. The checkout aisle is not an accident.",
-                "Right — about 40% of purchases are unplanned, which is why adding friction (like removing saved cards) genuinely changes your spending.",
-                "60% overshoots — the research lands around 40%. Bad enough, and entirely by retail design."
+                "Under 5% would make impulse buying a rounding error — and retailers wouldn't redesign entire stores around a rounding error.",
+                "10% still understates it — study after study puts unplanned purchases at a third to a half of everything bought. The checkout aisle is not an accident.",
+                "Right — researchers argue the exact number, but the range is a third to a half, which is why adding friction (like removing saved cards) genuinely changes your spending.",
+                "Over 90% would mean almost nobody ever shops with a plan — the real range is a third to a half. Bad enough, and entirely by retail design."
             ]),
     ]
 

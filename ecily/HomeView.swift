@@ -7,12 +7,15 @@ struct HomeView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var spendingStore: SpendingStore
     @EnvironmentObject private var groq: GroqService
+    @EnvironmentObject private var socialService: SocialService
+    @EnvironmentObject private var stockService: StockService
     @ObservedObject private var memory = EcilyMemory.shared
     @Binding var selectedTab: AppTab
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAppeared = false
     @State private var selectedWorld: World? = nil
+    @State private var lockedWorldInfo: World? = nil
     @State private var flamePulse = false
     @State private var celebrationKind: CelebrationKind? = nil
     @State private var headerExpression: CilyExpression = .happy
@@ -24,6 +27,7 @@ struct HomeView: View {
     @State private var showBudgetCity = false
     @State private var showProfile = false
     @State private var showReview = false
+    @State private var showLeague = false
 
     private var accent: Color  { userVM.accentColor }
     private var isDark: Bool   { colorScheme == .dark }
@@ -84,22 +88,29 @@ struct HomeView: View {
 
     private var continueWorld: World? {
         guard let user = userVM.user else { return Curriculum.worlds.first }
-        // 1. Active mid-lesson world
+        // 1. Active mid-lesson world (grandfathered — always unlocked)
         if let id = user.currentWorldID, let w = Curriculum.worlds.first(where: { $0.id == id }) { return w }
-        // 2. First *uncompleted* world in recommended order
+        // 2. First *uncompleted, unlocked* world in recommended order — never
+        //    feature a world the learner can't enter yet.
         for id in user.recommendedWorldOrder {
             if let w = Curriculum.worlds.first(where: { $0.id == id }) {
                 let done = user.worldProgress[id]?.completedLessons.count ?? 0
-                if done < w.lessons.count { return w }
+                if done < w.lessons.count && !isWorldLocked(w) { return w }
             }
         }
-        // 3. First uncompleted world in curriculum order (fallback)
+        // 3. First uncompleted, unlocked world in curriculum order (fallback)
         for w in Curriculum.worlds {
             let done = user.worldProgress[w.id]?.completedLessons.count ?? 0
-            if done < w.lessons.count { return w }
+            if done < w.lessons.count && !isWorldLocked(w) { return w }
         }
         // 4. Everything done — show last world
         return Curriculum.worlds.last ?? Curriculum.worlds.first
+    }
+
+    /// Prerequisite gating — `isWorldUnlocked` honors the grandfather clause
+    /// for worlds the learner already started.
+    private func isWorldLocked(_ world: World) -> Bool {
+        !Curriculum.isWorldUnlocked(world, completedLessonIDs: userVM.user?.completedLessons ?? [])
     }
 
     private var nextLesson: Lesson? {
@@ -266,18 +277,41 @@ struct HomeView: View {
                         .padding(.bottom, 32)
                 }
 
+                // Reviews due → the review card jumps ABOVE the worlds path
+                // with streak-protecting framing. Impossible to miss.
+                if reviewDueCount > 0 {
+                    dailyReviewCard
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 16)
+                }
+
                 if let world = continueWorld {
                     featuredWorldCard(world: world)
                         .padding(.horizontal, 20)
                 }
 
-                dailyReviewCard
-                    .padding(.horizontal, 20)
-                    .padding(.top, 16)
+                // Caught up → the quiet card keeps its old slot, teaching the habit.
+                if reviewDueCount == 0 {
+                    dailyReviewCard
+                        .padding(.horizontal, 20)
+                        .padding(.top, 16)
+                }
 
                 statsRow
                     .padding(.horizontal, 20)
                     .padding(.top, 36)
+
+                if let milestone = userVM.user.flatMap({ MilestoneEngine.next(for: $0) }) {
+                    MilestoneStripView(milestone: milestone)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 16)
+                }
+
+                HomeLeagueSection {
+                    showLeague = true
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
 
                 worldsSection
                     .padding(.top, 36)
@@ -380,6 +414,15 @@ struct HomeView: View {
                 .presentationCornerRadius(32)
                 .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
+        .sheet(isPresented: $showLeague) {
+            LeagueView()
+                .environmentObject(userVM)
+                .environmentObject(socialService)
+                .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
+                .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
+        }
     }
 
     // MARK: - Header
@@ -451,6 +494,8 @@ struct HomeView: View {
         let completed  = completedCount(for: world)
         let total      = world.lessons.count
         let ctaLabel   = hasStarted ? "CONTINUE" : "START HERE"
+        // One more lesson levels you up — give the card a distinct treatment.
+        let levelsUp   = lesson != nil && xpToNext <= AppConstants.xpPerLesson
 
         return Button {
             openNextLesson(in: world)
@@ -483,15 +528,35 @@ struct HomeView: View {
                 // ── Content ──────────────────────────────────────────
                 VStack(alignment: .leading, spacing: 0) {
 
-                    // CTA chip
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(world.accentColor)
-                            .frame(width: 6, height: 6)
-                        Text(ctaLabel)
-                            .font(.system(size: 10, weight: .black, design: .rounded))
-                            .foregroundColor(world.accentColor)
-                            .tracking(2.0)
+                    // CTA chip — flips to level-up urgency when one lesson
+                    // is all that stands between the user and the next level.
+                    if levelsUp {
+                        HStack(spacing: 5) {
+                            Image(systemName: "bolt.fill")
+                                .font(.system(size: 9, weight: .black))
+                                .foregroundStyle(EcilyDesign.Colors.gold)
+                            Text("THIS LESSON LEVELS YOU UP")
+                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .foregroundColor(EcilyDesign.Colors.gold)
+                                .tracking(1.6)
+                        }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule()
+                                .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.14 : 0.10))
+                                .overlay(Capsule().strokeBorder(EcilyDesign.Colors.gold.opacity(0.30), lineWidth: 1))
+                        )
+                    } else {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(world.accentColor)
+                                .frame(width: 6, height: 6)
+                            Text(ctaLabel)
+                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .foregroundColor(world.accentColor)
+                                .tracking(2.0)
+                        }
                     }
 
                     // Lesson title
@@ -575,10 +640,20 @@ struct HomeView: View {
                     .fill(isDark ? Color(hex: "#111118") : Color.white)
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                            .strokeBorder(world.accentColor.opacity(isDark ? 0.22 : 0.16), lineWidth: 1)
+                            .strokeBorder(
+                                levelsUp
+                                    ? EcilyDesign.Colors.gold.opacity(isDark ? 0.45 : 0.35)
+                                    : world.accentColor.opacity(isDark ? 0.22 : 0.16),
+                                lineWidth: levelsUp ? 1.5 : 1
+                            )
                     )
             )
-            .shadow(color: world.accentColor.opacity(isDark ? 0.18 : 0.12), radius: 24, y: 8)
+            .shadow(
+                color: levelsUp
+                    ? EcilyDesign.Colors.gold.opacity(isDark ? 0.22 : 0.14)
+                    : world.accentColor.opacity(isDark ? 0.18 : 0.12),
+                radius: 24, y: 8
+            )
             .shadow(color: .black.opacity(isDark ? 0.40 : 0.06), radius: 12, y: 4)
             .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
         }
@@ -587,7 +662,11 @@ struct HomeView: View {
             lesson.map { "\(hasStarted ? "Continue" : "Start"): \($0.title), \(world.name)" }
                 ?? "Explore \(world.name)"
         )
-        .accessibilityValue("\(completed) of \(total) lessons complete")
+        .accessibilityValue(
+            levelsUp
+                ? "\(completed) of \(total) lessons complete. Completing this lesson levels you up."
+                : "\(completed) of \(total) lessons complete"
+        )
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: progressAppeared ? 0 : 10)
         .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: progressAppeared)
@@ -719,8 +798,9 @@ struct HomeView: View {
                         let isActive = world.id == continueWorld?.id
                         let done = isCompleted(for: world)
                         let started = worldProgressFraction(for: world) > 0
+                        let locked = isWorldLocked(world)
 
-                        worldCard(world: world, isActive: isActive, isCompleted: done, isStarted: started)
+                        worldCard(world: world, isActive: isActive, isCompleted: done, isStarted: started, isLocked: locked)
                             .opacity(progressAppeared ? 1 : 0)
                             .offset(y: progressAppeared ? 0 : 10)
                             .animation(
@@ -735,20 +815,30 @@ struct HomeView: View {
             .contentMargins(.horizontal, 28, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
         }
+        .sheet(item: $lockedWorldInfo) { world in
+            WorldLockSheet(world: world)
+        }
     }
 
-    private func worldCard(world: World, isActive: Bool, isCompleted: Bool, isStarted: Bool) -> some View {
+    private func worldCard(world: World, isActive: Bool, isCompleted: Bool, isStarted: Bool, isLocked: Bool) -> some View {
         WorldCardView(
             world: world,
             isActive: isActive,
             isCompleted: isCompleted,
             isStarted: isStarted,
+            isLocked: isLocked,
             fraction: worldProgressFraction(for: world),
             progressAppeared: progressAppeared,
             isDark: isDark,
             onTap: {
-                withAnimation(EcilyMotion.transition) {
-                    selectedWorld = world
+                if isLocked {
+                    // Locked worlds explain themselves instead of opening.
+                    Haptics.warning()
+                    lockedWorldInfo = world
+                } else {
+                    withAnimation(EcilyMotion.transition) {
+                        selectedWorld = world
+                    }
                 }
             }
         )
@@ -764,9 +854,13 @@ struct HomeView: View {
         let title = caughtUp
             ? "All caught up"
             : (due == 1 ? "1 quick question ready" : "\(due) quick questions ready")
+        // Streak-protecting framing when reviews are due — the review is part
+        // of keeping the run alive, not homework.
         let subline = caughtUp
             ? "Your brain's doing the filing."
-            : "Keep old lessons fresh — two minutes, tops."
+            : (due == 1
+               ? "1 quick review keeps your streak math sharp."
+               : "\(due) quick reviews keep your streak math sharp.")
 
         return Button {
             Haptics.medium()
@@ -823,6 +917,11 @@ struct HomeView: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 20)
             .background(card(radius: 24))
+            // Due reviews get an accent ring so the card can't be skimmed past.
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(accent.opacity(caughtUp ? 0 : (isDark ? 0.35 : 0.28)), lineWidth: 1.5)
+            )
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Daily review")
@@ -988,20 +1087,28 @@ private struct WorldCardView: View {
     let isActive: Bool
     let isCompleted: Bool
     let isStarted: Bool
+    var isLocked: Bool = false
     let fraction: Double
     let progressAppeared: Bool
     let isDark: Bool
     let onTap: () -> Void
 
+    private var lockReason: String? { Curriculum.lockReason(for: world.id) }
+
     // Pre-computed colors
     private var iconBgOpacity: Double { isActive ? (isDark ? 0.26 : 0.18) : (isDark ? 0.14 : 0.09) }
-    private var iconOpacity: Double { isActive || isCompleted ? 1.0 : (isStarted ? 0.80 : 0.42) }
+    private var iconOpacity: Double {
+        if isLocked { return 0.28 }
+        return isActive || isCompleted ? 1.0 : (isStarted ? 0.80 : 0.42)
+    }
     private var nameColor: Color {
+        if isLocked { return isDark ? Color.white.opacity(0.34) : Color(hex: "#1A1A1A").opacity(0.34) }
         let engaged = isActive || isStarted || isCompleted
         if engaged { return isDark ? .white : Color(hex: "#111111") }
         return isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.42)
     }
     private var subColor: Color {
+        if isLocked { return isDark ? Color.white.opacity(0.26) : Color(hex: "#1A1A1A").opacity(0.30) }
         if isCompleted { return world.accentColor.opacity(0.80) }
         return isDark ? Color.white.opacity(0.32) : Color(hex: "#1A1A1A").opacity(0.36)
     }
@@ -1043,8 +1150,17 @@ private struct WorldCardView: View {
                             .font(.system(size: isCompleted ? 16 : 18, weight: .bold))
                             .foregroundStyle(world.accentColor.opacity(iconOpacity))
                     }
+                    .saturation(isLocked ? 0.2 : 1)
                     Spacer()
-                    if isActive {
+                    if isLocked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(isDark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.38))
+                            .padding(7)
+                            .background(
+                                Circle().fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05))
+                            )
+                    } else if isActive {
                         HStack(spacing: 3) {
                             Circle()
                                 .fill(world.accentColor)
@@ -1072,7 +1188,7 @@ private struct WorldCardView: View {
                     .foregroundStyle(nameColor)
                     .lineLimit(1)
 
-                Text(isCompleted ? "Complete" : "\(world.lessons.count) lessons")
+                Text(isLocked ? "Locked" : (isCompleted ? "Complete" : "\(world.lessons.count) lessons"))
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(subColor)
                     .padding(.top, 2)
@@ -1120,14 +1236,20 @@ private struct WorldCardView: View {
             )
         }
         .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(world.name)
-        .accessibilityValue(
-            isCompleted
-                ? "Complete"
-                : isStarted
-                    ? "\(Int((fraction * Double(world.lessons.count)).rounded())) of \(world.lessons.count) lessons complete"
-                    : "Not started, \(world.lessons.count) lessons"
+        .accessibilityLabel(
+            isLocked
+                ? "Locked. \(lockReason ?? "Finish the previous world to unlock \(world.name).")"
+                : world.name
         )
-        .accessibilityHint("Opens this world")
+        .accessibilityValue(
+            isLocked
+                ? ""
+                : isCompleted
+                    ? "Complete"
+                    : isStarted
+                        ? "\(Int((fraction * Double(world.lessons.count)).rounded())) of \(world.lessons.count) lessons complete"
+                        : "Not started, \(world.lessons.count) lessons"
+        )
+        .accessibilityHint(isLocked ? "Shows why \(world.name) is locked" : "Opens this world")
     }
 }

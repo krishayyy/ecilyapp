@@ -147,6 +147,11 @@ struct MoneyRaceGameView: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
         .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(Double(idx) * 0.07 + 0.22), value: appeared)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(account.name), \(account.sublabel)")
+        .accessibilityValue(raceFinished
+                            ? "\(formatCurrency(balance)) after \(challenge.totalYears) years"
+                            : "\(formatCurrency(balance)) at year \(currentYear)")
     }
 
     // MARK: - Start / Quiz
@@ -253,13 +258,34 @@ struct MoneyRaceGameView: View {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.80)) {
                 showQuiz = true
             }
+            announceRaceResults()
         }
+    }
+
+    // VoiceOver: read out every final balance once the race ends, so the quiz
+    // is answerable without ever seeing the bars move.
+    private func announceRaceResults() {
+        let results = challenge.accounts
+            .map { "\($0.name): \(formatCurrency($0.balance(startAmount: challenge.startAmount, after: challenge.totalYears)))" }
+            .joined(separator: ". ")
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: "Race finished after \(challenge.totalYears) years. \(results). \(challenge.quizPrompt)"
+        )
     }
 
     private func answerQuiz(_ account: MoneyRaceChallenge.Account) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         selectedAccount = account
         quizAnswered = true
+
+        let correctName = challenge.accounts.first(where: { $0.isCorrect })?.name ?? ""
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: account.isCorrect
+                ? "Correct. \(account.name) wins the race."
+                : "Not quite. The winner was \(correctName)."
+        )
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
             let score = account.isCorrect ? 95 : 55

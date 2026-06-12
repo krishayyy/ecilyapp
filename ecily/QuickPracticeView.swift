@@ -118,10 +118,10 @@ enum QuickPracticeBank {
                 feedback: "$5,000 × 0.0001 = $0.50. Half a dollar for a year. Move it to a 4% HYSA and you'd earn around $200 instead."
             ),
             PracticeScenario(
-                setup: "HYSA at 5% vs checking at 0.01% on $10,000 for 10 years (just interest, no compounding)…",
-                choices: ["$50 vs $10 — tiny difference", "$5,000 vs $10 — life-changing", "About the same"],
+                setup: "HYSA at 4% vs checking at 0.01% on $10,000 for 10 years (just interest, no compounding)…",
+                choices: ["$40 vs $10 — tiny difference", "$4,000 vs $10 — life-changing", "About the same"],
                 correctIndex: 1,
-                feedback: "5% × $10k × 10 = $5,000 (and more with compounding). 0.01% × $10k × 10 = $10. Your bank choice is a big deal."
+                feedback: "4% × $10k × 10 = $4,000 (and more with compounding). 0.01% × $10k × 10 = $10. Your bank choice is a big deal."
             ),
             PracticeScenario(
                 setup: "Best place to keep money you need next month?",
@@ -341,7 +341,7 @@ enum QuickPracticeBank {
                 setup: "Credit card balance: $1,000. APR: 24%. You pay only the $25 minimum each month. Total payoff time?",
                 choices: ["About 4 months", "Just over a year", "5+ years"],
                 correctIndex: 2,
-                feedback: "Minimum payments are designed to keep you paying forever. You'd pay nearly $800 extra in interest. Pay in full, every month."
+                feedback: "Minimum payments are designed to keep you paying forever. At a flat $25/month, payoff takes nearly 7 years and about $1,000 in interest. Pay in full, every month."
             ),
             PracticeScenario(
                 setup: "If you pay your credit card in full every month, interest charged is…",
@@ -408,10 +408,10 @@ enum QuickPracticeBank {
                 feedback: "The 24-hour rule kills most impulse buys. Most things you 'must have' today, you don't care about tomorrow."
             ),
             PracticeScenario(
-                setup: "Impulse purchases account for about ___% of consumer spending.",
-                choices: ["5%", "20%", "40%"],
-                correctIndex: 2,
-                feedback: "40% of all spending is impulse. That's where the savings hide — not in skipping coffee, but in not buying random stuff."
+                setup: "Surveys put the average American's impulse spending around $200/month. Over a year, that's…",
+                choices: ["$600", "$2,400", "$240"],
+                correctIndex: 1,
+                feedback: "$200 × 12 = $2,400 a year on stuff you never planned to buy. That's where the savings hide — not in skipping coffee, but in not buying random stuff."
             ),
             PracticeScenario(
                 setup: "The brain trick that makes you buy on impulse is…",
@@ -601,7 +601,7 @@ enum QuickPracticeBank {
                 setup: "Before buying any crypto, you should be able to answer…",
                 choices: ["How fast can I get rich?", "What does this actually do?", "Who's promoting it on TikTok?"],
                 correctIndex: 1,
-                feedback: "If you can't explain in one sentence what a crypto project does, don't buy it. That's the simplest filter — and it eliminates 95% of scams."
+                feedback: "If you can't explain in one sentence what a crypto project does, don't buy it. That's the simplest filter there is — and almost no scam survives it."
             ),
         ],
         "cz_06": [
@@ -1057,7 +1057,7 @@ enum QuickPracticeBank {
                 setup: "A side hustle bringing in $300/month is…",
                 choices: ["Not worth the time", "Real money — invested at 10% from age 18-30, becomes $60k+", "Just spending money"],
                 correctIndex: 1,
-                feedback: "Small side income compounds. $300/month × 12 years × 10% = ~$67,000. Tiny side income, invested, becomes life-changing money."
+                feedback: "Small side income compounds. $300/month invested at 10% for 12 years grows to roughly $77,000. Tiny side income, invested, becomes life-changing money."
             ),
             PracticeScenario(
                 setup: "Side hustle income comes with…",

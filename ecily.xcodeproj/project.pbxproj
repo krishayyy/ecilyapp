@@ -29,10 +29,10 @@
 
 /* Begin PBXFileReference section */
 		77377CC62FA2D79E002DBA3F /* ecily.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ecily.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		EC7E57000000000000000002 /* ecilyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ecilyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		77E539172FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
 		77E539452FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
 		77E539732FB417E100DBA3AA /* ecily.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = ecily.xcodeproj; sourceTree = "<group>"; };
+		EC7E57000000000000000002 /* ecilyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ecilyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */

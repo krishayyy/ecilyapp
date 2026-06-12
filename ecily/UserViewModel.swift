@@ -410,6 +410,7 @@ class UserViewModel: ObservableObject {
         } else {
             u.streak = 1
         }
+        if u.streak > (u.bestStreak ?? 0) { u.bestStreak = u.streak }
         u.lastActiveDate = now
     }
 
@@ -458,6 +459,7 @@ class UserViewModel: ObservableObject {
                 "level": u.level,
                 "ecilyCoins": u.ecilyCoins,
                 "streak": u.streak,
+                "bestStreak": u.bestStreak ?? u.streak,
                 "streakFreezeCount": u.streakFreezeCount,
                 "lastActiveDate": Timestamp(date: now),
                 "currentLessonID": FieldValue.delete(),
@@ -470,7 +472,11 @@ class UserViewModel: ObservableObject {
         }
 
         if newLevel > prevLevel { levelUpEvent = newLevel }
-        NotificationManager.shared.scheduleStreakReminder(streakCount: newStreak)
+        // Rebuild the adaptive notification ladder around the new streak state.
+        NotificationManager.shared.refreshSchedule(
+            streak: newStreak,
+            streakJustLost: prevStreak > 1 && newStreak == 1
+        )
 
         // MARK: Memory recording (side-effect only — runs after the write).
         if didCompleteNewLesson {
@@ -493,6 +499,10 @@ class UserViewModel: ObservableObject {
     }
 
     func updateStreak() async {
+        // Feed the adaptive scheduler — reminders land ~30 min before the
+        // user's median open time (this runs on every Home appearance).
+        NotificationManager.shared.recordAppOpen()
+
         let prevStreak = user?.streak ?? 0
         var newStreak = prevStreak
         await applyUpdate { u in
@@ -501,12 +511,16 @@ class UserViewModel: ObservableObject {
             newStreak = u.streak
             return [
                 "streak": u.streak,
+                "bestStreak": u.bestStreak ?? u.streak,
                 "ecilyCoins": u.ecilyCoins,
                 "streakFreezeCount": u.streakFreezeCount,
                 "lastActiveDate": Timestamp(date: now)
             ]
         }
-        NotificationManager.shared.scheduleStreakReminder(streakCount: newStreak)
+        NotificationManager.shared.refreshSchedule(
+            streak: newStreak,
+            streakJustLost: prevStreak > 1 && newStreak == 1
+        )
         CilyMemoryRecorder.streakChanged(current: newStreak, previous: prevStreak)
     }
 

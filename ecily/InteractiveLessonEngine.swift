@@ -235,6 +235,18 @@ enum InteractiveLessonEngine {
             beats.append(.check(q))
         }
 
+        // ── Mandatory doing, guaranteed ─────────────────────────────────────
+        // Every lesson must carry at least one beat the learner can't read
+        // past: an explore goal, a bespoke canvas, a committed guess, an
+        // answered predict/check, or an engaged interact. The sequencing
+        // above always produces one (explore/bespoke is unconditional), but
+        // this guard makes the invariant survive future re-sequencing — if
+        // every demanding beat ever falls away, the world's default explore
+        // challenge is re-inserted so Continue still has a real gate.
+        if !beats.contains(where: { $0.demandsInput }) {
+            beats.append(.explore(ExploreLibrary.challenge(for: exploreVisual)))
+        }
+
         beats.append(.takeaway(
             body: takeawayBody ?? lesson.subtitle,
             icon: takeawayIcon,

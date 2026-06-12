@@ -105,7 +105,7 @@ Sinking funds are the trick most people miss. Annual expenses (car insurance, ho
 
 Automation removes willpower from the equation. Direct deposit splits paychecks: rent goes to checking, savings goes to a high-yield account, investing goes to a brokerage — all on payday before you can spend it. Treat your savings account like a bill.
 
-Track for 30 days before adjusting. Most people are wrong about where their money goes by 20-40%. Use a simple notes app or any free tool. The act of writing transactions down catches leaks no spreadsheet can — that $7-a-day coffee that's actually $200 a month.
+Track for 30 days before adjusting. Most people are wrong about where their money goes — usually by more than they'd guess. Use a simple notes app or any free tool. The act of writing transactions down catches leaks no spreadsheet can — that $7-a-day coffee that's actually $200 a month.
 
 The deepest budgeting insight: a good budget grows your wants over time. The goal isn't permanent scarcity. It's intentional spending so future-you has more options than past-you did.
 """
@@ -123,7 +123,7 @@ The deepest budgeting insight: a good budget grows your wants over time. The goa
 
 The catch: you need earned income to contribute to a Roth IRA. Allowance doesn't count. A part-time job, freelance gigs, even babysitting reported as self-employment counts. You can contribute up to your earned income or $7,000 (2024 limit), whichever is less.
 
-A custodial Roth IRA (parent opens it on your behalf) lets minors invest before age 18. Once you turn 18 or 21 (depends on the state), the account becomes yours. **$1,000 invested at 16 in an S&P 500 index fund becomes roughly $32,000 by 65 at historical 7% returns — and you owe zero tax on the entire $31,000 of growth.**
+A custodial Roth IRA (parent opens it on your behalf) lets minors invest before age 18. Once you turn 18 or 21 (depends on the state), the account becomes yours. **$1,000 invested at 16 in an S&P 500 index fund becomes roughly $27,500 by 65 at a historical 7% annual return — and you owe zero tax on the $26,500 of growth.**
 
 The kiddie tax kicks in if you have unearned income (interest, dividends, capital gains) over about $2,600. Above that threshold, the IRS taxes you at your parent's rate to prevent income shifting. Below it, your tax rate is essentially zero.
 
@@ -1038,7 +1038,7 @@ private struct MarketSprintGameView: View {
     /// 70% of rounds: trend and headline AGREE — observation wins.
     /// 30% of rounds: they DISAGREE — sentiment vs fundamentals teaching moment.
     private func generateSignal() -> (MarketSignal, Bool) {
-        let stock = stocks.randomElement()!
+        let stock = stocks.randomElement() ?? ("AAPL", 189.50, "Apple")
         let isTrendingUp = Bool.random()
 
         // Build a 7-point chart that visibly trends in the chosen direction.
@@ -1071,8 +1071,8 @@ private struct MarketSprintGameView: View {
         let headlineAgrees = Double.random(in: 0...1) < 0.70
         let headlineBullish = headlineAgrees ? isTrendingUp : !isTrendingUp
         let headline = headlineBullish
-            ? bullishHeadlines.randomElement()!
-            : bearishHeadlines.randomElement()!
+            ? (bullishHeadlines.randomElement() ?? "Q3 earnings beat estimates")
+            : (bearishHeadlines.randomElement() ?? "Q3 earnings miss expectations")
 
         // Outcome probability — when signals agree, ~80% in the direction of the
         // trend. When they disagree, trend (the chart) wins ~60% — fundamentals
@@ -1111,10 +1111,15 @@ private struct MarketSprintGameView: View {
                     }
                     .padding(.top, 8)
 
-                    // Mini chart — 7 most-recent points
+                    // Mini chart — 7 most-recent points. VoiceOver gets the
+                    // same signal sighted players read off the line: start,
+                    // end, and direction.
                     MiniChart(points: s.priceHistory, isDark: isDark)
                         .frame(height: 80)
                         .padding(.horizontal, 28)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Seven day price chart")
+                        .accessibilityValue(chartSummary(s.priceHistory))
 
                     // News headline card
                     HStack(spacing: 10) {
@@ -1152,7 +1157,7 @@ private struct MarketSprintGameView: View {
             ZStack {
                 Circle().stroke(textPrimary.opacity(0.1), lineWidth: 5).frame(width: 48, height: 48)
                 Circle()
-                    .trim(from: 0, to: CGFloat(timeLeft) / 8.0)
+                    .trim(from: 0, to: CGFloat(timeLeft) / CGFloat(roundSeconds))
                     .stroke(timeLeft <= 2 ? EcilyDesign.Colors.error : EcilyDesign.Colors.gold, lineWidth: 5)
                     .frame(width: 48, height: 48)
                     .rotationEffect(.degrees(-90))
@@ -1206,6 +1211,19 @@ private struct MarketSprintGameView: View {
                 .font(EcilyDesign.Fonts.display(28, weight: .black)).foregroundColor(textPrimary)
             Text("\(score) out of 10 correct")
                 .font(EcilyDesign.Fonts.body(16)).foregroundColor(textSecondary)
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "chart.pie.fill")
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                    .padding(.top, 2)
+                Text("Real markets are nowhere near this readable. Even professionals guess wrong constantly — which is why most of your real money belongs in boring index funds, not predictions.")
+                    .font(EcilyDesign.Fonts.body(13))
+                    .foregroundColor(textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14).fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.08)))
+            .padding(.horizontal, 28)
             let xp = score >= 10 ? 100 : score >= 8 ? 75 : 50
             let coins = score >= 10 ? 50 : score >= 8 ? 35 : 25
             Text("+\(xp) XP  •  +\(coins) EC")
@@ -1225,11 +1243,15 @@ private struct MarketSprintGameView: View {
         }
     }
 
+    // VoiceOver users hear the ticker, chart summary, and headline serially —
+    // give them double the clock so the game tests judgment, not screen-reader speed.
+    private var roundSeconds: Int { UIAccessibility.isVoiceOverRunning ? 16 : 8 }
+
     private func startRound() {
         let (sig, outcome) = generateSignal()
         signal = sig
         actualDirection = outcome
-        timeLeft = 8
+        timeLeft = roundSeconds
         phase = .question
         correct = nil
         timer?.invalidate()
@@ -1245,11 +1267,22 @@ private struct MarketSprintGameView: View {
         }
     }
 
+    private func chartSummary(_ points: [Double]) -> String {
+        guard let first = points.first, let last = points.last, first != 0 else { return "No data" }
+        let pct = abs((last - first) / first * 100)
+        let direction = last >= first ? "up" : "down"
+        return String(format: "Moved from $%.2f to $%.2f — trending %@ %.1f percent", first, last, direction, pct)
+    }
+
     private func guess(up: Bool) {
         timer?.invalidate()
         correct = up == actualDirection
         if correct == true { score += 1 }
         withAnimation { phase = .feedback }
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: (correct == true ? "Called it. " : "Nope. ") + "Score \(score) of \(min(round + 1, 10))."
+        )
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
             if round + 1 >= 10 {
                 round += 1

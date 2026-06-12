@@ -31,7 +31,7 @@ extension SocialService {
         guard let uid = commissioner.id else { throw SocialError.notSignedIn }
         let ref = db.collection(TradingLeague.collection).document()
         let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        let code = String((0..<6).map { _ in alphabet.randomElement()! })
+        let code = String((0..<6).map { _ in alphabet.randomElement() ?? "X" })
         var league = TradingLeague(
             id: ref.documentID,
             name: name,

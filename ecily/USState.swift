@@ -138,21 +138,21 @@ enum USState: String, Codable, CaseIterable, Identifiable {
     // with the fact strings in StatePFLData.swift.
     var minimumWage: Double {
         switch self {
-        case .california: return 16.90      // 2026, indexed; fast food $20.70
+        case .california: return 16.90      // 2026, indexed; fast food $20.00
         case .washington: return 17.13      // 2026, indexed
         case .newYork: return 16.00         // 2026 upstate; $17.00 NYC/LI/Westchester
         case .massachusetts: return 15.00   // unchanged since 2023
-        case .colorado: return 14.81        // 2025, indexed
-        case .arizona: return 14.70         // 2025, indexed
-        case .maine: return 14.65           // 2025, indexed
-        case .newJersey: return 15.49       // 2025, indexed
-        case .connecticut: return 16.35     // 2025, indexed
+        case .colorado: return 15.16        // 2026, indexed
+        case .arizona: return 15.15         // 2026, indexed
+        case .maine: return 15.10           // 2026, indexed
+        case .newJersey: return 15.92       // 2026, indexed
+        case .connecticut: return 16.94     // 2026, indexed
         case .illinois: return 15.00        // since Jan 2025
         case .maryland: return 15.00        // since Jan 2024
-        case .rhodeIsland: return 15.00     // since Jan 2025
-        case .vermont: return 14.01         // 2025, indexed
-        case .michigan: return 13.73        // Feb 2026, scheduled increases
-        case .minnesota: return 11.13       // 2025, one statewide rate, indexed
+        case .rhodeIsland: return 16.00     // since Jan 2026; $17.00 in Jan 2027
+        case .vermont: return 14.42         // 2026, indexed
+        case .michigan: return 13.73        // Jan 2026; $15.00 in Jan 2027
+        case .minnesota: return 11.41       // 2026, one statewide rate, indexed
         case .nevada: return 12.00          // fixed; no tip credit allowed
         case .oregon: return 15.05          // standard rate Jul 2025; Portland metro higher
         case .hawaii: return 16.00          // Jan 2026; $18 by 2028
@@ -160,12 +160,12 @@ enum USState: String, Codable, CaseIterable, Identifiable {
         case .newMexico: return 12.00       // unchanged since 2023
         case .florida: return 14.00         // Sep 2025; $15.00 in Sep 2026
         case .missouri: return 15.00        // 2026 per Prop A
-        case .ohio: return 10.70            // 2025, indexed
-        case .southDakota: return 11.50     // 2025, indexed
+        case .ohio: return 11.00            // 2026, indexed
+        case .southDakota: return 11.85     // 2026, indexed
         case .nebraska: return 15.00        // since Jan 2026 (ballot initiative)
         case .alaska: return 13.00          // Jul 2025; $14.00 in Jul 2026
-        case .virginia: return 12.41        // 2025, CPI-indexed
-        case .montana: return 10.55         // 2025, indexed
+        case .virginia: return 12.77        // 2026, CPI-indexed
+        case .montana: return 10.85         // 2026, indexed
         case .arkansas: return 11.00        // unchanged since 2021
         case .westVirginia: return 8.75
         // States at federal minimum
@@ -195,7 +195,7 @@ enum USState: String, Codable, CaseIterable, Identifiable {
         case .minnesota: return "5.35% - 9.85%"
         case .massachusetts: return "5% flat (+4% surtax over $1M)"
         case .illinois: return "4.95% flat"
-        case .georgia: return "5.19% flat (stepping down)"
+        case .georgia: return "4.99% flat"
         case .colorado: return "4.4% flat"
         case .utah: return "4.5% flat"
         case .michigan: return "4.25% flat"

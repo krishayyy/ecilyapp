@@ -453,19 +453,20 @@ struct TaxCalculatorView: View {
     @State private var selectedStatus: Int = 0  // 0=single, 1=married
     @State private var isW2: Bool = true
 
-    private let standardDeductions: [Double] = [14_600, 29_200]  // 2024 single / married
+    private let standardDeductions: [Double] = [16_100, 32_200]  // 2026 single / married — update annually
     private var taxableIncome: Double {
         max(0, grossIncome - (useStandardDeduction ? standardDeductions[selectedStatus] : 0))
     }
 
-    // 2024 federal brackets (single / married)
+    // 2026 federal brackets (single / married) — update annually.
+    // Single bracket tops for 10/12/22% mirror FinancialFacts in World.swift.
     private let brackets: [[(Double, Double, Double)]] = [
         // Single: (from, to, rate)
-        [(0, 11_600, 0.10), (11_600, 47_150, 0.12), (47_150, 100_525, 0.22),
-         (100_525, 191_950, 0.24), (191_950, 243_725, 0.32), (243_725, 609_350, 0.35), (609_350, .infinity, 0.37)],
+        [(0, 12_400, 0.10), (12_400, 50_400, 0.12), (50_400, 105_700, 0.22),
+         (105_700, 201_775, 0.24), (201_775, 256_225, 0.32), (256_225, 640_600, 0.35), (640_600, .infinity, 0.37)],
         // Married: (from, to, rate)
-        [(0, 23_200, 0.10), (23_200, 94_300, 0.12), (94_300, 201_050, 0.22),
-         (201_050, 383_900, 0.24), (383_900, 487_450, 0.32), (487_450, 731_200, 0.35), (731_200, .infinity, 0.37)]
+        [(0, 24_800, 0.10), (24_800, 100_800, 0.12), (100_800, 211_400, 0.22),
+         (211_400, 403_550, 0.24), (403_550, 512_450, 0.32), (512_450, 768_700, 0.35), (768_700, .infinity, 0.37)]
     ]
 
     private var federalTax: Double {

@@ -95,14 +95,31 @@ class GroqService: ObservableObject {
     }
 
     private func _greet(user: EcilyUser?) async {
-        // Hidden bootstrap message — not shown in chat UI.
-        let bootstrap = """
-        Greet the user by name and introduce yourself in 3-4 sentences.
-        Mention something specific to their state (\(user?.state.displayName ?? "their state")), \
-        their main goal, and what you can help them with first. End with one short, \
-        actionable question that pulls them into a real conversation. \
-        Do NOT use bullet points or headings.
-        """
+        // Hidden bootstrap message — not shown in chat UI. When the journey
+        // digest has material (it's already in the system prompt), steer the
+        // opener toward one specific callback instead of a generic intro.
+        let hasJourney = !EcilyMemory.shared.coachDigest().isEmpty
+            || CoachConversationLog.shared.lastTopic != nil
+        let bootstrap: String
+        if hasJourney {
+            bootstrap = """
+            Greet the user by name in 2-3 sentences. Open with ONE specific, natural \
+            callback to the most recent item in WHAT YOU KNOW ABOUT THIS STUDENT'S \
+            JOURNEY or LAST COACH CONVERSATIONS — a lesson they aced or wrestled with, \
+            their streak, a paper trade, or what you two talked about last time. \
+            Like a friend who noticed, not a report. End with one short, actionable \
+            question that builds on that callback. Do NOT recite the whole journey. \
+            Do NOT use bullet points or headings.
+            """
+        } else {
+            bootstrap = """
+            Greet the user by name and introduce yourself in 3-4 sentences.
+            Mention something specific to their state (\(user?.state.displayName ?? "their state")), \
+            their main goal, and what you can help them with first. End with one short, \
+            actionable question that pulls them into a real conversation. \
+            Do NOT use bullet points or headings.
+            """
+        }
         history.append(["role": "user", "content": bootstrap])
         isTyping = true
         defer { isTyping = false }
@@ -112,12 +129,43 @@ class GroqService: ObservableObject {
             lastReply = reply
             history.append(["role": "assistant", "content": reply])
         } catch {
-            // Friendly offline fallback
-            let name = user?.name.split(separator: " ").first.map(String.init) ?? "there"
-            let st = user?.state.displayName ?? "your state"
-            messages.append(ChatMessage(role: .assistant,
-                content: "Hey \(name)! I'm Cily — your money coach. I already know you're in \(st), so every tip I give you will use real \(st) numbers. Want to start with a quick budget, your first paycheck, or something you've been curious about?"))
+            // Friendly offline fallback — template-based on the local digest,
+            // so even offline greetings feel personal.
+            messages.append(ChatMessage(role: .assistant, content: offlineGreeting(user: user)))
         }
+    }
+
+    /// Offline greeting built from local memory — no network required.
+    /// Mirrors the proactive opener using the most recent recorded moment,
+    /// then the last chat topic, then the original generic fallback.
+    private func offlineGreeting(user: EcilyUser?) -> String {
+        let name = user?.name.split(separator: " ").first.map(String.init) ?? "there"
+
+        if let last = EcilyMemory.shared.lastMoment {
+            switch last.tag {
+            case .lessonAced:
+                return "Hey \(name)! \(last.headline) — nice work. Want to put it to use, or tackle something new?"
+            case .lessonStruggled:
+                return "Hey \(name)! That last lesson put up a fight — want to take another run at it together?"
+            case .worldCompleted:
+                return "Hey \(name)! \(last.headline) — that's a big one. Ready for the next world, or got questions first?"
+            case .streakHit:
+                return "Hey \(name)! \(last.headline) and counting — what should we dig into today?"
+            case .streakBroken:
+                return "Hey \(name)! Streaks reset, skills don't. Want to jump back in with something quick?"
+            case .tradeWin:
+                return "Hey \(name)! \(last.headline) — solid paper trade. Want to break down what worked?"
+            case .tradeLoss:
+                return "Hey \(name)! \(last.headline) on that paper trade — happens to every investor. Want to unpack it?"
+            default:
+                break
+            }
+        }
+        if let topic = CoachConversationLog.shared.lastTopic {
+            return "Hey \(name)! Last time we talked about \"\(topic.question)\" — want to pick that back up, or start something new?"
+        }
+        let st = user?.state.displayName ?? "your state"
+        return "Hey \(name)! I'm Cily — your money coach. I already know you're in \(st), so every tip I give you will use real \(st) numbers. Want to start with a quick budget, your first paycheck, or something you've been curious about?"
     }
 
     /// Re-explains the most recent lesson slide using the user's preferred style.
@@ -333,6 +381,8 @@ class GroqService: ObservableObject {
             lastReply = reply
             history.append(["role": "assistant", "content": reply])
             if history.count > 24 { history.removeFirst(2) }
+            // Roll the continuity log so the next session can pick up the thread.
+            CoachConversationLog.shared.recordExchange(question: text, reply: reply)
         } catch GroqError.cancelled {
             // silently cancel — user tapped stop
         } catch GroqError.rateLimited {
@@ -466,6 +516,34 @@ class GroqService: ObservableObject {
             """
         }
 
+        // ── Journey memory (EcilyMemory digest + chat continuity) ─────────
+        // Budget: digest ≤ 600 chars, continuity ≤ 5 one-liners, instructions
+        // ~340 chars — the whole section stays under ~1,100 chars so the full
+        // prompt remains well inside the server's 8,000-char clamp.
+        // Privacy: no PII beyond what this prompt already carries (first name,
+        // state); all trades referenced are in-app paper trades.
+        let journey = EcilyMemory.shared.coachDigest()
+        let continuity = CoachConversationLog.shared.continuityDigest()
+        let memoryBlock: String
+        if journey.isEmpty && continuity.isEmpty {
+            memoryBlock = ""
+        } else {
+            var block = "WHAT YOU KNOW ABOUT THIS STUDENT'S JOURNEY:\n"
+            block += journey.isEmpty ? "(no recorded activity yet)" : journey
+            if !continuity.isEmpty {
+                block += "\n\nLAST COACH CONVERSATIONS (newest first):\n\(continuity)"
+            }
+            block += """
+            \n
+            Using this memory: reference their journey naturally when it's relevant — \
+            never recite the list back. Connect new questions to lessons they've done. \
+            Acknowledge struggles with encouragement, never condescension. Trades are \
+            practice (paper) trades inside the app, not real money. Never claim to \
+            remember anything beyond what's listed above.
+            """
+            memoryBlock = block
+        }
+
         // ── Lesson context (set when chat is opened from within a lesson) ──
         let lessonBlock: String
         if let ctx = activeLessonContext {
@@ -486,7 +564,7 @@ class GroqService: ObservableObject {
 
         // ── Combine all blocks ─────────────────────────────────────────────
         prompt += "\n\n---\n"
-        prompt += [styleBlock, ageBlock, stateBlock, situationBlock, goalsBlock, standardsBlock, lessonBlock]
+        prompt += [styleBlock, ageBlock, stateBlock, situationBlock, goalsBlock, standardsBlock, memoryBlock, lessonBlock]
             .filter { !$0.isEmpty }
             .joined(separator: "\n\n")
 

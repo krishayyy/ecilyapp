@@ -269,8 +269,8 @@ struct AICoachView: View {
                         ForEach(Array(groq.messages.enumerated()), id: \.element.id) { idx, msg in
                             let prev = idx > 0 ? groq.messages[idx - 1] : nil
                             let next = idx + 1 < groq.messages.count ? groq.messages[idx + 1] : nil
-                            let isFirstInCluster = prev == nil || prev!.isUser != msg.isUser
-                            let isLastInCluster  = next == nil || next!.isUser != msg.isUser
+                            let isFirstInCluster = prev?.isUser != msg.isUser
+                            let isLastInCluster  = next?.isUser != msg.isUser
                             // Tight within a cluster, breathe between clusters
                             let topPad: CGFloat = isFirstInCluster ? 6 : 2
 

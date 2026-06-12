@@ -432,6 +432,8 @@ struct BudgetBattleView: View {
                 .onChange(of: value.wrappedValue) { _, _ in
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
+                .accessibilityLabel(label)
+                .accessibilityValue("\(Int(value.wrappedValue * 100)) percent, $\(Int(value.wrappedValue * income))")
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.05)))
@@ -637,6 +639,27 @@ struct BudgetBattleView: View {
                             .padding(.horizontal, 20)
                         }
                     }
+
+                    // Real-money takeaway
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "banknote")
+                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                            .foregroundColor(Color(hex: "#4ECDC4"))
+                            .padding(.top, 2)
+                        Text("Here's the real-money version: the exact percentages will shift with your life, but people who decide where every dollar goes before the month starts keep more of it. A budget you only keep in your head will lie to you.")
+                            .font(EcilyDesign.Fonts.display(13))
+                            .foregroundColor(.white.opacity(0.65))
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(Color.white.opacity(0.04))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(hex: "#4ECDC4").opacity(0.18), lineWidth: 1))
+                    )
+                    .padding(.horizontal, 20)
 
                     // EC reward
                     if ecEarned > 0 {

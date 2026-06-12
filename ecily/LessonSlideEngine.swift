@@ -209,7 +209,7 @@ struct LessonSlideEngine {
             "bc_06": "Every dollar you spend now is a dollar you can't invest. Understanding opportunity cost is what makes wealthy people think differently.",
             "bc_07": "Scammers target teens because most teens haven't been taught the warning signs. Pattern recognition here protects your money for life.",
             "bc_08": "Without a plan, your money disappears. With a plan, it builds. The plan IS the difference.",
-            "bc_09": "Tracking is what makes budgets actually work. People who track spending save 20% more without trying.",
+            "bc_09": "Tracking is what makes budgets actually work. People who actually watch their spending find money they didn't know they were losing — every single time.",
             "bc_10": "Saving for a specific goal is 3x more effective than vague 'I should save more.' Goals turn wishes into outcomes.",
             "bc_11": "Venmo, Cash App, and Zelle are how your generation moves money — and unlike a credit card, a P2P payment has no undo. One pressured send to the wrong person is simply gone. Knowing the scripts beats learning them the expensive way.",
 
@@ -238,7 +238,7 @@ struct LessonSlideEngine {
             // Credit City
             "cc_01": "Your credit score follows you everywhere — apartment applications, job offers, car loans. A score under 650 costs you tens of thousands over a lifetime.",
             "cc_02": "One late payment can drop your score 100+ points. Three actions account for 80% of your score. Learn them now, win forever.",
-            "cc_03": "Starting credit at 16 vs 22 means 6 extra years of history — worth 30+ points on your score. That's a lower interest rate on your first car or house.",
+            "cc_03": "Starting credit at 16 vs 22 means 6 extra years of history — worth 10-30 points on your score. That's a lower interest rate on your first car or house.",
             "cc_04": "All debt isn't bad. Some debt makes you richer. Some debt destroys you. Telling them apart is a foundational adult skill.",
             "cc_05": "Credit card companies make billions from people who pay only the minimum. Don't be one of them. Ever.",
             "cc_06": "Payday loans charge 400%+ APR by design. They're legal predatory products. Knowing the alternatives saves real lives, real fast.",
@@ -284,11 +284,11 @@ struct LessonSlideEngine {
             "ab_02": "Your utility bills, phone plan, and subscriptions compound silently. Auditing them once a year saves $500-2,000 without changing your life.",
             "ab_03": "Cars depreciate 20% the second you drive off the lot. New vs used vs lease is a 6-figure decision most teens make without thinking.",
             "ab_04": "FAFSA unlocks Pell Grants (up to $7,395/yr — never repaid), federal loans with income-driven repayment, and work-study. Millions of eligible students never file it. That's free money left on the table.",
-            "ab_05": "Building a personal financial dashboard makes you 4x more likely to hit savings goals. Visibility creates accountability.",
+            "ab_05": "Building a personal financial dashboard puts your goals where you can't ignore them — and what you watch is what you fix. Visibility creates accountability.",
 
             // Money Mindset
             "mm_01": "Most financial decisions are emotional, not rational. Knowing this — and overriding it — is the single biggest predictor of wealth.",
-            "mm_02": "Impulse purchases account for 40% of all consumer spending. The 24-hour rule alone saves the average person thousands per year.",
+            "mm_02": "Researchers estimate somewhere between a third and half of everything people buy is unplanned — the exact number is argued, but stores are engineered around it. The 24-hour rule alone can save you thousands per year.",
             "mm_03": "FOMO causes more losses than every crash combined. Spotting it in yourself is how you stop buying the top and selling the bottom.",
             "mm_04": "Goals without numbers are wishes. Specific written goals get achieved 42% more often. The specificity IS the magic.",
             "mm_05": "Automating savings removes willpower from the equation — and willpower always runs out. This one habit is worth more than any investing strategy.",
@@ -319,7 +319,7 @@ struct LessonSlideEngine {
             "bc_06": ("A $5 coffee is just $5.", "$5 daily for 40 years invested at 10% = close to a million dollars. That coffee isn't $5. It's nearly a million-dollar habit."),
             "bc_07": ("Scams only target dumb or old people.", "Teens lose more to online fraud than retirees. Scammers target whoever's online most — and your generation is the most online."),
             "bc_08": ("Budgets need to be perfect to work.", "An imperfect budget you actually use beats a perfect one you abandon. 'Good enough' wins forever."),
-            "bc_09": ("Tracking spending is too tedious to keep up with.", "Modern apps auto-categorize everything. The 'tedious' part takes 2 minutes a week. The savings are 20%+."),
+            "bc_09": ("Tracking spending is too tedious to keep up with.", "Modern apps auto-categorize everything. The 'tedious' part takes 2 minutes a week. The leaks you find pay for that time many times over."),
             "bc_10": ("Saving for something specific is just nice-to-have.", "Goal-based saving works because your brain treats 'house fund' differently than a generic pile. Specificity is the trick."),
             "bc_11": ("If I get scammed on Venmo or Cash App, support will refund me like a credit card would.", "P2P payments you authorize are treated like handed-over cash. Fraud protections cover someone hacking your account — not payments you were tricked into sending. The refund department you're imagining doesn't exist, which makes prevention the whole game."),
 
@@ -425,7 +425,7 @@ struct LessonSlideEngine {
             "bc_02": ["Look at your last 5 purchases", "Label each one: Need or Want", "Notice what surprises you"],
             "bc_03": ["Calculate what 20% of your income looks like in $", "Set up an automatic transfer for that amount", "Forget it exists — let it grow"],
             "bc_04": ["Figure out your monthly essentials (food, transport, phone)", "Multiply by 3 — that's your emergency fund target", "Open a separate HYSA today to start it"],
-            "bc_05": ["Check what interest rate your bank pays right now", "Compare to Ally, Marcus, or SoFi (4-5% APY)", "If yours is lower, open a HYSA this week"],
+            "bc_05": ["Check what interest rate your bank pays right now", "Compare to Ally, Marcus, or SoFi (around 4% APY — rates move with the Fed)", "If yours is lower, open a HYSA this week"],
             "bc_06": ["Pick one recurring purchase you make weekly", "Calculate what that costs per year", "Decide if it's still worth it"],
             "bc_07": ["Block one suspicious DM or text you've gotten this week", "Tell one friend about a scam tactic", "Save the FTC scam reporting link (reportfraud.ftc.gov)"],
             "bc_08": ["List every recurring subscription you have", "Cancel one you forgot about", "Set a recurring 1st-of-the-month review"],
@@ -574,18 +574,18 @@ struct LessonSlideEngine {
     private static func hookFact(for lesson: Lesson, ageGroup: AgeGroup) -> String {
         let facts: [String: [AgeGroup: String]] = [
             "bc_01": [.youngTeen: "Did you know? Money hasn't always existed — people used to trade cows for grain.", .midTeen: "Fun fact: the US dollar hasn't been backed by gold since 1971.", .olderTeen: "The US dollar loses ~2-3% of its value every year to inflation."],
-            "bc_02": [.youngTeen: "Most teens spend 80% of their money on wants without realizing it.", .midTeen: "People who write down their budget before spending save 20% more on average.", .olderTeen: "Research shows spending decisions made without labels cost 23% more on average."],
-            "bc_03": [.youngTeen: "The 50/30/20 rule is used by millions of people to manage their money.", .midTeen: "People who follow a budget are 3x more likely to hit their financial goals.", .olderTeen: "Zero-based budgeting can reduce unnecessary spending by 15-20%."],
+            "bc_02": [.youngTeen: "Most teens spend nearly everything they get on wants — without ever noticing the moment they chose to.", .midTeen: "People who decide on paper before they spend keep more of their money — the plan beats the impulse.", .olderTeen: "Unlabeled spending is autopilot spending — and autopilot consistently overpays."],
+            "bc_03": [.youngTeen: "The 50/30/20 rule is used by millions of people to manage their money.", .midTeen: "People who follow a budget are 3x more likely to hit their financial goals.", .olderTeen: "Zero-based budgeting forces every dollar to justify itself — unnecessary spending rarely survives the interview."],
             "bc_04": [.youngTeen: "60% of Americans can't cover a $1,000 emergency without borrowing.", .midTeen: "Having even $500 saved reduces financial stress significantly.", .olderTeen: "Only 44% of Americans could cover a $1,000 emergency from savings."],
             "bc_05": [.youngTeen: "High-yield savings accounts pay 400x more interest than regular bank accounts.", .midTeen: "The average big bank savings rate is 0.01%. The best HYSAs pay around 4% — rates move with the Fed.", .olderTeen: "Keeping money in a 0.01% savings account costs you ~$400/year per $10k vs a 4% HYSA."],
             "bc_06": [.youngTeen: "Every purchase you make costs you not just money, but what else that money could have done.", .midTeen: "The average teen spends $2,300/year. Invested at 10%, that's $500k by retirement.", .olderTeen: "Opportunity cost is why Warren Buffett still clips coupons — he thinks in future value."],
-            "bc_07": [.youngTeen: "Teens lose over $1 billion to scams every year.", .midTeen: "People ages 18-29 lose more to fraud than seniors — because they're online more.", .olderTeen: "Crypto scams alone took $3.8 billion in 2023. Your generation is the primary target."],
-            "bc_08": [.youngTeen: "People with written budgets save twice as much as those without.", .midTeen: "The average American spends $1,500/year on things they don't remember buying.", .olderTeen: "Zero-based budgeting assigns every dollar a job before the month begins."],
+            "bc_07": [.youngTeen: "Scammers take hundreds of millions of dollars from teens every year — and almost none of it comes back.", .midTeen: "People ages 18-29 lose more to fraud than seniors — because they're online more.", .olderTeen: "Crypto scams alone took $3.8 billion in 2023. Your generation is the primary target."],
+            "bc_08": [.youngTeen: "People with written budgets save twice as much as those without.", .midTeen: "Most people can't tell you where a chunk of last month's money went. A budget is how you make it confess.", .olderTeen: "Zero-based budgeting assigns every dollar a job before the month begins."],
             "bc_11": [.youngTeen: "Money sent on Venmo or Cash App is like cash handed to a stranger — there is no undo button.", .midTeen: "People reported losing over $200 million to payment-app scams in a single recent year — most of it never came back.", .olderTeen: "A credit card payment can be charged back. A P2P payment can't — that one difference powers almost every Venmo and Cash App scam."],
             "ws_01": [.youngTeen: "If you had put $100 in Apple stock in 2004, it'd be worth $17,000 today.", .midTeen: "Stocks have outperformed every other asset class over any 20-year period in history.", .olderTeen: "The S&P 500 has never had a negative 20-year return in its history."],
             "ws_02": [.youngTeen: "$553 billion worth of stocks trade on US markets every single day.", .midTeen: "The stock market recovers from every crash — it's up 10x since 2009.", .olderTeen: "High-frequency traders execute millions of orders per second — but retail investors still win with patience."],
             "ws_03": [.youngTeen: "Even Warren Buffett tells regular people to just buy an index fund.", .midTeen: "Over 15 years, 92% of actively managed funds fail to beat index funds.", .olderTeen: "A 1% expense ratio costs you 25% of your final wealth over 30 years compared to 0.04%."],
-            "ws_04": [.youngTeen: "A penny doubled every day for 30 days = $5 million. That's compound interest.", .midTeen: "$1 invested at birth grows to $218 by retirement at 7% with no additions.", .olderTeen: "Einstein called compound interest the 8th wonder of the world. Time is the only ingredient you can't buy."],
+            "ws_04": [.youngTeen: "A penny doubled every day for 30 days = $5 million. That's compound interest.", .midTeen: "$1 invested at birth grows to about $80 by age 65 at 7% — with nothing added. Time does almost all the work.", .olderTeen: "Einstein called compound interest the 8th wonder of the world. Time is the only ingredient you can't buy."],
             "ws_05": [.youngTeen: "A Roth IRA is the only account where the government can NEVER tax your gains.", .midTeen: "Starting a Roth IRA at 16 vs 26 = roughly $1 million more at retirement.", .olderTeen: "The Roth IRA is the most powerful tax-advantaged account available to young earners."],
             "ws_06": [.youngTeen: "Many employers will literally give you free money — you just have to show up to the 401k.", .midTeen: "Not contributing to get your employer match is the equivalent of turning down a 100% raise.", .olderTeen: "Employer match is a guaranteed 50-100% instant return — nothing else comes close."],
             "ws_07": [.youngTeen: "One index ETF can own pieces of 500 different companies.", .midTeen: "The difference between a 0.03% and 1% expense ratio is $100,000+ over 30 years.", .olderTeen: "ETFs have democratized institutional-quality diversification for anyone with $1."],
@@ -609,11 +609,11 @@ struct LessonSlideEngine {
             "cc_07": [.youngTeen: "Identity theft affects 1 in 15 Americans every year — teens are a prime target.", .midTeen: "Cleaning up identity theft takes an average of 200 hours and 6 months.", .olderTeen: "Child identity theft can go undetected for years — victims don't discover it until they apply for credit."],
             "fj_01": [.youngTeen: "Your first paycheck will be less than you expected — but knowing why makes it less shocking.", .midTeen: "Most teens are confused about taxes on their first paycheck. Today that changes.", .olderTeen: "Understanding your paycheck is the foundation of every financial decision you'll make."],
             "fj_02": [.youngTeen: "Negotiating your first salary could mean $500,000 more over a 40-year career.", .midTeen: "68% of people accept the first salary offer without negotiating.", .olderTeen: "Salary negotiation compounds — every raise builds on your previous base. First salary matters most."],
-            "fj_03": [.youngTeen: "Building a resume at 16 gives you a massive head start on everyone who waits.", .midTeen: "Employers spend an average of 7 seconds reviewing a resume.", .olderTeen: "ATS systems automatically reject 70% of resumes before a human ever sees them."],
+            "fj_03": [.youngTeen: "Building a resume at 16 gives you a massive head start on everyone who waits.", .midTeen: "Employers spend an average of 7 seconds reviewing a resume.", .olderTeen: "ATS software screens most resumes before a human ever sees them — formatting and keywords decide if yours survives."],
             "fj_04": [.youngTeen: "Benefits like health insurance can be worth more than $5,000 extra in salary.", .midTeen: "The 'total compensation' of a job is often 30-50% more than the base salary.", .olderTeen: "When comparing job offers, benefits, 401k match, equity, and PTO can swing the real value by $20k+."],
             "fj_05": [.youngTeen: "Self-employed people often earn more but pay double the taxes — there are ways around this.", .midTeen: "Freelancers earn 45% more per hour on average than employees — but lose benefits.", .olderTeen: "Self-employment tax is 15.3% — but S-Corp election can legally reduce it by thousands."],
             "fj_06": [.youngTeen: "Every professional has a personal brand — yours starts today.", .midTeen: "LinkedIn profiles that look professional get 40x more opportunities.", .olderTeen: "Personal brand = career insurance. When companies downsize, well-known people get kept."],
-            "fj_07": [.youngTeen: "Side hustles aren't just for adults — teens make thousands per year freelancing.", .midTeen: "The average side hustle earns $483/month. For teens that's 100% pure savings.", .olderTeen: "Side income diversification is the #1 financial risk management tool available to young professionals."],
+            "fj_07": [.youngTeen: "Side hustles aren't just for adults — teens make thousands per year freelancing.", .midTeen: "Surveys put typical side-hustle income at a few hundred dollars a month. For teens that's 100% pure savings.", .olderTeen: "Side income diversification is the #1 financial risk management tool available to young professionals."],
             "fj_08": [.youngTeen: "This challenge simulates your first real job — nail it and you're ahead of 90% of adults.", .midTeen: "Most adults were never taught workplace financial basics. You are.", .olderTeen: "Workplace negotiation, benefits optimization, and first-job tax strategy compound over decades."],
             "cz_01": [.youngTeen: "Crypto is real money that exists only on computers — no banks, no government.", .midTeen: "Bitcoin has been declared 'dead' 474 times by media. It's still here.", .olderTeen: "Blockchain consensus mechanisms solve the Byzantine Generals Problem — a 30-year-old computer science challenge."],
             "cz_02": [.youngTeen: "The blockchain is like a notebook that everyone can see and nobody can erase.", .midTeen: "Blockchain's decentralization means no single company or government controls it.", .olderTeen: "Proof of Work vs Proof of Stake: fundamentally different security and energy models."],
@@ -629,10 +629,10 @@ struct LessonSlideEngine {
             "re_05": [.youngTeen: "Buying a property to rent it out is how many people earn passive income.", .midTeen: "Rental properties cash-flow positive when rent exceeds mortgage + expenses.", .olderTeen: "The 1% rule: monthly rent should be ≥1% of purchase price for positive cash flow. Calculate cap rate."],
             "re_06": [.youngTeen: "You can invest in real estate without buying a building through REITs.", .midTeen: "REITs are required by law to pay out 90% of profits as dividends to shareholders.", .olderTeen: "REITs vs direct real estate: liquidity vs leverage. REITs in tax-advantaged accounts maximize after-tax return."],
             "mm_01": [.youngTeen: "Your money mindset was mostly set by age 7 — but it can absolutely be changed.", .midTeen: "People with growth money mindsets accumulate 2-3x more wealth than those with fixed mindsets.", .olderTeen: "Behavioral economics shows most money decisions run on fast, emotional 'System 1' thinking — not careful logic."],
-            "mm_02": [.youngTeen: "Waiting 24 hours before buying anything over $50 can save you hundreds per year.", .midTeen: "Impulse purchases account for 40% of all consumer spending.", .olderTeen: "Temporal discounting — valuing future rewards less than present ones — is the root of most financial self-sabotage."],
+            "mm_02": [.youngTeen: "Waiting 24 hours before buying anything over $50 can save you hundreds per year.", .midTeen: "Researchers estimate a third to half of all purchases are unplanned — stores are engineered around that fact.", .olderTeen: "Temporal discounting — valuing future rewards less than present ones — is the root of most financial self-sabotage."],
             "mm_03": [.youngTeen: "FOMO is how most people lose money in investments. Others' excitement is your warning sign.", .midTeen: "Herd behavior in investing consistently leads to buying high and selling low.", .olderTeen: "Loss aversion is twice as powerful as equivalent gains — knowing this changes how you invest."],
             "mm_04": [.youngTeen: "Setting a specific financial goal makes you 42% more likely to achieve it.", .midTeen: "SMART financial goals (Specific, Measurable, Achievable, Relevant, Time-bound) work because they create accountability.", .olderTeen: "Implementation intentions ('If X, then Y') dramatically outperform vague goals in behavioral research."],
-            "mm_05": [.youngTeen: "Automation is the biggest secret of wealthy people — they save before they spend.", .midTeen: "Automating savings removes willpower from the equation — and willpower always runs out.", .olderTeen: "The 'pay yourself first' principle, when automated, has been shown to increase lifetime savings by 40-60%."],
+            "mm_05": [.youngTeen: "Automation is the biggest secret of wealthy people — they save before they spend.", .midTeen: "Automating savings removes willpower from the equation — and willpower always runs out.", .olderTeen: "The 'pay yourself first' principle works best automated — when companies made 401k saving the default, new-hire participation jumped from about a third to nearly 90%."],
             "mm_06": [.youngTeen: "The people you spend time with influence your spending habits more than you think.", .midTeen: "People spend 25-50% more when shopping with friends than alone — keeping up is expensive.", .olderTeen: "Your income is often the average of your 5 closest friends. Network deliberately."],
             "mm_07": [.youngTeen: "Learning about money is the highest-return investment you can make at your age.", .midTeen: "Financial literacy directly correlates with higher lifetime earnings and lower debt.", .olderTeen: "Financial education ROI is measurable: financially literate individuals retire with 25% more wealth on average."]
         ]
@@ -677,7 +677,7 @@ struct LessonSlideEngine {
             "bc_02": "Every time you spend money, ask: is this a need or a want? That question alone can save you thousands.",
             "bc_03": "50% needs. 30% wants. 20% savings. Three numbers that can change your entire financial life.",
             "bc_04": "Build your emergency fund first. Everything else in personal finance depends on this foundation.",
-            "bc_05": "Your savings should be earning 4-5% APY. If it's not, your bank is quietly stealing from you.",
+            "bc_05": "Your savings should be earning around 4% APY — rates move with the Fed. If it's earning 0.01%, your bank is quietly stealing from you.",
             "bc_06": "Every dollar you spend today is a future dollar you gave up. Think in future value, not today's prices.",
             "bc_07": "If it sounds too good to be true, it's a scam. Always. No exceptions.",
             "bc_08": "A budget isn't a restriction — it's a plan that gives every dollar a job before you earn it.",
@@ -743,7 +743,18 @@ struct LessonSlideEngine {
     // MARK: - Reflection Prompts (retrieval practice before the takeaway)
 
     static func reflectionPrompt(for lessonID: String, ageGroup: AgeGroup) -> (String, [String], Int, String) {
-        let prompts: [String: (String, [String], Int, String)] = [
+        if let p = reflectionPrompts[lessonID] { return p }
+
+        // Generic fallback
+        return (
+            "What's the most important thing to do with the money concept you just learned?",
+            ["Apply it immediately — small habits compound", "Think about it more before acting", "Wait until I have more money"],
+            0,
+            "Small, consistent action beats waiting for the 'right time'. Start now, adjust as you learn."
+        )
+    }
+
+    private static let reflectionPrompts: [String: (String, [String], Int, String)] = [
             "bc_01": ("You get $20. What's the smartest thing to do first?",
                       ["Spend it on what I want", "Put some aside before spending", "Ask someone else what to do"],
                       1,
@@ -1006,16 +1017,343 @@ struct LessonSlideEngine {
                       "20% of $400 = $80/month = $960/year. Start that habit now at $400/month and it'll feel natural at $4,000/month."),
         ]
 
-        if let p = prompts[lessonID] { return p }
+    // MARK: - Reflection Per-Option Explanations (per-distractor feedback)
+    //
+    // `DynamicSlide.reflection` carries a single generic `reaction` string, so the
+    // enum case (and every renderer that pattern-matches it) stays untouched. These
+    // arrays add targeted feedback per option — index-aligned with the reflection's
+    // options, correct index included — matching the quality bar of LessonQuizBank's
+    // `optionExplanations`. A renderer opts in by calling one of the lookups below
+    // (by lesson ID, or by the question text the slide already carries). Both return
+    // nil for AI-personalized reflections and the generic fallback — callers should
+    // then fall back to the existing `reaction` string, exactly as today.
 
-        // Generic fallback
-        return (
-            "What's the most important thing to do with the money concept you just learned?",
-            ["Apply it immediately — small habits compound", "Think about it more before acting", "Wait until I have more money"],
-            0,
-            "Small, consistent action beats waiting for the 'right time'. Start now, adjust as you learn."
-        )
+    /// Per-option explanations for a lesson's reflection prompt, index-aligned with
+    /// the options returned by `reflectionPrompt(for:ageGroup:)`. Nil if unknown.
+    static func reflectionOptionExplanations(for lessonID: String) -> [String]? {
+        reflectionOptionExplanationsByLesson[lessonID]
     }
+
+    /// Same lookup keyed by the reflection question text — the only identifier the
+    /// `.reflection` slide itself carries. Nil for AI-generated/fallback questions.
+    static func reflectionOptionExplanations(forQuestion question: String) -> [String]? {
+        guard let id = lessonIDByReflectionQuestion[question] else { return nil }
+        return reflectionOptionExplanationsByLesson[id]
+    }
+
+    private static let lessonIDByReflectionQuestion: [String: String] = {
+        var map: [String: String] = [:]
+        for (id, prompt) in reflectionPrompts { map[prompt.0] = id }
+        return map
+    }()
+
+    private static let reflectionOptionExplanationsByLesson: [String: [String]] = [
+        "bc_01": [
+            "Spending first feels natural because the money is right there — but 'save what's left' always becomes 'save nothing.' Spending is what happens AFTER you pay yourself.",
+            "Exactly — putting money aside before you spend is how you stay ahead. Every time.",
+            "Other people can advise, but outsourcing the decision means you never build the muscle. The habit you're training is deciding FIRST what the money is for."
+        ],
+        "bc_02": [
+            "Eating is the need — eating OUT is the upgrade. Calling the whole $60 dinner a 'need' is exactly how wants sneak into the needs budget.",
+            "Right — eating is a need, eating out is a want. That one distinction saves thousands over a lifetime.",
+            "Hunger decides that you eat, not WHERE you eat. 'Depends how I feel' is the loophole that lets every want reclassify itself as a need."
+        ],
+        "bc_03": [
+            "Right — savings first, always. If you wait until after spending, it never happens.",
+            "Bills matter, but bills get paid either way — savings is the category that silently dies when it goes last. Pay yourself first, then bills, then the rest.",
+            "'Save what's left' is the most common plan in America, and it produces $0 saved — there's never anything left. Flip the order."
+        ],
+        "bc_04": [
+            "The credit card turns a $500 phone into $700+ once interest starts — a broken phone becomes a months-long debt. That's the spiral an emergency fund exists to prevent.",
+            "Borrowing from friends puts your relationships on the line for your phone — and it still leaves you with no plan for the NEXT emergency.",
+            "Exactly. An emergency fund means a broken phone is annoying, not a crisis."
+        ],
+        "bc_05": [
+            "Checking is too easy to access — emergency money sitting next to spending money becomes spending money. It also earns nothing while it waits.",
+            "Right — a HYSA earns real interest (rates move with the Fed), stays liquid, and keeps the money one deliberate step away from impulse spending.",
+            "Stocks can drop 30% the same week your car breaks down — the market doesn't care about your timing. Emergency money must be boring on purpose."
+        ],
+        "bc_06": [
+            "Right — $5 × 365 = $1,825. Invested, that one habit is worth over $31,000 in 30 years. That's opportunity cost.",
+            "'Just coffee' is exactly how $1,825 a year disappears — small daily amounts are invisible one at a time and enormous in total.",
+            "$500 is the guess your brain makes because each purchase feels tiny. Run the actual math: $5 × 365 days = $1,825. Daily habits multiply by 365."
+        ],
+        "bc_07": [
+            "'Checking if it's legit' is the opening the script needs — there is nothing to check. Guaranteed + huge returns + urgency is the complete anatomy of a scam.",
+            "Right — guaranteed returns plus urgency equals scam, always. Block and move on. No exceptions, no curiosity.",
+            "Asking questions feels safe but it tells the scammer you're engaging — and engagement is the product. The only winning move is not playing."
+        ],
+        "bc_08": [
+            "If savings is just 'fun stuff later,' it's a wants category wearing a costume — and it'll get raided like one. Savings has a more serious job.",
+            "Right — savings' job is your future: growth and protection. Fun money and bill money get their own categories.",
+            "Bills that 'come up' are exactly what the bills categories and emergency fund cover. If savings doubles as a bill pool, it never grows."
+        ],
+        "bc_11": [
+            "Honest instinct, wrong move — that $300 came from a stolen card. When the real owner disputes it, the $300 vanishes from your account, but the money YOU sent stays sent. You'd be out $300 for being nice.",
+            "Right — report it in the app and let support reverse it. That's both the honest move and the only one that doesn't cost you $300 when the stolen-card payment gets clawed back.",
+            "Half measures don't help — ANY money you send is your real money leaving forever, while their stolen-card payment gets reversed in full. There's no version of sending that ends well."
+        ],
+        "ws_01": [
+            "Apple's stores belong to the corporation, not to individual shareholders — your share is a claim on the whole company's value and profits, not a slice of real estate.",
+            "Right — you own a tiny fraction of the company itself. Owner, not lender.",
+            "Lending is what BONDS are. Stock makes you an owner who shares the upside; a bond makes you a creditor collecting interest. Different game entirely."
+        ],
+        "ws_02": [
+            "Selling during a crash converts a temporary drop into a permanent loss — it's the single most expensive panic in investing. Every US crash has eventually recovered; sellers just weren't there for it.",
+            "Right — crashes are sales. Every market crash in history has recovered, and patient buyers got paid for showing up when it was scary.",
+            "Doing nothing beats panic-selling, but it leaves the discount on the table. If your timeline is long, fear in the market is opportunity for you."
+        ],
+        "ws_03": [
+            "Past top-10% performance doesn't persist — this year's hot manager is usually next year's average one. Chasing winners is how you end up paying high fees for coin-flip results.",
+            "Right — a low-cost index fund beats 92% of the professionals over 15 years. Simple wins.",
+            "If 92% of full-time professionals with research teams can't beat the index, the odds you will from your phone are worse. Buy the index and spend your energy elsewhere."
+        ],
+        "ws_04": [
+            "$170 is simple-interest thinking — 7% × 10 years on the original $100 only. Compound interest earns interest ON the interest, which pushes it to $197.",
+            "Right — $197. Each year's interest joins the principal and starts earning too. The snowball accelerates the longer it rolls.",
+            "$200 rounds the right way but skips the mechanism — it's $197, and the reason it beats $170 is that interest earns interest. That gap becomes enormous over decades."
+        ],
+        "ws_05": [
+            "The deduction-today perk belongs to TRADITIONAL accounts. A Roth flips it: no break now, but a much bigger prize later — especially when your tax rate is teen-low.",
+            "Right — all future gains tax-free, forever. Pay tax now at the lowest rate you'll ever have, never pay tax on the growth again.",
+            "No government match exists — you're thinking of an EMPLOYER 401k match. The Roth's superpower is decades of tax-free growth."
+        ],
+        "ws_06": [
+            "Right — contributing 3% against a 6% match leaves half the free money unclaimed. Match money is an instant 100% return; capture all of it, always.",
+            "It's not 'locked up' in any way that justifies refusing free money — a 100% instant return beats every other use of those dollars, period.",
+            "Full benefit requires contributing the full 6% — the match only doubles what YOU put in. At 3%, you're collecting half of what's offered."
+        ],
+        "ws_07": [
+            "A few hundred dollars is the flat-math guess — but fees don't subtract once, they compound against you every single year for 30 years.",
+            "'Almost nothing' is exactly what the fund industry wants 1.2% to sound like. On a growth rate, 1.2% per year is devastating.",
+            "Right — over $25,000 on a single $10,000 investment. Fees compound just like returns, only against you. Low-cost index ETFs win."
+        ],
+        "ws_08": [
+            "Backwards — lower prices mean your $200 buys MORE shares, not fewer. The dollar amount is fixed; the share count floats.",
+            "The same dollars at lower prices must buy more shares — that's the arithmetic that makes consistent investing quietly powerful in down markets.",
+            "Right — a 20% drop means roughly 25% more shares for the same $200. Dollar cost averaging turns market fear into an automatic bulk discount."
+        ],
+        "ws_09": [
+            "Fees and risk are separate dials — plenty of high-risk assets are cheap to buy, and plenty of low-risk funds charge too much. The law is risk ↔ reward.",
+            "Right — higher potential return always rides with higher potential loss. Anyone selling high return with no risk is lying to you.",
+            "Time can MANAGE risk, but it isn't the price of return — the price is the chance of losing money. That tradeoff is the one rule no investment escapes."
+        ],
+        "ws_10": [
+            "Two weeks of paper losses says nothing about your ceiling — every investor's first trades are bad. The difference is yours were free.",
+            "Right — you just learned real lessons at zero cost. That's the entire point of paper trading.",
+            "'Rigged' is what losses feel like before you understand them. Study WHY the trades lost — that autopsy is the value you just earned for free."
+        ],
+        "tt_01": [
+            "Governments have no money of their own — every road and school is funded by someone's taxes. 'From nothing' is just not seeing where it comes from.",
+            "Right — taxes fund the infrastructure around you, and once you earn, yours join in. Understanding the system is how you legally keep more of your share.",
+            "Donations and grants are a rounding error next to tax revenue — schools, roads, and hospitals run on taxes. Including, soon, yours."
+        ],
+        "tt_02": [
+            "Whether you must file is decided by income rules, not the W-4 — this form's whole job happens during the year, on each paycheck.",
+            "Right — the W-4 controls how much tax is withheld from each check. Set it right and April holds no surprises.",
+            "Your total tax bill is set by tax law and your income — the W-4 only controls how much gets PREPAID along the way. Mismatch the two and you owe or overpaid."
+        ],
+        "tt_03": [
+            "Total earnings is Box 1's job — Box 2 is the tax already taken out of those earnings before you ever saw them.",
+            "Right — Box 2 is federal tax already withheld. If your real tax bill comes in under $3,200, the difference comes back as your refund.",
+            "State tax has its own boxes further down the form (15-17). Box 2 is strictly FEDERAL tax already paid in."
+        ],
+        "tt_04": [
+            "Filing correctly gets back overpaid INCOME tax — FICA is a separate, non-refundable lane. No filing trick returns it.",
+            "Not never — but not as a refund either. FICA comes back as Social Security checks and Medicare coverage when you retire.",
+            "Right — FICA funds Social Security and Medicare, and you collect at retirement age. It's a forced contribution to future-you, not a tax refund."
+        ],
+        "tt_05": [
+            "'Teens don't file' confuses not being REQUIRED with not benefiting — if tax was withheld from your checks, filing is how you get it back.",
+            "Right — file and you'll probably get your withholding refunded. That's your money sitting at the IRS until you ask.",
+            "The $12,000-ish threshold is about when filing becomes mandatory — below it you can still file voluntarily, and that's exactly how you claim your refund."
+        ],
+        "tt_06": [
+            "Cash back would make it a rebate — a deduction is quieter: it shrinks the income the IRS is allowed to tax.",
+            "Right — your taxable income drops by $800, so you pay tax on $800 less. The saving equals $800 times your tax rate.",
+            "The government never pays for your equipment — it just agrees not to tax the money you spent on it. You still bore most of the cost."
+        ],
+        "tt_07": [
+            "Federal taxes follow you to any state — but the STATE layer is brand new the day you move. California adds a real bill that Texas never sent.",
+            "Right — roughly $2,000 a year on a $60k salary, because California's graduated brackets work out to an effective ~3% there. Where you live is a tax decision.",
+            "More services don't make your paycheck bigger — they're funded BY the new state tax you'll now pay. The take-home math got worse, not better."
+        ],
+        "tt_08": [
+            "The $500 was income you owed tax on — and three years of penalties and interest have been quietly accruing on top of that tax.",
+            "Right — unpaid tax plus failure penalties plus interest. A $500 omission can balloon past $700. Report everything, especially freelance income.",
+            "'It was a mistake' isn't a defense the IRS recognizes — penalties apply automatically. Honest bookkeeping is cheaper than honest apologies."
+        ],
+        "cc_01": [
+            "Loans and cards are just the obvious part — landlords, insurers, some employers, and phone carriers all peek at your credit too.",
+            "Right — your credit score touches almost every major financial decision: rent, jobs, insurance, loans. Build it early, guard it always.",
+            "Big purchases are where the DOLLARS are biggest, but the score's reach is wider — it can decide whether you even get the apartment or the job."
+        ],
+        "cc_02": [
+            "Checking your own score is a soft pull — it has zero effect, no matter how often you look. That myth keeps people from monitoring their own credit.",
+            "Right — one missed payment. Payment history is 35% of your score, and a single miss hits harder than almost anything else.",
+            "High balances hurt, but gradually and recoverably — the overnight 90-point cliff is the signature of a missed payment hitting your history."
+        ],
+        "cc_03": [
+            "Regular credit cards aren't issued to 16-year-olds — under 18 you can't legally hold the contract. The under-18 door is authorized user status.",
+            "Right — authorized user on a trusted adult's account adds their history to your report instantly, with zero risk to you. No one available? Secured card at 18.",
+            "A loan means paying real interest just to manufacture history — and lenders barely offer them to minors anyway. There's a free path: authorized user."
+        ],
+        "cc_04": [
+            "'Loans are always dangerous' ignores the math — this one buys an income stream worth many times its cost. Blanket fear of debt is as expensive as blanket comfort with it.",
+            "Right — a $20k loan that unlocks a $45k/year income is positive-ROI debt. The degree out-earns the debt many times over.",
+            "Rate matters, but it's only half the equation — a 5% loan for something worthless is still bad debt. ROI = what the borrowed money EARNS versus what it costs."
+        ],
+        "cc_05": [
+            "A year is what most people assume — the minimum is engineered to stretch far longer. At 24% APR, minimums mostly service interest, barely touching the balance.",
+            "Right — 5+ years and nearly $800 in interest on a $1,000 balance. Minimum payments are a product designed to keep you paying.",
+            "Interest never pauses for partial payments — it accrues on whatever balance remains, every single day. Only paying in FULL stops the meter."
+        ],
+        "cc_06": [
+            "15% is the fee per TWO WEEKS, not per year — that's the trick of how it's advertised. Annualize it and the number explodes.",
+            "39% would be a brutal credit card — payday lending is ten times worse. The fee repeats every two weeks: $15 × 26 cycles.",
+            "Right — $15 per $100 every 2 weeks × 26 cycles = 390% APR. The most expensive legal debt in America, by design."
+        ],
+        "cc_07": [
+            "'Better safe than sorry' is exactly the instinct the email is engineered to trigger — clicking is the unsafe move. Real institutions never collect SSNs by email link.",
+            "Right — delete it and navigate to your bank's site yourself. If something's genuinely wrong, it'll be waiting in your real account.",
+            "Replying confirms your address is live and you're willing to engage — you've just promoted yourself on the scammer's list. Don't ask phishers for ID."
+        ],
+        "fj_01": [
+            "It feels like an error the first time, but the math is universal — every paycheck in America arrives pre-shrunk. Your employer didn't shortchange you.",
+            "Right — federal, state, and FICA taxes come out before you see a dollar. Budget on net pay, not gross.",
+            "A missing W-4 changes HOW MUCH gets withheld, not whether — withholding happens regardless. The $300 gap is taxes doing what taxes do."
+        ],
+        "fj_02": [
+            "Instant acceptance locks in the floor — and every future raise compounds on that floor. Gratitude and negotiation aren't opposites.",
+            "Right — a number plus a reason is professional, expected, and the worst case is they say no. That first number is your baseline for years.",
+            "Stalling without a counter just delays the same decision — the week changes nothing. Come back with a number and a reason; that's the move that pays."
+        ],
+        "fj_03": [
+            "$800 is what you earned on paper — but rent doesn't accept paper. Budgeting on gross is planning to spend money that was never coming.",
+            "Right — $640 is your real number. Budget on what lands in the account, never on what the offer letter said.",
+            "Splitting the difference is budgeting with $80 of imaginary money — comfortably wrong is still wrong. The bank balance says $640."
+        ],
+        "fj_04": [
+            "'Always benefit' skips the tradeoffs — some workers get the raise, others lose hours, shifts, or openings. Real economics rarely moves in one direction.",
+            "Right — it's genuinely complicated: some gain, some lose hours or jobs. Know your rights AND the economics, and negotiate your own value above the floor.",
+            "'Only corporations win' is the mirror-image oversimplification — plenty of workers do see bigger checks. The honest answer is: it's mixed."
+        ],
+        "fj_05": [
+            "Reinvesting feels productive, but growing a business on the IRS's 25-30% is borrowing from the one creditor that always collects — with penalties.",
+            "Right — set aside 25-30% first. Self-employment tax (15.3%) plus income tax hits freelance dollars harder than W-2 dollars, and no employer is withholding for you.",
+            "A separate account is a great SECOND move — but the account only helps if the tax money actually goes into it. The percentage comes first."
+        ],
+        "fj_06": [
+            "Counter-offers don't get 'taken back' — negotiation is expected, and $17 on the table means they want you. Panic-accepting leaves the last dollars unclaimed.",
+            "Right — $17.50 plus a 90-day review accepts their momentum and builds a path to $18+. That's negotiating like a professional.",
+            "Walking over fifty cents an hour mistakes stubbornness for leverage — they moved $1 toward you, which is negotiation working. Meet it."
+        ],
+        "cz_01": [
+            "Speed isn't the point — many blockchains are SLOWER than bank rails. The thousands of computers exist for trustlessness, not quickness.",
+            "Right — decentralization means no single person, company, or government can rewrite the record. That's the entire innovation.",
+            "Free isn't it either — verification costs real energy and fees, sometimes painful ones. What you're buying is a record nobody can alter."
+        ],
+        "cz_02": [
+            "No cap doesn't mean untrustworthy — Ethereum's rules are public and enforced by code, just DIFFERENT rules tuned for utility over scarcity.",
+            "Right — Bitcoin sells scarcity like digital gold; Ethereum sells programmability. Different designs for different jobs, not better and worse.",
+            "'Always worth more' confuses today's price chart with a law of nature — markets reprice constantly. The cap guarantees scarcity, not rank."
+        ],
+        "cz_03": [
+            "'Many times' would make a 60% crypto drop feel routine for stocks too — it isn't. The S&P has crossed −50% only once, and crypto does it in months.",
+            "Right — once: 2007-09, about −57%, and it took years to recover. Crypto routinely does that in weeks. Size your position accordingly.",
+            "'Never' underestimates stocks' bad days — 2007-09 took the S&P down ~57%. Rare for stocks; routine for crypto. That gap is the lesson."
+        ],
+        "cz_04": [
+            "$100 would be a 99% loss — Luna fell further than that. $90 → $0.0002 wipes out 99.999...% of the value.",
+            "$2 still overestimates it by 100x — run the division: $10,000 × ($0.0002 ÷ $90) lands at about two CENTS.",
+            "Right — about 2 cents. Crypto tokens can go to effectively zero because, unlike companies, many have no assets, earnings, or legal claims underneath."
+        ],
+        "cz_05": [
+            "'Seasonal' implies the price comes back — speculative collapses aren't seasons. Nothing under the price was holding it up.",
+            "Right — you bought at the speculative peak of an asset with no underlying utility. Price was only ever what the next buyer would pay, and the next buyer left.",
+            "The marketplace just hosts the listing — no venue can protect a $5,000 price for something with $12 of demand. The problem was the asset, not the store."
+        ],
+        "cz_06": [
+            "Buying the coin with the biggest recent gains is momentum-chasing — historically the script for buying high and selling low.",
+            "Right — Bitcoin and Ethereum carry the deepest liquidity, longest track records, and clearest use cases. For a 5% slice, boring is correct.",
+            "Hunting the 'next moonshot' altcoin is lottery logic — most go to zero, and the ones that don't are impossible to identify in advance. That's gambling wearing an investing costume."
+        ],
+        "re_01": [
+            "'Always buy' ignores the iceberg under the mortgage — taxes, insurance, maintenance, closing costs. Equity isn't free; it comes with a second invoice.",
+            "Right — run the FULL math. Ownership adds 2-4% of home value per year in taxes, insurance, and maintenance. Sometimes renting genuinely wins.",
+            "The sticker comparison misleads both directions — the $150 gap isn't the real cost difference, and 'mortgage always costs more' is as lazy as 'always buy.'"
+        ],
+        "re_02": [
+            "$250,000 is just the principal — it ignores the entire cost of borrowing for 30 years, which at 7% is bigger than the loan itself.",
+            "'Some interest' is the right instinct at the wrong scale — at 7% over 30 years, the interest isn't a tip, it's a second house.",
+            "Right — about $598,000 total: $250k borrowed plus ~$348k of interest. More than double. That's why extra principal payments hit so hard."
+        ],
+        "re_03": [
+            "PMI removal isn't a payment-count milestone — it's an EQUITY milestone. 36 payments may or may not get you there.",
+            "Right — PMI drops when you reach 20% equity, about $40k on this house. Until then you're paying hundreds a month for insurance that protects the LENDER.",
+            "Nothing automatic happens at 2 years — automatic termination comes at 22% equity by law, and you can request removal at 20%. Equity is the trigger, not time."
+        ],
+        "re_04": [
+            "$30,000 counts only your payments and ignores the market doing its own work — the house gained $30k of value on top.",
+            "Right — equity = market value minus what you still owe. $30k of principal paid plus $30k of appreciation = $60,000 working for you.",
+            "$50,000 splits the difference instead of adding — both forces build equity fully: principal paydown AND appreciation. (And yes, equity can be borrowed against — carefully.)"
+        ],
+        "re_05": [
+            "$2,800 doubles the rent but misreads the rule — 30% means rent ÷ 0.30, not rent × 2. You'd be at 50% of income: cost-burdened.",
+            "Right — $1,400 ÷ 0.30 = $4,667/month gross, about $56k/year. Below that, the apartment is eating too much of your life.",
+            "$3,500 puts rent at 40% of income — past the warning line. The rule's arithmetic is rent divided by 0.30, and it exists for a reason."
+        ],
+        "re_06": [
+            "There's risk in any leverage, but 'risky bet' misses that a tenant is paying down your mortgage — this is one of the most proven wealth plays for young buyers.",
+            "Right — house hacking: tenants cover the mortgage while you build equity and live nearly free. Few moves compound faster at a young age.",
+            "No conflict — being an owner-occupant landlord is legal and common (FHA loans even favor it). The interests align: you maintain the property you live in."
+        ],
+        "mm_01": [
+            "FOMO is fear of missing a GAIN everyone else is getting — this is about the asymmetric sting of losses. Related wiring, different bug.",
+            "Right — loss aversion: losses hurt roughly twice as much as equal gains feel good. It drives panic-selling and holding losers too long. Naming it is how you outvote it.",
+            "Opportunity cost is what the money COULD have done elsewhere — a reasoning tool, not a feeling. The gut-punch asymmetry described here is loss aversion."
+        ],
+        "mm_02": [
+            "Keeping the same $6k while income doubles means your savings RATE just got cut in half — lifestyle quietly absorbed the raise. That's the trap working as designed.",
+            "Right — match the percentage: $12k minimum at $60k. Lock the rate before the lifestyle locks in, and every raise makes you richer instead of just busier.",
+            "'Save everything, I'm rich now' burns out in a month — unsustainable extremes collapse back to old habits. The durable move is holding the percentage."
+        ],
+        "mm_03": [
+            "Marshmallows were just the prop — any treat works. The experiment measured what kids would DO for a bigger reward later.",
+            "Right — delayed gratification is the muscle under every financial skill: saving, investing, refusing bad debt. And it trains like any muscle.",
+            "Calling it genes makes it fate — and the research points the other way: the skill responds to strategy and practice. Trainable beats inherited."
+        ],
+        "mm_04": [
+            "'$1M by 40' has a number and a date but no engine — HOW does it happen? A goal without a mechanism is still mostly a wish.",
+            "Right — amount, cadence, start date, destination, timeline. A goal with a mechanism executes itself; the specificity IS the plan.",
+            "'Cut spending and invest more' is a direction, not a destination — nothing to measure, no date to miss. Vague in, vague out."
+        ],
+        "mm_05": [
+            "'Money grows on trees' is just denial with better branding — abundance thinking isn't pretending resources are infinite.",
+            "Right — 'How can I afford it?' opens a problem to solve: earn more, save longer, restructure. The question activates the machinery that 'I can't' shuts off.",
+            "'Others have more than me' is comparison, and comparison is scarcity's favorite costume — it produces envy, not plans."
+        ],
+        "mm_06": [
+            "More learning is the most comfortable way to avoid acting — at some point another video is procrastination with a clear conscience.",
+            "Right — open the account, automate the transfer, start now. Action converts everything you've learned into actual money.",
+            "Teaching others is generous and it reinforces YOUR knowledge — but explaining compound interest doesn't compound anything. Your accounts need you first."
+        ],
+        "dm_01": [
+            "Store of value is money sitting still, holding its worth for later — this money moved, doing a job right now.",
+            "Right — medium of exchange: money's most basic job, and it only works because everyone agrees the paper has value.",
+            "Unit of account is money as a measuring stick — pricing the item at $10 in the first place. The HANDOVER is exchange."
+        ],
+        "dm_02": [
+            "Hunger doesn't wait — food is the definition of a need. Calling it a want is the kind of reclassification that breaks budgets from the other direction.",
+            "Right — needs keep you alive and functional, and food tops the list. Headphones will still exist next month.",
+            "'Depends how hungry' negotiates with biology — the NEED is eating. What's negotiable is how fancy the eating gets."
+        ],
+        "dm_03": [
+            "$40 is 10% — half the rule's savings slice. The 20 in 50/30/20 means a full 20% goes to future-you.",
+            "Right — 20% of $400 is $80 a month, $960 a year. Build the habit at this size and it scales automatically with your income.",
+            "$120 is 30% — that's the WANTS slice of the rule. Generous, but savings' share is 20%: $80."
+        ],
+    ]
 
     // MARK: - Interactive Labels
 

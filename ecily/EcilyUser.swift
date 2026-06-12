@@ -62,6 +62,9 @@ struct EcilyUser: Codable, Identifiable {
     var xp: Int
     var level: Int
     var streak: Int
+    /// Highest streak ever reached — optional so pre-existing Firestore docs
+    /// decode unchanged. Trophy shelf reads max(streak, bestStreak ?? 0).
+    var bestStreak: Int?
     var lastActiveDate: Date?
     var completedLessons: [String]
     var worldProgress: [String: WorldProgress]
@@ -139,6 +142,7 @@ struct EcilyUser: Codable, Identifiable {
         xp: Int,
         level: Int,
         streak: Int,
+        bestStreak: Int? = nil,
         lastActiveDate: Date?,
         completedLessons: [String],
         worldProgress: [String: WorldProgress],
@@ -185,6 +189,7 @@ struct EcilyUser: Codable, Identifiable {
         self.xp = xp
         self.level = level
         self.streak = streak
+        self.bestStreak = bestStreak
         self.lastActiveDate = lastActiveDate
         self.completedLessons = completedLessons
         self.worldProgress = worldProgress
@@ -235,6 +240,7 @@ struct EcilyUser: Codable, Identifiable {
         self.xp = try c.decode(Int.self, forKey: .xp)
         self.level = try c.decode(Int.self, forKey: .level)
         self.streak = try c.decode(Int.self, forKey: .streak)
+        self.bestStreak = try? c.decodeIfPresent(Int.self, forKey: .bestStreak)
         self.lastActiveDate = try c.decodeIfPresent(Date.self, forKey: .lastActiveDate)
         self.completedLessons = try c.decode([String].self, forKey: .completedLessons)
         self.worldProgress = try c.decode([String: WorldProgress].self, forKey: .worldProgress)
@@ -270,7 +276,7 @@ struct EcilyUser: Codable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id, uid, name, email, age, state, moneySituation, goals, explanationStyle, colorScheme, accentTheme, birthday
-        case xp, level, streak, lastActiveDate, completedLessons, worldProgress, portfolio, sandbox
+        case xp, level, streak, bestStreak, lastActiveDate, completedLessons, worldProgress, portfolio, sandbox
         case ecilyCoins, unlockedCosmetics, equippedSkin, streakFreezeCount, watchlist
         case ownedShopItemIDs, hasXPBoost
         case username, friendIDs, pendingFriendRequests, isLeaderboardPublic, activeChallengeIDs, blockedUIDs

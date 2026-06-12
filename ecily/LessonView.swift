@@ -1692,6 +1692,20 @@ private struct ReflectionSlideView: View {
     @State private var appeared = false
     @State private var reactionVisible = false
 
+    /// Per-distractor feedback, index-aligned with `options` (original order).
+    /// Nil for AI-personalized/fallback reflections — then `reaction` shows.
+    private var perOptionExplanation: String? {
+        guard let picked = selectedIndex,
+              let perOption = LessonSlideEngine.reflectionOptionExplanations(forQuestion: question),
+              perOption.indices.contains(picked)
+        else { return nil }
+        return perOption[picked]
+    }
+
+    /// Mirrors the chips' correctness check so the feedback tint always
+    /// matches the chip state the learner is looking at.
+    private var selectedWasCorrect: Bool { selectedIndex == shuffledCorrectPos }
+
     var body: some View {
         VStack(spacing: 24) {
             // Cily mascot
@@ -1716,15 +1730,46 @@ private struct ReflectionSlideView: View {
             }
             .opacity(appeared ? 1 : 0)
 
-            // Cily's reaction
+            // Cily's reaction — per-distractor explanation when the slide bank
+            // has one (styled like the quiz's per-option feedback), otherwise
+            // the generic reaction string exactly as before.
             if reactionVisible {
-                Text(reaction)
-                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
-                    .foregroundColor(world.accentColor)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(3)
-                    .padding(.horizontal, 8)
+                if let explanation = perOptionExplanation {
+                    let tint = selectedWasCorrect ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: selectedWasCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                            .foregroundColor(tint)
+                            .padding(.top, 1)
+                        Text(explanation)
+                            .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                            .foregroundColor(isDark ? Color.white.opacity(0.80) : Color(hex: "#1A1A1A").opacity(0.78))
+                            .multilineTextAlignment(.leading)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(tint.opacity(selectedWasCorrect ? 0.12 : 0.10))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(tint.opacity(selectedWasCorrect ? 0.5 : 0.4), lineWidth: 1.2)
+                            )
+                    )
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(selectedWasCorrect ? "Correct" : "Not quite"). \(explanation)")
+                } else {
+                    Text(reaction)
+                        .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                        .foregroundColor(world.accentColor)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(3)
+                        .padding(.horizontal, 8)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
         }
         .onAppear {

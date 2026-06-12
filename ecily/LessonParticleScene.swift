@@ -122,7 +122,7 @@ final class LessonParticleScene: SKScene {
 
         // Rising stars
         for _ in 0..<8 {
-            let star = SKLabelNode(text: ["⭐️", "✨", "💰", "🔥"].randomElement()!)
+            let star = SKLabelNode(text: ["⭐️", "✨", "💰", "🔥"].randomElement() ?? "✨")
             star.fontSize = CGFloat.random(in: 20...42)
             star.position = CGPoint(
                 x: CGFloat.random(in: size.width * 0.2...size.width * 0.8),
@@ -285,7 +285,7 @@ final class LessonParticleScene: SKScene {
                 .foregroundColor: UIColor.white
             ]
             let symbols = ["$", "💵", "$", "$", "💰"]
-            let sym = symbols.randomElement()!
+            let sym = symbols.randomElement() ?? "$"
             (sym as NSString).draw(
                 in: CGRect(x: 4, y: 4, width: 32, height: 32),
                 withAttributes: attrs

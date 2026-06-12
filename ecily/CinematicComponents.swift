@@ -700,7 +700,7 @@ struct ImmersiveConfettiPiece: Identifiable {
         Color(hex: "#8B94D4"),
         Color(hex: "#C46E6E"),
         Color.white.opacity(0.9)
-    ].randomElement()!
+    ].randomElement() ?? Color.white.opacity(0.9)
 }
 
 // MARK: - Lesson Cinematic Container
