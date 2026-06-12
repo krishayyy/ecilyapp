@@ -42,6 +42,19 @@ enum LessonBeat {
     /// arrives after the learner commits to an answer.
     case predict(prompt: String, options: [String], correctIndex: Int, reveal: String)
 
+    /// Drag-to-guess: commit a numeric estimate on a slider before any
+    /// teaching; the reveal sweeps reality in against the learner's marker.
+    case guess(GuessConfig)
+
+    /// The manipulable diagram with a goal — drag until the insight lands.
+    /// Continue stays locked until the goal condition holds.
+    case explore(ExploreChallenge)
+
+    /// A flagship hand-built interactive: multiple chained goals inside one
+    /// canvas (see BespokeCanvasRegistry). Continue unlocks only after the
+    /// final stage lands.
+    case bespoke(lessonID: String, eyebrow: String)
+
     /// One concept, staged line by line, led by its animated diagram when one
     /// exists. Only ever follows an attempt.
     case concept(title: String, body: String, visual: (type: LessonVisualType, caption: String)?)
@@ -63,10 +76,11 @@ enum LessonBeat {
 
 extension LessonBeat {
     /// Beats that require learner input before Continue unlocks — an answer
-    /// for predict/check, real engagement (touch + dwell) for interact.
+    /// for predict/check, real engagement (touch + dwell) for interact, a
+    /// committed estimate for guess, the goal landing for explore.
     var demandsInput: Bool {
         switch self {
-        case .predict, .check, .interact: return true
+        case .predict, .check, .interact, .guess, .explore, .bespoke: return true
         default: return false
         }
     }
@@ -79,9 +93,10 @@ enum InteractiveLessonEngine {
     /// Builds the beat sequence for any lesson in any world by harvesting the
     /// slide engine's personalized output and re-sequencing it attempt-first.
     ///
-    /// `mythIsFact` grades the myth beat: false (the default, and true of the
-    /// entire current bank) means the statement is a myth; true lets future
-    /// content slip real facts in so "it's always false" never becomes the
+    /// `mythIsFact` grades the myth beat: false (the default) means the
+    /// statement is a myth; true lets callers ship real facts directly. On
+    /// top of that, the built-in `factFlips` table inverts a subset of bank
+    /// myths into true statements so "it's always false" never becomes the
     /// pattern teens learn instead of the finance.
     static func build(
         lesson: Lesson,
@@ -146,18 +161,42 @@ enum InteractiveLessonEngine {
 
         let quiz = activeQuiz(lesson: lesson, personalized: personalized)
 
-        // ── Sequence: attempt before explanation, interact before checks ────
+        // ── Sequence: guess → explore → explain — hands on the diagram
+        //    before a single line of teaching, Brilliant's grammar. ──────────
         var beats: [LessonBeat] = []
 
         beats.append(.hook(title: lesson.title, fact: hookFact, icon: hookIcon))
 
-        if let r = reflection {
+        // Every lesson explores: the harvested visual when one is mapped,
+        // the world's thematic default otherwise — no lesson ships hands-free.
+        let exploreVisual = visual?.type
+            ?? ExploreLibrary.defaultVisual(forWorldID: world.id)
+
+        // Commit an estimate before any teaching. Visual types with a
+        // canonical "most people get this wrong" number use the slider;
+        // the rest keep the text predict so the attempt still comes first.
+        if let g = ExploreLibrary.guess(for: exploreVisual) {
+            beats.append(.guess(g))
+        } else if let r = reflection {
             beats.append(.predict(prompt: r.prompt, options: r.options,
                                   correctIndex: r.correctIndex, reveal: r.reveal))
         }
 
+        // Flagship lessons get their hand-built multi-stage interactive;
+        // everything else gets the generic archetype for its visual type.
+        if BespokeCanvasRegistry.hasCanvas(for: lesson.id) {
+            beats.append(.bespoke(
+                lessonID: lesson.id,
+                eyebrow: BespokeCanvasRegistry.eyebrow(for: lesson.id)
+            ))
+        } else {
+            beats.append(.explore(ExploreLibrary.challenge(for: exploreVisual)))
+        }
+
+        // The concept is now the verbal lock-in of what the fingers just
+        // learned — no visual, the explore diagram already owns it.
         if let body = conceptBody {
-            beats.append(.concept(title: conceptTitle, body: body, visual: visual))
+            beats.append(.concept(title: conceptTitle, body: body, visual: nil))
         }
 
         // Only lessons that declare a fitting simulator get a TRY IT beat —
@@ -174,17 +213,21 @@ enum InteractiveLessonEngine {
         if let m = myth {
             // Graded by the flag, never by position: a stable per-lesson coin
             // flip decides the option order so the right answer doesn't live
-            // in one slot across the curriculum. The reveal copy carries the
-            // verdict tone from content ("Total myth…" busts; a fact entry
-            // must lead with a confirming line and ship mythIsFact: true).
+            // in one slot across the curriculum. Lessons in `factFlips`
+            // present the truthful inversion of their myth, so the correct
+            // LABEL varies across the curriculum too. The reveal copy carries
+            // the verdict tone from content ("Total myth…" busts; a fact
+            // entry leads with a confirming line).
+            let flip = factFlips[lesson.id]
+            let isFact = mythIsFact || flip != nil
             let options = stableHash(lesson.id) % 2 == 0
                 ? ["Myth", "Fact"] : ["Fact", "Myth"]
-            let correctLabel = mythIsFact ? "Fact" : "Myth"
+            let correctLabel = isFact ? "Fact" : "Myth"
             beats.append(.predict(
-                prompt: "Myth or fact?\n“\(m.myth)”",
+                prompt: "Myth or fact?\n“\(flip?.statement ?? m.myth)”",
                 options: options,
                 correctIndex: options.firstIndex(of: correctLabel) ?? 0,
-                reveal: m.truth
+                reveal: flip?.reveal ?? m.truth
             ))
         }
 
@@ -211,6 +254,35 @@ enum InteractiveLessonEngine {
         }
         return hash
     }
+
+    /// Lessons whose myth beat presents the truthful inversion of the bank's
+    /// myth instead of the myth itself. Without these, the correct answer is
+    /// "Myth" for every lesson in the bank and students learn the pattern
+    /// instead of the finance. Each statement is a verified fact; each reveal
+    /// leads with a confirming line. The slide engine's mythBuster dict stays
+    /// untouched — classic slides still render the myth/truth pair as-is.
+    private static let factFlips: [String: (statement: String, reveal: String)] = [
+        "bc_05": ("Big banks often pay 0.01% interest while the best online banks pay around 4% — a 400x difference.",
+                  "Fact — on $10,000 that's the difference between $1 and about $400 a year. Banks are not the same, and rates move with the Fed. The account you pick is a real money decision."),
+        "ws_03": ("Over 15 years, about 92% of professional fund managers fail to beat a simple S&P 500 index fund.",
+                  "Fact — per SPIVA research, ~92% of active funds underperform the index after fees. Buying ONE low-cost index fund beats most professionals. Less work, better results."),
+        "tt_06": ("A $1,000 tax credit saves you more money than a $1,000 tax deduction.",
+                  "Fact — a credit cuts your tax bill dollar-for-dollar: $1,000 off. A deduction only reduces taxable income, saving maybe $220 of that $1,000. Credits are way more valuable."),
+        "cc_02": ("Checking your own credit score never hurts it.",
+                  "Fact — checking YOUR OWN score is a 'soft pull' and doesn't affect it at all. You can — and should — check it every month for free."),
+        "cz_03": ("Bitcoin's supply is mathematically capped at 21 million coins.",
+                  "Fact — the cap is hard-coded into the protocol and over 19.7 million are already mined. That built-in scarcity is why it's compared to gold."),
+        "fj_05": ("Freelancers pay both halves of FICA — a 15.3% self-employment tax on top of regular income tax.",
+                  "Fact — employees split FICA with their employer; freelancers ARE the employer, so they pay both halves. Set aside 25-30% of every freelance dollar for taxes."),
+        "re_03": ("You can buy a home with as little as 3.5% down — 20% is not required.",
+                  "Fact — FHA loans allow 3.5% down, and VA loans allow 0% down for veterans. 20% just avoids PMI; it isn't a requirement. Don't let that myth keep you renting."),
+        "ir_06": ("About 1 in 4 of today's 20-year-olds will experience a disability before reaching retirement age.",
+                  "Fact — that's the Social Security Administration's own estimate. Disability insurance protects your income — the engine of every other financial goal."),
+        "mm_06": ("You tend to spend like the average of your closest friends.",
+                  "Fact — studies show spending habits mirror your friend group. If they always order Uber Eats and DoorDash, odds are you will too. Choose deliberately."),
+        "ab_03": ("A new car loses about 20% of its value in its first year.",
+                  "Fact — that's why a 3-year-old car costs 30-40% less with the same safety features. It already took the biggest depreciation hit for someone else."),
+    ]
 
     /// Maps an action step's wording onto an in-app destination by keyword.
     /// Outside-world steps (talk to a parent, read a paystub) stay nil and

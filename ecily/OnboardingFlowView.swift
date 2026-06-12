@@ -689,13 +689,20 @@ private struct NameStep: View {
     var isDark: Bool = true
     let onNext: () -> Void
 
+    @EnvironmentObject private var userVM: UserViewModel
+
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
 
     @FocusState private var focusedField: NameField?
     @State private var appeared = false
     @State private var usernameFilteredHint = false
+    /// Debounced live check against the usernames collection — "@handle looks
+    /// good" only renders once availability is confirmed, and a known-taken
+    /// handle blocks Continue instead of failing silently at finish().
+    @State private var availability: HandleAvailability = .unknown
 
     enum NameField { case name, handle }
+    enum HandleAvailability: Equatable { case unknown, checking, available, taken }
 
     private var sanitizedHandle: String {
         username.lowercased()
@@ -707,7 +714,7 @@ private struct NameStep: View {
     }
 
     private var canContinue: Bool {
-        firstName.count >= 2 && handleValid
+        firstName.count >= 2 && handleValid && availability != .taken
     }
 
     var body: some View {
@@ -780,6 +787,7 @@ private struct NameStep: View {
                             }
                             username = filtered
                             usernameError = nil
+                            availability = .unknown
                         }
                     }
                     Rectangle()
@@ -799,12 +807,21 @@ private struct NameStep: View {
                             Text(username.count < 3 ? "At least 3 characters" : "Max 20 characters")
                                 .foregroundColor(EcilyDesign.Colors.error)
                         } else if handleValid {
-                            HStack(spacing: 4) {
-                                Text("@\(username) looks good")
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 11))
+                            switch availability {
+                            case .taken:
+                                Text("@\(username) is taken — try another")
+                                    .foregroundColor(EcilyDesign.Colors.error)
+                            case .available:
+                                HStack(spacing: 4) {
+                                    Text("@\(username) looks good")
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.system(size: 11))
+                                }
+                                .foregroundColor(accent)
+                            case .unknown, .checking:
+                                Text("Checking @\(username)…")
+                                    .foregroundColor(fg.opacity(0.35))
                             }
-                            .foregroundColor(accent)
                         } else {
                             Text("3–20 chars, letters, numbers, underscores")
                                 .foregroundColor(fg.opacity(0.25))
@@ -814,6 +831,7 @@ private struct NameStep: View {
                     .animation(.easeInOut(duration: 0.15), value: handleValid)
                     .animation(.easeInOut(duration: 0.15), value: usernameFilteredHint)
                     .animation(.easeInOut(duration: 0.15), value: usernameError)
+                    .animation(.easeInOut(duration: 0.15), value: availability)
                 }
             }
             .padding(.horizontal, 24)
@@ -832,6 +850,20 @@ private struct NameStep: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
             let field: NameField = usernameError == nil ? .name : .handle
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusedField = field }
+        }
+        // Debounced availability check — restarts (auto-cancelling) on every
+        // keystroke via task(id:), so only the settled handle hits Firestore.
+        .task(id: username) {
+            guard handleValid else {
+                availability = .unknown
+                return
+            }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard !Task.isCancelled else { return }
+            availability = .checking
+            let available = await userVM.isUsernameAvailable(username)
+            guard !Task.isCancelled else { return }
+            availability = available ? .available : .taken
         }
     }
 

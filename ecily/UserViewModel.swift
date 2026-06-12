@@ -133,6 +133,13 @@ class UserViewModel: ObservableObject {
         return (doc.data()?["uid"] as? String) != (Auth.auth().currentUser?.uid ?? "")
     }
 
+    /// Live availability probe for the onboarding name step's debounced check.
+    /// A fetch failure (e.g. offline) reads as available — `updateOnboarding`
+    /// re-checks at submit, which remains the authoritative gate.
+    func isUsernameAvailable(_ username: String) async -> Bool {
+        await !isUsernameTaken(username)
+    }
+
     // Full-document write — used for first-time creation and onboarding, where
     // most fields change at once. Routed through the same serialized queue so it
     // can't interleave with field-level updates. Skips Firestore for guests.

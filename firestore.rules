@@ -56,6 +56,29 @@ service cloud.firestore {
           && before.toSet().difference(after.toSet()).size() == 0;
     }
 
+    // A friend-request list gained exactly ONE entry, at the END of the list,
+    // and that entry identifies the caller: id == request.auth.uid, only the
+    // expected keys, display strings capped. Nothing was removed or replaced,
+    // so a requester can never wipe/reorder someone's inbox — and can never
+    // forge an entry that impersonates another user.
+    // (Pinning the appended entry to the last slot is what lets rules inspect
+    // a map inside an array: the set-diff proves the last element is the only
+    // new one, then its fields are validated directly.)
+    function validFriendRequestAppend(before, after) {
+      let entry = after[after.size() - 1];
+      return after.size() == before.size() + 1
+          && before.toSet().difference(after.toSet()).size() == 0
+          && after.toSet().difference(before.toSet()) == [entry].toSet()
+          && entry.keys().hasOnly(['id', 'displayName', 'username', 'sentAt'])
+          && entry.id == request.auth.uid
+          && entry.displayName is string
+          && entry.displayName.size() > 0
+          && entry.displayName.size() <= 60
+          && entry.username is string
+          && entry.username.size() <= 40
+          && entry.sentAt is timestamp;
+    }
+
     // ── Users ──────────────────────────────────────────────────────────────
     match /users/{uid} {
       // Only the authenticated owner can read their own doc.
@@ -72,15 +95,14 @@ service cloud.firestore {
       // - joinClassroom: a student is not the user here; classroom doc holds the roster.
       // These cross-user writes are limited to the social array fields, never the
       // whole document, so a peer can never overwrite balances, XP, or PII.
-      // NOTE: Firestore rules cannot inspect the contents of object array
-      // elements (e.g. each pendingFriendRequests entry), so per-request field
-      // validation (display-name length, structure) must live in a Cloud
-      // Function. Here we cap array growth to prevent storage-bloat / DoS abuse.
       //
       // friendIDs: a peer may only add or remove THEIR OWN uid (mutual
       // accept/remove writes one uid per doc — see SocialService).
-      // pendingFriendRequests: a peer may only APPEND (arrayUnion of one
-      // request); removal happens on the owner's own doc via the owner rule.
+      // pendingFriendRequests: a peer may only APPEND one validated request
+      // entry whose id IS their own uid (see validFriendRequestAppend) — a
+      // peer can't forge a request from someone else or inject an oversized
+      // display name into a minor's UI. Removal happens on the owner's own
+      // doc via the owner rule. Array caps prevent storage-bloat / DoS abuse.
       allow update: if isSignedIn()
                     && request.auth.uid != uid
                     && (
@@ -92,10 +114,9 @@ service cloud.firestore {
                          ||
                          (onlyChanged(['pendingFriendRequests'])
                           && request.resource.data.pendingFriendRequests.size() <= 200
-                          && request.resource.data.pendingFriendRequests.size()
-                               == resource.data.get('pendingFriendRequests', []).size() + 1
-                          && request.resource.data.pendingFriendRequests.toSet()
-                               .hasAll(resource.data.get('pendingFriendRequests', []).toSet()))
+                          && validFriendRequestAppend(
+                               resource.data.get('pendingFriendRequests', []),
+                               request.resource.data.pendingFriendRequests))
                        );
 
       // Personalization cache — only the owner

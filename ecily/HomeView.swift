@@ -338,35 +338,14 @@ struct HomeView: View {
         }
         .fullScreenCover(item: $selectedLesson) { lesson in
             if let world = lessonWorld {
-                if let scenario = LessonView.immersiveScenario(for: lesson, world: world) {
-                    ImmersiveLessonView(
-                        scenario: scenario,
-                        world: world,
-                        nextLessonTitle: nil,
-                        onComplete: { xp, coins in
-                            Task {
-                                await userVM.markLessonComplete(
-                                    lessonID: lesson.id, worldID: world.id,
-                                    xp: xp, coins: coins
-                                )
-                                EcilyEvent.lessonCompleted(
-                                    worldID: world.id, lessonID: lesson.id,
-                                    xp: xp, accuracy: 100
-                                )
-                                let notif = UINotificationFeedbackGenerator()
-                                notif.notificationOccurred(.success)
-                            }
-                            selectedLesson = nil
-                        }
-                    )
-                    .environmentObject(userVM)
-                } else {
-                    LessonCinematicContainer(
-                        world: world,
-                        lesson: lesson
-                    )
-                    .environmentObject(userVM)
-                }
+                // One grammar, every lesson: the interactive engine. The
+                // cinematic scenario player is retired from this path so
+                // lesson feel never depends on which lesson you tapped.
+                LessonCinematicContainer(
+                    world: world,
+                    lesson: lesson
+                )
+                .environmentObject(userVM)
             }
         }
         .sheet(isPresented: $showBudgetTracker) {
@@ -847,10 +826,14 @@ struct HomeView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Daily review")
-        .accessibilityValue(caughtUp ? "All caught up" : "\(due) questions due")
+        .accessibilityValue(
+            caughtUp
+                ? "All caught up"
+                : (due == 1 ? "1 question due" : "\(due) questions due")
+        )
         .accessibilityHint("Opens spaced review of past lessons")
         .opacity(progressAppeared ? 1 : 0)
-        .offset(y: progressAppeared ? 0 : 10)
+        .offset(y: progressAppeared || reduceMotion ? 0 : 10)
         .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: progressAppeared)
     }
 

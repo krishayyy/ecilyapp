@@ -51,6 +51,7 @@ struct WantsNeedsSwipeGame: View {
     let onResult: (Bool, Double) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var deck: [SwipeItem] = []
     @State private var currentIndex = 0
     @State private var dragX: CGFloat = 0
@@ -95,7 +96,9 @@ struct WantsNeedsSwipeGame: View {
                         .gesture(swipeDrag)
                         .overlay(swipeDirectionLabel)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(deck[currentIndex].name), \(deck[currentIndex].amount). Sort as Need or Want.")
+                        .accessibilityLabel("\(deck[currentIndex].name), \(deck[currentIndex].amount)")
+                        .accessibilityValue("Item \(currentIndex + 1) of \(deck.count)")
+                        .accessibilityHint("Sort this item as a need or a want")
                         .accessibilityAction(named: "Sort as Need") { commitSwipe(true) }
                         .accessibilityAction(named: "Sort as Want") { commitSwipe(false) }
                 }
@@ -108,9 +111,17 @@ struct WantsNeedsSwipeGame: View {
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 20)
             .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
 
+            if !showSummary {
+                sortButtons
+                    .padding(.horizontal, 40)
+                    .padding(.top, EcilyDesign.Spacing.md)
+                    .opacity(appeared ? 1 : 0)
+                    .animation(.easeOut(duration: 0.30).delay(0.22), value: appeared)
+            }
+
             if let explanation = wrongExplanation {
                 Text(explanation)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.medium))
                     .foregroundStyle(EcilyDesign.Colors.error.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
@@ -134,10 +145,10 @@ struct WantsNeedsSwipeGame: View {
     private var header: some View {
         VStack(spacing: 5) {
             Text("NEEDS vs WANTS")
-                .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.2)
+                .font(EcilyDesign.Typography.caption(.black)).tracking(3.2)
                 .foregroundStyle(accent.opacity(0.75))
             Text("Swipe right for NEED · left for WANT")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.body(14, weight: .medium))
                 .foregroundStyle(ts)
         }.padding(.top, 88)
     }
@@ -149,13 +160,13 @@ struct WantsNeedsSwipeGame: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(isHurt ? EcilyDesign.Colors.error : EcilyDesign.Colors.wallStreetGreen)
             Text(EcilyFormat.currency(liveBalance))
-                .font(.system(size: 13, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(13, weight: .black))
                 .foregroundStyle(isHurt ? EcilyDesign.Colors.error : tp)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.80), value: liveBalance)
             if isHurt {
                 Text("−\(EcilyFormat.currency(startingBalance - liveBalance))")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                     .foregroundStyle(EcilyDesign.Colors.error.opacity(0.65))
                     .transition(.opacity.combined(with: .offset(x: 6)))
             }
@@ -207,10 +218,10 @@ struct WantsNeedsSwipeGame: View {
                     .symbolRenderingMode(.hierarchical)
                     .animation(.easeOut(duration: 0.15), value: swipeResult != nil)
                 Text(item.name)
-                    .font(.system(size: 21, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.body(21, weight: .bold))
                     .foregroundStyle(tp).multilineTextAlignment(.center)
                 Text(item.amount)
-                    .font(.system(size: 32, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(32, weight: .black))
                     .foregroundStyle(tp)
             }
             .opacity(active && swipeResult != nil ? 0.35 : 1)
@@ -223,7 +234,7 @@ struct WantsNeedsSwipeGame: View {
                         .font(.system(size: 44, weight: .bold))
                         .foregroundStyle(result ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     Text(result ? "CORRECT" : "WRONG")
-                        .font(.system(size: 14, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.body(14, weight: .black))
                         .tracking(3.0)
                         .foregroundStyle(result ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                 }
@@ -260,7 +271,7 @@ struct WantsNeedsSwipeGame: View {
 
     private func dirLabel(_ text: String, _ col: Color, _ opacity: Double) -> some View {
         Text(text)
-            .font(.system(size: 20, weight: .black, design: .rounded)).tracking(2.5)
+            .font(EcilyDesign.Typography.headline(.black)).tracking(2.5)
             .foregroundStyle(col)
             .padding(.horizontal, 12).padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: 9).fill(col.opacity(0.14))
@@ -277,14 +288,14 @@ struct WantsNeedsSwipeGame: View {
                 .font(.system(size: 38, weight: .bold))
                 .foregroundStyle(resultColor)
             Text("\(sortedCorrect)/\(deck.count)")
-                .font(.system(size: 48, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(48, weight: .black))
                 .foregroundStyle(resultColor)
             Text(passed ? "NEEDS BEFORE WANTS" : (!rentCorrect ? "RENT IS ALWAYS A NEED" : "KEEP PRACTICING"))
-                .font(.system(size: 11, weight: .black, design: .rounded)).tracking(2.5)
+                .font(EcilyDesign.Typography.caption(.black)).tracking(2.5)
                 .foregroundStyle(ts)
             if lost > 0 {
                 Text("Misclicks cost you \(EcilyFormat.currency(lost)) this round.")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.medium))
                     .foregroundStyle(EcilyDesign.Colors.error.opacity(0.70))
             }
         }
@@ -294,14 +305,44 @@ struct WantsNeedsSwipeGame: View {
         HStack {
             HStack(spacing: 5) {
                 Image(systemName: "arrow.left").font(.system(size: 12, weight: .bold))
-                Text("WANT").font(.system(size: 12, weight: .black, design: .rounded)).tracking(1.5)
+                Text("WANT").font(EcilyDesign.Fonts.body(12, weight: .black)).tracking(1.5)
             }.foregroundStyle(EcilyDesign.Colors.error.opacity(0.65))
             Spacer()
             HStack(spacing: 5) {
-                Text("NEED").font(.system(size: 12, weight: .black, design: .rounded)).tracking(1.5)
+                Text("NEED").font(EcilyDesign.Fonts.body(12, weight: .black)).tracking(1.5)
                 Image(systemName: "arrow.right").font(.system(size: 12, weight: .bold))
             }.foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.65))
         }
+    }
+
+    // MARK: Tap sorting — universal alternative to swiping. Same commitSwipe
+    // handler as the drag gesture and the VoiceOver custom actions.
+
+    private var sortButtons: some View {
+        HStack(spacing: EcilyDesign.Spacing.md) {
+            sortButton("Want", color: EcilyDesign.Colors.error, right: false)
+            sortButton("Need", color: EcilyDesign.Colors.wallStreetGreen, right: true)
+        }
+    }
+
+    private func sortButton(_ title: String, color: Color, right: Bool) -> some View {
+        Button { commitSwipe(right) } label: {
+            Text(title.uppercased())
+                .font(EcilyDesign.Typography.label(.black))
+                .tracking(1.5)
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(
+                    Capsule()
+                        .fill(color.opacity(isDark ? 0.14 : 0.09))
+                        .overlay(Capsule().strokeBorder(color.opacity(0.30), lineWidth: 1))
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(currentIndex >= deck.count || swipeResult != nil || showSummary)
+        .accessibilityLabel("Sort as \(title)")
+        .accessibilityInputLabels([title, "Sort as \(title)"])
     }
 
     private var swipeDrag: some Gesture {
@@ -336,8 +377,22 @@ struct WantsNeedsSwipeGame: View {
         UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
         if !correct { UINotificationFeedbackGenerator().notificationOccurred(.error) }
 
-        withAnimation(.spring(response: 0.38, dampingFraction: 0.82).delay(0.20)) {
-            dragX = right ? 520 : -520
+        // VoiceOver: result, running score, and balance impact — one announcement,
+        // identical for swipe, tap button, and custom-action commits.
+        let outcome = correct
+            ? "Correct. \(item.name) is a \(item.isNeed ? "need" : "want")."
+            : "Incorrect. \(item.whyExplanation) Lost \(EcilyFormat.currency(wrongPenalty))."
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: "\(outcome) \(sortedCorrect) of \(currentIndex + 1) correct. Balance \(EcilyFormat.currency(liveBalance))."
+        )
+
+        // Reduce Motion: skip the card fly-off — the correct/wrong overlay and
+        // the deck advance carry the feedback without spatial movement.
+        if !reduceMotion {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.82).delay(0.20)) {
+                dragX = right ? 520 : -520
+            }
         }
 
         advanceTask?.cancel()
@@ -352,6 +407,10 @@ struct WantsNeedsSwipeGame: View {
             if currentIndex >= deck.count {
                 withAnimation { showSummary = true }
                 let passed = sortedCorrect >= 6 && rentCorrect
+                UIAccessibility.post(
+                    notification: .announcement,
+                    argument: "Round complete. \(sortedCorrect) of \(deck.count) correct. \(passed ? "Passed — needs before wants." : "Not passed — keep practicing.")"
+                )
                 let quality = min(1.0, max(0.0, Double(sortedCorrect) / Double(deck.count)))
                 try? await Task.sleep(for: .milliseconds(1800))
                 guard !Task.isCancelled else { return }
@@ -421,10 +480,10 @@ struct ThreeJarsGame: View {
         VStack(spacing: 0) {
             VStack(spacing: 5) {
                 Text("PAY YOURSELF FIRST")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
-                Text("Biweekly net: $480. Drag any jar — pay SAVINGS first before you spend.")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                Text("Biweekly net: $480. Drag a jar or tap − and + — pay SAVINGS first.")
+                    .font(EcilyDesign.Fonts.body(14, weight: .medium))
                     .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 32)
             }.padding(.top, 88)
 
@@ -446,15 +505,15 @@ struct ThreeJarsGame: View {
             if savingsAmt > 0 {
                 VStack(spacing: 4) {
                     Text("IN 10 YEARS AT 7%")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(2.2)
+                        .font(EcilyDesign.Fonts.body(10, weight: .black)).tracking(2.2)
                         .foregroundStyle(ts)
                     Text("$\(Int(tenYear))")
-                        .font(.system(size: 28, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(28, weight: .black))
                         .foregroundStyle(isPassing ? EcilyDesign.Colors.wallStreetGreen : ts)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
                     Text(MoneyTranslator.equivalent(tenYear))
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts.opacity(0.60))
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
                 }
@@ -472,14 +531,14 @@ struct ThreeJarsGame: View {
                 Text(savePct >= 0.30 ? "That's aggressive. It compounds fast." :
                      savePct >= 0.20 ? "Now you're protecting yourself." :
                      savePct >= 0.10 ? "Getting there. Watch the 10-year number." :
-                     "Drag SAVINGS up.")
-                    .font(.system(size: 12, weight: savePct >= 0.20 ? .black : .medium, design: .rounded))
+                     "Raise SAVINGS — drag the jar or tap plus.")
+                    .font(EcilyDesign.Fonts.body(12, weight: savePct >= 0.20 ? .black : .medium))
                     .foregroundStyle(isPassing ? EcilyDesign.Colors.wallStreetGreen : ts)
                     .tracking(isPassing ? 1.5 : 0)
                     .animation(.easeOut(duration: 0.20), value: savePct)
                 if savePct < 0.20 {
                     Text("20% RULE: Advisors say save at least 20% of every take-home paycheck.")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts.opacity(0.65))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
@@ -490,8 +549,8 @@ struct ThreeJarsGame: View {
             .animation(.easeOut(duration: 0.20), value: savePct < 0.20)
 
             Button { onResult(isPassing, savePct) } label: {
-                Text(savePct < 0.10 ? "DRAG SAVINGS HIGHER" : "LOCK IT IN")
-                    .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.2)
+                Text(savePct < 0.10 ? "RAISE SAVINGS HIGHER" : "LOCK IT IN")
+                    .font(EcilyDesign.Typography.body(.black)).tracking(2.2)
                     .foregroundColor(isPassing ? .black : tp)
                     .padding(.horizontal, 52).padding(.vertical, 18)
                     .background(Capsule()
@@ -526,7 +585,7 @@ struct ThreeJarsGame: View {
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(col.opacity(0.55))
                     Text("DRAG")
-                        .font(.system(size: 9, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.body(9, weight: .black))
                         .foregroundStyle(col.opacity(0.55))
                         .tracking(1.2)
                 }
@@ -551,32 +610,89 @@ struct ThreeJarsGame: View {
             .scaleEffect(draggable ? 1.04 : 1.0)
             .animation(.spring(response: 0.30, dampingFraction: 0.80), value: highlight)
             Text(amount)
-                .font(.system(size: 13, weight: .black, design: .monospaced)).foregroundStyle(col)
+                .font(EcilyDesign.Fonts.mono(13, weight: .black)).foregroundStyle(col)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.20, dampingFraction: 0.80), value: amount)
             Text(label)
-                .font(.system(size: 10, weight: .bold, design: .rounded)).tracking(1.5)
+                .font(EcilyDesign.Fonts.body(10, weight: .bold)).tracking(1.5)
                 .foregroundStyle(ts)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) jar")
-        .accessibilityValue("\(Int((fill * 100).rounded())) percent to \(label.lowercased()) — \(amount)")
-
-        return Group {
-            if kind == .savings {
-                jarStack
-                    .accessibilityHint("Swipe up or down to adjust")
-                    .accessibilityAdjustableAction { direction in
-                        switch direction {
-                        case .increment: savePct = min(1 - billsPct, max(0, savePct + 0.05))
-                        case .decrement: savePct = min(1 - billsPct, max(0, savePct - 0.05))
-                        @unknown default: break
-                        }
-                    }
-            } else {
-                jarStack
+        .accessibilityLabel("\(label.capitalized) jar")
+        .accessibilityValue("\(pctText(fill)) — \(amount)")
+        .accessibilityHint("Swipe up or down with one finger to adjust by 5 percent")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: nudge(kind, up: true)
+            case .decrement: nudge(kind, up: false)
+            @unknown default: break
             }
         }
+
+        // Jar + always-visible − / + steppers — the universal alternative to
+        // dragging. Drag, adjustable action, and buttons share one mutation path.
+        return VStack(spacing: EcilyDesign.Spacing.sm) {
+            jarStack
+            HStack(spacing: EcilyDesign.Spacing.sm) {
+                stepperButton("minus", color: col, a11yLabel: "Decrease \(label.lowercased())") { nudge(kind, up: false) }
+                stepperButton("plus", color: col, a11yLabel: "Increase \(label.lowercased())") { nudge(kind, up: true) }
+            }
+        }
+    }
+
+    // MARK: Shared allocation mutation — drag, VoiceOver adjustable actions,
+    // and the − / + buttons all funnel through here.
+
+    private func nudge(_ kind: JarKind, up: Bool) {
+        let step: Double = up ? 0.05 : -0.05
+        switch kind {
+        case .savings:
+            savePct = min(1 - billsPct, max(0, savePct + step))
+        case .bills:
+            billsPct = min(1 - savePct, max(0, billsPct + step))
+        case .fun:
+            let newFun = min(1 - billsPct, max(0, funPct + step))
+            savePct = min(1, max(0, 1 - billsPct - newFun))
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        announceAllocation(changed: kind)
+    }
+
+    private func pctText(_ fraction: Double) -> String {
+        "\(Int((fraction * 100).rounded())) percent"
+    }
+
+    // Announce the new value AND where the remainder now sits, so non-visual
+    // users always hear the full paycheck split after every adjustment.
+    private func announceAllocation(changed kind: JarKind) {
+        let changedText: String
+        switch kind {
+        case .savings: changedText = "Savings jar, \(pctText(savePct))"
+        case .bills:   changedText = "Bills jar, \(pctText(billsPct))"
+        case .fun:     changedText = "Fun jar, \(pctText(funPct))"
+        }
+        let remainder = kind == .fun
+            ? "Savings at \(pctText(savePct))."
+            : "Fun money remaining, \(pctText(funPct))."
+        UIAccessibility.post(notification: .announcement, argument: "\(changedText). \(remainder)")
+    }
+
+    private func stepperButton(_ symbol: String, color: Color,
+                               a11yLabel: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(color)
+                .frame(width: 34, height: 34)
+                .background(
+                    Circle()
+                        .fill(color.opacity(isDark ? 0.14 : 0.09))
+                        .overlay(Circle().strokeBorder(color.opacity(0.30), lineWidth: 1))
+                )
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(a11yLabel)
     }
 }
 
@@ -629,16 +745,16 @@ struct CartBuilderGame: View {
             // Budget bar
             VStack(spacing: 4) {
                 Text("MAKE IT TO FRIDAY")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
                 HStack(spacing: 8) {
                     Text("$\(Int(total))")
-                        .font(.system(size: 32, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(32, weight: .black))
                         .foregroundStyle(isOver ? EcilyDesign.Colors.error : tp)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: total)
                     Text("/ $\(Int(budget)) budget")
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.body(.medium))
                         .foregroundStyle(ts)
                 }
                 // Progress bar
@@ -688,12 +804,12 @@ struct CartBuilderGame: View {
     private func sectionLabel(_ title: String, _ color: Color, _ sub: String) -> some View {
         HStack(spacing: 6) {
             Text(title)
-                .font(.system(size: 10, weight: .black, design: .rounded)).tracking(2.0)
+                .font(EcilyDesign.Fonts.body(10, weight: .black)).tracking(2.0)
                 .foregroundStyle(color)
             Text("·")
                 .foregroundStyle(color.opacity(0.40))
             Text(sub)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.body(10, weight: .medium))
                 .foregroundStyle(EcilyDesign.Colors.adaptiveTextSecondary(colorScheme))
         }
         .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 8)
@@ -707,6 +823,10 @@ struct CartBuilderGame: View {
             withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
                 if sel { selected.remove(item.id) } else { selected.insert(item.id) }
             }
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "\(sel ? "Removed" : "Added") \(item.name). Total $\(Int(total)) of $\(Int(budget))\(isOver ? " — over budget" : "")."
+            )
         } label: {
             VStack(spacing: 10) {
                 Image(systemName: item.icon)
@@ -714,10 +834,10 @@ struct CartBuilderGame: View {
                     .foregroundStyle(sel ? accent : ts)
                     .symbolRenderingMode(.hierarchical)
                 Text(item.name)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.semibold))
                     .foregroundStyle(sel ? tp : ts).multilineTextAlignment(.center)
                 Text("$\(Int(item.price))")
-                    .font(.system(size: 16, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(16, weight: .black))
                     .foregroundStyle(sel ? accent : ts)
             }
             .frame(maxWidth: .infinity).padding(.vertical, 18)
@@ -733,6 +853,9 @@ struct CartBuilderGame: View {
             .animation(.spring(response: 0.28, dampingFraction: 0.78), value: sel)
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("\(item.name), $\(Int(item.price))")
+        .accessibilityValue(sel ? "In cart" : "Not in cart")
+        .accessibilityAddTraits(sel ? .isSelected : [])
     }
 
     private var checkoutBar: some View {
@@ -753,7 +876,7 @@ struct CartBuilderGame: View {
             VStack(spacing: 10) {
                 if !selected.isEmpty {
                     Text(statusMsg)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.body(12, weight: .semibold))
                         .foregroundStyle(statusColor)
                         .animation(.easeOut(duration: 0.20), value: blocked)
                 }
@@ -763,7 +886,7 @@ struct CartBuilderGame: View {
                     onResult(passed, quality)
                 } label: {
                     Text("CHECKOUT")
-                        .font(.system(size: 15, weight: .black, design: .rounded)).tracking(1.5)
+                        .font(EcilyDesign.Fonts.body(15, weight: .black)).tracking(1.5)
                         .foregroundColor(blocked || selected.isEmpty ? tp : .black)
                         .padding(.horizontal, 40).padding(.vertical, 18)
                         .frame(maxWidth: .infinity)
@@ -832,10 +955,10 @@ struct PaycheckRevealGame: View {
         VStack(spacing: 0) {
             VStack(spacing: 5) {
                 Text("YOUR FIRST PAYCHECK")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
                 Text("$15/hr · 20 hours/week · \(stateName)")
-                    .font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(ts)
+                    .font(EcilyDesign.Fonts.body(14, weight: .medium)).foregroundStyle(ts)
             }.padding(.top, 88)
 
             Spacer()
@@ -857,13 +980,13 @@ struct PaycheckRevealGame: View {
         VStack(spacing: 24) {
             VStack(spacing: 6) {
                 Text("GROSS")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(2.5)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(2.5)
                     .foregroundStyle(ts)
                 Text("$\(Int(grossWeekly))")
-                    .font(.system(size: 56, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(56, weight: .black))
                     .foregroundStyle(tp)
                 Text("per week")
-                    .font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(ts)
+                    .font(EcilyDesign.Fonts.body(14, weight: .medium)).foregroundStyle(ts)
             }
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 14)
             .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
@@ -874,7 +997,7 @@ struct PaycheckRevealGame: View {
                 startReveal()
             } label: {
                 Text("OPEN PAYCHECK")
-                    .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.0)
+                    .font(EcilyDesign.Typography.body(.black)).tracking(2.0)
                     .foregroundColor(.black)
                     .padding(.horizontal, 48).padding(.vertical, 18)
                     .background(Capsule().fill(accent)
@@ -889,18 +1012,18 @@ struct PaycheckRevealGame: View {
     private var revealView: some View {
         VStack(spacing: 0) {
             Text("$\(Int(grossWeekly))")
-                .font(.system(size: 42, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(42, weight: .black))
                 .foregroundStyle(tp).padding(.bottom, 20)
 
             VStack(spacing: 10) {
                 ForEach(Array(deductions.prefix(revealedCount).enumerated()), id: \.offset) { i, d in
                     HStack {
                         Text("− \(d.0)")
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Fonts.body(14, weight: .medium))
                             .foregroundStyle(d.2)
                         Spacer()
                         Text("−$\(Int(d.1))")
-                            .font(.system(size: 15, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(15, weight: .black))
                             .foregroundStyle(d.2)
                     }
                     .padding(.horizontal, 36)
@@ -919,11 +1042,11 @@ struct PaycheckRevealGame: View {
 
                 HStack {
                     Text("NET PAY")
-                        .font(.system(size: 14, weight: .black, design: .rounded)).tracking(1.5)
+                        .font(EcilyDesign.Fonts.body(14, weight: .black)).tracking(1.5)
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     Spacer()
                     Text("$\(Int(netWeekly))")
-                        .font(.system(size: 28, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(28, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                 }
                 .padding(.horizontal, 36)
@@ -933,7 +1056,7 @@ struct PaycheckRevealGame: View {
                     withAnimation { phase = .quiz }
                 } label: {
                     Text("I SEE IT")
-                        .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.0)
+                        .font(EcilyDesign.Typography.body(.black)).tracking(2.0)
                         .foregroundColor(.black)
                         .padding(.horizontal, 48).padding(.vertical, 16)
                         .background(Capsule().fill(accent)
@@ -949,7 +1072,7 @@ struct PaycheckRevealGame: View {
     private var quizView: some View {
         VStack(spacing: 20) {
             Text("You earned $\(Int(grossWeekly)) gross. You got $\(Int(netWeekly)). Where did the rest go?")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Fonts.body(17, weight: .bold))
                 .foregroundStyle(tp).multilineTextAlignment(.center).padding(.horizontal, 28)
                 .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 10)
 
@@ -973,13 +1096,15 @@ struct PaycheckRevealGame: View {
             }
             UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
             if !correct { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+            UIAccessibility.post(notification: .announcement,
+                                 argument: correct ? "Correct." : "Incorrect.")
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(550))
                 onResult(correct, correct ? 1.0 : 0.0)
             }
         } label: {
             Text(text)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.body(14, weight: .semibold))
                 .foregroundStyle(tapped ? feedbackColor : tp)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20).padding(.vertical, 16)
@@ -1005,7 +1130,12 @@ struct PaycheckRevealGame: View {
                 try? await Task.sleep(for: .milliseconds(650))
                 withAnimation { revealedCount = i }
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                let d = deductions[i - 1]
+                UIAccessibility.post(notification: .announcement, argument: "\(d.0), minus $\(Int(d.1))")
             }
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "Net pay: $\(Int(netWeekly)) of $\(Int(grossWeekly)) gross.")
         }
     }
 }

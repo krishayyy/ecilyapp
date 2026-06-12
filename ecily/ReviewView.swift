@@ -415,9 +415,14 @@ private struct ReviewQuestionBeat: View {
         }
         // Wrong check → shake the picked row, same timing as the lesson player.
         .onChange(of: checked) { _, isChecked in
-            guard isChecked, !reduceMotion,
-                  let sel = selected, sel != question.correctIndex else { return }
-            withAnimation(.linear(duration: 0.3)) { shakeTrigger += 1 }
+            guard isChecked else { return }
+            if !reduceMotion, let sel = selected, sel != question.correctIndex {
+                withAnimation(.linear(duration: 0.3)) { shakeTrigger += 1 }
+            }
+            // Same VoiceOver contract as the lesson player: the verdict and
+            // targeted rationale are announced when the panel appears.
+            let verdict = selected == question.correctIndex ? "Correct." : "Not quite."
+            AccessibilityNotification.Announcement("\(verdict) \(explanationText)").post()
         }
     }
 
@@ -488,11 +493,14 @@ private struct ReviewQuestionBeat: View {
         }
     }
 
-    /// Per-option rationale when the bank carries it, else the generic explanation.
+    /// Per-option rationale when the bank carries it, else the generic
+    /// explanation. Mirrors the lesson player: ragged arrays and empty
+    /// entries fall back to the generic explanation, never a blank panel.
     private var explanationText: String {
         guard let per = question.optionExplanations,
               let pick = selected, per.indices.contains(pick) else { return question.explanation }
-        return per[pick]
+        let targeted = per[pick].trimmingCharacters(in: .whitespacesAndNewlines)
+        return targeted.isEmpty ? question.explanation : targeted
     }
 
     private var explanationPanel: some View {

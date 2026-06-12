@@ -352,6 +352,14 @@ class GroqService: ObservableObject {
 
     // MARK: - System Prompt Builder
 
+    /// Builds the PERSONALIZATION layer of the system prompt only — style,
+    /// age group, state laws, goals, lesson context. The safety layer is owned
+    /// by the server: the proxy (cloudflare-worker/index.js, mirrored in
+    /// functions/index.js) always prepends a non-overridable safety preamble
+    /// ahead of this prompt, clamps it to 8,000 characters, and rejects the
+    /// request (HTTP 400) if it contains role-override / jailbreak phrasing.
+    /// Never add wording here that tries to redefine the assistant's role or
+    /// relax safety rules — the server will refuse the call.
     func buildSystemPrompt(user: EcilyUser?) -> String {
         var prompt = AppConstants.coachSystemPrompt
 
@@ -572,7 +580,12 @@ class GroqService: ObservableObject {
         }
     }
 
-    /// Routes through the Firebase Cloud Function — key never touches the client binary.
+    /// Routes through the server proxy (AppConstants.groqFunctionURL) — the
+    /// Groq key never touches the client binary. Contract: `systemPrompt` is
+    /// optional personalization only; the server prepends its own safety
+    /// preamble first, caps messages (last 30, 4,000 chars each), clamps
+    /// maxTokens/temperature, and rejects prompts that attempt to redefine
+    /// the assistant's role.
     private func callGroqFunction(
         messages: [[String: String]],
         systemPrompt: String?,

@@ -11,6 +11,7 @@ struct SwipeSortGameView: View {
     let onComplete: (GameResult) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex = 0
     @State private var dragOffset: CGSize = .zero
     @State private var cardRotation: Double = 0
@@ -56,7 +57,10 @@ struct SwipeSortGameView: View {
             Spacer()
             cardStack
             Spacer()
+            sortButtons
+                .padding(.horizontal, EcilyDesign.Spacing.screenH)
             hintLabel
+                .padding(.top, EcilyDesign.Spacing.md)
                 .padding(.bottom, 48)
         }
         .onAppear {
@@ -72,7 +76,7 @@ struct SwipeSortGameView: View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 Text("NEEDS VS WANTS")
-                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.black))
                     .tracking(2.2)
                     .foregroundStyle(accentColor.opacity(0.75))
                 HStack(spacing: 6) {
@@ -103,7 +107,7 @@ struct SwipeSortGameView: View {
             Image(systemName: "bolt.fill")
                 .font(.system(size: 11, weight: .bold))
             Text("×\(currentCombo)")
-                .font(.system(size: 15, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(15, weight: .black))
         }
         .foregroundStyle(currentCombo >= 3 ? Color(hex: "#C9A96E") : textSecondary)
         .padding(.horizontal, 12)
@@ -153,10 +157,12 @@ struct SwipeSortGameView: View {
                     .gesture(dragGesture)
                     .overlay(swipeOverlay)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(item.label). Sort as Need or Want.")
+                    .accessibilityLabel(item.label)
+                    .accessibilityValue("Item \(currentIndex + 1) of \(challenge.items.count)")
+                    .accessibilityHint("Sort this item as a need or a want")
                     .accessibilityAction(named: "Sort as Need") { commitSwipe(isNeed: true) }
                     .accessibilityAction(named: "Sort as Want") { commitSwipe(isNeed: false) }
-                    .transition(.asymmetric(
+                    .transition(reduceMotion ? .opacity : .asymmetric(
                         insertion: .opacity.combined(with: .offset(y: 24)),
                         removal: .opacity
                     ))
@@ -175,13 +181,13 @@ struct SwipeSortGameView: View {
                 .foregroundStyle(accentColor)
 
             Text(item.label)
-                .font(.system(size: 28, weight: .black, design: .rounded))
+                .font(EcilyDesign.Typography.title(.black))
                 .foregroundStyle(textPrimary)
                 .tracking(-0.3)
 
             if showFeedback {
                 Text(feedbackText)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)
@@ -210,7 +216,7 @@ struct SwipeSortGameView: View {
                 .opacity(dragOffset.width > 0 ? 1 : 0)
 
             Text("NEED")
-                .font(.system(size: 22, weight: .black))
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .tracking(3)
                 .foregroundStyle(Color(hex: "#5EA88A"))
                 .opacity(min(dragOffset.width / swipeThreshold, 1))
@@ -226,7 +232,7 @@ struct SwipeSortGameView: View {
                 .opacity(dragOffset.width < 0 ? 1 : 0)
 
             Text("WANT")
-                .font(.system(size: 22, weight: .black))
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .tracking(3)
                 .foregroundStyle(Color(hex: "#C47B96"))
                 .opacity(min(-dragOffset.width / swipeThreshold, 1))
@@ -241,7 +247,7 @@ struct SwipeSortGameView: View {
                 .font(.system(size: 52))
                 .foregroundStyle(Color(hex: "#5EA88A"))
             Text("ALL SORTED")
-                .font(.system(size: 24, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(24, weight: .black))
                 .foregroundStyle(textPrimary)
         }
         .frame(width: 300, height: 300)
@@ -293,10 +299,22 @@ struct SwipeSortGameView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.78)) { showFeedback = true }
         }
 
-        withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
-            dragOffset = CGSize(width: flyX, height: dragOffset.height * 0.5)
-            cardRotation = isNeed ? 20 : -20
-            cardScale = 0.94
+        // VoiceOver: result + running score in one announcement, regardless of
+        // whether the commit came from a swipe, a tap button, or a custom action.
+        let outcome = correct
+            ? "Correct. \(item.label) is a \(item.isNeed ? "need" : "want")."
+            : "Incorrect. \(item.explanation)"
+        announce("\(outcome) \(correctCount) of \(currentIndex + 1) correct so far.")
+
+        if reduceMotion {
+            // Reduce Motion: no card fly-off — settle in place and crossfade out.
+            withAnimation(.easeOut(duration: 0.18)) { cardScale = 0.94 }
+        } else {
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+                dragOffset = CGSize(width: flyX, height: dragOffset.height * 0.5)
+                cardRotation = isNeed ? 20 : -20
+                cardScale = 0.94
+            }
         }
 
         // Single cancellable advance — cancelled on disappear so a stale timer
@@ -317,6 +335,7 @@ struct SwipeSortGameView: View {
                 guard !Task.isCancelled else { return }
                 let score = Int(Double(correctCount) / Double(challenge.items.count) * 80)
                     + min(bestCombo * 2, 20)
+                announce("All sorted. \(correctCount) of \(challenge.items.count) correct.")
                 onComplete(GameResult(
                     score: min(score, 100),
                     bestCombo: bestCombo,
@@ -327,18 +346,56 @@ struct SwipeSortGameView: View {
         }
     }
 
+    // MARK: - Tap Sorting (universal alternative to swiping)
+
+    // Always-visible buttons — same commit handler as the swipe gesture and the
+    // VoiceOver custom actions. Primary path for Switch Control, Voice Control,
+    // and anyone who'd rather tap than swipe.
+    private var sortButtons: some View {
+        HStack(spacing: EcilyDesign.Spacing.md) {
+            sortButton("Want", color: EcilyDesign.Colors.creditPink, isNeed: false)
+            sortButton("Need", color: EcilyDesign.Colors.wallStreetGreen, isNeed: true)
+        }
+        .opacity(appeared ? 1 : 0)
+        .animation(.easeOut(duration: 0.35).delay(0.3), value: appeared)
+    }
+
+    private func sortButton(_ title: String, color: Color, isNeed: Bool) -> some View {
+        Button { commitSwipe(isNeed: isNeed) } label: {
+            Text(title.uppercased())
+                .font(EcilyDesign.Typography.label(.black))
+                .tracking(1.5)
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(
+                    Capsule()
+                        .fill(color.opacity(isDark ? 0.14 : 0.10))
+                        .overlay(Capsule().strokeBorder(color.opacity(0.30), lineWidth: 1))
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(currentItem == nil || isCommitting)
+        .accessibilityLabel("Sort as \(title)")
+        .accessibilityInputLabels([title, "Sort as \(title)"])
+    }
+
+    private func announce(_ message: String) {
+        UIAccessibility.post(notification: .announcement, argument: message)
+    }
+
     // MARK: - Hint
 
     private var hintLabel: some View {
         HStack(spacing: 20) {
             Label("NEED", systemImage: "arrow.right")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Typography.caption(.black))
                 .tracking(1.5)
                 .foregroundStyle(Color(hex: "#5EA88A").opacity(0.70))
             Text("·")
                 .foregroundStyle(textSecondary.opacity(0.40))
             Label("WANT", systemImage: "arrow.left")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Typography.caption(.black))
                 .tracking(1.5)
                 .foregroundStyle(Color(hex: "#C47B96").opacity(0.70))
                 .environment(\.layoutDirection, .rightToLeft)

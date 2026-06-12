@@ -4,6 +4,15 @@
 
 import SwiftUI
 
+#if DEBUG
+/// Identifiable wrapper for the `-debugLesson` dev shortcut cover.
+struct DebugLessonRoute: Identifiable {
+    let world: World
+    let lesson: Lesson
+    var id: String { lesson.id }
+}
+#endif
+
 enum AppTab: Int, CaseIterable {
     case home, worlds, trade, coach, save
 
@@ -58,6 +67,12 @@ struct MainTabView: View {
     @Namespace private var tourNS
     /// Pending question injected into AICoachView when user taps "Ask Cily" on a stock
     @State private var pendingCilyMessage: String?
+
+    #if DEBUG
+    /// Dev shortcut: `-debugLesson <id>` as a launch argument opens that
+    /// lesson's player directly — used for canvas QA without UI driving.
+    @State private var debugLessonRoute: DebugLessonRoute?
+    #endif
 
     private let tourMessages = [
         "Welcome to Ecily! Learn personal finance through fun bite-sized lessons.",
@@ -163,6 +178,29 @@ struct MainTabView: View {
         .onChange(of: selectedTab) { _, tab in
             visitedTabs.insert(tab)
         }
+        #if DEBUG
+        .fullScreenCover(item: $debugLessonRoute) { route in
+            if ProcessInfo.processInfo.arguments.contains("-debugSkipIntro") {
+                InteractiveLessonView(world: route.world, lesson: route.lesson)
+                    .environmentObject(userVM)
+            } else {
+                LessonCinematicContainer(world: route.world, lesson: route.lesson)
+                    .environmentObject(userVM)
+            }
+        }
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            guard let flag = args.firstIndex(of: "-debugLesson"),
+                  args.indices.contains(flag + 1) else { return }
+            let id = args[flag + 1]
+            for world in Curriculum.worlds {
+                if let lesson = world.lessons.first(where: { $0.id == id }) {
+                    debugLessonRoute = DebugLessonRoute(world: world, lesson: lesson)
+                    return
+                }
+            }
+        }
+        #endif
         // "Ask Cily about stock" — fired from StockDetailSheet, received here
         .onReceive(NotificationCenter.default.publisher(
             for: Notification.Name("AskCilyAboutStock"))) { notif in
@@ -360,32 +398,51 @@ private struct FloatingTabBar: View {
     static let bottomPadding: CGFloat = 12
     static let totalHeight: CGFloat = barHeight + bottomPadding
 
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+    /// The dock silhouette — shared by the glass effect, stroke, and clip so the
+    /// Liquid Glass refraction lines up exactly with the rendered edge.
+    private var barShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+    }
+
+    private var accentStroke: LinearGradient {
+        isDark
+            ? LinearGradient(
+                colors: [Color.white.opacity(0.12), Color.white.opacity(0.04), selectedTab.accentColor.opacity(0.30)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+              )
+            : LinearGradient(
+                colors: [Color.black.opacity(0.06), Color.black.opacity(0.03), selectedTab.accentColor.opacity(0.20)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+              )
+    }
+
+    /// Apple Liquid Glass (iOS 26+) — real-time refraction, specular highlights,
+    /// and the accent tint of the active tab pulled into the material. Falls back
+    /// to the layered-material treatment on iOS 17–25.
+    @ViewBuilder
+    private var barBackground: some View {
+        if #available(iOS 26.0, *) {
+            barShape
+                .fill(.clear)
+                .glassEffect(
+                    .regular
+                        .tint(selectedTab.accentColor.opacity(isDark ? 0.16 : 0.10))
+                        .interactive(),
+                    in: barShape
+                )
+                .overlay(barShape.stroke(accentStroke, lineWidth: 1))
+                .shadow(color: selectedTab.accentColor.opacity(isDark ? 0.20 : 0.12), radius: 20, y: 5)
+                .animation(EcilyMotion.toggle, value: selectedTab)
+        } else {
+            barShape
                 .fill(.ultraThinMaterial)
                 .overlay(
-                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                        .fill(isDark
-                            ? EcilyDesign.Colors.darkSurface.opacity(0.88)
-                            : Color(hex: "#EEECEA").opacity(0.92)
-                        )
+                    barShape.fill(isDark
+                        ? EcilyDesign.Colors.darkSurface.opacity(0.88)
+                        : Color(hex: "#EEECEA").opacity(0.92)
+                    )
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                        .stroke(
-                            isDark
-                                ? LinearGradient(
-                                    colors: [Color.white.opacity(0.12), Color.white.opacity(0.04), selectedTab.accentColor.opacity(0.30)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing
-                                  )
-                                : LinearGradient(
-                                    colors: [Color.black.opacity(0.06), Color.black.opacity(0.03), selectedTab.accentColor.opacity(0.20)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing
-                                  ),
-                            lineWidth: 1
-                        )
-                )
+                .overlay(barShape.stroke(accentStroke, lineWidth: 1))
                 .shadow(
                     color: isDark ? .black.opacity(0.5) : .black.opacity(0.10),
                     radius: isDark ? 24 : 16, y: isDark ? 6 : 4
@@ -393,6 +450,12 @@ private struct FloatingTabBar: View {
                 .shadow(color: selectedTab.accentColor.opacity(isDark ? 0.18 : 0.10), radius: 18, y: 4)
                 // Accent stroke + under-glow glide with the indicator instead of snapping.
                 .animation(EcilyMotion.toggle, value: selectedTab)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            barBackground
 
             HStack(spacing: 0) {
                 ForEach(AppTab.allCases, id: \.self) { tab in

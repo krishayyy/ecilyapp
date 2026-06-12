@@ -26,6 +26,10 @@ struct InteractiveLessonView: View {
     @State private var selected: Int? = nil
     @State private var checked = false
     @State private var interactEngaged = false
+    @State private var guessEngaged = false
+    @State private var guessCommitted = false
+    @State private var exploreGoalMet = false
+    @State private var bespokeDone = false
     @State private var wasCorrect = false
     @State private var correctCount = 0
     @State private var answeredCount = 0
@@ -99,19 +103,21 @@ struct InteractiveLessonView: View {
             }
             .accessibilityLabel("Close lesson")
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(fg.opacity(0.10))
+            // Segmented: one tick per beat, so the learner sees the lesson's
+            // shape — how many moves remain, not just a percentage.
+            HStack(spacing: 4) {
+                ForEach(beats.indices, id: \.self) { i in
                     Capsule()
-                        .fill(accent)
-                        .frame(width: geo.size.width * progress)
-                        .animation(EcilyMotion.fill, value: progress)
+                        .fill(i < beatIndex + (showReward ? 1 : 0) ? accent
+                              : (i == beatIndex && !showReward ? accent.opacity(0.45)
+                                                               : fg.opacity(0.10)))
+                        .frame(height: 5)
+                        .animation(EcilyMotion.fill, value: beatIndex)
                 }
             }
-            .frame(height: 5)
             .accessibilityElement()
             .accessibilityLabel("Lesson progress")
-            .accessibilityValue("\(Int(progress * 100)) percent")
+            .accessibilityValue("Step \(min(beatIndex + 1, beats.count)) of \(beats.count)")
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -141,6 +147,27 @@ struct InteractiveLessonView: View {
                     streak: streakRun, reduceMotion: reduceMotion,
                     selected: $selected, checked: $checked
                 )
+
+            case .guess(let config):
+                GuessBeat(config: config, accent: accent, fg: fg, isDark: isDark,
+                          reduceMotion: reduceMotion, committed: $guessCommitted) {
+                    withAnimation(EcilyMotion.snap) { guessEngaged = true }
+                }
+
+            case .explore(let challenge):
+                ExploreBeat(challenge: challenge, accent: accent, fg: fg,
+                            isDark: isDark, reduceMotion: reduceMotion) {
+                    withAnimation(EcilyMotion.snap) { exploreGoalMet = true }
+                }
+
+            case .bespoke(let lessonID, let eyebrow):
+                BespokeBeat(
+                    lessonID: lessonID, eyebrow: eyebrow,
+                    accent: accent, fg: fg, isDark: isDark,
+                    reduceMotion: reduceMotion
+                ) {
+                    withAnimation(EcilyMotion.snap) { bespokeDone = true }
+                }
 
             case .concept(let title, let body, let visual):
                 ConceptBeat(title: title, body: body, visual: visual,
@@ -183,20 +210,45 @@ struct InteractiveLessonView: View {
 
     private var bottomButton: some View {
         let beat = currentBeat
-        var isInteract = false
-        if case .interact = beat { isInteract = true }
-        let needsAnswer = (beat?.demandsInput ?? false) && !checked && !isInteract
+        var isInteract = false, isGuess = false, isExplore = false, isBespoke = false
+        switch beat {
+        case .interact: isInteract = true
+        case .guess:    isGuess = true
+        case .explore:  isExplore = true
+        case .bespoke:  isBespoke = true
+        default: break
+        }
+        let needsAnswer = (beat?.demandsInput ?? false) && !checked
+                          && !isInteract && !isGuess && !isExplore && !isBespoke
         let title: String
         let enabled: Bool
+        var hint: String? = nil
 
         if needsAnswer {
             title = "Check"
             enabled = selected != nil
+        } else if isGuess && !guessCommitted {
+            // The estimate is the attempt — locked until the slider has
+            // actually moved, then committing triggers the reveal.
+            title = "Lock it in"
+            enabled = guessEngaged
+            if !guessEngaged { hint = "Drag the slider first" }
         } else if isInteract {
             // TRY IT gates on engagement, not an answer — Continue stays
             // locked until the sim reports a real touch plus a short dwell.
             title = "Continue"
             enabled = interactEngaged
+            if !interactEngaged { hint = "Give it a try first" }
+        } else if isExplore {
+            // The goal is the gate: no reading past the diagram.
+            title = "Continue"
+            enabled = exploreGoalMet
+            if !exploreGoalMet { hint = "Reach the goal first" }
+        } else if isBespoke {
+            // Flagship interactives gate on the FINAL stage landing.
+            title = "Continue"
+            enabled = bespokeDone
+            if !bespokeDone { hint = "Finish all the steps first" }
         } else if beatIndex == beats.count - 1 {
             title = "Finish"
             enabled = true
@@ -205,23 +257,35 @@ struct InteractiveLessonView: View {
             enabled = true
         }
 
-        // CTA inherits the verdict: success green after a correct check, so the
-        // button itself confirms before the eye reads anything else.
-        let ctaAccent = (checked && wasCorrect) ? EcilyDesign.Colors.success : accent
+        // CTA inherits the verdict: success green after a correct check or a
+        // landed goal, so the button confirms before the eye reads anything.
+        let succeeded = (checked && wasCorrect) || (isExplore && exploreGoalMet)
+                        || (isBespoke && bespokeDone)
+        let ctaAccent = succeeded ? EcilyDesign.Colors.success : accent
 
         return VStack(spacing: 8) {
-            if isInteract && !interactEngaged {
-                Text("Give it a try first")
+            if let hint {
+                Text(hint)
                     .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                     .foregroundColor(fg.opacity(0.5))
                     .transition(.opacity)
             }
             EcilyPrimaryCTA(title: title, accent: ctaAccent, isEnabled: enabled, fg: fg) {
-                if needsAnswer { checkAnswer() } else { advance() }
+                if needsAnswer {
+                    checkAnswer()
+                } else if isGuess && !guessCommitted {
+                    Haptics.medium()
+                    withAnimation(EcilyMotion.snap) { guessCommitted = true }
+                } else {
+                    advance()
+                }
             }
         }
         .animation(EcilyMotion.snap, value: checked)
         .animation(EcilyMotion.snap, value: interactEngaged)
+        .animation(EcilyMotion.snap, value: guessEngaged)
+        .animation(EcilyMotion.snap, value: guessCommitted)
+        .animation(EcilyMotion.snap, value: exploreGoalMet)
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
     }
@@ -242,6 +306,24 @@ struct InteractiveLessonView: View {
             primaryGoal: userVM.user?.goals.first?.rawValue,
             moneySituation: userVM.user?.moneySituation
         )
+
+        #if DEBUG
+        // Dev shortcut for canvas QA: `-debugJumpTo bespoke|explore|guess`
+        // fast-forwards to that beat after the sequence builds.
+        let args = ProcessInfo.processInfo.arguments
+        if let flag = args.firstIndex(of: "-debugJumpTo"), args.indices.contains(flag + 1) {
+            let kind = args[flag + 1]
+            let index = beats.firstIndex { beat in
+                switch (kind, beat) {
+                case ("bespoke", .bespoke): return true
+                case ("explore", .explore): return true
+                case ("guess", .guess):     return true
+                default:                    return false
+                }
+            }
+            if let index { beatIndex = index }
+        }
+        #endif
     }
 
     private func checkAnswer() {
@@ -276,6 +358,10 @@ struct InteractiveLessonView: View {
         selected = nil
         checked = false
         interactEngaged = false
+        guessEngaged = false
+        guessCommitted = false
+        exploreGoalMet = false
+        bespokeDone = false
         withAnimation(EcilyMotion.transition) { beatIndex += 1 }
     }
 
@@ -628,9 +714,15 @@ private struct OptionsBeat: View {
             }
         }
         .onChange(of: checked) { _, isChecked in
-            if isChecked && selected != correctIndex && !reduceMotion {
+            guard isChecked else { return }
+            if selected != correctIndex && !reduceMotion {
                 withAnimation(.linear(duration: 0.3)) { shakeTrigger += 1 }
             }
+            // VoiceOver hears the verdict and the targeted rationale the
+            // moment the panel appears — focus stays on the chosen row, so
+            // without this the feedback would be silent until the user swipes.
+            let verdict = selected == correctIndex ? "Correct." : "Not quite."
+            AccessibilityNotification.Announcement("\(verdict) \(resolvedExplanation)").post()
         }
     }
 
@@ -967,6 +1059,160 @@ private struct TakeawayBeat: View {
                     .foregroundColor(accent.opacity(0.7))
                     .padding(.top, 4)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Guess Beat
+
+private struct GuessBeat: View {
+    let config: GuessConfig
+    let accent: Color
+    let fg: Color
+    let isDark: Bool
+    let reduceMotion: Bool
+    @Binding var committed: Bool
+    let onEngaged: () -> Void
+
+    var body: some View {
+        // Small screens scroll (reveal panel outgrows an SE); larger screens
+        // keep the centered layout via the minHeight pin.
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer(minLength: 12)
+            Text("TAKE A GUESS")
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+            Text(config.prompt)
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
+                .foregroundColor(fg)
+                .fixedSize(horizontal: false, vertical: true)
+
+            GuessSliderView(
+                config: config, accent: accent, fg: fg, isDark: isDark,
+                reduceMotion: reduceMotion, committed: $committed,
+                onEngaged: onEngaged
+            )
+            Spacer(minLength: 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Explore Beat
+
+private struct ExploreBeat: View {
+    let challenge: ExploreChallenge
+    let accent: Color
+    let fg: Color
+    let isDark: Bool
+    let reduceMotion: Bool
+    let onGoalMet: () -> Void
+
+    var body: some View {
+        // The canvases own vertical space (chart, gauge, buckets) — scroll
+        // keeps them whole on an SE instead of crushing the drag surface.
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer(minLength: 12)
+            Text(challenge.eyebrow)
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+
+            ExploreCanvasView(
+                challenge: challenge, accent: accent, fg: fg,
+                isDark: isDark, reduceMotion: reduceMotion,
+                onGoalMet: onGoalMet
+            )
+            Spacer(minLength: 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Bespoke Beat
+
+private struct BespokeBeat: View {
+    let lessonID: String
+    let eyebrow: String
+    let accent: Color
+    let fg: Color
+    let isDark: Bool
+    let reduceMotion: Bool
+    let onAllComplete: () -> Void
+
+    @State private var stagesDone = 0
+    @State private var burstTrigger = 0
+
+    private var totalStages: Int { BespokeCanvasRegistry.stageCount(for: lessonID) }
+
+    var body: some View {
+        // Flagship canvases own real vertical space — scroll keeps the drag
+        // surfaces whole on small screens.
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 12)
+            Text(eyebrow)
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+
+            ExploreStageDots(total: totalStages, current: stagesDone,
+                             accent: accent, fg: fg, reduceMotion: reduceMotion)
+
+            BespokeCanvasRegistry.view(
+                for: lessonID,
+                context: BespokeCanvasContext(
+                    accent: accent, fg: fg, isDark: isDark,
+                    reduceMotion: reduceMotion,
+                    onStageComplete: { _ in
+                        Haptics.success()
+                        burstTrigger += 1
+                        withAnimation(EcilyMotion.snap) { stagesDone += 1 }
+                    },
+                    onAllComplete: {
+                        withAnimation(EcilyMotion.snap) {
+                            stagesDone = totalStages
+                        }
+                        onAllComplete()
+                    }
+                )
+            )
+            .overlay(alignment: .center) {
+                SuccessBurst(color: EcilyDesign.Colors.success,
+                             trigger: burstTrigger, reduceMotion: reduceMotion)
+            }
+            Spacer(minLength: 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

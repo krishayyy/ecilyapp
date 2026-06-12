@@ -141,9 +141,17 @@ class AuthViewModel: NSObject, ObservableObject {
 
     // MARK: - Delete Account
     // Deletes everything the account left behind — public leaderboard entry,
-    // username handle, playlists, challenges, personalization cache — then the
-    // user doc, then the Auth account. Apple (5.1.1(v)) and our own privacy
-    // policy require full removal, not just the user doc.
+    // username handle, playlists, challenges, friend-list entries on other
+    // users' docs, personalization cache — then the user doc, then the Auth
+    // account. Apple (5.1.1(v)) and our own privacy policy require full
+    // removal, not just the user doc.
+    //
+    // This client-side pass is best-effort: it covers everything the security
+    // rules let the client touch, so deletion works even before the backend is
+    // deployed. The authoritative sweep is the `purgeUserData` Cloud Function
+    // (functions/index.js), an Auth onDelete trigger that fires when
+    // `user.delete()` below succeeds and also purges what the client CANNOT
+    // (league membership, classroom rosters, _meta usage counters).
     func deleteAccount(uid: String) async throws {
         guard let user = Auth.auth().currentUser else { throw AuthError.notAuthenticated }
 
@@ -177,6 +185,17 @@ class AuthViewModel: NSObject, ObservableObject {
         if let cache = try? await db.collection("users").document(uid)
             .collection("personalization_cache").getDocuments() {
             for doc in cache.documents { try? await doc.reference.delete() }
+        }
+
+        // Friends' docs: pull our uid out of each friend's friendIDs — the
+        // rules let a peer remove exactly their own uid. Read our own doc
+        // (still present at this point) to learn who they are.
+        if let snapshot = try? await db.collection("users").document(uid).getDocument(),
+           let friendIDs = snapshot.data()?["friendIDs"] as? [String] {
+            for friendUID in friendIDs {
+                try? await db.collection("users").document(friendUID)
+                    .updateData(["friendIDs": FieldValue.arrayRemove([uid])])
+            }
         }
 
         // The user doc and the Auth account are the source of truth — strict.

@@ -1249,11 +1249,11 @@ struct LessonQuizBank {
         QuizQuestion(id: "cc_04_q2", question: "You borrow $20,000 for a nursing degree at 5% interest. The degree leads to a $70,000/year salary vs no degree ($35,000). Is this good or bad debt?",
             options: ["Bad — debt is always bad", "Good — the ROI far exceeds the cost", "Neutral — depends on interest rate only", "Bad — you could've learned for free online"],
             correctIndex: 1,
-            explanation: "ROI: $35k salary gap × 40-year career = $1.4M extra income. Cost: $20k loan at 5% ≈ $21k repaid. Return on investment is 66:1. The debt that creates earning potential far exceeding its cost is genuinely good debt.",
+            explanation: "ROI: $35k salary gap × 40-year career = $1.4M extra income. Cost: $20k loan at 5% ≈ $25k repaid over a standard 10-year term. Return on investment is roughly 55:1. The debt that creates earning potential far exceeding its cost is genuinely good debt.",
             difficulty: .medium,
             optionExplanations: [
-                "'All debt is bad' is a slogan, not analysis. This loan buys a $35k/year raise for about $21k total cost — the math votes yes.",
-                "Right — $35k more per year across a career versus about $21k repaid is a spectacular return. Debt that builds earning power is what good debt means.",
+                "'All debt is bad' is a slogan, not analysis. This loan buys a $35k/year raise for about $25k total cost — the math votes yes.",
+                "Right — $35k more per year across a career versus about $25k repaid is a spectacular return. Debt that builds earning power is what good debt means.",
                 "The rate matters, but it's not the whole equation — ROI is. Even at a higher rate, a $1.4M lifetime income gap dwarfs the cost.",
                 "Free videos don't issue nursing licenses — credentials gatekeep this career. The degree IS the product, and its ROI is enormous."
             ]),

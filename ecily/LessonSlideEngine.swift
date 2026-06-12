@@ -232,7 +232,7 @@ struct LessonSlideEngine {
             "tt_04": "FICA takes 7.65% from every paycheck and you can't opt out. Budgeting on gross pay instead of net pay is how people end up short every month.",
             "tt_05": "Most teens who file taxes get a refund. Not filing means leaving free money with the IRS.",
             "tt_06": "Deductions can legally cut your tax bill by thousands. Most adults don't know what they can deduct. You're about to.",
-            "tt_07": "Where you live can cost you $8,000+ per year in extra taxes. This single fact has caused millionaires to relocate states.",
+            "tt_07": "Where you live can cost you thousands per year in extra taxes — on a $100k salary, California's state income tax runs about $5,000/year that Texas never touches. This single fact has caused millionaires to relocate states.",
             "tt_08": "Filing taxes for the first time is intimidating until you've done it once. After that, it's a 30-minute task every April.",
 
             // Credit City
@@ -342,7 +342,7 @@ struct LessonSlideEngine {
             "tt_04": ("FICA is optional or refundable.", "FICA (Social Security + Medicare) is mandatory and you don't get it back as a refund. You only see it later as Social Security benefits. Plan around net pay."),
             "tt_05": ("Teens don't need to file taxes.", "If you had a W-2 job and any tax was withheld, you should file. You probably get money BACK. Leaving it with the IRS is leaving your own money behind."),
             "tt_06": ("Deductions and credits are basically the same thing.", "Deductions reduce taxable income. Credits reduce taxes directly. A $1,000 credit saves $1,000. A $1,000 deduction saves maybe $220. Credits are way more valuable."),
-            "tt_07": ("State taxes are basically the same everywhere.", "States range from 0% (Texas, Florida) to 13.3% (California). On $100k income, that's a $13,300/year difference. Where you live is a tax decision."),
+            "tt_07": ("State taxes are basically the same everywhere.", "States range from 0% (Texas, Florida) to a top rate of 13.3% (California). But top rates are marginal — California's brackets climb from 1%, so on $100k the effective state tax is about $5,000/year. Still $5,000 more than Texas charges. Where you live is a tax decision."),
             "tt_08": ("You need a CPA to file your taxes.", "For most teens and young workers, FreeTaxUSA or IRS Free File handles it in 30 minutes. CPAs are for complex situations — not your $4,000 summer job."),
 
             // Credit City
@@ -593,12 +593,12 @@ struct LessonSlideEngine {
             "ws_09": [.youngTeen: "Risk and reward are inseparable — if something promises huge returns with zero risk, it's a scam.", .midTeen: "Your biggest asset at 16 is time — it lets you take more risk than anyone older.", .olderTeen: "Volatility is not the same as risk. For long-term investors, volatility is opportunity."],
             "ws_10": [.youngTeen: "Paper trading lets you practice investing with fake money before using real money.", .midTeen: "Most investors beat the market their first year of paper trading — and lose to it with real money. Why?", .olderTeen: "Behavioral finance: emotions are the primary reason retail investors underperform the market."],
             "tt_01": [.youngTeen: "Taxes fund every school, road, and hospital in your city.", .midTeen: "The US collects $4.4 trillion in taxes per year — about $13,000 per person.", .olderTeen: "The marginal tax rate is NOT what you pay on all your income — most people misunderstand this."],
-            "tt_02": [.youngTeen: "Getting your W-4 wrong could mean owing money to the IRS in April.", .midTeen: "Most teens should claim 0 on their W-4 — it's the safest option.", .olderTeen: "The W-4 redesign in 2020 made it more precise but confusing — most people get it wrong."],
+            "tt_02": [.youngTeen: "Getting your W-4 wrong could mean owing money to the IRS in April.", .midTeen: "For one simple job, most teens just fill in Step 1 of the W-4 and sign — the form's defaults handle the rest.", .olderTeen: "The W-4 redesign in 2020 made it more precise but confusing — most people get it wrong."],
             "tt_03": [.youngTeen: "Your W-2 is literally the only thing you need to file your taxes.", .midTeen: "The W-2 form exists since 1944 — the same core information as always.", .olderTeen: "Box 12 on your W-2 has 30+ codes — most people have no idea what they mean."],
             "tt_04": [.youngTeen: "7.65% of every paycheck you earn goes to FICA — and you never see it.", .midTeen: "Self-employed people pay double FICA — 15.3% — because they're their own employer.", .olderTeen: "Social Security's trust fund may be depleted by 2033 — your generation may get reduced benefits."],
             "tt_05": [.youngTeen: "Filing taxes is free for most teens — and takes less than 20 minutes.", .midTeen: "Most teens who worked get a refund when they file. Free money you're leaving unclaimed.", .olderTeen: "The IRS pays you interest if you overpaid — but only if you file."],
             "tt_06": [.youngTeen: "Most teens owe zero federal income tax — the standard deduction is about $16,000 (it adjusts each year).", .midTeen: "Tax deductions can legally reduce your tax bill by thousands of dollars.", .olderTeen: "Above-the-line deductions reduce AGI, which cascades to reduce multiple other taxes."],
-            "tt_07": [.youngTeen: "Some states have zero income tax — where you live affects your paycheck.", .midTeen: "Moving from California to Texas on a $100k salary saves $9,000+ per year.", .olderTeen: "State tax arbitrage is legal and one of the highest-ROI moves available to remote workers."],
+            "tt_07": [.youngTeen: "Some states have zero income tax — where you live affects your paycheck.", .midTeen: "Moving from California to Texas on a $100k salary saves about $5,000 per year in state income tax.", .olderTeen: "State tax arbitrage is legal and one of the highest-ROI moves available to remote workers."],
             "tt_08": [.youngTeen: "Your first tax return is a 30-minute job — and it usually ends with the IRS sending YOU money.", .midTeen: "Most adults hire someone to do taxes that a smart teen can handle in 30 minutes.", .olderTeen: "Tax optimization is the highest guaranteed ROI you can find — every dollar saved is a dollar earned."],
             "cc_01": [.youngTeen: "Your credit score follows you for life — landlords, employers, and banks check it.", .midTeen: "A credit score of 750+ saves tens of thousands on loans over a lifetime.", .olderTeen: "Credit scores were invented in 1989. Before that, lending decisions were often discriminatory and arbitrary."],
             "cc_02": [.youngTeen: "One late payment can drop your credit score by 100 points overnight.", .midTeen: "Your payment history alone is worth 35% of your entire credit score.", .olderTeen: "FICO 8 vs FICO 9 vs VantageScore — different models, different results, different lenders use different ones."],
@@ -693,7 +693,7 @@ struct LessonSlideEngine {
             "ws_09": "More risk = more potential reward and more potential loss. Your age determines how much risk you can handle.",
             "ws_10": "Paper trading reveals your real investment psychology. Your emotions are your biggest financial risk.",
             "tt_01": "Taxes fund society — understanding them helps you legally pay less while contributing your fair share.",
-            "tt_02": "Fill out your W-4 carefully. Claim 0 if you're unsure. A refund beats owing money in April.",
+            "tt_02": "Fill out your W-4 carefully. With one job and no dependents, Step 1 plus a signature is usually all you need. A refund beats owing money in April.",
             "tt_03": "Your W-2 is your tax blueprint. Box 1 is what you earned. Box 2 is what was already paid.",
             "tt_04": "FICA taxes 7.65% of every paycheck — automatic and non-negotiable. Plan your budget around net pay.",
             "tt_05": "Filing taxes is free, fast, and usually results in a refund for teens. Do it every year, no exceptions.",

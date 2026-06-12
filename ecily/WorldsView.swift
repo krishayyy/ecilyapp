@@ -606,34 +606,14 @@ struct WorldDetailView: View {
             }
         }
         .fullScreenCover(item: $selectedLesson) { lesson in
-            if let scenario = LessonView.immersiveScenario(for: lesson, world: world) {
-                ImmersiveLessonView(
-                    scenario: scenario,
-                    world: world,
-                    nextLessonTitle: nil,
-                    onComplete: { xp, coins in
-                        Task {
-                            await userVM.markLessonComplete(
-                                lessonID: lesson.id, worldID: world.id,
-                                xp: xp, coins: coins
-                            )
-                            EcilyEvent.lessonCompleted(
-                                worldID: world.id, lessonID: lesson.id,
-                                xp: xp, accuracy: 100
-                            )
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
-                        }
-                        selectedLesson = nil
-                    }
-                )
-                .environmentObject(userVM)
-            } else {
-                LessonCinematicContainer(
-                    world: world,
-                    lesson: lesson
-                )
-                .environmentObject(userVM)
-            }
+            // One grammar, every lesson: the interactive engine. The cinematic
+            // scenario player is retired from this path so lesson feel never
+            // depends on which lesson you happened to tap.
+            LessonCinematicContainer(
+                world: world,
+                lesson: lesson
+            )
+            .environmentObject(userVM)
         }
         .onAppear {
             headerIn = true

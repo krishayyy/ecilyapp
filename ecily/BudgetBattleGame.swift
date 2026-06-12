@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Budget Battle mini-game: allocate a monthly income across 5 categories.
-//  Score 80%+ on 3 scenarios to earn 200 EC.
+//  Score 80%+ on every scenario (count derived from `scenarios`) to earn 200 EC.
 
 import SwiftUI
 
