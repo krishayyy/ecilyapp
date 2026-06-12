@@ -259,7 +259,13 @@ struct SavingsGoal: Identifiable, Codable {
         case "🏄": return "figure.surfing"
         case "🎬": return "movieclapper.fill"
         case "🍕": return "fork.knife"
-        default: return "target"
+        default:
+            // New goals store SF Symbol names directly in this field; the
+            // emoji cases above remain only as a legacy-decoding fallback.
+            if !value.isEmpty, value.unicodeScalars.allSatisfy({ $0.isASCII }) {
+                return value
+            }
+            return "target"
         }
     }
 

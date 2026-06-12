@@ -98,9 +98,9 @@ struct PortfolioTab: View {
     private func statItem(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                 .foregroundColor(textSecondary)
-                .tracking(0.8)
+                .tracking(1.4)
             Text(value)
                 .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundColor(color)
@@ -117,17 +117,17 @@ struct PortfolioTab: View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
             HStack {
                 Text(isEmpty ? "START HERE" : "POSITIONS")
-                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                     .foregroundColor(textSecondary)
-                    .tracking(1.5)
+                    .tracking(1.4)
                 Spacer()
                 if isEmpty {
                     Button { onGoToDiscover() } label: {
                         HStack(spacing: 4) {
-                            Text("BROWSE ALL")
+                            Text("Browse all")
                             Image(systemName: "arrow.right")
                         }
-                        .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                     }
                 } else {
@@ -138,8 +138,8 @@ struct PortfolioTab: View {
                             await userVM.savePortfolioOnly(u.portfolio)
                         }
                     } label: {
-                        Label("REFRESH", systemImage: "arrow.clockwise")
-                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                             .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                     }
                 }
@@ -151,8 +151,11 @@ struct PortfolioTab: View {
             if isEmpty {
                 startHereList
             } else {
-                ForEach(Array(user.portfolio.holdings.enumerated()), id: \.element.id) { index, holding in
-                    HoldingRow(holding: holding, index: index)
+                // Flat rows with hairline dividers — no per-row card chrome.
+                VStack(spacing: 0) {
+                    ForEach(Array(user.portfolio.holdings.enumerated()), id: \.element.id) { index, holding in
+                        HoldingRow(holding: holding, index: index)
+                    }
                 }
             }
         }
@@ -174,7 +177,7 @@ struct PortfolioTab: View {
                 .animation(EcilyMotion.stagger.delay(0.26), value: appeared)
             } else {
                 // Still loading quotes — row-shaped skeletons so layout never jumps.
-                VStack(spacing: 6) {
+                VStack(spacing: 0) {
                     ForEach(0..<6, id: \.self) { i in
                         StockRowSkeleton(index: i)
                     }
@@ -184,7 +187,7 @@ struct PortfolioTab: View {
                 .animation(EcilyMotion.stagger.delay(0.26), value: appeared)
             }
         } else {
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
                 ForEach(Array(quotes.enumerated()), id: \.element.id) { index, q in
                     StockListRow(quote: q, listIndex: index)
                 }
@@ -206,9 +209,9 @@ struct PortfolioTab: View {
                 .foregroundColor(textTertiary)
             VStack(spacing: 6) {
                 Text("NOTHING HERE YET")
-                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                     .foregroundColor(textSecondary)
-                    .tracking(1.2)
+                    .tracking(1.4)
                 Text("Pick your first stock. Fake money, real reps — zero risk.")
                     .font(EcilyDesign.Fonts.display(12, weight: .regular))
                     .foregroundColor(textTertiary)
@@ -220,10 +223,10 @@ struct PortfolioTab: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                    Text("FIND A STOCK")
-                        .font(EcilyDesign.Fonts.display(13, weight: .black))
+                    Text("Find a stock")
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
                 }
-                .foregroundColor(Color(hex: "#050508"))
+                .foregroundColor(TradingPalette.void)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(

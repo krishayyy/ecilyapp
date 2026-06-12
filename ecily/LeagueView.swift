@@ -71,11 +71,15 @@ struct LeagueView: View {
             CreateChallengeSheet()
                 .environmentObject(userVM)
                 .environmentObject(socialService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
         .sheet(isPresented: $showAddFriend) {
             AddFriendSheet()
                 .environmentObject(userVM)
                 .environmentObject(socialService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
         .onAppear {
             guard let user = userVM.user, let uid = user.id else { return }
@@ -91,7 +95,7 @@ struct LeagueView: View {
 
     private var background: some View {
         ZStack {
-            isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase
+            isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
             // Subtle gradient top accent
             LinearGradient(
                 colors: [EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.12 : 0.06), .clear],
@@ -105,7 +109,7 @@ struct LeagueView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("COMPETE")
                     .font(EcilyDesign.Fonts.display(22, weight: .black))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     .tracking(2)
                 Text("Climb the board. Earn the bragging rights.")
                     .font(EcilyDesign.Fonts.display(11, weight: .medium))
@@ -273,6 +277,8 @@ private struct LeaderboardTab: View {
             JoinLeagueSheet()
                 .environmentObject(userVM)
                 .environmentObject(socialService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 
@@ -283,7 +289,7 @@ private struct LeaderboardTab: View {
             HStack(alignment: .center, spacing: 16) {
                 // Rank badge
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(rankGradient(rank: entry.rank))
                         .frame(width: 56, height: 56)
                     Group {
@@ -305,7 +311,7 @@ private struct LeaderboardTab: View {
                         .tracking(1.5)
                     Text(entry.rank <= 3 ? "You're running this league" : "On your way up")
                         .font(EcilyDesign.Fonts.display(16, weight: .bold))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text(entry.returnText)
                         .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                         .foregroundStyle(entry.returnColor)
@@ -343,10 +349,10 @@ private struct LeaderboardTab: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(isDark ? Color(hex: "#0F1A12") : Color(hex: "#F0FBF3"))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.30 : 0.20), lineWidth: 1)
                 )
                 .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(0.08), radius: 16, y: 4)
@@ -365,7 +371,7 @@ private struct LeaderboardTab: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Get on the board")
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text("See where you stack up. Finish high, pocket coins.")
                         .font(EcilyDesign.Fonts.display(12, weight: .regular))
                         .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
@@ -377,10 +383,10 @@ private struct LeaderboardTab: View {
             }
             .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(isDark ? Color(hex: "#1A1500") : Color(hex: "#FDFAF0"))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(EcilyDesign.Colors.gold.opacity(0.30), lineWidth: 1)
                     )
             )
@@ -406,7 +412,7 @@ private struct LeaderboardTab: View {
                 .foregroundStyle(rankColor(rank: entry.rank))
             Text("@\(entry.username)")
                 .font(EcilyDesign.Fonts.display(10, weight: .bold))
-                .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Text(entry.returnText)
@@ -500,7 +506,7 @@ private struct LeaderboardRow: View {
                 HStack(spacing: 6) {
                     Text(entry.isCurrentUser ? "You" : entry.displayName)
                         .font(EcilyDesign.Fonts.display(14, weight: entry.isCurrentUser ? .black : .semibold))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     if entry.isCurrentUser {
                         Text("YOU")
                             .font(EcilyDesign.Fonts.display(8, weight: .black))
@@ -626,7 +632,7 @@ private struct ChallengesTab: View {
     @State private var selectedChallenge: StockChallenge? = nil
 
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#0A0A0A") }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -699,6 +705,8 @@ private struct ChallengesTab: View {
                 .environmentObject(userVM)
                 .environmentObject(socialService)
                 .environmentObject(stockService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
         .onAppear { withAnimation { appeared = true } }
     }
@@ -788,7 +796,7 @@ private struct PendingChallengeCard: View {
     @EnvironmentObject private var userVM: UserViewModel
     @State private var isActing = false
 
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#0A0A0A") }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -907,7 +915,7 @@ private struct ActiveChallengeCard: View {
     private var opponentName: String { isCreator ? challenge.opponentUsername : challenge.creatorUsername }
     private var iAmWinning: Bool { myReturn >= theirReturn }
     private var gap: Double { abs(myReturn - theirReturn) }
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#0A0A0A") }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -1040,7 +1048,7 @@ private struct CompletedChallengeRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("vs @\(opponentName)")
                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text(iWon ? "You won this one" : "They got you this time")
                     .font(EcilyDesign.Fonts.display(11, weight: .regular))
                     .foregroundStyle(textSecondary)
@@ -1075,7 +1083,7 @@ private struct FriendsTab: View {
     @State private var appeared = false
 
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#0A0A0A") }
+    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -1203,7 +1211,7 @@ private struct FriendRequestRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(request.displayName)
                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text("@\(request.username)")
                     .font(EcilyDesign.Fonts.display(11, weight: .medium))
                     .foregroundStyle(textSecondary)
@@ -1224,7 +1232,7 @@ private struct FriendRequestRow: View {
                         .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundStyle(textSecondary)
                         .frame(width: 32, height: 32)
-                        .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#E8E8E8")))
+                        .background(Circle().fill(isDark ? Color.white.opacity(0.08) : EcilyDesign.Colors.lightBorder))
                 }
                 .accessibilityLabel("Decline friend request")
 
@@ -1283,7 +1291,7 @@ private struct FriendRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(friend.displayName)
                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 HStack(spacing: 8) {
                     Image(systemName: "flame.fill")
                         .font(EcilyDesign.Fonts.display(9))
@@ -1329,6 +1337,8 @@ private struct FriendRow: View {
             CreateChallengeSheet(preselectedFriend: friend)
                 .environmentObject(userVM)
                 .environmentObject(socialService)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 }
@@ -1364,7 +1374,7 @@ struct CreateChallengeSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     // Step indicator
@@ -1429,7 +1439,7 @@ struct CreateChallengeSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Who do you want to battle?")
                     .font(EcilyDesign.Fonts.display(22, weight: .black))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text("Search by username or pick from your friends.")
                     .font(EcilyDesign.Fonts.display(13, weight: .regular))
                     .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
@@ -1444,11 +1454,11 @@ struct CreateChallengeSheet: View {
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                 TextField("username", text: $searchText)
                     .font(EcilyDesign.Fonts.display(15, weight: .medium))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
                     .onSubmit { runSearch() }
-                if isSearching { ProgressView().scaleEffect(0.8) }
+                if isSearching { EcilyInlineSpinner(tint: EcilyDesign.Colors.wallStreetGreen, scale: 0.8) }
                 if !searchText.isEmpty {
                     Button { searchText = ""; searchResult = nil } label: {
                         Image(systemName: "xmark.circle.fill")
@@ -1459,10 +1469,10 @@ struct CreateChallengeSheet: View {
             }
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1)
                     )
             )
@@ -1488,7 +1498,7 @@ struct CreateChallengeSheet: View {
 
                         VStack(alignment: .leading, spacing: 3) {
                             Text(result.displayName).font(EcilyDesign.Fonts.display(15, weight: .bold))
-                                .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                             Text("@\(result.username)").font(EcilyDesign.Fonts.display(11, weight: .medium))
                                 .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                         }
@@ -1500,9 +1510,9 @@ struct CreateChallengeSheet: View {
                     }
                     .padding(14)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(isDark ? Color(hex: "#111820") : Color(hex: "#F3F8FF"))
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .stroke(EcilyDesign.Colors.xpBlue.opacity(0.25), lineWidth: 1))
                     )
                 }
@@ -1535,16 +1545,16 @@ struct CreateChallengeSheet: View {
                                         }.frame(width: 48, height: 48)
                                         Text(friend.displayName.components(separatedBy: " ").first ?? friend.displayName)
                                             .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                            .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                                         Text(friend.returnText)
                                             .font(EcilyDesign.Fonts.display(10, weight: .black))
                                             .foregroundStyle(friend.returnColor)
                                     }
                                     .padding(.vertical, 12).padding(.horizontal, 14)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                                 .stroke(isDark ? Color.white.opacity(0.08) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                                     )
                                 }
@@ -1567,7 +1577,7 @@ struct CreateChallengeSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Set the terms.")
                         .font(EcilyDesign.Fonts.display(22, weight: .black))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text("You each start with the same amount and trade independently.")
                         .font(EcilyDesign.Fonts.display(13, weight: .regular))
                         .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
@@ -1634,13 +1644,13 @@ struct CreateChallengeSheet: View {
                         .tracking(1.5)
                     TextField("Say something...", text: $challengeMessage, axis: .vertical)
                         .font(EcilyDesign.Fonts.display(14, weight: .medium))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                         .lineLimit(3)
                         .padding(14)
                         .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                         )
                 }
@@ -1655,7 +1665,7 @@ struct CreateChallengeSheet: View {
                         .foregroundStyle(Color(hex: "#050508"))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(EcilyDesign.Colors.wallStreetGreen))
                 }
                 .buttonStyle(PressableButtonStyle())
@@ -1687,7 +1697,7 @@ struct CreateChallengeSheet: View {
                                     .foregroundStyle(isDark ? Color.white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                                 Text(userVM.user?.name.components(separatedBy: " ").first ?? "You")
                                     .font(EcilyDesign.Fonts.display(18, weight: .black))
-                                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                             }
                             Spacer()
                             Image(systemName: "bolt.fill")
@@ -1700,7 +1710,7 @@ struct CreateChallengeSheet: View {
                                     .foregroundStyle(isDark ? Color.white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                                 Text(friend.displayName.components(separatedBy: " ").first ?? friend.displayName)
                                     .font(EcilyDesign.Fonts.display(18, weight: .black))
-                                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                             }
                         }
                         HStack(spacing: 16) {
@@ -1710,9 +1720,9 @@ struct CreateChallengeSheet: View {
                     }
                     .padding(16)
                     .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(isDark ? Color(hex: "#0F1A12") : Color(hex: "#F0FBF3"))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.25), lineWidth: 1))
                     )
                 }
@@ -1781,7 +1791,7 @@ struct CreateChallengeSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(sent ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.wallStreetGreen)
                     )
                 }
@@ -1804,7 +1814,7 @@ struct CreateChallengeSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tip.headline)
                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text(tip.body)
                     .font(EcilyDesign.Fonts.display(12, weight: .regular))
                     .foregroundStyle(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50))
@@ -1814,9 +1824,9 @@ struct CreateChallengeSheet: View {
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(isDark ? Color.white.opacity(0.07) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
         )
         .padding(.horizontal, 4)
@@ -1863,7 +1873,7 @@ struct AddFriendSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
                 VStack(spacing: 24) {
                     // Search
                     HStack(spacing: 10) {
@@ -1871,16 +1881,16 @@ struct AddFriendSheet: View {
                             .foregroundStyle(EcilyDesign.Colors.xpBlue)
                         TextField("Search by username", text: $searchText)
                             .font(EcilyDesign.Fonts.display(15, weight: .medium))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                            .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                             .autocapitalization(.none).disableAutocorrection(true)
                             .onSubmit { runSearch() }
-                        if isSearching { ProgressView().scaleEffect(0.8) }
+                        if isSearching { EcilyInlineSpinner(tint: EcilyDesign.Colors.wallStreetGreen, scale: 0.8) }
                     }
                     .padding(14)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                     )
                     .padding(.horizontal, 24)
@@ -1899,7 +1909,7 @@ struct AddFriendSheet: View {
                                 }.frame(width: 52, height: 52)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(result.displayName).font(EcilyDesign.Fonts.display(16, weight: .bold))
-                                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                                     Text("@\(result.username)").font(EcilyDesign.Fonts.display(12, weight: .medium))
                                         .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                                 }
@@ -1934,9 +1944,9 @@ struct AddFriendSheet: View {
                         }
                         .padding(16)
                         .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(isDark ? Color(hex: "#111820") : Color(hex: "#F3F8FF"))
-                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .stroke(EcilyDesign.Colors.xpBlue.opacity(0.25), lineWidth: 1))
                         )
                         .padding(.horizontal, 24)
@@ -1998,7 +2008,7 @@ struct ChallengeDetailSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 20) {
                         // Live scoreboard
@@ -2070,6 +2080,7 @@ struct ChallengeDetailSheet: View {
             .environmentObject(socialService)
             .environmentObject(stockService)
             .presentationDragIndicator(.visible)
+            .presentationCornerRadius(32)
         }
     }
 
@@ -2109,9 +2120,9 @@ struct ChallengeDetailSheet: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(isDark ? Color(hex: "#0D1A0F") : Color(hex: "#F0FBF3"))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(EcilyDesign.Colors.wallStreetGreen.opacity(0.20), lineWidth: 1))
         )
     }
@@ -2154,7 +2165,7 @@ struct ChallengeDetailSheet: View {
                     Spacer()
                     Text(EcilyFormat.currency(portfolio.cash))
                         .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
 
@@ -2169,7 +2180,7 @@ struct ChallengeDetailSheet: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(holding.symbol)
                                     .font(EcilyDesign.Fonts.display(13, weight: .black))
-                                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                                 Text(String(format: "%.4g SHS", holding.shares))
                                     .font(EcilyDesign.Fonts.display(10, weight: .medium))
                                     .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
@@ -2178,7 +2189,7 @@ struct ChallengeDetailSheet: View {
                             VStack(alignment: .trailing, spacing: 3) {
                                 Text(EcilyFormat.currency(holding.currentValue))
                                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                                    .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                                    .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                                 Text(String(format: "%@%.2f%%", holding.gainLossPercent >= 0 ? "+" : "", holding.gainLossPercent))
                                     .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                                     .foregroundStyle(holding.gainLossPercent >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
@@ -2194,9 +2205,9 @@ struct ChallengeDetailSheet: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(isDark ? Color.white.opacity(0.07) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
             )
         }
@@ -2307,10 +2318,10 @@ struct JoinLeagueSheet: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 14)
                             .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .fill(cardBg)
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .stroke(
                                                 fieldFocused
                                                     ? EcilyDesign.Colors.gold.opacity(0.6)

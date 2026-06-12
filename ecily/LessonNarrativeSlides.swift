@@ -328,10 +328,10 @@ struct ActionStepSlideView: View {
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: 16)
                             .fill(cardFill)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 14)
+                                RoundedRectangle(cornerRadius: 16)
                                     .stroke(world.accentColor.opacity(stepsIn ? 0.30 : 0), lineWidth: 1)
                             )
                     )

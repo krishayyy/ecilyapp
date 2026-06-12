@@ -314,6 +314,10 @@ struct GuestPaywallView: View {
     @State private var isLoadingApple = false
     @State private var isLoadingGoogle = false
     @State private var errorMsg: String? = nil
+    /// Conversion payoff beat — set on successful sign-in so the convert path
+    /// lands with Haptics.success + a brief accent pulse, distinct from the
+    /// quiet "Not now" dismiss. Navigation logic itself is unchanged.
+    @State private var didConvert = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -321,7 +325,9 @@ struct GuestPaywallView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(EcilyDesign.Fonts.sans(44, weight: .medium))
-                    .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
+                    .foregroundStyle(didConvert ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
+                    .scaleEffect(didConvert ? 1.18 : 1.0)
+                    .animation(EcilyMotion.cinematic, value: didConvert)
                     .padding(.bottom, 8)
 
                 Text("You've got the basics.")
@@ -358,55 +364,12 @@ struct GuestPaywallView: View {
                         .transition(.opacity.combined(with: .offset(y: -4)))
                 }
 
-                Button { handleApple() } label: {
-                    HStack(spacing: 10) {
-                        if isLoadingApple {
-                            ProgressView().tint(.black).scaleEffect(0.85)
-                        } else {
-                            Image(systemName: "apple.logo")
-                                .font(EcilyDesign.Fonts.display(18, weight: .semibold))
-                        }
-                        Text("Continue with Apple")
-                            .font(EcilyDesign.Typography.body(.semibold))
-                    }
-                    .foregroundColor(.black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(
-                        Capsule()
-                            .fill(Color.white)
-                            .shadow(color: Color.white.opacity(0.08), radius: 16, y: 4)
-                    )
-                }
-                .buttonStyle(PressableButtonStyle())
-                .disabled(isLoadingApple || isLoadingGoogle)
-
-                Button { handleGoogle() } label: {
-                    HStack(spacing: 10) {
-                        if isLoadingGoogle {
-                            ProgressView().tint(.white).scaleEffect(0.85)
-                        } else {
-                            Text("G")
-                                .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                                .foregroundColor(.white)
-                        }
-                        Text("Continue with Google")
-                            .font(EcilyDesign.Typography.body(.semibold))
-                    }
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(
-                        Capsule()
-                            .fill(.ultraThinMaterial)
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                            )
-                    )
-                }
-                .buttonStyle(PressableButtonStyle())
-                .disabled(isLoadingApple || isLoadingGoogle)
+                AuthButtonStack(
+                    isLoadingApple: isLoadingApple,
+                    isLoadingGoogle: isLoadingGoogle,
+                    onApple: handleApple,
+                    onGoogle: handleGoogle
+                )
 
                 Button(action: onNotNow) {
                     Text("Not now")
@@ -424,11 +387,34 @@ struct GuestPaywallView: View {
             .opacity(appeared ? 1 : 0)
         }
         .background(EcilyDesign.Colors.void.ignoresSafeArea())
+        .background(conversionPulse)
         .onAppear {
             withAnimation(EcilyMotion.cinematic.delay(0.15)) {
                 appeared = true
             }
         }
+    }
+
+    /// Brief gold bloom behind the content when the user converts.
+    private var conversionPulse: some View {
+        RadialGradient(
+            colors: [EcilyDesign.Colors.gold.opacity(didConvert ? 0.22 : 0), .clear],
+            center: UnitPoint(x: 0.3, y: 0.22),
+            startRadius: 0,
+            endRadius: 360
+        )
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .animation(.easeOut(duration: 0.35), value: didConvert)
+    }
+
+    /// The convert path earns a payoff: success haptic + accent pulse, then a
+    /// short beat before the existing exit runs. "Not now" stays quiet.
+    @MainActor
+    private func celebrateConversion() async {
+        Haptics.success()
+        withAnimation(EcilyMotion.cinematic) { didConvert = true }
+        try? await Task.sleep(nanoseconds: 450_000_000)
     }
 
     private func handleApple() {
@@ -446,6 +432,7 @@ struct GuestPaywallView: View {
                         )
                     }
                 }
+                await celebrateConversion()
                 onSignIn()
             } catch {
                 withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }
@@ -469,6 +456,7 @@ struct GuestPaywallView: View {
                         )
                     }
                 }
+                await celebrateConversion()
                 onSignIn()
             } catch {
                 withAnimation(EcilyMotion.snap) { errorMsg = AuthViewModel.friendlyMessage(error) }

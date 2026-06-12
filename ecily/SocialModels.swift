@@ -118,12 +118,24 @@ struct LeaderboardEntry: Identifiable {
         String(format: "%@%.2f%%", returnPct >= 0 ? "+" : "", returnPct)
     }
 
-    var rankBadge: String {
+    /// SF Symbol for podium ranks (1–3); nil for everyone else —
+    /// call sites render `Image(systemName:)` tinted with `rankBadgeColor`,
+    /// falling back to `Text("\(rank)")` when nil.
+    var rankBadgeSymbol: String? {
         switch rank {
-        case 1: return "🥇"
-        case 2: return "🥈"
-        case 3: return "🥉"
-        default: return "\(rank)"
+        case 1: return "trophy.fill"
+        case 2, 3: return "medal.fill"
+        default: return nil
+        }
+    }
+
+    /// Gold / silver / bronze tones for the podium symbols.
+    var rankBadgeColor: Color {
+        switch rank {
+        case 1: return Color(hex: "#C9A96E")   // gold
+        case 2: return Color(hex: "#AEB4BD")   // silver
+        case 3: return Color(hex: "#B98860")   // bronze
+        default: return EcilyDesign.Colors.textSecondary
         }
     }
 

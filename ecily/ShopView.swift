@@ -370,6 +370,7 @@ struct ShopView: View {
             KnowledgePackReader(pack: pack)
                 .environmentObject(userVM)
                 .presentationCornerRadius(32)
+                .presentationDragIndicator(.visible)
         }
         .sheet(item: $openedGame) { game in
             Group {
@@ -390,6 +391,7 @@ struct ShopView: View {
                 }
             }
             .presentationCornerRadius(32)
+            .presentationDragIndicator(.visible)
         }
         .onDisappear {
             toastTask?.cancel()
@@ -1270,7 +1272,7 @@ private struct MarketSprintGameView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14).fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.08)))
             .padding(.horizontal, 28)
             let xp = score >= 10 ? 100 : score >= 8 ? 75 : 50
             let coins = score >= 10 ? 50 : score >= 8 ? 35 : 25

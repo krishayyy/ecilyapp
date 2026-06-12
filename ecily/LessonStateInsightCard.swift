@@ -64,10 +64,10 @@ private struct PremiumStateInsightCard: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 18)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(world.accentColor.opacity(0.06))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18)
+                    RoundedRectangle(cornerRadius: 16)
                         .stroke(
                             LinearGradient(
                                 colors: [world.accentColor.opacity(0.4), world.accentColor.opacity(0.1)],

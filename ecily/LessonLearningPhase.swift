@@ -75,8 +75,8 @@ struct LearningPhaseView: View {
                             .foregroundColor(world.accentColor.opacity(0.6))
                     }
                     .padding(.horizontal, 14).padding(.vertical, 12)
-                    .background(world.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(world.accentColor.opacity(0.22), lineWidth: 1))
+                    .background(world.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(world.accentColor.opacity(0.22), lineWidth: 1))
                 }
                 .buttonStyle(PressableButtonStyle())
                 .padding(.horizontal, 20)

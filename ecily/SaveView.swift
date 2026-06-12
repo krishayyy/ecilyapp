@@ -43,6 +43,12 @@ struct SaveView: View {
     private var cardFill: Color      { isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.88) }
     private var borderColor: Color   { isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07) }
 
+    // Hero-card ink: white holds on the accent surface in dark mode, but light
+    // mode accent surfaces (e.g. light gold) need near-black text for contrast.
+    private var heroInk: Color       { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var heroTrack: Color     { isDark ? Color.white.opacity(0.22) : Color.black.opacity(0.16) }
+    private var heroBadgeFill: Color { isDark ? Color.white.opacity(0.18) : Color.black.opacity(0.08) }
+
     // Date string
     private var monthName: String {
         let fmt = DateFormatter()
@@ -51,7 +57,7 @@ struct SaveView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             // Background
             atmosphericBackground.ignoresSafeArea()
 
@@ -99,19 +105,36 @@ struct SaveView: View {
                             .animation(EcilyMotion.flow.delay(0.10), value: appeared)
                     }
 
-                    Spacer(minLength: 130)
+                    Spacer(minLength: 12)
                 }
             }
-
-            // Sticky capture bar
-            captureBar
-                .padding(.horizontal, 20)
-                .padding(.bottom, 100)
-                .opacity(appeared ? 1 : 0)
-                .offset(y: appeared ? 0 : 24)
-                .animation(EcilyMotion.flow.delay(0.28), value: appeared)
+            // Bottom-anchored capture bar: reserving safe-area space means the
+            // list scrolls clear of it instead of being occluded mid-scroll.
+            .safeAreaInset(edge: .bottom) {
+                captureBar
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 100)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 24)
+                    .animation(EcilyMotion.flow.delay(0.28), value: appeared)
+                    .background(alignment: .bottom) {
+                        // Fade scrim so rows scrolling under the docked bar dim
+                        // out instead of showing raw through the clearance gap.
+                        LinearGradient(
+                            colors: [
+                                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).opacity(0),
+                                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).opacity(0.85),
+                                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
+                            ],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                        .padding(.top, -24)
+                        .padding(.bottom, -40)
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                    }
+            }
         }
-        .ignoresSafeArea(edges: .bottom)
         .onAppear {
             if !store.hasSetupBudget {
                 choreo.run(after: 0.3) {
@@ -131,6 +154,8 @@ struct SaveView: View {
         .sheet(isPresented: $showOnboarding) {
             SaveOnboardingView(isPresented: $showOnboarding)
                 .environmentObject(store)
+                .presentationCornerRadius(32)
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showAddSheet) {
             AddTransactionSheet()
@@ -236,20 +261,20 @@ struct SaveView: View {
 
         let accent = userVM.accentColor
         return VStack(alignment: .leading, spacing: 18) {
-            // Status + remaining on the gradient (white text), day-pace badge trailing
+            // Status + remaining on the gradient (adaptive ink), day-pace badge trailing
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 9) {
                     HStack(spacing: 6) {
                         Circle().fill(healthColor).frame(width: 7, height: 7)
-                            .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                            .overlay(Circle().stroke(heroInk.opacity(0.5), lineWidth: 1))
                         Text(heroStatusText(fraction: fraction, isOver: isOver))
                             .font(EcilyDesign.Typography.caption(.black)).tracking(1.4)
-                            .foregroundStyle(.white.opacity(0.92))
+                            .foregroundStyle(heroInk.opacity(0.92))
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(isOver ? EcilyFormat.currency(spent - totalBudget) : EcilyFormat.currency(remaining))
                             .font(EcilyDesign.Fonts.mono(40, weight: .black))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(heroInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .layoutPriority(1)
@@ -257,7 +282,7 @@ struct SaveView: View {
                             .animation(EcilyMotion.flow, value: remaining)
                         Text(isOver ? "over" : "left")
                             .font(EcilyDesign.Fonts.display(15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.72))
+                            .foregroundStyle(heroInk.opacity(0.72))
                             .fixedSize()
                     }
                 }
@@ -266,22 +291,22 @@ struct SaveView: View {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(EcilyFormat.currency(dailyRemaining))
                             .font(EcilyDesign.Fonts.mono(15, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(heroInk)
                         Text("a day to spare")
                             .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.78))
+                            .foregroundStyle(heroInk.opacity(0.78))
                     }
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Capsule().fill(Color.white.opacity(0.18)))
+                    .background(Capsule().fill(heroBadgeFill))
                 }
             }
 
-            // The centerpiece — a chunky white spend rail on the accent card
+            // The centerpiece — a chunky spend rail in the hero ink color
             VStack(alignment: .leading, spacing: 9) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.22))
-                        Capsule().fill(Color.white)
+                        Capsule().fill(heroTrack)
+                        Capsule().fill(heroInk)
                             .frame(width: geo.size.width * min(fraction, 1) * (gaugesAppeared ? 1 : 0))
                             .animation(EcilyMotion.fill.delay(0.1), value: gaugesAppeared)
                     }
@@ -290,11 +315,11 @@ struct SaveView: View {
                 HStack {
                     Text("\(EcilyFormat.currency(spent)) spent")
                         .font(EcilyDesign.Fonts.mono(12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(heroInk.opacity(0.85))
                     Spacer()
                     Text("of \(EcilyFormat.currency(totalBudget))")
                         .font(EcilyDesign.Fonts.mono(12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(heroInk.opacity(0.7))
                 }
             }
         }
@@ -378,6 +403,7 @@ struct SaveView: View {
             CategoryDrillDownSheet(category: cat)
                 .environmentObject(store)
                 .presentationDetents([.medium, .large])
+                .presentationCornerRadius(32)
                 .presentationDragIndicator(.visible)
         }
     }
@@ -918,6 +944,7 @@ struct AddTransactionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
         .onAppear { amountFocused = true }
     }
@@ -1055,6 +1082,7 @@ struct VoiceEntrySheet: View {
             }
         }
         .presentationDetents([.medium])
+        .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
         .onChange(of: speech.isListening) { _, listening in
             if listening {
@@ -1244,6 +1272,7 @@ struct SavingsGoalsSheet: View {
             }
         }
         .presentationDetents([.large])
+        .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showNewGoal) {
             NewGoalSheet()
@@ -1690,6 +1719,7 @@ struct EntryDetailSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
     }
 }
@@ -1763,6 +1793,7 @@ struct OCRReviewSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
         .task { await loadAndScan() }
     }

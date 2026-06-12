@@ -47,6 +47,7 @@ struct PlaylistsSection: View {
                 .environmentObject(playlistService)
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
                 .presentationDetents([.medium, .large])
         }
         .sheet(item: $selectedPlaylist) { playlist in
@@ -55,6 +56,7 @@ struct PlaylistsSection: View {
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 
@@ -305,7 +307,7 @@ struct PlaylistDetailSheet: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
 
                 ScrollView {
                     VStack(spacing: 0) {
@@ -379,6 +381,7 @@ struct PlaylistDetailSheet: View {
                     .environmentObject(playlistService)
                     .environmentObject(stockService)
                     .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(32)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -626,6 +629,7 @@ struct TrendingPlaylistsRow: View {
                     .environmentObject(userVM)
                     .environmentObject(stockService)
                     .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(32)
             }
         }
     }

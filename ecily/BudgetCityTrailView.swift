@@ -98,6 +98,8 @@ struct BudgetCityTrailView: View {
             if let img = shareImage {
                 ShareSheet(items: [img, "I just finished Budget City Season 1 on Ecily. Money IQ: \(storyStore.moneyIQ). Get the app."])
                     .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(32)
             }
         }
     }

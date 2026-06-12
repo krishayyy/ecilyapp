@@ -379,10 +379,10 @@ struct BeatAlertView: View {
             }
             .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 18)
+                RoundedRectangle(cornerRadius: 16)
                     .fill(cardSurface)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: 16)
                             .stroke(beat.stat?.color.opacity(0.35) ?? cardBorder, lineWidth: 1)
                     )
             )

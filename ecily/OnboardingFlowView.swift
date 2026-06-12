@@ -225,7 +225,10 @@ struct OnboardingFlowView: View {
                 .animation(EcilyMotion.transition, value: currentStep)
             }
         }
-        .preferredColorScheme(.dark)
+        // Dark-first up to the vibe fork; once the user reaches VibeStep their
+        // picked scheme drives system chrome too — no white status bar text on
+        // the near-white lightBase surface.
+        .preferredColorScheme(currentStep >= 6 ? (isDarkMode ? .dark : .light) : .dark)
         .onAppear {
             var t = Transaction(); t.disablesAnimations = true
             withTransaction(t) { currentStep = initialStep }
@@ -343,6 +346,9 @@ struct OnboardingFlowView: View {
                 return
             }
             await userVM.updateAccentTheme(selectedAccent)
+            // Local cache for pre-auth surfaces (the splash runs before the
+            // Firestore user loads) — first launch falls back to gold.
+            UserDefaults.standard.set(selectedAccent.rawValue, forKey: "ecily_splash_accent")
 
             if let user = userVM.user {
                 let (worldOrder, message) = await groq.generatePersonalizedPath(user: user)
@@ -501,57 +507,12 @@ private struct WelcomeStep: View {
                         .transition(.opacity.combined(with: .offset(y: -4)))
                 }
 
-                // Continue with Apple
-                Button { handleApple() } label: {
-                    HStack(spacing: 10) {
-                        if isLoadingApple {
-                            ProgressView().tint(.black).scaleEffect(0.85)
-                        } else {
-                            Image(systemName: "apple.logo")
-                                .font(EcilyDesign.Fonts.display(18, weight: .semibold))
-                        }
-                        Text("Continue with Apple")
-                            .font(EcilyDesign.Fonts.body(16, weight: .semibold))
-                    }
-                    .foregroundColor(.black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(
-                        Capsule()
-                            .fill(Color.white)
-                            .shadow(color: Color.white.opacity(0.08), radius: 16, y: 4)
-                    )
-                }
-                .buttonStyle(PressableButtonStyle())
-                .disabled(isLoadingApple || isLoadingGoogle)
-
-                // Continue with Google — single material layer, monochrome glyph
-                Button { handleGoogle() } label: {
-                    HStack(spacing: 10) {
-                        if isLoadingGoogle {
-                            ProgressView().tint(.white).scaleEffect(0.85)
-                        } else {
-                            Text("G")
-                                .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                                .foregroundColor(.white)
-                        }
-                        Text("Continue with Google")
-                            .font(EcilyDesign.Fonts.body(16, weight: .semibold))
-                    }
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(
-                        Capsule()
-                            .fill(.ultraThinMaterial)
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                            )
-                    )
-                }
-                .buttonStyle(PressableButtonStyle())
-                .disabled(isLoadingApple || isLoadingGoogle)
+                AuthButtonStack(
+                    isLoadingApple: isLoadingApple,
+                    isLoadingGoogle: isLoadingGoogle,
+                    onApple: handleApple,
+                    onGoogle: handleGoogle
+                )
 
                 LegalLinksText()
 
@@ -583,19 +544,10 @@ private struct WelcomeStep: View {
 
     // MARK: Welcome visuals
 
+    // Brand handoff: the same mascot the splash leads with — one mark from
+    // splash → welcome, not a third coin/"e" identity.
     private var logoMark: some View {
-        ZStack {
-            Circle()
-                .fill(LinearGradient(
-                    colors: [EcilyDesign.Colors.gold, EcilyDesign.Colors.warning],
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 64, height: 64)
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.20), lineWidth: 1))
-                .shadow(color: EcilyDesign.Colors.gold.opacity(0.40), radius: 22, y: 6)
-            Text("e")
-                .font(EcilyDesign.Fonts.display(30, weight: .black))
-                .foregroundColor(.black.opacity(0.82))
-        }
+        CilyMascotView(size: 64, expression: .happy)
     }
 
     private var welcomeValueProps: some View {

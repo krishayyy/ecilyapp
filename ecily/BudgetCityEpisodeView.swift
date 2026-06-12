@@ -499,9 +499,9 @@ struct BudgetCityEpisodeView: View {
                 }
                 .padding(14)
                 .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(accent.opacity(isDark ? 0.10 : 0.07))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(accent.opacity(0.22), lineWidth: 1))
                 )
                 .padding(.horizontal, 28)

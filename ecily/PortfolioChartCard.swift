@@ -18,7 +18,9 @@ struct PortfolioChartCard: View {
     @Environment(\.colorScheme) private var colorScheme
     @Namespace private var rangeNamespace
 
-    @State private var selectedRange: ChartRange = .week
+    // Sticky range — @AppStorage so the selection survives TradingView's tab
+    // switches (which recreate this card) and app relaunches.
+    @AppStorage("portfolioChartRange") private var selectedRange: ChartRange = .week
     @State private var chartPoints: [ChartPoint] = []
     @State private var isChartLoading = false
     @State private var draggedPoint: ChartPoint?
@@ -135,7 +137,7 @@ struct PortfolioChartCard: View {
                         .animation(EcilyMotion.toggle, value: displayValue)
                     if holdings.isEmpty {
                         Text("BUYING POWER")
-                            .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.6)
+                            .font(EcilyDesign.Fonts.mono(11, weight: .bold)).tracking(1.4)
                             .foregroundColor(textSecondary)
                     } else {
                         HStack(spacing: 5) {
@@ -236,10 +238,9 @@ struct PortfolioChartCard: View {
                                 .padding(.horizontal, EcilyDesign.Spacing.lg)
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.clockwise")
-                                    .font(EcilyDesign.Fonts.display(9, weight: .bold))
-                                Text("TAP TO RETRY")
-                                    .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                    .tracking(1.2)
+                                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                                Text("Tap to retry")
+                                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
                             }
                             .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                             .padding(.top, 2)
@@ -255,9 +256,9 @@ struct PortfolioChartCard: View {
                             .font(EcilyDesign.Fonts.display(24))
                             .foregroundColor(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10))
                         Text("AWAITING DATA")
-                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                            .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                             .foregroundColor(textSecondary)
-                            .tracking(1.2)
+                            .tracking(1.4)
                     }
                 }
             }
@@ -298,7 +299,7 @@ struct PortfolioChartCard: View {
                             .font(EcilyDesign.Typography.caption(isSel ? .black : .medium))
                             .foregroundColor(
                                 isSel
-                                    ? Color(hex: "#050508")
+                                    ? TradingPalette.void
                                     : (isDark ? Color.white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.45))
                             )
                             .padding(.vertical, 7)

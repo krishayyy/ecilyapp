@@ -889,6 +889,8 @@ struct HomeView: View {
         }
         .sheet(item: $lockedWorldInfo) { world in
             WorldLockSheet(world: world)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 

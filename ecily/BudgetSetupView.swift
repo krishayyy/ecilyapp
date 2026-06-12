@@ -79,10 +79,13 @@ struct BudgetSetupView: View {
             (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
                 .ignoresSafeArea()
 
-            // Ambient accent glow
-            RadialGradient(
-                colors: [accent.opacity(isDark ? 0.18 : 0.12), .clear],
-                center: .topLeading, startRadius: 0, endRadius: 480
+            // DESIGN.md atmospheric background — diagonal accent gradient.
+            LinearGradient(
+                colors: isDark
+                    ? [accent.opacity(0.45), accent.opacity(0.05), .clear]
+                    : [accent.opacity(0.24), accent.opacity(0.02), .clear],
+                startPoint: .topLeading,
+                endPoint: UnitPoint(x: 0.9, y: 0.75)
             )
             .ignoresSafeArea()
 
@@ -181,7 +184,7 @@ struct BudgetSetupView: View {
                     .font(EcilyDesign.Fonts.display(44, weight: .bold))
                     .foregroundColor(income > 0 ? accent : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
                 TextField("0", text: $incomeText)
-                    .font(EcilyDesign.Fonts.display(64, weight: .black))
+                    .font(EcilyDesign.Fonts.mono(64, weight: .black))
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
                     .foregroundColor(income > 0 ? (isDark ? .white : Color(hex: "#1A1A1A")) : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
@@ -211,7 +214,7 @@ struct BudgetSetupView: View {
                             }
                         } label: {
                             Text("$\(amt)")
-                                .font(EcilyDesign.Typography.label(.bold))
+                                .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                                 .foregroundColor(accent)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
@@ -478,7 +481,7 @@ struct BudgetSetupView: View {
 
             HStack(alignment: .firstTextBaseline) {
                 Text(EcilyFormat.currency(dollars))
-                    .font(EcilyDesign.Fonts.display(26, weight: .black).monospacedDigit())
+                    .font(EcilyDesign.Fonts.mono(26, weight: .black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .contentTransition(.numericText())
                 Text("/ month")

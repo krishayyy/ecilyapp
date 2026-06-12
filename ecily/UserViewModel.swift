@@ -20,6 +20,8 @@ class UserViewModel: ObservableObject {
     var accentColor: Color { user?.accentTheme.color ?? AccentTheme.periwinkle.color }
 
     func updateAccentTheme(_ theme: AccentTheme) async {
+        // Keep the pre-auth splash tint in sync (read by SplashCinematicView).
+        UserDefaults.standard.set(theme.rawValue, forKey: "ecily_splash_accent")
         await applyUpdate { u in
             u.accentTheme = theme
             return ["accentTheme": theme.rawValue]

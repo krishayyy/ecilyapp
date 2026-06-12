@@ -45,7 +45,7 @@ struct WorldsView: View {
                             .font(EcilyDesign.Fonts.display(46, weight: .bold))
                             .foregroundStyle(textPrimary)
                             .tracking(-0.5)
-                        Text("Pick a world. Level up your money.")
+                        Text(headerSubtitle)
                             .font(EcilyDesign.Fonts.display(15, weight: .light))
                             .foregroundStyle(textSecondary)
                             .tracking(0.2)
@@ -180,6 +180,18 @@ struct WorldsView: View {
         Curriculum.worlds.contains { worldProgress($0) > 0 }
     }
 
+    /// Worlds the learner has started but not yet mastered.
+    private var inProgressWorldCount: Int {
+        Curriculum.worlds.filter { let v = worldProgress($0); return v > 0 && v < 1.0 }.count
+    }
+
+    /// Live datum, not a slogan — the subtitle reports real state.
+    private var headerSubtitle: String {
+        inProgressWorldCount > 0
+            ? "\(inProgressWorldCount) of \(Curriculum.worlds.count) worlds in progress"
+            : "\(Curriculum.worlds.count) worlds. Start anywhere."
+    }
+
     /// Where to jump back in: the furthest-along world that isn't mastered yet,
     /// falling back to the first *unlocked* world for a fresh start — the hero
     /// card never features a world the learner can't enter.
@@ -214,113 +226,40 @@ struct ContinueWorldCard: View {
 
     private var eyebrow: String { isFresh ? "Start here" : "Pick up where you left off" }
 
-    private var headline: String {
-        isFresh ? "Jump in" : "Keep going"
-    }
-
-    private var subline: String {
+    private var metaLine: String {
         if isFresh {
-            return "Five minutes in \(world.name) and you're already ahead of most adults."
+            return "\(world.lessons.count) lessons. Five minutes gets you ahead."
         }
         let left = max(0, world.lessons.count - completedCount)
         if left == 1 {
-            return "One lesson left in \(world.name). Don't leave it hanging."
+            return "One lesson left. Don't leave it hanging."
         }
-        return "\(left) lessons left in \(world.name). You've got momentum — use it."
+        return "\(left) lessons left. You've got momentum — use it."
     }
 
+    // Home's featured-card grammar at reduced height: accent wash over a solid
+    // base, ghost icon backdrop, allcaps eyebrow, solid progress fill. The row
+    // itself is the affordance — no play pill, no arrow.
     var body: some View {
         Button(action: {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             onTap()
         }) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 16) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(world.accentColor.opacity(isDark ? 0.22 : 0.14))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: world.icon)
-                            .font(EcilyDesign.Fonts.display(30, weight: .semibold))
-                            .foregroundStyle(world.accentColor)
-                            .symbolRenderingMode(.hierarchical)
-                    }
-
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(eyebrow)
-                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                            .foregroundStyle(world.accentColor)
-                            .tracking(0.6)
-                            .textCase(.uppercase)
-                        Text(headline)
-                            .font(EcilyDesign.Fonts.display(22, weight: .bold))
-                            .foregroundStyle(textPrimary)
-                    }
-
-                    Spacer(minLength: 8)
-
-                    Image(systemName: "arrow.right")
-                        .font(EcilyDesign.Fonts.display(16, weight: .bold))
-                        .foregroundStyle(world.accentColor)
-                        .frame(width: 40, height: 40)
-                        .background(
-                            Circle().fill(world.accentColor.opacity(isDark ? 0.18 : 0.12))
-                        )
-                }
-
-                Text(subline)
-                    .font(EcilyDesign.Fonts.display(13, weight: .regular))
-                    .foregroundStyle(textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
-                    .padding(.top, 14)
-
-                if !isFresh {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(world.accentColor.opacity(0.14))
-                                .frame(height: 5)
-                            Capsule()
-                                .fill(world.accentColor)
-                                .frame(width: geo.size.width * progressAnimated, height: 5)
-                        }
-                    }
-                    .frame(height: 5)
-                    .padding(.top, 14)
-                }
+            ZStack(alignment: .bottomLeading) {
+                accentWash
+                ghostIcon
+                heroContent
             }
-            .padding(22)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(isDark ? Color.white.opacity(0.07) : Color.white.opacity(0.92))
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    world.accentColor.opacity(isDark ? 0.16 : 0.10),
-                                    world.accentColor.opacity(0)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-                .shadow(
-                    color: isDark ? world.accentColor.opacity(0.18) : world.accentColor.opacity(0.14),
-                    radius: 22, y: 8
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(
-                            isDark ? world.accentColor.opacity(0.24) : world.accentColor.opacity(0.16),
-                            lineWidth: 1
-                        )
-                )
+            .frame(maxWidth: .infinity)
+            .background(cardBase)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .shadow(
+                color: world.accentColor.opacity(isDark ? 0.18 : 0.12),
+                radius: 22, y: 8
             )
+            .shadow(color: .black.opacity(isDark ? 0.35 : 0.06), radius: 12, y: 4)
         }
-        .accessibilityLabel("\(eyebrow). \(world.name). \(subline)")
+        .accessibilityLabel("\(eyebrow). \(world.name). \(metaLine)")
         .accessibilityHint("Opens this world")
         .accessibilityAddTraits(.isButton)
         .buttonStyle(PressableButtonStyle())
@@ -329,6 +268,92 @@ struct ContinueWorldCard: View {
                 progressAnimated = progress
             }
         }
+    }
+
+    private var accentWash: some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        world.accentColor.opacity(isDark ? 0.48 : 0.34),
+                        world.accentColor.opacity(isDark ? 0.18 : 0.10),
+                        .clear
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+    }
+
+    private var ghostIcon: some View {
+        Image(systemName: world.icon)
+            .font(EcilyDesign.Fonts.display(80, weight: .black))
+            .foregroundStyle(world.accentColor.opacity(isDark ? 0.08 : 0.06))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .padding(.top, 6)
+            .padding(.trailing, 12)
+            .allowsHitTesting(false)
+    }
+
+    private var heroContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(world.accentColor)
+                    .frame(width: 6, height: 6)
+                Text(eyebrow)
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
+                    .foregroundStyle(world.accentColor)
+                    .tracking(2.0)
+                    .textCase(.uppercase)
+            }
+
+            Text(world.name)
+                .font(EcilyDesign.Fonts.display(24, weight: .black))
+                .foregroundStyle(textPrimary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+
+            Text(metaLine)
+                .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                .foregroundStyle(textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+                .padding(.top, 6)
+
+            if !isFresh {
+                heroProgressBar
+                    .padding(.top, 14)
+            }
+        }
+        .padding(20)
+    }
+
+    private var heroProgressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
+                    .frame(height: 6)
+                Capsule()
+                    .fill(world.accentColor)
+                    .frame(width: geo.size.width * progressAnimated, height: 6)
+            }
+        }
+        .frame(height: 6)
+    }
+
+    private var cardBase: some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(isDark ? Color(hex: "#111118") : Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        world.accentColor.opacity(isDark ? 0.22 : 0.16),
+                        lineWidth: 1
+                    )
+            )
     }
 }
 
@@ -355,143 +380,25 @@ struct WorldCard: View {
     private var hasProgress: Bool { progress > 0 }
     private var lockReason: String? { Curriculum.lockReason(for: world.id) }
 
+    /// Three visually distinct tiers — the list never reads as eight
+    /// identical rows.
+    private enum Tier { case inProgress, mastered, quiet }
+    private var tier: Tier {
+        if isMastered { return .mastered }
+        if hasProgress && !isLocked { return .inProgress }
+        return .quiet // locked or unstarted — plain quiet surface
+    }
+
     var body: some View {
-        Button(action: {
-            // Locked cards still fire — the parent shows the lock reason.
-            // The card itself answers by touch: shake-lite refusal alongside
-            // the parent's soft warning haptic, never silence.
-            if isLocked {
-                if !reduceMotion { shakeTick += 1 }
-            } else {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Button(action: handleTap) {
+            Group {
+                if tier == .mastered {
+                    masteredRow
+                } else {
+                    standardRow
+                }
             }
-            onTap()
-        }) {
-            HStack(spacing: 16) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(world.accentColor.opacity(isDark ? 0.18 : 0.10))
-                        .frame(width: 62, height: 62)
-                    Image(systemName: world.icon)
-                        .font(EcilyDesign.Fonts.display(26, weight: .medium))
-                        .foregroundStyle(world.accentColor)
-                        .symbolRenderingMode(.hierarchical)
-                }
-                .saturation(isLocked ? 0.2 : 1)
-                .opacity(isLocked ? 0.45 : 1)
-
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 6) {
-                        Text(world.name)
-                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
-                            .foregroundStyle(isLocked ? textSecondary : textPrimary)
-                        if isMastered {
-                            Image(systemName: "checkmark.seal.fill")
-                                .font(EcilyDesign.Fonts.display(13))
-                                .foregroundStyle(world.accentColor)
-                        }
-                    }
-                    Text(world.subtitle)
-                        .font(EcilyDesign.Fonts.display(13, weight: .regular))
-                        .foregroundStyle(textSecondary.opacity(isLocked ? 0.7 : 1))
-                        // Two lines before truncating — long subtitles survive
-                        // accessibility text sizes (content is never 1-line clipped).
-                        .lineLimit(2)
-
-                    if isLocked {
-                        // No progress bar on a gated world — the row reads as
-                        // "not yet," not "0% behind."
-                        Spacer().frame(height: 3).padding(.top, 4)
-                    } else {
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule()
-                                    .fill(world.accentColor.opacity(0.12))
-                                    .frame(height: 3)
-                                Capsule()
-                                    .fill(world.accentColor)
-                                    .frame(width: geo.size.width * progressAnimated, height: 3)
-                            }
-                        }
-                        .frame(height: 3)
-                        .padding(.top, 4)
-                    }
-                }
-
-                Spacer(minLength: 8)
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    if isLocked {
-                        HStack(spacing: 4) {
-                            Image(systemName: "lock.fill")
-                                .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                            Text("Locked")
-                                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                        }
-                        .foregroundStyle(textSecondary)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
-                        )
-                    } else if hasProgress {
-                        Text("\(completedCount)/\(world.lessons.count)")
-                            .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(world.accentColor)
-                    } else {
-                        Text("New")
-                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                            .foregroundStyle(world.accentColor)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(
-                                Capsule().fill(world.accentColor.opacity(isDark ? 0.16 : 0.10))
-                            )
-                    }
-                    Image(systemName: isLocked ? "info.circle" : "chevron.right")
-                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                        .foregroundStyle(textSecondary.opacity(0.5))
-                }
-                .padding(.trailing, 18)
-            }
-            .padding(18)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90))
-                    if isDark {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(world.accentColor.opacity(0.04))
-                    }
-                    // Static accent tint — resting list rows don't animate.
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    world.accentColor.opacity(isDark ? 0.14 : 0.09),
-                                    .clear
-                                ],
-                                center: UnitPoint(x: 0.12, y: 0.2),
-                                startRadius: 0,
-                                endRadius: 180
-                            )
-                        )
-                        .allowsHitTesting(false)
-                }
-                .shadow(
-                    color: isDark ? .clear : world.accentColor.opacity(0.10),
-                    radius: 16, y: 4
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(
-                            isDark
-                                ? world.accentColor.opacity(0.18)
-                                : EcilyDesign.Colors.lightBorder,
-                            lineWidth: 1
-                        )
-                )
-            )
+            .background(cardBackground)
             // Shake-lite: a short decaying oscillation that reads as "not yet" —
             // smaller amplitude than the shop's insufficient-funds shake.
             .keyframeAnimator(initialValue: CGFloat(0), trigger: shakeTick) { view, x in
@@ -506,11 +413,7 @@ struct WorldCard: View {
                 }
             }
         }
-        .accessibilityLabel(
-            isLocked
-                ? "Locked. \(lockReason ?? "Finish the previous world to unlock \(world.name).")"
-                : "\(world.name). \(world.subtitle). \(completedCount) of \(world.lessons.count) lessons complete."
-        )
+        .accessibilityLabel(accessibilityText)
         .accessibilityHint(isLocked ? "Shows why \(world.name) is locked" : "Opens lesson list")
         .accessibilityAddTraits(.isButton)
         .buttonStyle(PressableButtonStyle())
@@ -519,6 +422,179 @@ struct WorldCard: View {
                 progressAnimated = progress
             }
         }
+    }
+
+    // MARK: Tap
+
+    private func handleTap() {
+        // Locked cards still fire — the parent shows the lock reason.
+        // The card itself answers by touch: shake-lite refusal alongside
+        // the parent's soft warning haptic, never silence.
+        if isLocked {
+            if !reduceMotion { shakeTick += 1 }
+        } else {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        }
+        onTap()
+    }
+
+    // MARK: Rows
+
+    /// Mastered worlds compress to a slim, quiet checkmark row — done is done.
+    private var masteredRow: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(world.accentColor.opacity(isDark ? 0.16 : 0.10))
+                    .frame(width: 34, height: 34)
+                Image(systemName: "checkmark")
+                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .foregroundStyle(world.accentColor)
+            }
+            Text(world.name)
+                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                .foregroundStyle(textPrimary)
+            Spacer(minLength: 8)
+            Text("Mastered")
+                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .foregroundStyle(textSecondary)
+                .tracking(0.6)
+                .textCase(.uppercase)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+    }
+
+    private var standardRow: some View {
+        HStack(spacing: 16) {
+            iconTile
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(world.name)
+                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                    .foregroundStyle(isLocked ? textSecondary : textPrimary)
+                Text(world.subtitle)
+                    .font(EcilyDesign.Fonts.display(13, weight: .regular))
+                    .foregroundStyle(textSecondary.opacity(isLocked ? 0.7 : 1))
+                    // Two lines before truncating — long subtitles survive
+                    // accessibility text sizes (content is never 1-line clipped).
+                    .lineLimit(2)
+
+                // Progress bar belongs to in-progress rows only — quiet rows
+                // read as "not yet," never "0% behind."
+                if tier == .inProgress {
+                    progressBar
+                        .padding(.top, 4)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            trailingStatus
+        }
+        .padding(18)
+    }
+
+    private var iconTile: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(world.accentColor.opacity(tier == .inProgress ? (isDark ? 0.18 : 0.10) : (isDark ? 0.10 : 0.07)))
+                .frame(width: 62, height: 62)
+            Image(systemName: world.icon)
+                .font(EcilyDesign.Fonts.display(26, weight: .medium))
+                .foregroundStyle(world.accentColor)
+                .symbolRenderingMode(.hierarchical)
+        }
+        .saturation(isLocked ? 0.2 : 1)
+        .opacity(isLocked ? 0.45 : (tier == .quiet ? 0.55 : 1))
+    }
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
+                    .frame(height: 3)
+                Capsule()
+                    .fill(world.accentColor)
+                    .frame(width: geo.size.width * progressAnimated, height: 3)
+            }
+        }
+        .frame(height: 3)
+    }
+
+    /// Badge/count is the status — the whole row is the affordance, so no chevron.
+    @ViewBuilder
+    private var trailingStatus: some View {
+        if isLocked {
+            HStack(spacing: 4) {
+                Image(systemName: "lock.fill")
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                Text("Locked")
+                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+            }
+            .foregroundStyle(textSecondary)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(
+                Capsule().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
+            )
+        } else if tier == .inProgress {
+            Text("\(completedCount)/\(world.lessons.count)")
+                .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
+                .foregroundStyle(world.accentColor)
+        } else {
+            Text("New")
+                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                .foregroundStyle(textSecondary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))
+                )
+        }
+    }
+
+    // MARK: Surfaces
+
+    /// In-progress: accent tint + accent border + shadow. Mastered and quiet:
+    /// plain surface, hairline border, no shadow, no tint.
+    @ViewBuilder
+    private var cardBackground: some View {
+        let radius: CGFloat = tier == .mastered ? 18 : 24
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if tier == .inProgress {
+            ZStack {
+                shape.fill(isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90))
+                shape.fill(world.accentColor.opacity(isDark ? 0.10 : 0.06))
+            }
+            .shadow(
+                color: isDark ? .clear : world.accentColor.opacity(0.10),
+                radius: 16, y: 4
+            )
+            .overlay(
+                shape.stroke(world.accentColor.opacity(isDark ? 0.26 : 0.22), lineWidth: 1)
+            )
+        } else {
+            shape
+                .fill(isDark ? Color.white.opacity(0.04) : Color.white.opacity(0.78))
+                .overlay(
+                    shape.stroke(
+                        isDark ? Color.white.opacity(0.06) : EcilyDesign.Colors.lightBorder,
+                        lineWidth: 1
+                    )
+                )
+        }
+    }
+
+    private var accessibilityText: String {
+        if isLocked {
+            return "Locked. \(lockReason ?? "Finish the previous world to unlock \(world.name).")"
+        }
+        if tier == .mastered {
+            return "\(world.name). Mastered. All \(world.lessons.count) lessons complete."
+        }
+        return "\(world.name). \(world.subtitle). \(completedCount) of \(world.lessons.count) lessons complete."
     }
 }
 
@@ -689,7 +765,11 @@ struct WorldDetailView: View {
                                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                     .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                                     .frame(width: 34, height: 34)
-                                    .background(.ultraThinMaterial, in: Circle())
+                                    .background(
+                                        Circle().fill(
+                                            isDark ? Color.black.opacity(0.18) : Color.white.opacity(0.25)
+                                        )
+                                    )
                                     .overlay(
                                         Circle().strokeBorder(
                                             .white.opacity(isDark ? 0.12 : 0),

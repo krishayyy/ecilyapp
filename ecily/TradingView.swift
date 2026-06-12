@@ -38,7 +38,7 @@ struct TradingView: View {
 
     var body: some View {
         ZStack {
-            (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+            (isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
             VStack(spacing: 0) {
                 terminalTabBar
                     .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -116,7 +116,7 @@ struct TradingView: View {
                                     .frame(width: 6, height: 6)
                                     .overlay(
                                         Circle().stroke(
-                                            isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase,
+                                            isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase,
                                             lineWidth: 1.5
                                         )
                                     )
@@ -143,10 +143,10 @@ struct TradingView: View {
                 .buttonStyle(.plain)
             }
         }
-        .background(isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
+        .background(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                .fill(isDark ? TradingPalette.hairline : EcilyDesign.Colors.lightBorder)
                 .frame(height: 1)
         }
     }

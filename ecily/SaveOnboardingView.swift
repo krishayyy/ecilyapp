@@ -122,7 +122,7 @@ struct SaveOnboardingView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 17)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(ctaEnabled ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.wallStreetGreen.opacity(0.35))
             )
         }
@@ -399,9 +399,9 @@ struct SaveOnboardingView: View {
             }
             .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(cardBg)
-                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(strokeFg, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(strokeFg, lineWidth: 1))
             )
             .shadow(color: shadowFg, radius: 14, y: 4)
         }
@@ -503,9 +503,9 @@ struct SaveOnboardingView: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.82))
-                .overlay(RoundedRectangle(cornerRadius: 14)
+                .overlay(RoundedRectangle(cornerRadius: 16)
                     .stroke(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06), lineWidth: 1))
         )
     }
@@ -583,9 +583,9 @@ struct SaveOnboardingView: View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.82))
-                .overlay(RoundedRectangle(cornerRadius: 14)
+                .overlay(RoundedRectangle(cornerRadius: 16)
                     .stroke(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06), lineWidth: 1))
         )
     }

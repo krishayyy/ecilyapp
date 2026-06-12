@@ -84,14 +84,12 @@ struct MarketNewsFeed: View {
     }
 
     private var emptyLabel: some View {
-        HStack {
-            Spacer()
-            Text("No news right now — check back soon.")
-                .font(EcilyDesign.Fonts.display(12, weight: .regular))
-                .foregroundColor(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.33))
-            Spacer()
-        }
-        .padding(.vertical, 18)
+        EcilyEmptyState(
+            icon: "newspaper",
+            title: "No news right now",
+            subtitle: "Check back soon — fresh stories drop daily.",
+            accent: EcilyDesign.Colors.wallStreetGreen
+        )
     }
 
     // MARK: Load

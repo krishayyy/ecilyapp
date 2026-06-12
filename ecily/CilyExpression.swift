@@ -216,7 +216,7 @@ struct EyeView: View {
                 .frame(width: size * 0.11, height: size * 0.06)
 
             } else if expression == .hype || expression == .celebrating {
-                Text("★")
+                Image(systemName: "star.fill")
                     .font(EcilyDesign.Fonts.sans(size * 0.13, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.gold)
                     .transition(.opacity.combined(with: .scale(scale: 0.85)))

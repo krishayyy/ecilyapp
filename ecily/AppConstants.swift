@@ -104,8 +104,17 @@ struct EcilyDesign {
             scheme == .dark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30)
         }
         /// Hairline border — used on cards, dividers, segmented controls.
+        /// Warm in light mode (DESIGN.md) — never cold gray/black hairlines.
         static func adaptiveBorder(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color.white.opacity(0.07) : Color.black.opacity(0.06)
+            scheme == .dark ? darkBorder : lightBorder
+        }
+        /// Card background — `#1C1C1C` dark / `#F5F4F0` light (DESIGN.md).
+        static func adaptiveCard(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? darkCard : lightCard
+        }
+        /// Surface background — `#141414` dark / `#FFFFFF` light (DESIGN.md).
+        static func adaptiveSurface(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? darkSurface : lightSurface
         }
         /// Subtle card surface fill — used as a layered tint over the base background.
         static func adaptiveCardFill(_ scheme: ColorScheme) -> Color {

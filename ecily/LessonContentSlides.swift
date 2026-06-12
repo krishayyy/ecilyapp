@@ -366,10 +366,10 @@ struct ReflectionSlideView: View {
                     }
                     .padding(14)
                     .background(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: 16)
                             .fill(tint.opacity(selectedWasCorrect ? 0.12 : 0.10))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 14)
+                                RoundedRectangle(cornerRadius: 16)
                                     .stroke(tint.opacity(selectedWasCorrect ? 0.5 : 0.4), lineWidth: 1.2)
                             )
                     )
@@ -449,14 +449,14 @@ struct ReflectionSlideView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 16)
                     .fill(
                         isRevealed && isCorrect ? EcilyDesign.Colors.success.opacity(0.12) :
                         isRevealed && isSelected ? EcilyDesign.Colors.error.opacity(0.10) :
                         surface
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: 16)
                             .stroke(
                                 isRevealed && isCorrect ? EcilyDesign.Colors.success.opacity(0.5) :
                                 isRevealed && isSelected ? EcilyDesign.Colors.error.opacity(0.4) :

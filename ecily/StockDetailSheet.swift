@@ -38,7 +38,7 @@ struct StockDetailSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
+                (isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
                 // Atmospheric direction tint — subtle emotional cue
                 LinearGradient(
                     stops: [
@@ -62,12 +62,10 @@ struct StockDetailSheet: View {
                                 .animation(EcilyMotion.stagger.delay(0.08), value: contentAppeared)
                             actionRow
                                 .animation(EcilyMotion.stagger.delay(0.12), value: contentAppeared)
-                            quantityPriceRow
-                                .animation(EcilyMotion.stagger.delay(0.16), value: contentAppeared)
                             informationCard
-                                .animation(EcilyMotion.stagger.delay(0.20), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.16), value: contentAppeared)
                             askCilyCard
-                                .animation(EcilyMotion.stagger.delay(0.24), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.20), value: contentAppeared)
                         }
                         .opacity(contentAppeared ? 1 : 0)
                         .offset(y: contentAppeared ? 0 : 10)
@@ -75,7 +73,7 @@ struct StockDetailSheet: View {
                         // Progressive disclosure — the deep dive is one tap away, not in the way.
                         moreDisclosure
                             .opacity(contentAppeared ? 1 : 0)
-                            .animation(EcilyMotion.stagger.delay(0.28), value: contentAppeared)
+                            .animation(EcilyMotion.stagger.delay(0.24), value: contentAppeared)
 
                         Spacer(minLength: EcilyDesign.Spacing.xl)
                     }
@@ -86,8 +84,8 @@ struct StockDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("CLOSE") { dismiss() }
-                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                    Button("Close") { dismiss() }
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -128,7 +126,7 @@ struct StockDetailSheet: View {
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
         .sheet(isPresented: $showSell) {
             TradeOrderSheet(side: .sell, quote: quote)
@@ -136,7 +134,7 @@ struct StockDetailSheet: View {
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
         .sheet(isPresented: $showAddToPlaylist) {
             AddToPlaylistSheet(symbol: quote.symbol)
@@ -145,7 +143,7 @@ struct StockDetailSheet: View {
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
     }
 
@@ -158,12 +156,12 @@ struct StockDetailSheet: View {
                 .shadow(color: .black.opacity(isDark ? 0.5 : 0.12), radius: 16, y: 6)
             VStack(spacing: 8) {
                 Text(EcilyFormat.currency(quote.price))
-                    .font(EcilyDesign.Fonts.mono(48, weight: .heavy))
+                    .font(EcilyDesign.Fonts.mono(34, weight: .heavy))
                     .foregroundColor(textPrimary)
                     .contentTransition(.numericText())
                     .animation(EcilyMotion.toggle, value: quote.price)
                 Text("\(quote.changeString) (\(quote.changePercentString))")
-                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                     .foregroundColor(trend)
                     .contentTransition(.numericText())
                     .padding(.horizontal, 14)
@@ -182,25 +180,25 @@ struct StockDetailSheet: View {
         HStack(spacing: 12) {
             Button { showBuy = true } label: {
                 actionLabel(title: "Buy", icon: "arrow.down.left",
-                            fg: Color(hex: "#050508"),
+                            fg: TradingPalette.void,
                             bg: AnyView(Capsule().fill(EcilyDesign.Colors.wallStreetGreen)
                                 .shadow(color: EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.4 : 0.3), radius: 12, y: 5)))
             }
             .buttonStyle(PressableButtonStyle())
-            Button {
-                if ownedShares > 0.0001 { showSell = true }
-            } label: {
-                actionLabel(title: "Sell", icon: "arrow.up.right",
-                            fg: ownedShares > 0.0001 ? textPrimary : textSecondary,
-                            bg: AnyView(
-                                Capsule()
-                                    .fill(isDark ? Color.white.opacity(0.05) : Color.white)
-                                    .overlay(Capsule().strokeBorder(
-                                        isDark ? Color.white.opacity(0.14) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
-                            ))
+            // No position → no Sell button (same behavior as tradeBar).
+            if ownedShares > 0.0001 {
+                Button { showSell = true } label: {
+                    actionLabel(title: "Sell", icon: "arrow.up.right",
+                                fg: textPrimary,
+                                bg: AnyView(
+                                    Capsule()
+                                        .fill(isDark ? Color.white.opacity(0.05) : Color.white)
+                                        .overlay(Capsule().strokeBorder(
+                                            isDark ? Color.white.opacity(0.14) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
+                                ))
+                }
+                .buttonStyle(PressableButtonStyle())
             }
-            .buttonStyle(PressableButtonStyle())
-            .opacity(ownedShares > 0.0001 ? 1 : 0.55)
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.top, EcilyDesign.Spacing.lg)
@@ -217,42 +215,5 @@ struct StockDetailSheet: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 15)
         .background(bg)
-    }
-
-    // MARK: Quantity / Price-per-share pair
-
-    private var quantityPriceRow: some View {
-        let shares = ownedShares
-        let qtyText = shares > 0.0001 ? EcilyFormat.trimShares(shares) : "—"
-        return HStack(spacing: 12) {
-            miniStatCard(label: "QUANTITY",
-                         value: qtyText,
-                         suffix: shares > 0.0001 ? "shares" : "none owned")
-            miniStatCard(label: "PRICE PER SHARE",
-                         value: EcilyFormat.currency(quote.price),
-                         suffix: quote.changePercentString)
-        }
-        .padding(.horizontal, EcilyDesign.Spacing.md)
-        .padding(.top, EcilyDesign.Spacing.md)
-    }
-
-    private func miniStatCard(label: String, value: String, suffix: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.0)
-                .foregroundColor(textSecondary)
-            Text(value)
-                .font(EcilyDesign.Fonts.mono(24, weight: .bold))
-                .foregroundColor(textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-            Text(suffix)
-                .font(EcilyDesign.Fonts.display(10, weight: .medium))
-                .foregroundColor(textSecondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(EcilyDesign.Spacing.md)
-        .background(tradingCard(isDark))
     }
 }

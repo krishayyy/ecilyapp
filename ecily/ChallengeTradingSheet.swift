@@ -1,5 +1,11 @@
 // ChallengeTradingSheet.swift
-// ecily — Shared buy/sell UI for challenges and leagues
+// ecily — Shared buy/sell UI for challenges and leagues.
+//
+// Rebuilt on TradeOrderSheet's design language: terminal cards + capsule
+// pills, the big mono amount field, a review → confirm → execute flow with
+// the shared haptic ladder, skeleton loading, inline retry states, and the
+// same TradeSuccessOverlay moment. Competitive-trade semantics unchanged —
+// all fills resolve server-side via SocialService.
 
 import SwiftUI
 
@@ -41,26 +47,32 @@ struct ChallengeTradingSheet: View {
     @State private var selectedSymbol: String? = nil
     @State private var quote: StockQuote? = nil
     @State private var isFetchingQuote = false
+    @State private var quoteFailed     = false
     @State private var side: TradeSide = .buy
-    @State private var shares: Double  = 1
+    @State private var sharesText      = ""
+    @State private var confirming      = false
     @State private var isExecuting     = false
     @State private var tradeError: String? = nil
-    @State private var tradeDone       = false
+    @State private var tradeSuccess    = false
+    @State private var popularFailed   = false
     @FocusState private var searchFocused: Bool
 
     private var isDark: Bool { colorScheme == .dark }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
+    private var textSecondary: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
     private var portfolio: ChallengePortfolio { context.portfolio }
 
     enum TradeSide { case buy, sell }
 
+    private var shares: Double { Double(sharesText) ?? 0 }
     private var tradeTotal: Double { (quote?.price ?? 0) * shares }
+    private var sideColor: Color {
+        side == .buy ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
+    }
     private var canTrade: Bool {
-        guard let q = quote else { return false }
-        if side == .buy  { return portfolio.cash >= q.price * shares && shares > 0 }
-        if side == .sell {
-            return (portfolio.holdings.first { $0.symbol == q.symbol }?.shares ?? 0) >= shares
-        }
-        return false
+        guard let q = quote, shares > 0 else { return false }
+        if side == .buy { return portfolio.cash >= q.price * shares }
+        return ownedShares >= shares
     }
 
     private var ownedShares: Double {
@@ -68,30 +80,22 @@ struct ChallengeTradingSheet: View {
         return portfolio.holdings.first { $0.symbol == sym }?.shares ?? 0
     }
 
+    private var popularQuotes: [StockQuote] {
+        StockService.popularSymbols.prefix(16).compactMap { stockService.quotes[$0] }
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
                 (isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase).ignoresSafeArea()
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-                        searchBar
-                            .padding(.horizontal, 20)
-                            .padding(.top, 8)
-
-                        if searchText.isEmpty && selectedSymbol == nil {
-                            popularGrid
-                                .padding(.horizontal, 20)
-                        }
-
-                        if let sym = selectedSymbol {
-                            quoteCard(symbol: sym)
-                                .padding(.horizontal, 20)
-                            tradePanel
-                                .padding(.horizontal, 20)
-                        }
-
-                        Spacer(minLength: 40)
-                    }
+                if tradeSuccess, let q = quote {
+                    TradeSuccessOverlay(
+                        side: side == .buy ? .buy : .sell,
+                        quote: q, shares: shares, amount: tradeTotal,
+                        shown: tradeSuccess
+                    )
+                } else {
+                    mainScroll
                 }
             }
             .navigationTitle("")
@@ -99,7 +103,7 @@ struct ChallengeTradingSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
-                        .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
+                        .foregroundStyle(textSecondary)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("TRADE · \(context.contextLabel)")
@@ -113,6 +117,37 @@ struct ChallengeTradingSheet: View {
             guard val.count >= 1 else { searchResults = []; return }
             runSearch(val)
         }
+        .task { await loadPopularIfNeeded() }
+    }
+
+    // MARK: - Layout
+
+    private var mainScroll: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: EcilyDesign.Spacing.lg) {
+                searchBar
+                if !searchResults.isEmpty {
+                    searchResultsList
+                }
+                if searchText.isEmpty && selectedSymbol == nil {
+                    popularSection
+                }
+                if let sym = selectedSymbol {
+                    quoteSection(symbol: sym)
+                }
+                if quote != nil && !isFetchingQuote {
+                    tradePanel
+                }
+                Spacer(minLength: 24)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if quote != nil && !isFetchingQuote {
+                bottomBar
+            }
+        }
     }
 
     // MARK: - Search Bar
@@ -124,323 +159,245 @@ struct ChallengeTradingSheet: View {
                 .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
             TextField("Search stocks…", text: $searchText)
                 .font(EcilyDesign.Fonts.display(15, weight: .medium))
-                .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                .autocapitalization(.allCharacters)
-                .disableAutocorrection(true)
+                .foregroundStyle(textPrimary)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled(true)
                 .focused($searchFocused)
             if isSearching { ProgressView().scaleEffect(0.8) }
-            if !searchText.isEmpty {
-                Button { searchText = ""; searchResults = []; selectedSymbol = nil; quote = nil } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(isDark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30))
-                }
-            }
+            if !searchText.isEmpty { clearSearchButton }
         }
         .padding(13)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isDark ? Color.white.opacity(0.09) : Color(hex: "#E0DEDB"), lineWidth: 1))
-        )
-        .overlay(alignment: .bottom) {
-            if !searchResults.isEmpty {
-                searchDropdown.offset(y: 52)
-            }
-        }
-        .zIndex(10)
+        .background(tradingCard(isDark))
     }
 
-    private var searchDropdown: some View {
-        VStack(spacing: 0) {
-            ForEach(searchResults.prefix(5)) { result in
-                Button {
-                    searchFocused = false
-                    searchText = result.symbol
-                    searchResults = []
-                    selectSymbol(result.symbol)
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(result.symbol)
-                                .font(EcilyDesign.Fonts.display(14, weight: .black))
-                                .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                            Text(result.name)
-                                .font(EcilyDesign.Typography.caption(.medium))
-                                .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
-                                .lineLimit(1)
-                        }
-                        Spacer()
-                        Text(result.exchange)
-                            .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                }
-                if result.id != searchResults.prefix(5).last?.id {
+    private var clearSearchButton: some View {
+        Button {
+            searchText = ""; searchResults = []; selectedSymbol = nil; quote = nil
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(isDark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30))
+        }
+    }
+
+    // MARK: - Search Results (inline list below the field)
+
+    private var searchResultsList: some View {
+        let top = Array(searchResults.prefix(5))
+        return VStack(spacing: 0) {
+            ForEach(top) { result in
+                searchResultRow(result)
+                if result.id != top.last?.id {
                     Divider().padding(.leading, 14)
                 }
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isDark ? EcilyDesign.Colors.darkCard : Color.white)
-                .shadow(color: Color.black.opacity(isDark ? 0.4 : 0.12), radius: 12, y: 4)
-        )
-        .padding(.horizontal, 0)
+        .background(tradingCard(isDark))
+        .transition(.opacity.combined(with: .offset(y: 6)))
     }
 
-    // MARK: - Popular Grid
+    private func searchResultRow(_ result: TickerSearchResult) -> some View {
+        TickerResultRow(result: result) {
+            Haptics.tap()
+            searchFocused = false
+            searchText = result.symbol
+            searchResults = []
+            selectSymbol(result.symbol)
+        }
+    }
 
-    private var popularGrid: some View {
+    // MARK: - Popular (discover-style row list)
+
+    private var popularSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("POPULAR")
                 .font(EcilyDesign.Fonts.display(10, weight: .black))
                 .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                 .tracking(2)
+            popularBody
+        }
+    }
 
-            let cols = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
-            LazyVGrid(columns: cols, spacing: 10) {
-                ForEach(StockService.popularSymbols.prefix(16), id: \.self) { sym in
-                    let q = stockService.quotes[sym]
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        selectSymbol(sym)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Text(sym)
-                                .font(EcilyDesign.Typography.caption(.black))
-                                .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                            if let q {
-                                Text(q.changePercentString)
-                                    .font(EcilyDesign.Fonts.mono(10, weight: .bold))
-                                    .foregroundStyle(q.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-                            } else {
-                                Text("—")
-                                    .font(EcilyDesign.Fonts.mono(10, weight: .regular))
-                                    .foregroundStyle(isDark ? Color.white.opacity(0.20) : Color(hex: "#1A1A1A").opacity(0.20))
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(isDark ? Color.white.opacity(0.07) : Color(hex: "#E0DEDB"), lineWidth: 1))
-                        )
-                    }
-                    .buttonStyle(PressableButtonStyle())
+    @ViewBuilder
+    private var popularBody: some View {
+        if popularFailed {
+            TradeRetryCard(message: "Couldn't load market prices.") {
+                Task { await loadPopularIfNeeded() }
+            }
+        } else if popularQuotes.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(0..<6, id: \.self) { i in
+                    StockRowSkeleton(index: i)
+                }
+            }
+        } else {
+            popularRows
+        }
+    }
+
+    private var popularRows: some View {
+        VStack(spacing: 10) {
+            ForEach(Array(popularQuotes.enumerated()), id: \.element.symbol) { index, q in
+                PopularStockRow(quote: q, index: index) {
+                    Haptics.tap()
+                    selectSymbol(q.symbol)
                 }
             }
         }
     }
 
-    // MARK: - Quote Card
+    // MARK: - Quote Card (skeleton while fetching, retry on failure)
 
-    private func quoteCard(symbol: String) -> some View {
-        VStack(spacing: 14) {
-            if isFetchingQuote {
-                HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 20)
-            } else if let q = quote {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(q.symbol)
-                            .font(EcilyDesign.Typography.headline(.black))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                        Text(q.name)
-                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
-                            .lineLimit(1)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(q.priceString)
-                            .font(EcilyDesign.Fonts.mono(22, weight: .black))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                        Text("\(q.changeString)  \(q.changePercentString)")
-                            .font(EcilyDesign.Fonts.mono(11, weight: .bold))
-                            .foregroundStyle(q.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-                    }
-                }
-
-                // Context info
-                HStack(spacing: 16) {
-                    infoChip("Cash: \(EcilyFormat.currency(portfolio.cash))", color: EcilyDesign.Colors.wallStreetGreen)
-                    if ownedShares > 0 {
-                        infoChip("Owned: \(String(format: "%.4g", ownedShares)) shs", color: EcilyDesign.Colors.xpBlue)
-                    }
-                }
+    @ViewBuilder
+    private func quoteSection(symbol: String) -> some View {
+        if isFetchingQuote {
+            TradeQuoteSkeleton()
+        } else if quoteFailed {
+            TradeRetryCard(message: "Couldn't load \(symbol).") {
+                selectSymbol(symbol)
             }
+        } else if let q = quote {
+            TradeQuoteCard(quote: q, cash: portfolio.cash, ownedShares: ownedShares)
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isDark ? Color.white.opacity(0.08) : Color(hex: "#E0DEDB"), lineWidth: 1))
-        )
     }
 
     // MARK: - Trade Panel
 
     private var tradePanel: some View {
-        VStack(spacing: 16) {
-            // Buy / Sell toggle
-            HStack(spacing: 0) {
-                ForEach([TradeSide.buy, .sell], id: \.self) { s in
-                    let isActive = side == s
-                    Button { withAnimation(EcilyMotion.toggle) { side = s; tradeError = nil }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    } label: {
-                        Text(s == .buy ? "BUY" : "SELL")
-                            .font(EcilyDesign.Typography.label(.black))
-                            .foregroundStyle(isActive ? (s == .buy ? Color(hex: "#050508") : .white) : (isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40)))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(isActive
-                                        ? (s == .buy ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-                                        : Color.clear
-                                    )
-                            )
-                    }
-                }
-            }
-            .padding(4)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#1A1A1A") : Color(hex: "#F0F0EE"))
-            )
-
-            // Shares input
-            VStack(spacing: 8) {
-                Text("SHARES")
-                    .font(EcilyDesign.Fonts.display(10, weight: .black))
-                    .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
-                    .tracking(1.5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                HStack(spacing: 16) {
-                    Button {
-                        if shares > 0.5 { shares = max(0.1, shares - (shares >= 1 ? 1 : 0.1)) }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    } label: {
-                        Image(systemName: "minus")
-                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                            .frame(width: 40, height: 40)
-                            .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#E8E8E8")))
-                    }
-
-                    VStack(spacing: 2) {
-                        Text(String(format: shares.truncatingRemainder(dividingBy: 1) == 0 ? "%.0f" : "%.2f", shares))
-                            .font(EcilyDesign.Fonts.mono(26, weight: .black))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                        Text("shares")
-                            .font(EcilyDesign.Typography.caption(.medium))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
-                    }
-                    .frame(maxWidth: .infinity)
-
-                    Button {
-                        shares += shares >= 1 ? 1 : 0.1
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
-                            .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                            .frame(width: 40, height: 40)
-                            .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#E8E8E8")))
-                    }
-                }
-            }
-
-            // Total
-            if let q = quote {
-                HStack {
-                    Text("TOTAL")
-                        .font(EcilyDesign.Fonts.display(10, weight: .black))
-                        .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
-                        .tracking(1.5)
-                    Spacer()
-                    Text(EcilyFormat.currency(q.price * shares))
-                        .font(EcilyDesign.Fonts.mono(16, weight: .black))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
-                }
-            }
-
-            // Error
+        VStack(spacing: EcilyDesign.Spacing.lg) {
+            sideToggle
+            amountSection
+            detailCard
             if let err = tradeError {
                 Text(err)
-                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                     .foregroundStyle(EcilyDesign.Colors.error)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .multilineTextAlignment(.center)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
             }
-
-            // Execute button
-            Button {
-                executeTradeAction()
-            } label: {
-                ZStack {
-                    if isExecuting {
-                        ProgressView().tint(side == .buy ? Color(hex: "#050508") : .white)
-                    } else if tradeDone {
-                        HStack(spacing: 8) {
-                            Image(systemName: "checkmark")
-                            Text("DONE")
-                        }.font(EcilyDesign.Fonts.display(14, weight: .black))
-                            .foregroundStyle(.white)
-                    } else {
-                        Text(side == .buy ? "EXECUTE BUY" : "EXECUTE SELL")
-                            .font(EcilyDesign.Fonts.display(14, weight: .black))
-                            .foregroundStyle(side == .buy ? Color(hex: "#050508") : .white)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(tradeDone
-                            ? EcilyDesign.Colors.wallStreetGreen
-                            : (side == .buy ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-                        )
-                        .opacity(canTrade ? 1 : 0.45)
-                )
-            }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!canTrade || isExecuting || tradeDone)
-            .animation(.easeInOut(duration: 0.18), value: canTrade)
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isDark ? Color.white.opacity(0.08) : Color(hex: "#E0DEDB"), lineWidth: 1))
+    }
+
+    // Buy / Sell capsule pill toggle (TradeOrderSheet's mode-pill treatment)
+    private var sideToggle: some View {
+        HStack(spacing: 0) {
+            sidePill(.buy)
+            sidePill(.sell)
+        }
+        .padding(3)
+        .background(Capsule().fill(isDark ? Color(hex: "#1A1A26") : Color(hex: "#EEECEA")))
+        .frame(maxWidth: .infinity)
+    }
+
+    private func sidePill(_ s: TradeSide) -> some View {
+        let isActive = side == s
+        let fill = s == .buy ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
+        return Button {
+            guard !isActive else { return }
+            withAnimation(EcilyMotion.toggle) {
+                side = s
+                tradeError = nil
+                confirming = false
+            }
+            Haptics.tap()
+        } label: {
+            Text(s == .buy ? "BUY" : "SELL")
+                .font(EcilyDesign.Typography.caption(isActive ? .black : .semibold))
+                .tracking(1.2)
+                .foregroundStyle(activePillLabel(s, isActive: isActive))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(isActive ? fill : Color.clear))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func activePillLabel(_ s: TradeSide, isActive: Bool) -> Color {
+        guard isActive else { return textSecondary }
+        return s == .buy ? Color(hex: "#050508") : .white
+    }
+
+    // Big mono amount field (TradeOrderSheet's input treatment)
+    private var amountSection: some View {
+        VStack(spacing: EcilyDesign.Spacing.sm) {
+            Text(side == .buy ? "SHARES TO BUY" : "SHARES TO SELL")
+                .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                .foregroundStyle(textSecondary)
+                .tracking(1.2)
+            TradeAmountField(text: $sharesText, tint: sideColor, hasValue: shares > 0)
+            if shares > 0 {
+                Text((side == .buy ? "TOTAL  " : "PROCEEDS  ") + EcilyFormat.currency(tradeTotal))
+                    .font(EcilyDesign.Fonts.mono(13, weight: .bold))
+                    .foregroundStyle(canTrade ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+                    .contentTransition(.numericText())
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
+            }
+            if !canTrade && shares > 0 {
+                Text(side == .buy ? "Not enough cash" : "You don't own that many shares")
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                    .foregroundStyle(EcilyDesign.Colors.error)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var detailCard: some View {
+        if let q = quote {
+            VStack(spacing: 8) {
+                TradeDetailRow(label: "MARKET PRICE", value: q.priceString)
+                if side == .buy {
+                    TradeDetailRow(label: "ESTIMATED TOTAL", value: EcilyFormat.currency(tradeTotal))
+                    Divider()
+                    TradeDetailRow(label: "CASH AFTER",
+                                   value: EcilyFormat.currency(portfolio.cash - tradeTotal),
+                                   valueColor: (canTrade || shares == 0) ? textPrimary : EcilyDesign.Colors.error)
+                } else {
+                    TradeDetailRow(label: "OWNED", value: String(format: "%.4g SHS", ownedShares))
+                    TradeDetailRow(label: "ESTIMATED PROCEEDS", value: EcilyFormat.currency(tradeTotal))
+                }
+            }
+            .padding(EcilyDesign.Spacing.md)
+            .background(tradingCard(isDark))
+        }
+    }
+
+    // MARK: - Bottom Bar (review → confirm → execute)
+
+    private var bottomBar: some View {
+        TradeConfirmBar(
+            isBuy: side == .buy,
+            canTrade: canTrade,
+            isExecuting: isExecuting,
+            summary: confirmSummary,
+            confirming: $confirming,
+            execute: executeTradeAction
         )
+    }
+
+    private var confirmSummary: String {
+        let sym = quote?.symbol ?? ""
+        let shs = String(format: "%.4g", shares)
+        return side == .buy
+            ? "Buy \(shs) shares of \(sym) for \(EcilyFormat.currency(tradeTotal))"
+            : "Sell \(shs) shares of \(sym) at market"
     }
 
     // MARK: - Helpers
 
-    private func infoChip(_ text: String, color: Color) -> some View {
-        Text(text)
-            .font(EcilyDesign.Typography.caption(.bold))
-            .foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(color.opacity(0.12)))
-    }
-
     private func selectSymbol(_ symbol: String) {
         selectedSymbol = symbol
         isFetchingQuote = true
+        quoteFailed = false
         tradeError = nil
-        tradeDone = false
+        confirming = false
+        tradeSuccess = false
         Task {
-            let q = try? await stockService.fetchQuote(symbol: symbol)
-            quote = q
+            do {
+                quote = try await stockService.fetchQuote(symbol: symbol)
+            } catch {
+                quote = nil
+                quoteFailed = true
+            }
             isFetchingQuote = false
         }
     }
@@ -454,11 +411,19 @@ struct ChallengeTradingSheet: View {
         }
     }
 
+    private func loadPopularIfNeeded() async {
+        guard popularQuotes.isEmpty else { return }
+        popularFailed = false
+        await stockService.fetchPopular()
+        popularFailed = popularQuotes.isEmpty
+    }
+
     private func executeTradeAction() {
         guard let q = quote, canTrade else { return }
         isExecuting = true
         tradeError  = nil
-        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        // Heavy thud — a committed action landed (haptic ladder step 2).
+        Haptics.heavy()
         Task {
             do {
                 // No price is sent: the executeTrade Cloud Function resolves
@@ -487,12 +452,15 @@ struct ChallengeTradingSheet: View {
                         )
                     }
                 }
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-                tradeDone = true
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                // Calm "order filled" confirmation — checkmark + success haptic.
+                withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }
+                Haptics.success()
+                try? await Task.sleep(nanoseconds: 2_600_000_000)
                 dismiss()
             } catch {
-                tradeError = error.localizedDescription
+                withAnimation { tradeError = error.localizedDescription }
+                confirming = false
+                Haptics.error()
             }
             isExecuting = false
         }

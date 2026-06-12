@@ -11,16 +11,60 @@ import SwiftUI
 /// Bottom inset so trading scroll views clear the floating tab bar.
 let kTabBarInset: CGFloat = 100
 
+// MARK: - Trading Palette (single source for the terminal near-blacks)
+
+/// The documented terminal surfaces — every near-black in the trading cluster
+/// resolves to one of these three. No ad-hoc hexes.
+enum TradingPalette {
+    /// Deepest background — screens, sheets, and text on accent fills.
+    static let void = Color(hex: "#080808")
+    /// Terminal card / raised surface (DESIGN.md terminal card).
+    static let surface = Color(hex: "#1A1A26")
+    /// Hairline borders and dividers on dark.
+    static let hairline = Color.white.opacity(0.07)
+}
+
 // MARK: - Terminal Card Style Helper (shared across the trading files)
 
 func tradingCard(_ isDark: Bool) -> some View {
     RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-        .fill(isDark ? Color(hex: "#1A1A26") : Color.white)
+        .fill(isDark ? TradingPalette.surface : Color.white)
         .overlay(
             RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .stroke(isDark ? Color(hex: "#2A2A3A") : EcilyDesign.Colors.lightBorder, lineWidth: 1)
+                .stroke(isDark ? TradingPalette.hairline : EcilyDesign.Colors.lightBorder, lineWidth: 1)
         )
         .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
+}
+
+// MARK: - Flat Row Chrome (list rows sit on the base background)
+
+/// Flat list-row treatment — no card fill/border/shadow per row. Rows sit
+/// directly on the base background, separated by a hairline divider inset to
+/// the text column. The terminal card is reserved for true groupings (chart
+/// card, stat strip, info panels).
+private struct FlatRowChrome: ViewModifier {
+    let isDark: Bool
+
+    func body(content: Content) -> some View {
+        content
+            // Uniform row height — keeps skeletons, quote rows (44pt star),
+            // and plain rows on the same rhythm so swaps never shift the list.
+            .frame(minHeight: 44)
+            .padding(.vertical, 14)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(isDark ? TradingPalette.hairline : Color.black.opacity(0.06))
+                    .frame(height: 1)
+                    .padding(.leading, 52) // badge (40) + gap (12)
+            }
+    }
+}
+
+extension View {
+    /// Apply the flat trading-list row treatment (vertical rhythm + hairline divider).
+    func flatTradingRow(_ isDark: Bool) -> some View {
+        modifier(FlatRowChrome(isDark: isDark))
+    }
 }
 
 // MARK: - Card Press Style (real button semantics — slide-off cancels)
@@ -64,8 +108,7 @@ struct StockRowSkeleton: View {
                 bar(width: 40, height: 9)
             }
         }
-        .padding(EcilyDesign.Spacing.md)
-        .background(tradingCard(isDark))
+        .flatTradingRow(isDark)
         .opacity(reduceMotion ? 0.7 : (pulsing ? 0.55 : 1.0))
         .onAppear {
             guard !reduceMotion else { return }
@@ -197,9 +240,9 @@ struct TradingErrorCard: View {
                 .foregroundColor(EcilyDesign.Colors.error.opacity(0.75))
             VStack(spacing: 4) {
                 Text("COULDN'T LOAD QUOTES")
-                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                     .foregroundColor(textSecondary)
-                    .tracking(1.2)
+                    .tracking(1.4)
                 Text(message)
                     .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(textSecondary)
@@ -213,11 +256,10 @@ struct TradingErrorCard: View {
                 HStack(spacing: 5) {
                     Image(systemName: "arrow.clockwise")
                         .font(EcilyDesign.Fonts.display(11, weight: .bold))
-                    Text("RETRY")
-                        .font(EcilyDesign.Fonts.display(11, weight: .black))
-                        .tracking(1)
+                    Text("Retry")
+                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
                 }
-                .foregroundColor(Color(hex: "#050508"))
+                .foregroundColor(TradingPalette.void)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen))

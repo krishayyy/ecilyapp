@@ -651,10 +651,10 @@ struct ImmersiveLessonView: View {
                 .padding(.vertical, 14)
                 .padding(.horizontal, 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: 16)
                         .fill(cardSurface)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 14)
+                            RoundedRectangle(cornerRadius: 16)
                                 .strokeBorder(cardBorder, lineWidth: 1)
                         )
                 )

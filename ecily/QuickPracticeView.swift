@@ -1417,7 +1417,7 @@ struct QuickPracticeView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
                         .background(
-                            RoundedRectangle(cornerRadius: 18)
+                            RoundedRectangle(cornerRadius: 16)
                                 .fill(accentColor)
                                 .shadow(color: accentColor.opacity(0.4), radius: 14, y: 5)
                         )
@@ -1435,7 +1435,7 @@ struct QuickPracticeView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
                         .background(
-                            RoundedRectangle(cornerRadius: 18)
+                            RoundedRectangle(cornerRadius: 16)
                                 .fill(selectedChoice == nil ? Color.white.opacity(0.08) : accentColor)
                                 .shadow(color: selectedChoice == nil ? .clear : accentColor.opacity(0.4),
                                         radius: 14, y: 5)
@@ -1500,10 +1500,10 @@ struct QuickPracticeView: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: 16)
                     .fill(bg)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: 16)
                             .stroke(border, lineWidth: 1.5)
                     )
             )
@@ -1556,10 +1556,10 @@ struct QuickPracticeView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(Color.white.opacity(0.06))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: 16)
                         .stroke(
                             (isCorrect ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning).opacity(0.3),
                             lineWidth: 1
@@ -1625,7 +1625,7 @@ struct QuickPracticeView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: 16)
                             .fill(accentColor)
                             .shadow(color: accentColor.opacity(0.4), radius: 14, y: 5)
                     )

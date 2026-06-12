@@ -257,7 +257,7 @@ struct WeeklyChallengesSection: View {
     @State private var pulse = false
 
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#0A0A0A") }
+    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -352,7 +352,7 @@ private struct WeeklyChallengeRow: View {
                 HStack(spacing: 6) {
                     Text(challenge.title)
                         .font(EcilyDesign.Fonts.display(14, weight: .bold))
-                        .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
+                        .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                     if isClaimed {
                         Image(systemName: "checkmark.seal.fill")
                             .font(EcilyDesign.Typography.caption(.regular))

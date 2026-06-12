@@ -244,7 +244,7 @@ struct LessonCilyChatSheet: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .background(
-                    RoundedRectangle(cornerRadius: 18)
+                    RoundedRectangle(cornerRadius: 16)
                         .fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05))
                 )
             Button {

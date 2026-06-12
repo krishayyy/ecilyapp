@@ -39,9 +39,9 @@ struct AICoachView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var bgColor: Color { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
-    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F3F0") }
+    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : EcilyDesign.Colors.lightCard }
     private var cardColor: Color { isDark ? EcilyDesign.Colors.darkCard : .white }
-    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E4E2DF") }
+    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : EcilyDesign.Colors.lightBorder }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40) }
 
@@ -850,9 +850,9 @@ struct SavedMessagesView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var bgColor: Color { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
-    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F3F0") }
+    private var surfaceColor: Color { isDark ? EcilyDesign.Colors.darkSurface : EcilyDesign.Colors.lightCard }
     private var cardColor: Color { isDark ? EcilyDesign.Colors.darkCard : .white }
-    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E4E2DF") }
+    private var borderColor: Color { isDark ? EcilyDesign.Colors.darkBorder : EcilyDesign.Colors.lightBorder }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.40) }
 

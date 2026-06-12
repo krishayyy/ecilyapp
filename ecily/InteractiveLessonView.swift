@@ -85,6 +85,7 @@ struct InteractiveLessonView: View {
                 currentSlideText: currentBeatContext
             )
             .presentationDragIndicator(.visible)
+            .presentationCornerRadius(32)
         }
         .onDisappear { choreo.cancelAll() }
     }

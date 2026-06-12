@@ -63,7 +63,7 @@ struct CreatePlaylistSheet: View {
                         .foregroundColor(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
             }
-            .background(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+            .background(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
     }
 
@@ -363,6 +363,7 @@ struct AddToPlaylistSheet: View {
                 .environmentObject(playlistService)
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
                 .presentationDetents([.medium, .large])
         }
     }

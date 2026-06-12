@@ -22,7 +22,7 @@ extension StockDetailSheet {
             } label: {
                 HStack {
                     Text(showMore ? "LESS" : "MORE ON \(firstName.uppercased())")
-                        .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.4)
+                        .font(EcilyDesign.Fonts.mono(11, weight: .bold)).tracking(1.4)
                         .foregroundColor(textSecondary)
                     Spacer()
                     Image(systemName: "chevron.down")
@@ -59,11 +59,11 @@ extension StockDetailSheet {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("RISK")
-                    .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.6)
+                    .font(EcilyDesign.Fonts.mono(11, weight: .bold)).tracking(1.4)
                     .foregroundColor(textSecondary)
                 Spacer()
                 Text("\(Int(risk * 100))%")
-                    .font(EcilyDesign.Fonts.mono(16, weight: .black))
+                    .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                     .foregroundColor(riskColor(risk))
             }
             // Quiet two-layer bar — one tier color, no gauge clichés. The
@@ -72,7 +72,7 @@ extension StockDetailSheet {
             HStack(spacing: 0) {
                 ForEach(Array(labels.enumerated()), id: \.offset) { idx, l in
                     Text(l)
-                        .font(EcilyDesign.Fonts.display(9, weight: .semibold))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundColor(textSecondary)
                     if idx != labels.count - 1 { Spacer() }
                 }
@@ -114,7 +114,7 @@ extension StockDetailSheet {
         let owned   = (holding?.shares ?? 0) > 0.0001
         return VStack(alignment: .leading, spacing: 0) {
             Text("INFORMATION")
-                .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.4)
+                .font(EcilyDesign.Fonts.mono(11, weight: .bold)).tracking(1.4)
                 .foregroundColor(textSecondary)
                 .padding(.bottom, 12)
 
@@ -158,7 +158,7 @@ extension StockDetailSheet {
     private func infoRow(_ label: String, _ value: String, accent: Bool = false, valueColor: Color? = nil) -> some View {
         HStack {
             Text(label)
-                .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
                 .foregroundColor(isDark ? .white.opacity(0.62) : Color(hex: "#1A1A1A").opacity(0.6))
             Spacer()
             Text(value)
@@ -187,10 +187,10 @@ extension StockDetailSheet {
                         .foregroundColor(textPrimary)
                         .lineLimit(2)
                     if let sector = stockSectors[quote.symbol] {
-                        Text(sector.uppercased())
-                            .font(EcilyDesign.Fonts.display(9, weight: .black))
+                        // Sentence case — allcaps+tracking is reserved for section labels.
+                        Text(sector)
+                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                             .foregroundColor(EcilyDesign.Colors.xpBlue)
-                            .tracking(0.8)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(Capsule().fill(EcilyDesign.Colors.xpBlue.opacity(0.12)))
@@ -200,7 +200,7 @@ extension StockDetailSheet {
             }
             if let desc = stockDescriptions[quote.symbol] {
                 Text(desc)
-                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.72) : Color(hex: "#1A1A1A").opacity(0.68))
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -239,11 +239,11 @@ extension StockDetailSheet {
     private func statCell(label: String, value: String, color: Color? = nil) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                 .foregroundColor(textSecondary)
-                .tracking(0.8)
+                .tracking(1.4)
             Text(value)
-                .font(EcilyDesign.Fonts.mono(13, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                 .foregroundColor(color ?? textPrimary)
                 .contentTransition(.numericText())
                 .lineLimit(1)
@@ -257,9 +257,9 @@ extension StockDetailSheet {
         return VStack(spacing: 0) {
             HStack {
                 Text("OPEN POSITION")
-                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                     .foregroundColor(textSecondary)
-                    .tracking(1.2)
+                    .tracking(1.4)
                 Spacer()
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -286,11 +286,11 @@ extension StockDetailSheet {
     private func positionCell(label: String, value: String, valueColor: Color? = nil) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                 .foregroundColor(textSecondary)
-                .tracking(0.6)
+                .tracking(1.4)
             Text(value)
-                .font(EcilyDesign.Fonts.mono(13, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                 .foregroundColor(valueColor ?? textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -320,10 +320,10 @@ extension StockDetailSheet {
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("ASK CILY ABOUT \(quote.symbol.replacingOccurrences(of: ".", with: "-"))")
-                        .font(EcilyDesign.Fonts.display(13, weight: .black))
+                    // CTA — sentence case, no tracking.
+                    Text("Ask Cily about \(quote.symbol.replacingOccurrences(of: ".", with: "-"))")
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
-                        .tracking(0.5)
                     Text("What it is, why it moves, no jargon")
                         .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundColor(isDark ? .white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.45))
@@ -353,9 +353,9 @@ extension StockDetailSheet {
     var tradeBar: some View {
         HStack(spacing: 12) {
             Button { showBuy = true } label: {
-                Text("BUY \(quote.symbol)")
-                    .font(EcilyDesign.Fonts.display(14, weight: .black))
-                    .foregroundColor(Color(hex: "#050508"))
+                Text("Buy \(quote.symbol)")
+                    .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                    .foregroundColor(TradingPalette.void)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(
@@ -367,8 +367,8 @@ extension StockDetailSheet {
             .buttonStyle(PressableButtonStyle())
             if ownedShares > 0.0001 {
                 Button { showSell = true } label: {
-                    Text("SELL \(quote.symbol)")
-                        .font(EcilyDesign.Fonts.display(14, weight: .black))
+                    Text("Sell \(quote.symbol)")
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -385,10 +385,10 @@ extension StockDetailSheet {
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.sm)
         .background(
-            (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
+            (isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
                 .overlay(alignment: .top) {
                     Rectangle()
-                        .fill(isDark ? Color(hex: "#1A1A26") : EcilyDesign.Colors.lightBorder)
+                        .fill(isDark ? TradingPalette.hairline : EcilyDesign.Colors.lightBorder)
                         .frame(height: 1)
                 }
         )

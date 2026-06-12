@@ -57,7 +57,7 @@ struct WatchlistStubRow: View {
                             Image(systemName: "arrow.clockwise")
                                 .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                                 .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.6))
-                                .padding(4)
+                                .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PressableButtonStyle())
@@ -68,8 +68,7 @@ struct WatchlistStubRow: View {
             }
             .animation(EcilyMotion.toggle, value: showsSpinner)
         }
-        .padding(EcilyDesign.Spacing.md)
-        .background(tradingCard(isDark))
+        .flatTradingRow(isDark)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
@@ -95,7 +94,7 @@ struct SymbolBadge: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var radius: CGFloat { circular ? size / 2 : size * 0.26 }
-    private var tile: Color { isDark ? Color(hex: "#1F1F2A") : Color(hex: "#F0EFEA") }
+    private var tile: Color { isDark ? TradingPalette.surface : Color(hex: "#F0EFEA") }
 
     /// Ordered logo URLs. Each failure advances to the next source.
     private var candidates: [URL] {
@@ -184,8 +183,9 @@ struct HoldingRow: View {
                     Text(holding.symbol)
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-                    Text(stockDescriptions[holding.symbol] ?? String(format: "%.4g shares", holding.shares))
-                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                    // Positions show the position — shares held, not a company blurb.
+                    Text(String(format: "%.4g shares", holding.shares))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .medium))
                         .foregroundColor(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
                 Spacer()
@@ -194,18 +194,13 @@ struct HoldingRow: View {
                         .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .contentTransition(.numericText())
-                    let up = holding.gainLoss >= 0
-                    Text((up ? "+" : "") + EcilyFormat.currency(holding.gainLoss))
-                        .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
-                        .foregroundColor(up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
-                        .contentTransition(.numericText())
+                    gainLine
                 }
                 Image(systemName: "chevron.right")
                     .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                     .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.25))
             }
-            .padding(EcilyDesign.Spacing.md)
-            .background(tradingCard(isDark))
+            .flatTradingRow(isDark)
         }
         .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
@@ -221,8 +216,23 @@ struct HoldingRow: View {
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
+    }
+
+    /// Gain in dollars AND percent — one line, one color.
+    private var gainLine: some View {
+        let up = holding.gainLoss >= 0
+        let book = holding.shares * holding.avgBuyPrice
+        let pct = book > 0 ? (holding.gainLoss / book) * 100 : 0
+        return Text(String(
+            format: "%@%@ (%@%.2f%%)",
+            up ? "+" : "", EcilyFormat.currency(holding.gainLoss),
+            up ? "+" : "", pct
+        ))
+        .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
+        .foregroundColor(up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
+        .contentTransition(.numericText())
     }
 }
 
@@ -263,6 +273,8 @@ struct StockListRow: View {
                         .foregroundColor(quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                 }
+                // 44×44 target; nested Button wins the hit test on its own
+                // area, so starring never triggers the row tap.
                 Button {
                     Haptics.tap()
                     Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
@@ -271,13 +283,13 @@ struct StockListRow: View {
                     Image(systemName: watched ? "star.fill" : "star")
                         .font(EcilyDesign.Fonts.display(13))
                         .foregroundColor(watched ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28)))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Toggle watchlist")
-                .padding(.leading, 4)
             }
-            .padding(EcilyDesign.Spacing.md)
-            .background(tradingCard(isDark))
+            .flatTradingRow(isDark)
         }
         .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
@@ -287,26 +299,13 @@ struct StockListRow: View {
             value: appeared
         )
         .onAppear { appeared = true }
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            let watched = userVM.user?.watchlist.contains(quote.symbol) ?? false
-            Button {
-                Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
-                Haptics.medium()
-            } label: {
-                Label(
-                    watched ? "Unwatch" : "Watch",
-                    systemImage: watched ? "star.slash.fill" : "star.fill"
-                )
-            }
-            .tint(watched ? .gray : EcilyDesign.Colors.wallStreetGreen)
-        }
         .sheet(isPresented: $showSheet) {
             StockDetailSheet(quote: quote)
                 .environmentObject(userVM)
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
     }
 }
@@ -359,11 +358,10 @@ struct SearchResultRow: View {
                         .foregroundColor(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.40))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(isDark ? Color(hex: "#12121A") : Color(hex: "#F0EFEA")))
+                        .background(Capsule().fill(isDark ? TradingPalette.surface : Color(hex: "#F0EFEA")))
                 }
             }
-            .padding(EcilyDesign.Spacing.md)
-            .background(tradingCard(isDark))
+            .flatTradingRow(isDark)
         }
         .buttonStyle(CardPressStyle())
         .opacity(appeared ? 1 : 0)
@@ -379,7 +377,7 @@ struct SearchResultRow: View {
                 .environmentObject(stockService)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
-                .presentationBackground(isDark ? Color(hex: "#050508") : EcilyDesign.Colors.lightBase)
+                .presentationBackground(isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase)
         }
     }
 }

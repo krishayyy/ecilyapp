@@ -22,6 +22,17 @@ struct SplashCinematicView: View {
 
     private let letters = ["E", "C", "I", "L", "Y"]
 
+    /// Returning users see their picked accent (cached to UserDefaults by
+    /// onboarding — the splash runs pre-auth, before the Firestore user
+    /// loads). First launch falls back to brand gold.
+    private var splashAccent: Color {
+        if let raw = UserDefaults.standard.string(forKey: "ecily_splash_accent"),
+           let theme = AccentTheme(rawValue: raw) {
+            return theme.color
+        }
+        return EcilyDesign.Colors.gold
+    }
+
     var body: some View {
         ZStack {
             EcilyDesign.Colors.void.ignoresSafeArea()
@@ -29,8 +40,8 @@ struct SplashCinematicView: View {
             // Atmospheric glow behind Cily
             RadialGradient(
                 colors: [
-                    EcilyDesign.Colors.gold.opacity(glowOpacity * 0.22),
-                    EcilyDesign.Colors.goldDeep.opacity(glowOpacity * 0.08),
+                    splashAccent.opacity(glowOpacity * 0.22),
+                    splashAccent.opacity(glowOpacity * 0.08),
                     .clear
                 ],
                 center: UnitPoint(x: 0.5, y: 0.38),
@@ -55,8 +66,9 @@ struct SplashCinematicView: View {
                     .scaleEffect(cilyScale)
                     .opacity(cilyOpacity)
                     .offset(y: cilyY)
+                    // Soft tinted shadow, not a neon halo — opacity ≤0.28.
                     .shadow(
-                        color: EcilyDesign.Colors.gold.opacity(glowOpacity * 0.55),
+                        color: splashAccent.opacity(glowOpacity * 0.28),
                         radius: glowRadius, x: 0, y: 8
                     )
 
@@ -67,12 +79,12 @@ struct SplashCinematicView: View {
                     ForEach(Array(letters.enumerated()), id: \.offset) { i, letter in
                         Text(letter)
                             .font(EcilyDesign.Fonts.display(54, weight: .black))
-                            .foregroundStyle(EcilyDesign.Colors.gold)
+                            .foregroundStyle(splashAccent)
                             .opacity(letterOpacities[i])
                             .offset(y: letterOffsets[i])
                     }
                 }
-                .shadow(color: EcilyDesign.Colors.gold.opacity(glowOpacity * 0.45), radius: 24)
+                .shadow(color: splashAccent.opacity(glowOpacity * 0.22), radius: 16)
 
                 Spacer().frame(height: 10)
 
@@ -100,7 +112,7 @@ struct SplashCinematicView: View {
                 starsVisible = true
                 cilyOpacity = 1.0
                 glowOpacity = 1.0
-                glowRadius = 55
+                glowRadius = 22
             }
             withAnimation(.easeOut(duration: 0.4).delay(0.3)) {
                 letterOpacities = [1, 1, 1, 1, 1]
@@ -131,7 +143,7 @@ struct SplashCinematicView: View {
         // Glow blooms on landing
         withAnimation(EcilyMotion.flow.delay(0.62)) {
             glowOpacity = 1.0
-            glowRadius = 55
+            glowRadius = 22
         }
 
         // Cily celebrates on landing
