@@ -34,8 +34,14 @@ struct EcilyApp: App {
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
 
         // 2) NOW it's safe to construct ViewModels that touch Firebase.
+        let userVM = UserViewModel()
+        #if DEBUG
+        // Visual-verification harness: seed the deterministic mock fixture
+        // before the view tree mounts (no-op unless launched with harness args).
+        DebugHarness.configureIfActive(userVM: userVM)
+        #endif
         _authVM           = StateObject(wrappedValue: AuthViewModel())
-        _userVM           = StateObject(wrappedValue: UserViewModel())
+        _userVM           = StateObject(wrappedValue: userVM)
         _stockService     = StateObject(wrappedValue: StockService())
         _networkMonitor   = StateObject(wrappedValue: NetworkMonitor())
         _groq             = StateObject(wrappedValue: GroqService())
@@ -50,6 +56,31 @@ struct EcilyApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if DebugHarness.isActive {
+                // Harness runs skip splash/auth and ALL cold-launch side
+                // effects (notification permission, social bootstrap) so
+                // screenshots are deterministic and never blocked by alerts.
+                DebugHarnessRootView()
+                    .environmentObject(authVM)
+                    .environmentObject(userVM)
+                    .environmentObject(stockService)
+                    .environmentObject(networkMonitor)
+                    .environmentObject(groq)
+                    .environmentObject(socialService)
+                    .environmentObject(spendingStore)
+                    .environmentObject(weeklyStore)
+                    .environmentObject(playlistService)
+            } else {
+                mainContent
+            }
+            #else
+            mainContent
+            #endif
+        }
+    }
+
+    private var mainContent: some View {
             RootView()
                 .environmentObject(authVM)
                 .environmentObject(userVM)
@@ -89,6 +120,5 @@ struct EcilyApp: App {
                         playlistService.teardown()
                     }
                 }
-        }
     }
 }
