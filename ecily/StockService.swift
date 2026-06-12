@@ -19,8 +19,8 @@ struct StockQuote: Identifiable {
     var isUp: Bool { change >= 0 }
 
     // Derived display helpers
-    var priceString: String     { String(format: "$%.2f", price) }
-    var changeString: String    { String(format: "%@$%.2f", change >= 0 ? "+" : "", change) }
+    var priceString: String     { EcilyFormat.currency(price) }
+    var changeString: String    { (change >= 0 ? "+" : "") + EcilyFormat.currency(change) }
     var changePercentString: String {
         String(format: "%@%.2f%%", changePercent >= 0 ? "+" : "", changePercent)
     }

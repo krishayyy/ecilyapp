@@ -81,7 +81,7 @@ struct TradeSuccessOverlay: View {
                     RollingNumber(value: amount,
                                   font: EcilyDesign.Fonts.mono(22, weight: .bold),
                                   color: green,
-                                  format: { String(format: "$%.2f", $0) })
+                                  format: { EcilyFormat.currency($0) })
                 }
                 .frame(maxWidth: .infinity)
             }

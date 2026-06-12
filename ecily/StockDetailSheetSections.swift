@@ -123,16 +123,16 @@ extension StockDetailSheet {
                 let bookValue = h.shares * h.avgBuyPrice
                 infoRow("Stake in portfolio", String(format: "%.2f%%", stake), accent: true)
                 infoDivider
-                infoRow("Entry point", String(format: "$%.2f", h.avgBuyPrice))
+                infoRow("Entry point", EcilyFormat.currency(h.avgBuyPrice))
                 infoDivider
-                infoRow("Book value", String(format: "$%.2f", bookValue))
+                infoRow("Book value", EcilyFormat.currency(bookValue))
                 infoDivider
                 let gl = h.gainLoss
                 infoRow("Profit / loss",
-                        String(format: "%@$%.2f", gl >= 0 ? "+" : "", gl),
+                        (gl >= 0 ? "+" : "") + EcilyFormat.currency(gl),
                         valueColor: gl >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
             } else {
-                infoRow("Previous close", String(format: "$%.2f", quote.previousClose))
+                infoRow("Previous close", EcilyFormat.currency(quote.previousClose))
                 infoDivider
                 infoRow("Today",
                         "\(quote.changeString) (\(quote.changePercentString))",
@@ -220,10 +220,10 @@ extension StockDetailSheet {
         let up = quote.change >= 0
         let changeColor = up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
         return HStack(spacing: 0) {
-            statCell(label: "PREV CLOSE", value: String(format: "$%.2f", quote.previousClose))
+            statCell(label: "PREV CLOSE", value: EcilyFormat.currency(quote.previousClose))
             Rectangle().fill(divider).frame(width: 1, height: 32)
             statCell(label: "TODAY",
-                     value: String(format: "%@$%.2f", up ? "+" : "", quote.change),
+                     value: (up ? "+" : "") + EcilyFormat.currency(quote.change),
                      color: changeColor)
             Rectangle().fill(divider).frame(width: 1, height: 32)
             statCell(label: "DAY %",
@@ -267,11 +267,11 @@ extension StockDetailSheet {
 
             HStack(spacing: 0) {
                 positionCell(label: "SHARES",    value: String(format: "%.4g", holding?.shares ?? 0))
-                positionCell(label: "AVG COST",  value: String(format: "$%.2f", holding?.avgBuyPrice ?? 0))
+                positionCell(label: "AVG COST",  value: EcilyFormat.currency(holding?.avgBuyPrice ?? 0))
                 let gl = holding?.gainLoss ?? 0
                 let up = gl >= 0
                 positionCell(label: "PROFIT / LOSS",
-                             value: String(format: "%@$%.2f", up ? "+" : "", gl),
+                             value: (up ? "+" : "") + EcilyFormat.currency(gl),
                              valueColor: up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)

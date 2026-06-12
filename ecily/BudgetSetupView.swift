@@ -519,17 +519,17 @@ struct BudgetSetupView: View {
         return HStack(spacing: 8) {
             Image(systemName: isValid ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .font(EcilyDesign.Fonts.sans(13, weight: .bold))
-                .foregroundColor(isValid ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
-            Text(isValid ? "Allocations sum to 100% ✓" : "Sum is \(pct)% — adjust to 100%")
+                .foregroundColor(isValid ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+            Text(isValid ? "Allocations sum to 100%" : "Sum is \(pct)% — adjust to 100%")
                 .font(EcilyDesign.Typography.label(.semibold))
-                .foregroundColor(isValid ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
+                .foregroundColor(isValid ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
             Spacer()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill((isValid ? Color(hex: "#2DB37B") : Color(hex: "#F5A623")).opacity(0.10))
+                .fill((isValid ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning).opacity(0.10))
         )
     }
 

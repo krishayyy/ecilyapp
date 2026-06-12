@@ -42,7 +42,9 @@ enum AppTab: Int, CaseIterable {
         case .worlds: return EcilyDesign.Colors.xpBlue
         case .trade:  return EcilyDesign.Colors.wallStreetGreen
         case .coach:  return EcilyDesign.Colors.periwinkle
-        case .save:   return EcilyDesign.Colors.wallStreetGreen
+        // Warm peach (#D4956A) — distinct from .trade's sage so every tab keeps
+        // its own accent identity. (budgetTeal is an alias of the home gold.)
+        case .save:   return EcilyDesign.Colors.jobOrange
         }
     }
 }
@@ -64,7 +66,10 @@ struct MainTabView: View {
     @AppStorage("hasSeenCoachIntro") private var hasSeenCoachIntro = false
     @State private var showTour = false
     @State private var tourStep = 0
-    @Namespace private var tourNS
+    /// Designed pre-permission moment for notifications (NotificationPrimer.swift).
+    /// Presented after the first lesson completion lands back on the main UI,
+    /// or at a later session start with >= 1 lesson done — never on cold launch.
+    @State private var showNotificationPrimer = false
     /// Pending question injected into AICoachView when user taps "Ask Cily" on a stock
     @State private var pendingCilyMessage: String?
     @StateObject private var choreo = ChoreoBag()
@@ -76,9 +81,9 @@ struct MainTabView: View {
     #endif
 
     private let tourMessages = [
-        "Welcome to Ecily! Learn personal finance through fun bite-sized lessons.",
-        "Ask Cily anything about money — your AI coach is always here.",
-        "Trade stocks with paper money and climb the leaderboard. Zero real risk!"
+        "Bite-sized money lessons start here",
+        "Ask Cily anything about money",
+        "Trade with paper money — zero real risk"
     ]
 
     /// Tab each tour step describes — drives the spotlight glow and step accent.
@@ -161,13 +166,15 @@ struct MainTabView: View {
             )
 
             if showTour {
-                Color.black.opacity(colorScheme == .dark ? 0.65 : 0.45)
+                // Light scrim — just enough to focus the spotlighted tab; any
+                // tap anywhere advances the tour.
+                Color.black.opacity(colorScheme == .dark ? 0.30 : 0.15)
                     .ignoresSafeArea()
                     .onTapGesture { advanceTour() }
                     .zIndex(95)
                     .transition(.opacity)
 
-                tourCard
+                tourCaption
                     .zIndex(100)
                     .transition(.opacity)
             }
@@ -242,6 +249,7 @@ struct MainTabView: View {
             }
         }
         .onAppear {
+            NotificationPrimerGate.bumpSession()
             withAnimation(EcilyMotion.adapted(EcilyMotion.cinematic, reduceMotion: reduceMotion).delay(0.25)) {
                 tabBarAppeared = true
             }
@@ -259,9 +267,48 @@ struct MainTabView: View {
                         showTour = true
                     }
                 }
+            } else {
+                // Returning session with the user record already resolved
+                // (e.g. second session, >= 1 lesson done, deferred earlier).
+                maybeShowNotificationPrimer(lessonsDone: userVM.user?.completedLessons.count ?? 0)
             }
         }
+        // Primer trigger: fires when completedLessons crosses 0 -> >= 1. That is
+        // either the user's FIRST lesson completion landing them back on the
+        // main UI (0 -> 1 mid-session), or the user record resolving on a later
+        // session start with lesson history (0 -> N on load). The lesson view
+        // itself is never touched — this observes state from the tab level.
+        .onChange(of: userVM.user?.completedLessons.count ?? 0) { oldCount, newCount in
+            if oldCount == 0 && newCount >= 1 {
+                maybeShowNotificationPrimer(lessonsDone: newCount)
+            }
+        }
+        .sheet(isPresented: $showNotificationPrimer) {
+            NotificationPrimerSheet()
+                .environmentObject(userVM)
+                .presentationDetents([.height(400), .medium])
+                .presentationCornerRadius(32)
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.thinMaterial)
+        }
         .onDisappear { choreo.cancelAll() }
+    }
+
+    /// Queues the notification primer if every gate passes: >= 1 lesson done,
+    /// no tour/coach intro in flight, ask budget + cooldown OK
+    /// (NotificationPrimerGate), and iOS permission still undetermined.
+    /// The 1.2s beat lets the post-lesson celebration settle first.
+    private func maybeShowNotificationPrimer(lessonsDone: Int) {
+        guard lessonsDone >= 1,
+              !showNotificationPrimer,
+              hasSeenTour, hasSeenCoachIntro, !showTour,
+              NotificationPrimerGate.mayShow else { return }
+        Task { @MainActor in
+            guard await NotificationManager.shared.isPermissionUndetermined else { return }
+            choreo.run(after: 1.2) {
+                showNotificationPrimer = true
+            }
+        }
     }
 
     // MARK: Tab roots
@@ -291,66 +338,52 @@ struct MainTabView: View {
         }
     }
 
-    private var tourCard: some View {
-        VStack(spacing: 16) {
-            Text(tourMessages[tourStep])
-                .font(EcilyDesign.Typography.body(.semibold))
-                .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
-                .id(tourStep)
-                .transition(reduceMotion ? .opacity : .push(from: .trailing))
+    /// Single capsule caption anchored above the spotlighted tab. The tab bar's
+    /// spotlight glow (FloatingTabBar.spotlightTab) marks the target; the
+    /// capsule and its caret slide between tab slots as the tour advances.
+    /// Taps anywhere on the scrim advance — the caption itself never blocks.
+    private var tourCaption: some View {
+        let tab = tourTabs[min(tourStep, tourTabs.count - 1)]
+        let slot = CGFloat(AppTab.allCases.firstIndex(of: tab) ?? 0)
+        return GeometryReader { geo in
+            // Mirror FloatingTabBar's chrome metrics: 20pt outer + 8pt inner inset.
+            let inset: CGFloat = 20 + 8
+            let slotWidth = (geo.size.width - inset * 2) / CGFloat(AppTab.allCases.count)
+            let anchorX = inset + slotWidth * (slot + 0.5)
+            // Keep the capsule on-screen for edge tabs while the caret tracks the slot.
+            let halfMax: CGFloat = 132
+            let x = min(max(anchorX, halfMax + 12), geo.size.width - halfMax - 12)
 
-            HStack(spacing: 6) {
-                ForEach(0..<tourMessages.count, id: \.self) { i in
-                    ZStack {
-                        Circle()
-                            .fill(EcilyDesign.Colors.adaptiveTextTertiary(colorScheme))
-                            .frame(width: 5, height: 5)
-                        if i == tourStep {
-                            Circle()
-                                .fill(tourAccent)
-                                .matchedGeometryEffect(id: "tourDot", in: tourNS)
-                                .frame(width: 6, height: 6)
-                        }
-                    }
-                    .frame(width: 6, height: 6)
-                }
-            }
-
-            Button {
-                advanceTour()
-            } label: {
-                Text(tourStep < tourMessages.count - 1 ? "Next" : "Get started")
-                    .font(EcilyDesign.Typography.label(.bold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
+            VStack(spacing: 5) {
+                Text(tourMessages[tourStep])
+                    .font(EcilyDesign.Typography.label(.semibold))
+                    .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 11)
                     .background(
                         Capsule()
-                            .fill(tourAccent)
-                            .shadow(color: tourAccent.opacity(0.45), radius: 14, y: 5)
+                            .fill(.regularMaterial)
+                            .overlay(Capsule().strokeBorder(tourAccent.opacity(0.35), lineWidth: 1))
+                            .shadow(color: tourAccent.opacity(0.25), radius: 14, y: 4)
                     )
+                    .id(tourStep)
+                    .transition(reduceMotion ? .opacity : .push(from: .trailing))
+
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(tourAccent)
+                    .offset(x: anchorX - x) // caret stays on the tab even when the capsule clamps
             }
-            .buttonStyle(PressableButtonStyle())
+            .frame(maxWidth: halfMax * 2)
+            .position(x: x, y: geo.size.height - FloatingTabBar.totalHeight - 44)
+            .animation(
+                EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
+                value: tourStep
+            )
         }
-        .padding(24)
-        .background(
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                .fill(.regularMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                        .strokeBorder(EcilyDesign.Colors.adaptiveBorder(colorScheme), lineWidth: 1)
-                )
-        )
-        .padding(.horizontal, 24)
-        // Anchored above the tab bar from its declared metrics — no magic number.
-        .padding(.bottom, FloatingTabBar.totalHeight + 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .animation(
-            EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
-            value: tourStep
-        )
+        .allowsHitTesting(false)
     }
 }
 

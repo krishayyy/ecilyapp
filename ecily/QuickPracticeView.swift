@@ -1463,8 +1463,8 @@ struct QuickPracticeView: View {
             return Color.white.opacity(0.06)
         }()
         let border: Color = {
-            if showResult && isCorrect { return Color(hex: "#2DB37B") }
-            if showResult && isSelected && !isCorrect { return Color(hex: "#E55050") }
+            if showResult && isCorrect { return EcilyDesign.Colors.success }
+            if showResult && isSelected && !isCorrect { return EcilyDesign.Colors.error }
             if isSelected { return accentColor.opacity(0.6) }
             return Color.white.opacity(0.10)
         }()
@@ -1487,12 +1487,12 @@ struct QuickPracticeView: View {
                     if isCorrect {
                         Image(systemName: "checkmark.circle.fill")
                             .font(EcilyDesign.Fonts.sans(18, weight: .bold))
-                            .foregroundColor(Color(hex: "#2DB37B"))
+                            .foregroundColor(EcilyDesign.Colors.success)
                             .transition(.scale.combined(with: .opacity))
                     } else if isSelected {
                         Image(systemName: "xmark.circle.fill")
                             .font(EcilyDesign.Fonts.sans(18, weight: .bold))
-                            .foregroundColor(Color(hex: "#E55050"))
+                            .foregroundColor(EcilyDesign.Colors.error)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
@@ -1538,12 +1538,12 @@ struct QuickPracticeView: View {
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: isCorrect ? "checkmark.seal.fill" : "lightbulb.fill")
                 .font(EcilyDesign.Fonts.sans(18, weight: .bold))
-                .foregroundColor(isCorrect ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
+                .foregroundColor(isCorrect ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 6) {
                 Text(isCorrect ? "EXACTLY" : "HERE'S THE THING")
                     .font(EcilyDesign.Fonts.display(10, weight: .black))
-                    .foregroundColor(isCorrect ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
+                    .foregroundColor(isCorrect ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
                     .tracking(1.8)
                 Text(scenario.feedback)
                     .font(EcilyDesign.Fonts.display(14, weight: .semibold))
@@ -1561,7 +1561,7 @@ struct QuickPracticeView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
                         .stroke(
-                            (isCorrect ? Color(hex: "#2DB37B") : Color(hex: "#F5A623")).opacity(0.3),
+                            (isCorrect ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning).opacity(0.3),
                             lineWidth: 1
                         )
                 )
@@ -1598,8 +1598,8 @@ struct QuickPracticeView: View {
                 ForEach(0..<scenarios.count, id: \.self) { idx in
                     let result = idx < perQuestionCorrect.count ? perQuestionCorrect[idx] : nil
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(result == true ? Color(hex: "#2DB37B")
-                              : result == false ? Color(hex: "#E55050")
+                        .fill(result == true ? EcilyDesign.Colors.success
+                              : result == false ? EcilyDesign.Colors.error
                               : Color.white.opacity(0.12))
                         .frame(height: 8)
                 }

@@ -429,7 +429,7 @@ private struct LeaderboardTab: View {
     private func rankGradient(rank: Int) -> LinearGradient {
         let colors: [Color]
         switch rank {
-        case 1:  colors = [Color(hex: "#FFD700"), Color(hex: "#FF8C00")]
+        case 1:  colors = [EcilyDesign.Colors.gold, Color(hex: "#FF8C00")]
         case 2:  colors = [Color(hex: "#C0C0C0"), Color(hex: "#808080")]
         case 3:  colors = [Color(hex: "#CD7F32"), Color(hex: "#8B4513")]
         default: colors = [EcilyDesign.Colors.wallStreetGreen, EcilyDesign.Colors.wallStreetGreen.opacity(0.6)]
@@ -439,7 +439,7 @@ private struct LeaderboardTab: View {
 
     private func rankColor(rank: Int) -> Color {
         switch rank {
-        case 1: return Color(hex: "#FFD700")
+        case 1: return EcilyDesign.Colors.gold
         case 2: return Color(hex: "#C0C0C0")
         case 3: return Color(hex: "#CD7F32")
         default: return EcilyDesign.Colors.wallStreetGreen
@@ -606,7 +606,7 @@ private struct LeaderboardRow: View {
 
     private var rankColor: Color {
         switch entry.rank {
-        case 1: return Color(hex: "#FFD700")
+        case 1: return EcilyDesign.Colors.gold
         case 2: return Color(hex: "#C0C0C0")
         case 3: return Color(hex: "#CD7F32")
         default: return EcilyDesign.Colors.wallStreetGreen

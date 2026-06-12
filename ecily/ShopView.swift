@@ -306,8 +306,11 @@ struct ShopView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 34) {
-                        balanceHero
-                            .padding(.top, 8)
+                        VStack(spacing: 10) {
+                            balanceHero
+                            earnHint
+                        }
+                        .padding(.top, 8)
 
                         ForEach(ShopCategory.allCases) { cat in
                             section(cat)
@@ -420,12 +423,6 @@ struct ShopView: View {
             }
 
             Spacer(minLength: 8)
-
-            Text("Lessons, streaks, quizzes — show up, coins show up.")
-                .font(EcilyDesign.Fonts.body(11))
-                .foregroundColor(textSecondary)
-                .multilineTextAlignment(.trailing)
-                .frame(width: 130, alignment: .trailing)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 18)
@@ -443,24 +440,32 @@ struct ShopView: View {
         .accessibilityValue("\(coins) Ecily Coins")
     }
 
+    // Earn-hint lives below the card as one quiet full-width line — never a
+    // cramped right-column caption inside the hero.
+    private var earnHint: some View {
+        Text("Lessons, streaks, quizzes — show up, coins show up.")
+            .font(EcilyDesign.Fonts.body(11))
+            .foregroundColor(textTertiary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+    }
+
     @ViewBuilder
     private func section(_ cat: ShopCategory) -> some View {
         let items = ShopCatalog.items.filter { $0.category == cat }
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(cat.sectionEyebrow)
-                    .font(EcilyDesign.Fonts.display(11, weight: .black))
-                    .foregroundColor(textTertiary)
-                    .tracking(2)
-                Spacer()
-                Text(cat.rawValue)
-                    .font(EcilyDesign.Fonts.body(13, weight: .semibold))
-                    .foregroundColor(textSecondary)
-            }
+            Text(cat.sectionEyebrow)
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
+                .foregroundColor(textTertiary)
+                .tracking(2)
             VStack(spacing: 12) {
                 ForEach(items) { item in
                     ShopItemRow(
                         item: item,
+                        // Knowledge packs: one calm accent across all six icons —
+                        // ownership state, not icon hue, differentiates the rows.
+                        iconTint: cat == .knowledge ? userVM.accentColor : item.accent,
+                        isKnowledge: cat == .knowledge,
                         isOwned: owned.contains(item.id),
                         canAfford: coins >= item.priceEC,
                         shake: insufficientItemID == item.id,
@@ -660,6 +665,8 @@ private struct PurchaseConfirmSheet: View {
 
 private struct ShopItemRow: View {
     let item: ShopItem
+    let iconTint: Color
+    let isKnowledge: Bool
     let isOwned: Bool
     let canAfford: Bool
     let shake: Bool
@@ -683,11 +690,11 @@ private struct ShopItemRow: View {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(item.accent.opacity(0.15))
+                        .fill(iconTint.opacity(0.15))
                         .frame(width: 44, height: 44)
                     Image(systemName: item.icon)
                         .font(EcilyDesign.Fonts.display(18, weight: .semibold))
-                        .foregroundColor(item.accent)
+                        .foregroundColor(iconTint)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -722,6 +729,26 @@ private struct ShopItemRow: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(item.accent.opacity(0.12)))
+                } else if isKnowledge {
+                    // Knowledge packs carry their price in a bordered chip —
+                    // the structural tell that this row is a purchasable read.
+                    HStack(spacing: 3) {
+                        Text("\(item.priceEC)")
+                            .font(EcilyDesign.Fonts.mono(13, weight: .bold))
+                        Text("EC")
+                            .font(EcilyDesign.Fonts.mono(10))
+                            .opacity(0.6)
+                    }
+                    .foregroundColor(canAfford ? EcilyDesign.Colors.gold : textPrimary.opacity(0.3))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule()
+                            .stroke(
+                                (canAfford ? EcilyDesign.Colors.gold : textPrimary.opacity(0.2)).opacity(0.35),
+                                lineWidth: 1
+                            )
+                    )
                 } else {
                     HStack(spacing: 3) {
                         Text("\(item.priceEC)")
@@ -736,7 +763,13 @@ private struct ShopItemRow: View {
             .padding(EcilyDesign.Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .fill(cardBg)
+                    // Owned knowledge packs sit on an accent-tinted surface —
+                    // the shelf reads "in your library" at a glance.
+                    .fill(
+                        (isKnowledge && isOwned)
+                            ? iconTint.opacity(isDark ? 0.10 : 0.06)
+                            : cardBg
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
                             .stroke(
@@ -1220,7 +1253,7 @@ private struct MarketSprintGameView: View {
             Spacer()
             Image(systemName: score >= 8 ? "flame.fill" : score >= 5 ? "chart.line.uptrend.xyaxis" : "chart.line.downtrend.xyaxis")
                 .font(EcilyDesign.Fonts.display(52, weight: .semibold))
-                .foregroundColor(score >= 8 ? EcilyDesign.Colors.error : score >= 5 ? EcilyDesign.Colors.wallStreetGreen : textSecondary)
+                .foregroundColor(score >= 8 ? EcilyDesign.Colors.streakFire : score >= 5 ? EcilyDesign.Colors.wallStreetGreen : textSecondary)
                 .symbolRenderingMode(.hierarchical)
             Text(score >= 8 ? "You read the tape." : score >= 5 ? "Solid instincts." : "Eh, gut needs reps.")
                 .font(EcilyDesign.Fonts.display(28, weight: .black)).foregroundColor(textPrimary)
@@ -1251,7 +1284,11 @@ private struct MarketSprintGameView: View {
                 .font(EcilyDesign.Fonts.body(17, weight: .bold))
                 .foregroundColor(EcilyDesign.Colors.darkBase)
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
-                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
+                .background(
+                    Capsule()
+                        .fill(EcilyDesign.Colors.gold)
+                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.45), radius: 14, y: 5)
+                )
                 .padding(.horizontal, 28)
                 .buttonStyle(PressableButtonStyle())
             Spacer()
@@ -1492,7 +1529,14 @@ private struct CompoundQuestGameView: View {
                     .font(EcilyDesign.Fonts.body(17, weight: .bold))
                     .foregroundColor(EcilyDesign.Colors.darkBase)
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(isClose ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold.opacity(0.6)))
+                    .background(
+                        Capsule()
+                            .fill(isClose ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold.opacity(0.6))
+                            .shadow(
+                                color: (isClose ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold).opacity(isClose ? 0.45 : 0.25),
+                                radius: 14, y: 5
+                            )
+                    )
                     .padding(.horizontal, 24)
                     .buttonStyle(PressableButtonStyle())
                     .animation(.easeInOut(duration: 0.2), value: isClose)
@@ -1537,7 +1581,11 @@ private struct CompoundQuestGameView: View {
                 .font(EcilyDesign.Fonts.body(17, weight: .bold))
                 .foregroundColor(EcilyDesign.Colors.darkBase)
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
-                .background(RoundedRectangle(cornerRadius: 16).fill(EcilyDesign.Colors.gold))
+                .background(
+                    Capsule()
+                        .fill(EcilyDesign.Colors.gold)
+                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.45), radius: 14, y: 5)
+                )
                 .padding(.horizontal, 28)
                 .buttonStyle(PressableButtonStyle())
             Spacer()

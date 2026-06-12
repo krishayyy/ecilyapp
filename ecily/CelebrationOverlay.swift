@@ -137,20 +137,11 @@ struct CelebrationOverlay: View {
                 .allowsHitTesting(false)
             }
 
-            // Main card
+            // Main content — floats directly over the scrim; the radial glow
+            // behind it provides the locus, so no card chrome is needed.
             VStack(spacing: EcilyDesign.Spacing.md) {
-                ZStack {
-                    Circle()
-                        .fill(kind.accent.opacity(0.15))
-                        .frame(width: 96, height: 96)
-                    Circle()
-                        .stroke(kind.accent.opacity(0.35), lineWidth: 1)
-                        .frame(width: 96, height: 96)
-                    Image(systemName: kind.icon)
-                        .font(EcilyDesign.Fonts.sans(44, weight: .bold))
-                        .foregroundStyle(kind.accent)
-                        .rotationEffect(.degrees(iconRotation))
-                }
+                CilyMascotView(size: 96, expression: .celebrating)
+                    .rotationEffect(.degrees(iconRotation))
 
                 Text(kind.title)
                     .font(EcilyDesign.Fonts.display(34, weight: .black))
@@ -182,15 +173,6 @@ struct CelebrationOverlay: View {
             }
             .padding(EcilyDesign.Spacing.lg)
             .frame(maxWidth: 320)
-            .background(
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.modal)
-                    .fill(isDark ? EcilyDesign.Colors.darkCard : Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.modal)
-                            .stroke(kind.accent.opacity(0.25), lineWidth: 1)
-                    )
-            )
-            .shadow(color: kind.accent.opacity(0.25), radius: 30, y: 10)
             // Exit continues the entry's momentum: in from 0.94, out through 1.02.
             // Reduce motion: pure crossfade — the card holds its place.
             .scaleEffect(cardScale)

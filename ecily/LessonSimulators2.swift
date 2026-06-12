@@ -267,17 +267,17 @@ struct StockTradeSimulatorView: View {
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("P&L  Day \(day)").font(EcilyDesign.Fonts.body(11)).foregroundColor(.white.opacity(0.5))
-                                Text(String(format: "%@$%.2f", pnl >= 0 ? "+" : "", pnl))
+                                Text((pnl >= 0 ? "+" : "") + EcilyFormat.currency(pnl))
                                     .font(EcilyDesign.Fonts.display(20))
                                     .foregroundColor(pnl >= 0 ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
                                     .contentTransition(.numericText()).animation(EcilyMotion.slam, value: pnl)
                             }
                         }
                         HStack {
-                            Text("Cash: " + String(format: "$%.2f", cash))
+                            Text("Cash: " + EcilyFormat.currency(cash))
                                 .font(EcilyDesign.Fonts.mono(11)).foregroundColor(EcilyDesign.Colors.gold)
                             Spacer()
-                            Text("Holdings: " + String(format: "$%.2f", portfolioValue))
+                            Text("Holdings: " + EcilyFormat.currency(portfolioValue))
                                 .font(EcilyDesign.Fonts.mono(11)).foregroundColor(EcilyDesign.Colors.xpBlue)
                         }
                     }
@@ -312,7 +312,7 @@ struct StockTradeSimulatorView: View {
                                                 .background(EcilyDesign.Colors.xpBlue.opacity(0.12)).cornerRadius(4)
                                         }
                                         VStack(alignment: .trailing, spacing: 1) {
-                                            Text(String(format: "$%.2f", s.price)).font(EcilyDesign.Fonts.mono(13)).foregroundColor(.white)
+                                            Text(EcilyFormat.currency(s.price)).font(EcilyDesign.Fonts.mono(13)).foregroundColor(.white)
                                             Text(String(format: "%@%.1f%%", chg >= 0 ? "+" : "", chg))
                                                 .font(EcilyDesign.Fonts.mono(10))
                                                 .foregroundColor(chg >= 0 ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
@@ -352,7 +352,7 @@ struct StockTradeSimulatorView: View {
                                 }
                                 .accessibilityLabel("Increase shares")
                             }
-                            Text(String(format: "Total: $%.2f", selected.price * Double(shareQty)))
+                            Text("Total: " + EcilyFormat.currency(selected.price * Double(shareQty)))
                                 .font(EcilyDesign.Fonts.mono(12)).foregroundColor(.white.opacity(0.4))
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                             HStack(spacing: 10) {

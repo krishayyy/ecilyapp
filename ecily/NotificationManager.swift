@@ -22,6 +22,19 @@ final class NotificationManager {
     private let maxOpenSamples = 14
     private let idPrefix = "ecily."
 
+    /// True while the user has never seen the iOS system prompt. The primer
+    /// flow (NotificationPrimer.swift) checks this before ever appearing.
+    var isPermissionUndetermined: Bool {
+        get async {
+            await UNUserNotificationCenter.current()
+                .notificationSettings().authorizationStatus == .notDetermined
+        }
+    }
+
+    /// Triggers the REAL iOS permission alert. The system prompt is a
+    /// one-shot, so this must only ever be called from an explicit user
+    /// action — currently the "Turn on reminders" CTA in
+    /// NotificationPrimerSheet. Never call it from launch paths.
     func requestPermission() async -> Bool {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()

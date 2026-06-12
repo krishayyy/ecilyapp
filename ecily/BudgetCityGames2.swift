@@ -175,7 +175,7 @@ struct SubscriptionAuditGame: View {
                         .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                         .foregroundStyle(isOn ? tp : ts)
                         .lineLimit(1)
-                    Text("$\(String(format: "%.2f", sub.wrappedValue.monthly))/mo")
+                    Text(EcilyFormat.currency(sub.wrappedValue.monthly) + "/mo")
                         .font(EcilyDesign.Fonts.mono(11, weight: .black))
                         .foregroundStyle(isOn ? EcilyDesign.Colors.error : ts.opacity(0.60))
                 }

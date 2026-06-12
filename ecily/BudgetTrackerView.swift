@@ -292,7 +292,7 @@ struct BudgetTrackerView: View {
                         ZStack(alignment: .leading) {
                             Capsule().fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
                             Capsule()
-                                .fill(fraction > 0.9 ? Color(hex: "#F5A623") : accent)
+                                .fill(fraction > 0.9 ? EcilyDesign.Colors.warning : accent)
                                 .frame(width: max(0, geo.size.width * CGFloat(fraction)))
                                 .animation(EcilyMotion.transition, value: fraction)
                         }
@@ -514,7 +514,7 @@ struct GoalRingCard: View {
     let isDark: Bool
 
     private var ringColor: Color {
-        goal.isComplete ? Color(hex: "#2DB37B") : accent
+        goal.isComplete ? EcilyDesign.Colors.success : accent
     }
 
     var body: some View {
@@ -530,7 +530,7 @@ struct GoalRingCard: View {
                 if goal.isComplete {
                     Image(systemName: "checkmark")
                         .font(EcilyDesign.Fonts.sans(20, weight: .bold))
-                        .foregroundColor(Color(hex: "#2DB37B"))
+                        .foregroundColor(EcilyDesign.Colors.success)
                 } else {
                     Image(systemName: goal.iconName)
                         .font(EcilyDesign.Fonts.sans(22, weight: .semibold))
@@ -934,14 +934,14 @@ struct GoalDetailSheet: View {
                             .stroke(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07), lineWidth: 10)
                         Circle()
                             .trim(from: 0, to: live.progress)
-                            .stroke(live.isComplete ? Color(hex: "#2DB37B") : accent,
+                            .stroke(live.isComplete ? EcilyDesign.Colors.success : accent,
                                     style: StrokeStyle(lineWidth: 10, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                             .animation(.spring(response: 0.7, dampingFraction: 0.72), value: live.progress)
                         VStack(spacing: 4) {
                             Image(systemName: live.iconName)
                                 .font(EcilyDesign.Fonts.sans(30, weight: .semibold))
-                                .foregroundColor(live.isComplete ? Color(hex: "#2DB37B") : accent)
+                                .foregroundColor(live.isComplete ? EcilyDesign.Colors.success : accent)
                             Text("\(Int(live.progress * 100))%")
                                 .font(EcilyDesign.Fonts.display(18, weight: .black).monospacedDigit())
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
@@ -1038,10 +1038,10 @@ struct GoalDetailSheet: View {
                         VStack(spacing: 8) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(EcilyDesign.Fonts.sans(40, weight: .regular))
-                                .foregroundColor(Color(hex: "#2DB37B"))
+                                .foregroundColor(EcilyDesign.Colors.success)
                             Text("Goal complete!")
                                 .font(EcilyDesign.Typography.headline(.black))
-                                .foregroundColor(Color(hex: "#2DB37B"))
+                                .foregroundColor(EcilyDesign.Colors.success)
                             Text("You saved \(EcilyFormat.currency(live.targetAmount)).")
                                 .font(EcilyDesign.Fonts.display(14, weight: .medium))
                                 .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
@@ -1049,7 +1049,7 @@ struct GoalDetailSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(20)
                         .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color(hex: "#2DB37B").opacity(0.10)))
+                            .fill(EcilyDesign.Colors.success.opacity(0.10)))
                     }
 
                     autoSaveSection
@@ -1109,7 +1109,7 @@ struct GoalDetailSheet: View {
             VStack(spacing: 14) {
                 Image(systemName: percent == 100 ? "checkmark.seal.fill" : "flame.fill")
                     .font(EcilyDesign.Fonts.sans(52, weight: .regular))
-                    .foregroundColor(percent == 100 ? Color(hex: "#2DB37B") : EcilyDesign.Colors.gold)
+                    .foregroundColor(percent == 100 ? EcilyDesign.Colors.success : EcilyDesign.Colors.gold)
                 Text(percent == 100 ? "Goal Complete!" : "\(percent)% There!")
                     .font(EcilyDesign.Typography.title(.black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))

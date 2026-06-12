@@ -60,10 +60,6 @@ struct ProfileView: View {
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 12)
                         .animation(EcilyMotion.flow, value: appeared)
-                    rankSection
-                        .opacity(appeared ? 1 : 0)
-                        .offset(y: appeared ? 0 : 10)
-                        .animation(EcilyMotion.flow.delay(0.07), value: appeared)
                     if let user {
                         TrophyShelfView(user: user)
                             .opacity(appeared ? 1 : 0)
@@ -206,15 +202,9 @@ struct ProfileView: View {
     }
 
     private var profileHero: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
-                .fill(LinearGradient(colors: heroGradientColors, startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(
-                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
-                        .stroke(heroAccentColor.opacity(0.25), lineWidth: 1)
-                )
-
-            VStack(spacing: EcilyDesign.Spacing.md) {
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
+            // Identity row — avatar + ring left, name stack right, share trailing
+            HStack(alignment: .top, spacing: EcilyDesign.Spacing.md) {
                 // Avatar with circular XP ring
                 ZStack {
                     // XP ring background
@@ -227,11 +217,7 @@ struct ProfileView: View {
                     Circle()
                         .trim(from: 0, to: (appeared || reduceMotion) ? xpProgressToNextLevel : 0)
                         .stroke(
-                            LinearGradient(
-                                colors: [heroAccentColor, heroAccentColor.opacity(0.5)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
+                            heroAccentColor,
                             style: StrokeStyle(lineWidth: 5, lineCap: .round)
                         )
                         .frame(width: 94, height: 94)
@@ -241,12 +227,12 @@ struct ProfileView: View {
 
                     CilyMascotView(size: 72, expression: .happy)
                 }
-                .padding(.top, EcilyDesign.Spacing.md)
 
-                VStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(user?.name ?? "—")
                         .font(EcilyDesign.Fonts.display(24, weight: .bold))
                         .foregroundColor(textPrimary)
+                        .lineLimit(2)
                     if let handle = user?.username, !handle.isEmpty {
                         Text("@\(handle)")
                             .font(EcilyDesign.Fonts.body(13))
@@ -256,80 +242,93 @@ struct ProfileView: View {
                         .font(EcilyDesign.Fonts.body(11))
                         .foregroundColor(textSecondary.opacity(0.6))
 
-                    // Share progress — clean placement below name, no offset hacks
                     if let user {
-                        ShareLink(
-                            item: "Just hit Level \(user.level) on Ecily with \(user.xp) XP. Turns out learning money stuff is actually kinda fun.",
-                            subject: Text("You should be on Ecily"),
-                            message: Text("Come learn money with me on Ecily.")
-                        ) {
-                            HStack(spacing: 5) {
-                                Image(systemName: "square.and.arrow.up")
-                                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                                Text("Show It Off")
-                                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            }
-                            .foregroundStyle(heroAccentColor.opacity(0.75))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 6)
-                            .background(
-                                Capsule()
-                                    .fill(heroAccentColor.opacity(isDark ? 0.12 : 0.08))
-                                    .overlay(Capsule().stroke(heroAccentColor.opacity(0.22), lineWidth: 1))
-                            )
-                        }
-                        .accessibilityLabel("Share progress")
-                        .padding(.top, 4)
+                        levelBadge(user: user)
+                            .padding(.top, 6)
+                        Text("\(user.xp % AppConstants.xpPerLevel) / \(AppConstants.xpPerLevel) XP to next")
+                            .font(EcilyDesign.Fonts.mono(11))
+                            .foregroundColor(textSecondary)
+                            .padding(.top, 2)
                     }
                 }
 
-                if let user { levelBadge(user: user) }
+                Spacer(minLength: 8)
 
-                // Stats — 2×2 tile grid (avoids banned 4-column symmetric row)
+                // Share progress — trailing micro-action, 44pt tap target
                 if let user {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                        profileStatTile(
-                            value: "\(user.xp)",
-                            label: "Total XP",
-                            icon: "bolt.fill",
-                            iconColor: EcilyDesign.Colors.xpBlue
+                    ShareLink(
+                        item: "Just hit Level \(user.level) on Ecily with \(user.xp) XP. Turns out learning money stuff is actually kinda fun.",
+                        subject: Text("You should be on Ecily"),
+                        message: Text("Come learn money with me on Ecily.")
+                    ) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                            Text("Show It Off")
+                                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        }
+                        .foregroundStyle(heroAccentColor.opacity(0.75))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule()
+                                .fill(heroAccentColor.opacity(isDark ? 0.12 : 0.08))
+                                .overlay(Capsule().stroke(heroAccentColor.opacity(0.22), lineWidth: 1))
                         )
-                        profileStatTile(
-                            value: "\(user.streak)d",
-                            label: "Streak",
-                            icon: "flame.fill",
-                            iconColor: EcilyDesign.Colors.streakFire
-                        )
-                        profileStatTile(
-                            value: "\(user.ecilyCoins)",
-                            label: "EC Coins",
-                            icon: "circle.hexagongrid.fill",
-                            iconColor: EcilyDesign.Colors.gold
-                        )
-                        profileStatTile(
-                            value: "\(user.completedLessons.count)",
-                            label: "Lessons Done",
-                            icon: "checkmark.seal.fill",
-                            iconColor: EcilyDesign.Colors.wallStreetGreen
-                        )
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.horizontal, EcilyDesign.Spacing.md)
-                    .padding(.bottom, EcilyDesign.Spacing.md)
-                    .padding(.top, EcilyDesign.Spacing.sm)
+                    .accessibilityLabel("Share progress")
+                }
+            }
+
+            // Stats — 2×2 tile grid (avoids banned 4-column symmetric row)
+            if let user {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    profileStatTile(
+                        value: "\(user.xp)",
+                        label: "Total XP",
+                        icon: "bolt.fill"
+                    )
+                    profileStatTile(
+                        value: "\(user.streak)d",
+                        label: "Streak",
+                        icon: "flame.fill"
+                    )
+                    profileStatTile(
+                        value: "\(user.ecilyCoins)",
+                        label: "EC Coins",
+                        icon: "circle.hexagongrid.fill"
+                    )
+                    profileStatTile(
+                        value: "\(user.completedLessons.count)",
+                        label: "Lessons Done",
+                        icon: "checkmark.seal.fill"
+                    )
                 }
             }
         }
+        .padding(EcilyDesign.Spacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
+                .fill(LinearGradient(colors: heroGradientColors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(
+                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg)
+                        .stroke(heroAccentColor.opacity(0.25), lineWidth: 1)
+                )
+        )
     }
 
-    private func profileStatTile(value: String, label: String, icon: String, iconColor: Color) -> some View {
+    // Icons all carry the user accent — the values do the differentiating.
+    private func profileStatTile(value: String, label: String, icon: String) -> some View {
         HStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(iconColor.opacity(isDark ? 0.16 : 0.11))
+                    .fill(accent.opacity(isDark ? 0.16 : 0.11))
                     .frame(width: 34, height: 34)
                 Image(systemName: icon)
                     .font(EcilyDesign.Fonts.sans(14, weight: .bold))
-                    .foregroundStyle(iconColor)
+                    .foregroundStyle(accent)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
@@ -366,118 +365,6 @@ struct ProfileView: View {
                 .fill(heroAccentColor.opacity(0.1))
                 .overlay(Capsule().stroke(heroAccentColor.opacity(0.3), lineWidth: 1))
         )
-    }
-
-    // MARK: - Rank Section
-
-    private var rankSection: some View {
-        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
-            sectionHeader("WHERE YOU STAND")
-
-            if let user {
-                let xpInLevel = user.xp % AppConstants.xpPerLevel
-                let pct = Double(xpInLevel) / Double(AppConstants.xpPerLevel)
-
-                ZStack {
-                    RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                        .fill(cardFill)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                                .stroke(borderColor, lineWidth: isDark ? 0 : 1)
-                        )
-                        .shadow(color: isDark ? .clear : accent.opacity(0.06), radius: 12, y: 3)
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: rankIcon(xp: user.xp))
-                                        .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                                        .foregroundColor(rankColor(xp: user.xp))
-                                    Text(rankLabel(xp: user.xp))
-                                        .font(EcilyDesign.Fonts.display(16, weight: .black))
-                                        .foregroundColor(rankColor(xp: user.xp))
-                                }
-                                Text("Level \(user.level) · \(xpInLevel) / \(AppConstants.xpPerLevel) XP to next")
-                                    .font(EcilyDesign.Fonts.body(12))
-                                    .foregroundColor(textSecondary)
-                            }
-                            Spacer()
-                            Text(levelTitle(level: user.level))
-                                .font(EcilyDesign.Fonts.body(12, weight: .semibold))
-                                .foregroundColor(EcilyDesign.Colors.gold)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .background(Capsule().fill(EcilyDesign.Colors.gold.opacity(0.1)))
-                        }
-
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
-                                    .frame(height: 8)
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(LinearGradient(
-                                        colors: [accent, accent.opacity(0.55)],
-                                        startPoint: .leading, endPoint: .trailing
-                                    ))
-                                    // Sweeps on first appearance this session; live
-                                    // XP changes still animate via `value: pct`.
-                                    .frame(width: geo.size.width * ((appeared || reduceMotion) ? pct : 0), height: 8)
-                                    .animation(EcilyMotion.fill, value: pct)
-                                    .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.2), value: appeared)
-
-                                ForEach([0.25, 0.5, 0.75], id: \.self) { fraction in
-                                    Rectangle()
-                                        .fill(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.12))
-                                        .frame(width: 1, height: 12)
-                                        .offset(x: geo.size.width * fraction - 0.5, y: -2)
-                                }
-                            }
-                        }
-                        .frame(height: 8)
-
-                        HStack(spacing: 6) {
-                            Image(systemName: "bolt.fill")
-                                .font(EcilyDesign.Fonts.display(11))
-                                .foregroundColor(EcilyDesign.Colors.xpBlue)
-                            Text("\(user.xp) XP total · \(user.completedLessons.count) lessons")
-                                .font(EcilyDesign.Fonts.body(12))
-                                .foregroundColor(textSecondary)
-                        }
-                    }
-                    .padding(EcilyDesign.Spacing.md)
-                }
-            }
-        }
-    }
-
-    private func rankIcon(xp: Int) -> String {
-        switch xp {
-        case 0..<500:     return "medal.fill"
-        case 500..<2000:  return "star.fill"
-        case 2000..<5000: return "trophy.fill"
-        default:          return "crown.fill"
-        }
-    }
-
-    private func rankLabel(xp: Int) -> String {
-        switch xp {
-        case 0..<500:     return "Just Starting"
-        case 500..<2000:  return "Getting Good"
-        case 2000..<5000: return "Big Deal"
-        default:          return "Legend"
-        }
-    }
-
-    // Rank colors use the app's accent system — no finance-cliché metal colors.
-    private func rankColor(xp: Int) -> Color {
-        switch xp {
-        case 0..<500:     return EcilyDesign.Colors.xpBlue
-        case 500..<2000:  return EcilyDesign.Colors.wallStreetGreen
-        case 2000..<5000: return EcilyDesign.Colors.gold
-        default:          return accent
-        }
     }
 
     // MARK: - World Progress
@@ -552,10 +439,7 @@ struct ProfileView: View {
                         .fill(EcilyDesign.Colors.adaptiveBorder(colorScheme))
                         .frame(height: 5)
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(LinearGradient(
-                            colors: [world.accentColor, world.secondaryColor],
-                            startPoint: .leading, endPoint: .trailing
-                        ))
+                        .fill(world.accentColor)
                         // Spring-driven sweep after the section's stagger settles
                         .frame(width: geo.size.width * ((appeared || reduceMotion) ? pct : 0), height: 5)
                         .animation(
@@ -597,7 +481,8 @@ struct ProfileView: View {
                 settingsRow(
                     icon: "circle.hexagongrid.fill",
                     label: "Coin Shop",
-                    color: EcilyDesign.Colors.gold,
+                    color: textSecondary,
+                    badgeColor: EcilyDesign.Colors.gold,
                     badge: user.map { "\($0.ecilyCoins) EC" }
                 ) {
                     showShop = true
@@ -607,18 +492,18 @@ struct ProfileView: View {
                 settingsRow(
                     icon: "text.bubble.fill",
                     label: "How Cily Explains Things",
-                    color: EcilyDesign.Colors.xpBlue,
+                    color: textSecondary,
                     badge: user.map { styleBadge($0.explanationStyle) }
                 ) {
                     showExplanationPicker = true
                 }
 
                 Divider().overlay(borderColor).padding(.leading, 56)
-                settingsRow(icon: "lock.shield", label: "Privacy Policy", color: EcilyDesign.Colors.xpBlue) {
+                settingsRow(icon: "lock.shield", label: "Privacy Policy", color: textSecondary) {
                     showPrivacyPolicy = true
                 }
                 Divider().overlay(borderColor).padding(.leading, 56)
-                settingsRow(icon: "doc.text", label: "Terms of Service", color: EcilyDesign.Colors.budgetTeal) {
+                settingsRow(icon: "doc.text", label: "Terms of Service", color: textSecondary) {
                     showTerms = true
                 }
             }
@@ -638,11 +523,11 @@ struct ProfileView: View {
         HStack {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(userVM.accentColor.opacity(0.15))
+                    .fill(textSecondary.opacity(0.15))
                     .frame(width: 32, height: 32)
                 Image(systemName: "paintpalette.fill")
                     .font(EcilyDesign.Fonts.display(14))
-                    .foregroundColor(userVM.accentColor)
+                    .foregroundColor(textSecondary)
             }
             Text("Accent")
                 .font(EcilyDesign.Fonts.body(15))
@@ -682,11 +567,11 @@ struct ProfileView: View {
         HStack {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(EcilyDesign.Colors.gold.opacity(0.15))
+                    .fill(textSecondary.opacity(0.15))
                     .frame(width: 32, height: 32)
                 Image(systemName: user.colorScheme == .dark ? "moon.fill" : "sun.max.fill")
                     .font(EcilyDesign.Fonts.display(14))
-                    .foregroundColor(EcilyDesign.Colors.gold)
+                    .foregroundColor(textSecondary)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text("Appearance")
@@ -735,6 +620,7 @@ struct ProfileView: View {
         icon: String,
         label: String,
         color: Color,
+        badgeColor: Color? = nil,
         badge: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
@@ -755,10 +641,10 @@ struct ProfileView: View {
                 if let badge {
                     Text(badge)
                         .font(EcilyDesign.Fonts.body(11, weight: .semibold))
-                        .foregroundColor(color)
+                        .foregroundColor(badgeColor ?? color)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(color.opacity(0.12)))
+                        .background(Capsule().fill((badgeColor ?? color).opacity(0.12)))
                 }
                 Image(systemName: "chevron.right")
                     .font(EcilyDesign.Fonts.display(12))

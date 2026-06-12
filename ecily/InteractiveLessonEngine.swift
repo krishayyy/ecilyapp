@@ -207,7 +207,7 @@ enum InteractiveLessonEngine {
         }
 
         if let first = quiz.first {
-            beats.append(.check(first))
+            beats.append(.check(shuffledForPresentation(first, lessonID: lesson.id)))
         }
 
         if let m = myth {
@@ -232,7 +232,7 @@ enum InteractiveLessonEngine {
         }
 
         for q in quiz.dropFirst() {
-            beats.append(.check(q))
+            beats.append(.check(shuffledForPresentation(q, lessonID: lesson.id)))
         }
 
         // ── Mandatory doing, guaranteed ─────────────────────────────────────
@@ -254,6 +254,51 @@ enum InteractiveLessonEngine {
         ))
 
         return beats
+    }
+
+    /// The fact-checked bank parks the correct answer in one slot (~77% of
+    /// questions key option B), so check beats present a seed-stable shuffle:
+    /// the same lesson + question always renders the same order across
+    /// launches (FNV-1a seed, not Swift's randomized Hasher), but the correct
+    /// answer no longer lives at one position across the curriculum.
+    /// `correctIndex` and the per-option rationales travel through the same
+    /// permutation, so wrong-pick feedback still highlights the right row and
+    /// explains the option the learner actually chose.
+    static func shuffledForPresentation(_ q: QuizQuestion, lessonID: String) -> QuizQuestion {
+        guard q.options.count > 1 else { return q }
+        var rng = SplitMix64(seed: stableHash(lessonID + "::" + q.id + "::" + q.question))
+        var order = Array(q.options.indices)
+        // Fisher-Yates over the seeded generator.
+        for i in stride(from: order.count - 1, through: 1, by: -1) {
+            let j = Int(rng.next() % UInt64(i + 1))
+            order.swapAt(i, j)
+        }
+        let options = order.map { q.options[$0] }
+        // Ragged or short rationale arrays pad with "" — the player treats an
+        // empty entry as "fall back to the generic explanation".
+        let explanations = q.optionExplanations.map { per in
+            order.map { per.indices.contains($0) ? per[$0] : "" }
+        }
+        return QuizQuestion(
+            id: q.id, question: q.question, options: options,
+            correctIndex: order.firstIndex(of: q.correctIndex) ?? 0,
+            explanation: q.explanation, difficulty: q.difficulty,
+            optionExplanations: explanations
+        )
+    }
+
+    /// Tiny seeded PRNG (SplitMix64) — deterministic across launches and
+    /// devices, unlike SystemRandomNumberGenerator.
+    private struct SplitMix64 {
+        var state: UInt64
+        init(seed: UInt64) { state = seed }
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
     }
 
     /// Seed-stable FNV-1a over the lesson ID — Swift's Hasher is randomized

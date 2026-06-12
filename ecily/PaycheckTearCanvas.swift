@@ -61,7 +61,7 @@ struct PaycheckTearCanvas: View {
     private func fica(_ g: Double) -> Double { g * 0.0765 }
     private func withholding(_ g: Double) -> Double { g >= 500 ? g * 0.09 : 0 }
     private func totalDeductions(_ g: Double) -> Double { fica(g) + withholding(g) }
-    private func money(_ v: Double) -> String { String(format: "$%.2f", v) }
+    private func money(_ v: Double) -> String { EcilyFormat.currency(v) }
 
     private var reveal: AnyTransition {
         context.reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))

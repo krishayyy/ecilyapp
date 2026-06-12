@@ -157,7 +157,7 @@ struct StockDetailSheet: View {
             SymbolBadge(symbol: quote.symbol, size: 72, circular: true)
                 .shadow(color: .black.opacity(isDark ? 0.5 : 0.12), radius: 16, y: 6)
             VStack(spacing: 8) {
-                Text(String(format: "$%.2f", quote.price))
+                Text(EcilyFormat.currency(quote.price))
                     .font(EcilyDesign.Fonts.mono(48, weight: .heavy))
                     .foregroundColor(textPrimary)
                     .contentTransition(.numericText())
@@ -229,7 +229,7 @@ struct StockDetailSheet: View {
                          value: qtyText,
                          suffix: shares > 0.0001 ? "shares" : "none owned")
             miniStatCard(label: "PRICE PER SHARE",
-                         value: String(format: "$%.2f", quote.price),
+                         value: EcilyFormat.currency(quote.price),
                          suffix: quote.changePercentString)
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)

@@ -312,6 +312,6 @@ struct MoneyRaceGameView: View {
         if value >= 1000 {
             return String(format: "$%.0f", value)
         }
-        return String(format: "$%.2f", value)
+        return EcilyFormat.currency(value)
     }
 }

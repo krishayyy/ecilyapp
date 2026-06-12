@@ -114,7 +114,7 @@ struct PortfolioChartCard: View {
         if let dp = draggedPoint {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "$%.2f", dp.close))
+                    Text(EcilyFormat.currency(dp.close))
                         .font(EcilyDesign.Fonts.mono(28, weight: .bold))
                         .foregroundColor(textPrimary)
                         .contentTransition(.numericText())

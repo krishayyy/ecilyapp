@@ -1,6 +1,9 @@
 name              = "ecily-groq-proxy"
 main              = "index.js"
 compatibility_date = "2024-09-23"
+# Pinned so Wrangler doesn't need the account:read OAuth scope. Account IDs are
+# not secret (not a credential) — safe to commit.
+account_id        = "6193008e29457953e2369ef890e2cdef"
 
 # Public config — safe to commit
 [vars]

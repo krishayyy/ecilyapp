@@ -114,15 +114,15 @@ struct TradeOrderSheet: View {
             VStack(spacing: 8) {
                 if isBuy {
                     orderDetailRow(label: "PRICE",            value: quote.priceString)
-                    orderDetailRow(label: "ESTIMATED TOTAL",  value: String(format: "$%.2f", totalAmount))
+                    orderDetailRow(label: "ESTIMATED TOTAL",  value: EcilyFormat.currency(totalAmount))
                     Divider()
                     orderDetailRow(label: "BUYING POWER AFTER",
-                                   value: String(format: "$%.2f", buyingPower - totalAmount),
+                                   value: EcilyFormat.currency(buyingPower - totalAmount),
                                    valueColor: canConfirm ? textPrimary : EcilyDesign.Colors.error)
                 } else {
                     orderDetailRow(label: "OWNED",                value: String(format: "%.4g SHS", ownedShares))
                     orderDetailRow(label: "MARKET PRICE",         value: quote.priceString)
-                    orderDetailRow(label: "ESTIMATED PROCEEDS",   value: String(format: "$%.2f", totalAmount))
+                    orderDetailRow(label: "ESTIMATED PROCEEDS",   value: EcilyFormat.currency(totalAmount))
                 }
             }
             .padding(EcilyDesign.Spacing.md)
@@ -201,7 +201,7 @@ struct TradeOrderSheet: View {
                     .multilineTextAlignment(.center)
                     .focused($fieldFocused)
                 if shares > 0 {
-                    Text(String(format: "TOTAL  $%.2f", totalAmount))
+                    Text("TOTAL  " + EcilyFormat.currency(totalAmount))
                         .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                         .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
@@ -232,7 +232,7 @@ struct TradeOrderSheet: View {
                 .multilineTextAlignment(.center)
                 .focused($fieldFocused)
             if shares > 0 {
-                Text(String(format: "PROCEEDS  $%.2f", totalAmount))
+                Text("PROCEEDS  " + EcilyFormat.currency(totalAmount))
                     .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                     .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     .contentTransition(.numericText())
@@ -359,7 +359,7 @@ struct TradeOrderSheet: View {
                         .foregroundColor(textSecondary)
                         .tracking(1)
                     Text(isBuy
-                         ? "Buy \(String(format: "%.4g", shares)) shares of \(quote.symbol) for \(String(format: "$%.2f", totalAmount))"
+                         ? "Buy \(String(format: "%.4g", shares)) shares of \(quote.symbol) for \(EcilyFormat.currency(totalAmount))"
                          : "Sell \(sharesText) shares of \(quote.symbol) at market")
                         .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                         .foregroundColor(textPrimary)

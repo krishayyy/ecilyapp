@@ -190,12 +190,12 @@ struct HoldingRow: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(String(format: "$%.2f", holding.currentValue))
+                    Text(EcilyFormat.currency(holding.currentValue))
                         .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .contentTransition(.numericText())
                     let up = holding.gainLoss >= 0
-                    Text(String(format: "%@$%.2f", up ? "+" : "", holding.gainLoss))
+                    Text((up ? "+" : "") + EcilyFormat.currency(holding.gainLoss))
                         .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                         .foregroundColor(up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())

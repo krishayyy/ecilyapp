@@ -228,7 +228,7 @@ struct StoryContext {
     /// "{minwage}" → "$16.50" using the user's actual state minimum wage.
     var minimumWageText: String {
         guard let state else { return FinancialFacts.federalMinimumWage }
-        return String(format: "$%.2f", state.minimumWage)
+        return EcilyFormat.currency(state.minimumWage)
     }
 
     /// Replaces all personalization tokens in a rendered string.

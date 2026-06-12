@@ -561,7 +561,7 @@ struct PlaylistStockRow: View {
 
             if let q = quote {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(String(format: "$%.2f", q.price))
+                    Text(EcilyFormat.currency(q.price))
                         .font(EcilyDesign.Fonts.mono(13, weight: .semibold))
                         .foregroundColor(isDark ? Color.white.opacity(0.85) : EcilyDesign.Colors.surface1)
                     Text(q.changePercentString)

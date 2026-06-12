@@ -85,7 +85,7 @@ struct GuessConfig {
 enum ExploreLibrary {
 
     nonisolated private static func dollars(_ v: Double) -> String {
-        v >= 100 ? "$\(Int(v.rounded()))" : String(format: "$%.2f", v)
+        v >= 100 ? "$\(Int(v.rounded()))" : EcilyFormat.currency(v)
     }
 
     /// The canonical hands-on challenge for a visual type. Worlds reuse the

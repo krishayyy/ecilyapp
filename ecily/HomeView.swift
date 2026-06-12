@@ -38,6 +38,7 @@ struct HomeView: View {
 
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var textTertiary: Color  { isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28) }
 
     // MARK: - Computed values
 
@@ -293,7 +294,7 @@ struct HomeView: View {
                 headerSection
                     .padding(.horizontal, 28)
                     .padding(.top, 32)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 36)
 
                 if let echo = homeEcho {
                     CilyEchoBanner(echo: echo)
@@ -302,12 +303,13 @@ struct HomeView: View {
                         .padding(.bottom, 32)
                 }
 
+                // ── Group: review + featured (12pt internal rhythm) ──
                 // Reviews due → the review card jumps ABOVE the worlds path
                 // with streak-protecting framing. Impossible to miss.
                 if reviewDueCount > 0 {
                     dailyReviewCard
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, 12)
                 }
 
                 if let world = continueWorld {
@@ -315,47 +317,44 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                 }
 
-                // Caught up → the quiet card keeps its old slot, teaching the habit.
+                // Caught up → one quiet line keeps the habit visible without
+                // spending a full card on a non-event.
                 if reviewDueCount == 0 {
-                    dailyReviewCard
+                    reviewCaughtUpLine
                         .padding(.horizontal, 20)
-                        .padding(.top, 16)
+                        .padding(.top, 12)
                 }
 
+                // ── Group: stats (milestone folded in) + league ──────
                 statsRow
                     .padding(.horizontal, 20)
                     .padding(.top, 36)
-
-                if let milestone = userVM.user.flatMap({ MilestoneEngine.next(for: $0) }) {
-                    MilestoneStripView(milestone: milestone)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 16)
-                }
 
                 HomeLeagueSection {
                     showLeague = true
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 16)
+                .padding(.top, 12)
 
+                // ── Group: worlds ────────────────────────────────────
                 worldsSection
                     .padding(.top, 36)
 
+                // ── Group: portfolio + spending strips ───────────────
                 portfolioCard
                     .padding(.horizontal, 20)
-                    .padding(.top, 28)
+                    .padding(.top, 36)
 
                 spendingWidget
                     .padding(.horizontal, 20)
-                    .padding(.top, 24)
+                    .padding(.top, 12)
 
                 // Financial disclaimer
                 Text("For educational purposes only. Not financial advice.")
                     .font(EcilyDesign.Fonts.display(11, weight: .regular))
-                    .foregroundColor(textSecondary.opacity(0.65))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 28)
+                    .foregroundColor(textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
                     .padding(.top, 24)
 
                 Spacer(minLength: 120)
@@ -470,10 +469,10 @@ struct HomeView: View {
             .accessibilityHint("Gives Cily a hype boost")
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(greeting)
-                    .font(EcilyDesign.Fonts.display(13, weight: .light))
+                Text(greeting.uppercased())
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundStyle(textSecondary)
-                    .tracking(0.3)
+                    .tracking(1.5)
 
                 Text(firstName)
                     .font(EcilyDesign.Fonts.display(38, weight: .bold))
@@ -556,22 +555,19 @@ struct HomeView: View {
                     // CTA chip — flips to level-up urgency when one lesson
                     // is all that stands between the user and the next level.
                     if levelsUp {
+                        // World accent filled capsule — urgency without
+                        // introducing a second accent color to the card.
                         HStack(spacing: 5) {
                             Image(systemName: "bolt.fill")
                                 .font(EcilyDesign.Fonts.sans(9, weight: .black))
-                                .foregroundStyle(EcilyDesign.Colors.gold)
                             Text("THIS LESSON LEVELS YOU UP")
                                 .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                .foregroundColor(EcilyDesign.Colors.gold)
                                 .tracking(1.6)
                         }
+                        .foregroundStyle(isDark ? Color(hex: "#050508") : .white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.14 : 0.10))
-                                .overlay(Capsule().strokeBorder(EcilyDesign.Colors.gold.opacity(0.30), lineWidth: 1))
-                        )
+                        .background(Capsule().fill(world.accentColor))
                     } else {
                         HStack(spacing: 6) {
                             Circle()
@@ -617,12 +613,7 @@ struct HomeView: View {
                                 .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
                                 .frame(height: 6)
                             Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [world.accentColor, world.secondaryColor],
-                                        startPoint: .leading, endPoint: .trailing
-                                    )
-                                )
+                                .fill(world.accentColor)
                                 .frame(
                                     width: (progressAppeared || reduceMotion)
                                         ? max(geo.size.width * fraction, fraction > 0 ? 8 : 0) : 0,
@@ -666,9 +657,11 @@ struct HomeView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
                             .strokeBorder(
-                                levelsUp
-                                    ? EcilyDesign.Colors.gold.opacity(isDark ? 0.45 : 0.35)
-                                    : world.accentColor.opacity(isDark ? 0.22 : 0.16),
+                                world.accentColor.opacity(
+                                    levelsUp
+                                        ? (isDark ? 0.45 : 0.35)
+                                        : (isDark ? 0.22 : 0.16)
+                                ),
                                 lineWidth: levelsUp ? 1.5 : 1
                             )
                     )
@@ -679,9 +672,11 @@ struct HomeView: View {
             // opaque composite instead of every internal layer — no scroll cost.
             .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
             .shadow(
-                color: levelsUp
-                    ? EcilyDesign.Colors.gold.opacity(isDark ? 0.22 : 0.14)
-                    : world.accentColor.opacity(isDark ? 0.18 : 0.12),
+                color: world.accentColor.opacity(
+                    levelsUp
+                        ? (isDark ? 0.22 : 0.14)
+                        : (isDark ? 0.18 : 0.12)
+                ),
                 radius: 24, y: 8
             )
             .shadow(color: .black.opacity(isDark ? 0.40 : 0.06), radius: 12, y: 4)
@@ -705,86 +700,134 @@ struct HomeView: View {
 
     // MARK: - Stats
 
+    private var nextMilestone: Milestone? {
+        userVM.user.flatMap { MilestoneEngine.next(for: $0) }
+    }
+
+    // Values stay in textPrimary — color lives on the semantic glyphs only
+    // (flame = streakFire, coin = gold). The next milestone folds in as a
+    // one-line footer so stats + trajectory share a single block.
     private var statsRow: some View {
-        HStack(spacing: 0) {
-            // XP
-            floatStat(value: "\(xp)", label: "XP", valueColor: accent, labelColor: accent.opacity(0.7))
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 0) {
+                // XP
+                floatStat(value: "\(xp)", label: "XP")
 
-            // Streak with live flame
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(streak)")
-                        .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
-                        .foregroundStyle(EcilyDesign.Colors.streakFire)
-                        .contentTransition(.numericText())
-                        .animation(EcilyMotion.toggle, value: streak)
-                    if streak > 0 {
-                        // ONE living element: solid flame, single gentle pulse,
-                        // static glow shadow. Under reduce-motion both rest.
-                        Image(systemName: "flame.fill")
-                            .font(EcilyDesign.Fonts.display(streak >= 30 ? 22 : streak >= 7 ? 20 : 18, weight: .bold))
-                            .foregroundStyle(
-                                streak >= 30
-                                    ? LinearGradient(colors: [Color(hex: "#E08A5F"), EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
-                                    : LinearGradient(colors: [EcilyDesign.Colors.streakFire, EcilyDesign.Colors.streakFire], startPoint: .top, endPoint: .bottom)
-                            )
-                            .shadow(
-                                color: EcilyDesign.Colors.streakFire.opacity(streak >= 30 ? 0.45 : 0.30),
-                                radius: streak >= 30 ? 10 : 6
-                            )
-                            .scaleEffect(flamePulse && !reduceMotion ? 1.10 : 1.0)
-                            .animation(
-                                reduceMotion
-                                    ? nil
-                                    : .easeInOut(duration: 1.6).repeatForever(autoreverses: true),
-                                value: flamePulse
-                            )
+                // Streak with live flame
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(streak)")
+                            .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
+                            .foregroundStyle(textPrimary)
+                            .contentTransition(.numericText())
+                            .animation(EcilyMotion.toggle, value: streak)
+                        if streak > 0 {
+                            // ONE living element: solid flame, single gentle pulse,
+                            // static glow shadow. Under reduce-motion both rest.
+                            Image(systemName: "flame.fill")
+                                .font(EcilyDesign.Fonts.display(streak >= 30 ? 18 : streak >= 7 ? 16 : 15, weight: .bold))
+                                .foregroundStyle(EcilyDesign.Colors.streakFire)
+                                .shadow(
+                                    color: EcilyDesign.Colors.streakFire.opacity(streak >= 30 ? 0.45 : 0.30),
+                                    radius: streak >= 30 ? 10 : 6
+                                )
+                                .scaleEffect(flamePulse && !reduceMotion ? 1.10 : 1.0)
+                                .animation(
+                                    reduceMotion
+                                        ? nil
+                                        : .easeInOut(duration: 1.6).repeatForever(autoreverses: true),
+                                    value: flamePulse
+                                )
+                        }
                     }
+                    Text("Day Streak")
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .foregroundStyle(textSecondary)
+                        .tracking(0.4)
                 }
-                Text("Day Streak")
-                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                    .foregroundStyle(EcilyDesign.Colors.streakFire.opacity(0.7))
-                    .tracking(0.4)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Day streak")
-            .accessibilityValue("\(streak) \(streak == 1 ? "day" : "days")")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Day streak")
+                .accessibilityValue("\(streak) \(streak == 1 ? "day" : "days")")
 
-            // Coins
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(coins)")
-                        .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
-                        .foregroundStyle(EcilyDesign.Colors.gold)
-                        .contentTransition(.numericText())
-                        .animation(EcilyMotion.toggle, value: coins)
-                    // Two-layer coin mark — reads as currency, not a placeholder dot.
-                    ZStack {
-                        Circle()
-                            .fill(EcilyDesign.Colors.gold.opacity(0.18))
-                        Circle()
-                            .strokeBorder(EcilyDesign.Colors.gold, lineWidth: 1.5)
-                        Image(systemName: "dollarsign")
-                            .font(EcilyDesign.Fonts.display(9, weight: .bold))
-                            .foregroundStyle(EcilyDesign.Colors.gold)
+                // Coins
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(coins)")
+                            .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
+                            .foregroundStyle(textPrimary)
+                            .contentTransition(.numericText())
+                            .animation(EcilyMotion.toggle, value: coins)
+                        // Two-layer coin mark — reads as currency, not a placeholder dot.
+                        ZStack {
+                            Circle()
+                                .fill(EcilyDesign.Colors.gold.opacity(0.18))
+                            Circle()
+                                .strokeBorder(EcilyDesign.Colors.gold, lineWidth: 1.5)
+                            Image(systemName: "dollarsign")
+                                .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                                .foregroundStyle(EcilyDesign.Colors.gold)
+                        }
+                        .frame(width: 17, height: 17)
+                        .offset(y: -1)
                     }
-                    .frame(width: 17, height: 17)
-                    .offset(y: -1)
+                    Text("Coins")
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .foregroundStyle(textSecondary)
+                        .tracking(0.4)
                 }
-                Text("Coins")
-                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                    .foregroundStyle(EcilyDesign.Colors.gold.opacity(0.7))
-                    .tracking(0.4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Ecily Coins")
+                .accessibilityValue("\(coins) coins")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Ecily Coins")
-            .accessibilityValue("\(coins) coins")
+
+            // One-line milestone footer (absorbs the old MilestoneStripView)
+            if let milestone = nextMilestone {
+                Rectangle()
+                    .fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06))
+                    .frame(height: 1)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Image(systemName: milestone.icon)
+                            .font(EcilyDesign.Fonts.sans(10, weight: .bold))
+                            .foregroundStyle(accent)
+                        Text(milestone.title)
+                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
+                            .foregroundStyle(textSecondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(milestone.detail)
+                            .font(EcilyDesign.Fonts.display(11, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(textSecondary)
+                    }
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
+                                .frame(height: 3)
+                            Capsule()
+                                .fill(accent)
+                                .frame(
+                                    width: (progressAppeared || reduceMotion)
+                                        ? max(geo.size.width * milestone.progress, milestone.progress > 0 ? 5 : 0)
+                                        : 0,
+                                    height: 3
+                                )
+                                .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.15), value: progressAppeared)
+                        }
+                    }
+                    .frame(height: 3)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Next milestone: \(milestone.title)")
+                .accessibilityValue(milestone.detail)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
-        .background(card())
+        .background(card(radius: 20))
         .onAppear {
             flamePulse = streak > 0
         }
@@ -793,16 +836,16 @@ struct HomeView: View {
         }
     }
 
-    private func floatStat(value: String, label: String, valueColor: Color, labelColor: Color) -> some View {
+    private func floatStat(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(value)
-                .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
-                .foregroundStyle(valueColor)
+                .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
+                .foregroundStyle(textPrimary)
                 .contentTransition(.numericText())
                 .animation(EcilyMotion.toggle, value: value)
             Text(label)
                 .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                .foregroundStyle(labelColor)
+                .foregroundStyle(textSecondary)
                 .tracking(0.4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -815,10 +858,10 @@ struct HomeView: View {
 
     private var worldsSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("All Worlds")
-                .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                .foregroundStyle(textPrimary)
-                .tracking(-0.2)
+            Text("ALL WORLDS")
+                .font(EcilyDesign.Fonts.display(13, weight: .black))
+                .foregroundStyle(textSecondary)
+                .tracking(1.5)
                 .padding(.horizontal, 28)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -876,21 +919,16 @@ struct HomeView: View {
 
     // MARK: - Daily review card
 
-    // Always visible — the quiet "All caught up" state teaches the habit
-    // even when there's nothing due.
+    // The ONE card on this screen that keeps the full anatomy (eyebrow +
+    // title + subline + icon) — and only when reviews are actually due.
     private var dailyReviewCard: some View {
         let due = reviewDueCount
-        let caughtUp = due == 0
-        let title = caughtUp
-            ? "All caught up"
-            : (due == 1 ? "1 quick question ready" : "\(due) quick questions ready")
-        // Streak-protecting framing when reviews are due — the review is part
-        // of keeping the run alive, not homework.
-        let subline = caughtUp
-            ? "Your brain's doing the filing."
-            : (due == 1
-               ? "1 quick review keeps your streak math sharp."
-               : "\(due) quick reviews keep your streak math sharp.")
+        let title = due == 1 ? "1 quick question ready" : "\(due) quick questions ready"
+        // Streak-protecting framing — the review is part of keeping the run
+        // alive, not homework.
+        let subline = due == 1
+            ? "1 quick review keeps your streak math sharp."
+            : "\(due) quick reviews keep your streak math sharp."
 
         return Button {
             Haptics.medium()
@@ -901,21 +939,19 @@ struct HomeView: View {
                     HStack(spacing: 6) {
                         Text("DAILY REVIEW")
                             .font(EcilyDesign.Fonts.display(10, weight: .black))
-                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(caughtUp ? 1 : 0.6))
+                            .foregroundStyle(accent.opacity(0.6))
                             .tracking(2)
-                        if due > 0 {
-                            Text("\(due)")
-                                .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                .foregroundStyle(accent)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(accent.opacity(isDark ? 0.16 : 0.11)))
-                        }
+                        Text("\(due)")
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
+                            .foregroundStyle(accent)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(accent.opacity(isDark ? 0.16 : 0.11)))
                     }
 
                     Text(title)
-                        .font(EcilyDesign.Fonts.display(20, weight: .bold))
-                        .foregroundStyle(caughtUp ? textSecondary : textPrimary)
+                        .font(EcilyDesign.Fonts.display(17, weight: .bold))
+                        .foregroundStyle(textPrimary)
 
                     Text(subline)
                         .font(EcilyDesign.Fonts.display(13, weight: .medium))
@@ -926,97 +962,14 @@ struct HomeView: View {
                 VStack(alignment: .trailing, spacing: 10) {
                     ZStack {
                         Circle()
-                            .fill(caughtUp
-                                  ? (isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
-                                  : accent.opacity(isDark ? 0.12 : 0.08))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: caughtUp ? "checkmark" : "arrow.triangle.2.circlepath")
-                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
-                            .foregroundStyle(caughtUp ? textSecondary : accent)
-                    }
-                    HStack(spacing: 3) {
-                        Text("Review")
-                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(0.75))
-                        Image(systemName: "chevron.right")
-                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                            .foregroundStyle((caughtUp ? textSecondary : accent).opacity(0.55))
-                    }
-                }
-            }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 20)
-            .background(card(radius: 24))
-            // Due reviews get an accent ring so the card can't be skimmed past.
-            .overlay(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(accent.opacity(caughtUp ? 0 : (isDark ? 0.35 : 0.28)), lineWidth: 1.5)
-            )
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel("Daily review")
-        .accessibilityValue(
-            caughtUp
-                ? "All caught up"
-                : (due == 1 ? "1 question due" : "\(due) questions due")
-        )
-        .accessibilityHint("Opens spaced review of past lessons")
-        .opacity(progressAppeared ? 1 : 0)
-        .offset(y: progressAppeared || reduceMotion ? 0 : 10)
-        .animation(EcilyMotion.flow.delay(0.10), value: progressAppeared)
-    }
-
-    // MARK: - Portfolio card
-
-    private var portfolioCard: some View {
-        Button {
-            // Same grammar as a tab-bar press (MainTabView): haptic + animated
-            // switch, so the trade tab arrives identically from either entry.
-            Haptics.tap()
-            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
-                selectedTab = .trade
-            }
-        } label: {
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("PORTFOLIO")
-                        .font(EcilyDesign.Fonts.display(10, weight: .black))
-                        .foregroundStyle(accent.opacity(0.6))
-                        .tracking(2)
-
-                    Text("$\(portfolioValue, specifier: "%.2f")")
-                        .font(EcilyDesign.Fonts.display(26, weight: .bold).monospacedDigit())
-                        .foregroundStyle(textPrimary)
-                        .contentTransition(.numericText())
-                        .animation(EcilyMotion.toggle, value: portfolioValue)
-
-                    let isUp = portfolioReturn >= 0
-                    let returnColor = isUp ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
-                    HStack(spacing: 4) {
-                        Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
-                            .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                        Text(String(format: "%@%.2f%%", isUp ? "+" : "", portfolioReturn))
-                            .font(EcilyDesign.Fonts.display(13, weight: .semibold).monospacedDigit())
-                    }
-                    .foregroundStyle(returnColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(returnColor.opacity(0.10)))
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 10) {
-                    ZStack {
-                        Circle()
                             .fill(accent.opacity(isDark ? 0.12 : 0.08))
                             .frame(width: 44, height: 44)
-                        Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(EcilyDesign.Fonts.display(17, weight: .medium))
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
                             .foregroundStyle(accent)
                     }
                     HStack(spacing: 3) {
-                        Text("Trade")
+                        Text("Review")
                             .font(EcilyDesign.Fonts.display(12, weight: .medium))
                             .foregroundStyle(accent.opacity(0.75))
                         Image(systemName: "chevron.right")
@@ -1028,6 +981,113 @@ struct HomeView: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 20)
             .background(card(radius: 24))
+            // Due reviews get an accent ring so the card can't be skimmed past.
+            .overlay(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(accent.opacity(isDark ? 0.35 : 0.28), lineWidth: 1.5)
+            )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Daily review")
+        .accessibilityValue(due == 1 ? "1 question due" : "\(due) questions due")
+        .accessibilityHint("Opens spaced review of past lessons")
+        .opacity(progressAppeared ? 1 : 0)
+        .offset(y: progressAppeared || reduceMotion ? 0 : 10)
+        .animation(EcilyMotion.flow.delay(0.10), value: progressAppeared)
+    }
+
+    // Caught-up state — a single quiet line, not a card. Still tappable so
+    // the review surface is always one tap away.
+    private var reviewCaughtUpLine: some View {
+        Button {
+            Haptics.medium()
+            showReview = true
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark")
+                    .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                    .foregroundStyle(textSecondary)
+                Text("Reviews all caught up — your brain's doing the filing.")
+                    .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                    .foregroundStyle(textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                    .foregroundStyle(textTertiary)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Daily review")
+        .accessibilityValue("All caught up")
+        .accessibilityHint("Opens spaced review of past lessons")
+        .opacity(progressAppeared ? 1 : 0)
+        .offset(y: progressAppeared || reduceMotion ? 0 : 10)
+        .animation(EcilyMotion.flow.delay(0.10), value: progressAppeared)
+    }
+
+    // MARK: - Utility strip surface
+
+    // Lighter elevation tier than card() — the portfolio and spending strips
+    // are utilities, not destinations, and their surface says so.
+    private var stripSurface: some View {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(isDark ? Color.white.opacity(0.04) : Color.white.opacity(0.70))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.05), lineWidth: 1)
+            )
+    }
+
+    // MARK: - Portfolio strip
+
+    // Slim single-row strip: mono value + delta chip. No eyebrow, no circle
+    // icon — the dollar value is the identity.
+    private var portfolioCard: some View {
+        Button {
+            // Same grammar as a tab-bar press (MainTabView): haptic + animated
+            // switch, so the trade tab arrives identically from either entry.
+            Haptics.tap()
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                selectedTab = .trade
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text("Portfolio")
+                    .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                    .foregroundStyle(textSecondary)
+
+                Spacer(minLength: 8)
+
+                Text("$\(portfolioValue, specifier: "%.2f")")
+                    .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
+                    .foregroundStyle(textPrimary)
+                    .contentTransition(.numericText())
+                    .animation(EcilyMotion.toggle, value: portfolioValue)
+
+                let isUp = portfolioReturn >= 0
+                let returnColor = isUp ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
+                HStack(spacing: 3) {
+                    Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
+                        .font(EcilyDesign.Fonts.display(9, weight: .semibold))
+                    Text(String(format: "%@%.2f%%", isUp ? "+" : "", portfolioReturn))
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold).monospacedDigit())
+                }
+                .foregroundStyle(returnColor)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(returnColor.opacity(0.10)))
+
+                Image(systemName: "chevron.right")
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                    .foregroundStyle(textTertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(stripSurface)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Practice portfolio")
@@ -1040,45 +1100,40 @@ struct HomeView: View {
         .accessibilityHint("Opens the trading tab")
     }
 
-    // MARK: - Spending widget
+    // MARK: - Spending strip
 
+    // Progress-bar-led row: the bar is the message, the numbers support it.
+    // Two independent gesture zones — no nested Button conflict.
+    // Left zone: bar + figures → opens BudgetTrackerView.
+    // Right zone: inline plus → opens QuickAddSheet.
     private var spendingWidget: some View {
-        // Two independent gesture zones — no nested Button conflict.
-        // Left zone: tap the text content area → opens BudgetTrackerView.
-        // Right zone: tap the plus circle → opens QuickAddSheet.
-        HStack(spacing: 0) {
+        HStack(alignment: .center, spacing: 12) {
             Button {
                 Haptics.medium() // sheet present
                 showBudgetTracker = true
             } label: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("SPENDING")
-                        .font(EcilyDesign.Fonts.display(10, weight: .black))
-                        .foregroundStyle(EcilyDesign.Colors.success.opacity(0.7))
-                        .tracking(1.5)
-
-                    let total = spendingStore.thisMonthTotal
-                    let budget = spendingStore.monthlyBudget
-                    Text(EcilyFormat.currency(total))
-                        .font(EcilyDesign.Fonts.display(26, weight: .black))
-                        .foregroundStyle(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-
-                    Text("of \(EcilyFormat.currency(budget)) this month")
-                        .font(EcilyDesign.Fonts.display(13, weight: .medium))
-                        .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
-
+                VStack(alignment: .leading, spacing: 8) {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule()
                                 .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
-                                .frame(height: 5)
+                                .frame(height: 6)
                             Capsule()
-                                .fill(spendingStore.budgetFraction < 0.80 ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
-                                .frame(width: geo.size.width * spendingStore.budgetFraction, height: 5)
+                                .fill(spendingStore.budgetFraction < 0.80 ? accent : EcilyDesign.Colors.warning)
+                                .frame(width: geo.size.width * min(spendingStore.budgetFraction, 1.0), height: 6)
                         }
                     }
-                    .frame(height: 5)
-                    .padding(.top, 4)
+                    .frame(height: 6)
+
+                    HStack(spacing: 4) {
+                        Text(EcilyFormat.currency(spendingStore.thisMonthTotal))
+                            .font(EcilyDesign.Fonts.display(13, weight: .bold).monospacedDigit())
+                            .foregroundStyle(textPrimary)
+                        Text("spent of \(EcilyFormat.currency(spendingStore.monthlyBudget)) this month")
+                            .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                            .foregroundStyle(textSecondary)
+                            .lineLimit(1)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -1088,36 +1143,27 @@ struct HomeView: View {
             .accessibilityValue("\(EcilyFormat.currency(spendingStore.thisMonthTotal)) of \(EcilyFormat.currency(spendingStore.monthlyBudget)) budget")
             .accessibilityHint("Opens the budget tracker")
 
-            VStack(alignment: .trailing, spacing: 10) {
-                Button {
-                    Haptics.medium() // sheet present
-                    showQuickAdd = true
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(EcilyDesign.Colors.success.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "plus")
-                            .font(EcilyDesign.Fonts.display(18, weight: .bold))
-                            .foregroundColor(EcilyDesign.Colors.success)
-                    }
+            Button {
+                Haptics.medium() // sheet present
+                showQuickAdd = true
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(accent.opacity(isDark ? 0.14 : 0.10))
+                        .frame(width: 34, height: 34)
+                    Image(systemName: "plus")
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundStyle(accent)
                 }
-                .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel("Add expense")
-
-                HStack(spacing: 3) {
-                    Text("Track")
-                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                        .foregroundStyle(EcilyDesign.Colors.success.opacity(0.75))
-                    Image(systemName: "chevron.right")
-                        .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                        .foregroundStyle(EcilyDesign.Colors.success.opacity(0.55))
-                }
+                .frame(width: 44, height: 44) // HIG tap target around the 34pt mark
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("Add expense")
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 20)
-        .background(card(radius: 24))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(stripSurface)
     }
 }
 
@@ -1250,12 +1296,7 @@ private struct WorldCardView: View {
                                 .fill(world.accentColor.opacity(isDark ? 0.14 : 0.10))
                                 .frame(height: 4)
                             Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [world.accentColor, world.secondaryColor],
-                                        startPoint: .leading, endPoint: .trailing
-                                    )
-                                )
+                                .fill(world.accentColor)
                                 .frame(
                                     width: (progressAppeared || reduceMotion)
                                         ? (isCompleted ? geo.size.width : max(geo.size.width * fraction, 5)) : 0,

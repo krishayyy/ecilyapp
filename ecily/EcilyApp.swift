@@ -49,9 +49,11 @@ struct EcilyApp: App {
         _spendingStore    = StateObject(wrappedValue: SpendingStore())
         _weeklyStore      = StateObject(wrappedValue: WeeklyChallengesStore())
         _playlistService  = StateObject(wrappedValue: PlaylistService())
-        // NOTE: notification permission request is deferred to `.task` on RootView
-        // — running unstructured Tasks from a SwiftUI App init() can run before the
-        // view tree mounts and leaks across re-inits.
+        // NOTE: the notification permission prompt is NEVER fired on cold launch —
+        // it would land on top of the choreographed splash. The system prompt is
+        // triggered only from the designed pre-permission sheet
+        // (NotificationPrimer.swift), presented from MainTabView after the user's
+        // first lesson completion.
     }
 
     var body: some Scene {
@@ -95,8 +97,9 @@ struct EcilyApp: App {
                     GIDSignIn.sharedInstance.handle(url)
                 }
                 .task {
-                    // Cold launch side-effects: notification permission + social bootstrap.
-                    _ = await NotificationManager.shared.requestPermission()
+                    // Cold launch side-effects: badge clear + social bootstrap.
+                    // Notification permission is intentionally NOT requested here —
+                    // see NotificationPrimer.swift for the designed ask moment.
                     NotificationManager.shared.clearBadge()
                     // userVM.user is nil on cold launch until Firestore resolves.
                     // Poll briefly so returning users get bootstrap without waiting for onChange.
