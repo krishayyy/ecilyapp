@@ -102,7 +102,7 @@ struct SymbolChartCard: View {
                     Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
                         .font(EcilyDesign.Fonts.display(11, weight: .bold))
                     Text(String(format: "%@%.2f%%", rangeIsUp ? "+" : "", changePct))
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                         .contentTransition(.numericText())
                     Text(selectedRange.rawValue)
                         .font(EcilyDesign.Fonts.display(11, weight: .bold))
@@ -126,7 +126,7 @@ struct SymbolChartCard: View {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 } label: {
                     Image(systemName: icon)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                         .foregroundColor(sel ? Color(hex: "#050508") : textSecondary)
                         .frame(width: 30, height: 26)
                         .background(
@@ -291,7 +291,7 @@ struct SymbolChartCard: View {
                 let isSel = range == selectedRange
                 Button {
                     guard range != selectedRange else { return }
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                    withAnimation(EcilyMotion.toggle) {
                         selectedRange = range
                     }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -330,7 +330,7 @@ struct SymbolChartCard: View {
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
             let previous = draggedPoint
-            withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.tap) {
                 draggedPoint = nearest
             }
             // Selection feedback — the Taptic Engine rate-limits it into discrete

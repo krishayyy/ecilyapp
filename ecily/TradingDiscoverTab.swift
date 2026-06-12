@@ -168,7 +168,7 @@ struct DiscoverTab: View {
     private func categoryPill(_ name: String) -> some View {
         let isSel = selectedCategory == name
         return Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.snap) {
                 selectedCategory = name
             }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()

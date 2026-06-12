@@ -275,7 +275,7 @@ struct PlaylistLogoCell: View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.22).fill(fallbackBg)
             Text(symbol.prefix(1).uppercased())
-                .font(.system(size: size * 0.38, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(size * 0.38, weight: .black))
                 .foregroundColor(.white)
         }
         .frame(width: size, height: size)

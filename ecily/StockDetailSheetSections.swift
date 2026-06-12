@@ -17,7 +17,7 @@ extension StockDetailSheet {
         let firstName = quote.name.split(separator: " ").first.map(String.init) ?? quote.name
         VStack(spacing: 0) {
             Button {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) { showMore.toggle() }
+                withAnimation(EcilyMotion.flow) { showMore.toggle() }
                 Haptics.tap()
             } label: {
                 HStack {
@@ -26,7 +26,7 @@ extension StockDetailSheet {
                         .foregroundColor(textSecondary)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                         .foregroundColor(textSecondary)
                         .rotationEffect(.degrees(showMore ? 180 : 0))
                 }
@@ -63,7 +63,7 @@ extension StockDetailSheet {
                     .foregroundColor(textSecondary)
                 Spacer()
                 Text("\(Int(risk * 100))%")
-                    .font(.system(size: 16, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(16, weight: .black))
                     .foregroundColor(riskColor(risk))
             }
             // Quiet two-layer bar — one tier color, no gauge clichés. The
@@ -162,7 +162,7 @@ extension StockDetailSheet {
                 .foregroundColor(isDark ? .white.opacity(0.62) : Color(hex: "#1A1A1A").opacity(0.6))
             Spacer()
             Text(value)
-                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                 .foregroundColor(valueColor ?? (accent ? EcilyDesign.Colors.wallStreetGreen : textPrimary))
                 .contentTransition(.numericText())
         }

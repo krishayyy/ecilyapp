@@ -480,7 +480,7 @@ struct DiversificationCanvas: View {
 
     private func capLabel(_ text: String, size: CGFloat, tracking: CGFloat, color: Color) -> some View {
         Text(text)
-            .font(.system(size: size, weight: .black, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(size, weight: .black))
             .tracking(tracking)
             .foregroundColor(color)
     }

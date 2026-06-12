@@ -34,7 +34,7 @@ struct PortfolioTab: View {
                     .opacity(appeared ? 1 : 0)
                     .scaleEffect(appeared ? 1.0 : 0.97)
                     .offset(y: appeared ? 0 : 8)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.05), value: appeared)
 
                     if !user.portfolio.holdings.isEmpty {
                         statRow(user: user)
@@ -45,7 +45,7 @@ struct PortfolioTab: View {
                     PlaylistsSection()
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 8)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.28), value: appeared)
+                        .animation(EcilyMotion.stagger.delay(0.28), value: appeared)
                 }
                 .padding(.horizontal, EcilyDesign.Spacing.md)
                 .padding(.top, EcilyDesign.Spacing.sm)
@@ -92,7 +92,7 @@ struct PortfolioTab: View {
         .background(tradingCard(isDark))
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
-        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.12), value: appeared)
     }
 
     private func statItem(label: String, value: String, color: Color) -> some View {
@@ -146,7 +146,7 @@ struct PortfolioTab: View {
             }
             .padding(.top, EcilyDesign.Spacing.xs)
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.35, dampingFraction: 0.8).delay(0.22), value: appeared)
+            .animation(EcilyMotion.stagger.delay(0.22), value: appeared)
 
             if isEmpty {
                 startHereList
@@ -171,7 +171,7 @@ struct PortfolioTab: View {
                     Task { await stockService.fetchPopular() }
                 }
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
+                .animation(EcilyMotion.stagger.delay(0.26), value: appeared)
             } else {
                 // Still loading quotes — row-shaped skeletons so layout never jumps.
                 VStack(spacing: 6) {
@@ -181,7 +181,7 @@ struct PortfolioTab: View {
                 }
                 .transition(.opacity)
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.26), value: appeared)
+                .animation(EcilyMotion.stagger.delay(0.26), value: appeared)
             }
         } else {
             VStack(spacing: 6) {
@@ -195,7 +195,7 @@ struct PortfolioTab: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, EcilyDesign.Spacing.sm)
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.30), value: appeared)
+                .animation(EcilyMotion.stagger.delay(0.30), value: appeared)
         }
     }
 
@@ -239,6 +239,6 @@ struct PortfolioTab: View {
         .padding(.vertical, 48)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
-        .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.24), value: appeared)
     }
 }

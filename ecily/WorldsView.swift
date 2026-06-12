@@ -17,7 +17,7 @@ struct WorldsView: View {
 
     private var accent: Color { userVM.accentColor }
     private var isDark: Bool  { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
@@ -80,7 +80,7 @@ struct WorldsView: View {
                         .padding(.bottom, 30)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 18)
-                        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: appeared)
+                        .animation(EcilyMotion.transition, value: appeared)
                     }
 
                     HStack {
@@ -122,7 +122,7 @@ struct WorldsView: View {
                             .opacity(appeared ? 1 : 0)
                             .offset(y: appeared ? 0 : 24)
                             .animation(
-                                .spring(response: 0.55, dampingFraction: 0.82).delay(Double(index) * 0.07),
+                                EcilyMotion.transition.delay(Double(index) * EcilyMotion.staggerStep),
                                 value: appeared
                             )
                         }
@@ -137,7 +137,7 @@ struct WorldsView: View {
                 WorldDetailView(
                     world: world,
                     onDismiss: {
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                        withAnimation(EcilyMotion.flow) {
                             selectedWorld = nil
                         }
                     }
@@ -508,7 +508,7 @@ struct WorldLockSheet: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     private var reason: String {
@@ -593,7 +593,7 @@ struct WorldDetailView: View {
             .compactMap { ($0 as? UIWindowScene)?.keyWindow }
             .first?.safeAreaInsets.top ?? 47
     }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {
@@ -629,21 +629,21 @@ struct WorldDetailView: View {
                                 }
                                 .scaleEffect(headerIn ? 1.0 : 1.45)
                                 .opacity(headerIn ? 1 : 0)
-                                .animation(.spring(response: 0.58, dampingFraction: 0.70), value: headerIn)
+                                .animation(EcilyMotion.heroDrop, value: headerIn)
 
                                 Text(world.name)
                                     .font(EcilyDesign.Fonts.display(30, weight: .bold))
                                     .foregroundColor(isDark ? .white : Color(hex: "#0F0F0F"))
                                     .offset(y: headerIn ? 0 : 20)
                                     .opacity(headerIn ? 1 : 0)
-                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.08), value: headerIn)
+                                    .animation(EcilyMotion.heroDrop.delay(0.08), value: headerIn)
 
                                 Text(world.subtitle)
                                     .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                     .foregroundColor(world.accentColor)
                                     .offset(y: headerIn ? 0 : 14)
                                     .opacity(headerIn ? 1 : 0)
-                                    .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.13), value: headerIn)
+                                    .animation(EcilyMotion.heroDrop.delay(0.13), value: headerIn)
 
                                 // Reserved-height container: personalized copy may
                                 // crossfade in, but the lesson list below never shifts.
@@ -662,7 +662,7 @@ struct WorldDetailView: View {
                                 .padding(.top, 2)
                                 .offset(y: headerIn ? 0 : 10)
                                 .opacity(headerIn ? 1 : 0)
-                                .animation(.spring(response: 0.52, dampingFraction: 0.75).delay(0.18), value: headerIn)
+                                .animation(EcilyMotion.heroDrop.delay(0.18), value: headerIn)
                             }
 
                             Spacer()
@@ -670,7 +670,7 @@ struct WorldDetailView: View {
                             Button { onDismiss() } label: {
                                 Image(systemName: "xmark")
                                     .font(EcilyDesign.Fonts.display(13, weight: .bold))
-                                    .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                                    .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                                     .frame(width: 34, height: 34)
                                     .background(.ultraThinMaterial, in: Circle())
                                     .overlay(
@@ -686,7 +686,7 @@ struct WorldDetailView: View {
                             .accessibilityLabel("Close world")
                             .scaleEffect(headerIn ? 1 : 0.6)
                             .opacity(headerIn ? 1 : 0)
-                            .animation(.spring(response: 0.40, dampingFraction: 0.68).delay(0.22), value: headerIn)
+                            .animation(EcilyMotion.slam.delay(0.22), value: headerIn)
                         }
                         .padding(24)
                         .padding(.top, topInset + 16)
@@ -711,7 +711,7 @@ struct WorldDetailView: View {
                             .opacity(contentIn ? 1 : 0)
                             .offset(y: contentIn ? 0 : 32)
                             .animation(
-                                .spring(response: 0.52, dampingFraction: 0.80)
+                                EcilyMotion.transition
                                     .delay(Double(index) * 0.07 + 0.28),
                                 value: contentIn
                             )

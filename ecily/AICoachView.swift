@@ -174,7 +174,7 @@ struct AICoachView: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 CilyMascotView(size: 38, expression: cilyExpression, animated: false)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.72), value: cilyExpression)
+                    .animation(EcilyMotion.slam, value: cilyExpression)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Cily")
@@ -296,7 +296,7 @@ struct AICoachView: View {
             // Drag the message list down → keyboard follows your finger (iMessage feel)
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: groq.messages.count) { _, _ in
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+                withAnimation(EcilyMotion.flow) {
                     proxy.scrollTo(groq.messages.last?.id, anchor: .bottom)
                 }
             }
@@ -439,7 +439,7 @@ struct AICoachView: View {
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .scaleEffect(active ? 1.0 : 0.88)
-                    .animation(.spring(response: 0.28, dampingFraction: 0.72), value: active)
+                    .animation(EcilyMotion.snap, value: active)
                 }
                 .buttonStyle(PressableButtonStyle())
                 .disabled(inputText.trimmingCharacters(in: .whitespaces).isEmpty && !groq.isTyping)
@@ -667,7 +667,7 @@ struct MessageBubble: View {
                             .transition(.scale(scale: 0.4).combined(with: .opacity))
                     }
                 }
-                .animation(.spring(response: 0.25), value: isSaved)
+                .animation(EcilyMotion.toggle, value: isSaved)
                 .padding(.leading, isLastInCluster ? 12 : 4)
             }
         }

@@ -55,7 +55,7 @@ struct TacticSpotterGameView: View {
             Spacer()
 
             Image(systemName: "brain.head.profile")
-                .font(.system(size: 60, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(60, weight: .semibold))
                 .foregroundStyle(accentColor)
                 .opacity(appeared ? 1 : 0)
                 .scaleEffect(appeared ? 1 : 0.80)
@@ -64,12 +64,12 @@ struct TacticSpotterGameView: View {
 
             VStack(spacing: 8) {
                 Text("TACTIC SPOTTER")
-                    .font(.system(size: 12, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .black))
                     .tracking(2.5)
                     .foregroundStyle(accentColor.opacity(0.75))
 
                 Text("Name the manipulation.")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(28, weight: .black))
                     .foregroundStyle(textPrimary)
                     .multilineTextAlignment(.center)
             }
@@ -80,7 +80,7 @@ struct TacticSpotterGameView: View {
             .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.15), value: appeared)
 
             Text(challenge.intro)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
                 .foregroundStyle(textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
@@ -95,11 +95,11 @@ struct TacticSpotterGameView: View {
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Text("\(i + 1)")
-                                    .font(.system(size: 14, weight: .black))
+                                    .font(EcilyDesign.Fonts.sans(14, weight: .black))
                                     .foregroundStyle(accentColor)
                             )
                         Text("ROUND \(i + 1)")
-                            .font(.system(size: 9, weight: .black))
+                            .font(EcilyDesign.Fonts.sans(9, weight: .black))
                             .tracking(1.5)
                             .foregroundStyle(textSecondary)
                     }
@@ -117,9 +117,9 @@ struct TacticSpotterGameView: View {
             Button { startPlaying() } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                     Text("START")
-                        .font(.system(size: 16, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .black))
                         .tracking(2.5)
                 }
                 .foregroundColor(.black)
@@ -165,7 +165,7 @@ struct TacticSpotterGameView: View {
     private var roundHeader: some View {
         HStack {
             Text("ROUND \(roundIndex + 1) OF \(challenge.rounds.count)")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Fonts.sans(11, weight: .black))
                 .tracking(2.2)
                 .foregroundStyle(accentColor.opacity(0.75))
             Spacer()
@@ -188,18 +188,18 @@ struct TacticSpotterGameView: View {
     private func messageCard(round: TacticSpotterChallenge.Round) -> some View {
         VStack(spacing: 12) {
             Text("The brand says:")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                 .foregroundStyle(textSecondary)
 
             Text(round.message)
-                .font(.system(size: 22, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(4)
 
             if showExplanation {
                 Text(round.explanation)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(13, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
@@ -223,7 +223,7 @@ struct TacticSpotterGameView: View {
     private func optionsSection(round: TacticSpotterChallenge.Round) -> some View {
         VStack(spacing: 10) {
             Text("WHAT IS THIS?")
-                .font(.system(size: 10, weight: .black))
+                .font(EcilyDesign.Fonts.sans(10, weight: .black))
                 .tracking(2.5)
                 .foregroundStyle(textSecondary)
                 .padding(.bottom, 4)
@@ -245,18 +245,18 @@ struct TacticSpotterGameView: View {
         return Button { if !answered { selectAnswer(idx: idx, correctIdx: correctIdx) } } label: {
             HStack {
                 Text(label)
-                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                     .tracking(0.5)
                     .foregroundStyle(isSelected ? .black : textPrimary)
                 Spacer()
                 if answered {
                     Image(systemName: isCorrect ? "checkmark.circle.fill" : (isSelected ? "xmark.circle.fill" : ""))
-                        .font(.system(size: 16, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .bold))
                         .foregroundStyle(isCorrect ? Color(hex: "#5EA88A") : Color(hex: "#C46E6E"))
                         .opacity((isCorrect || isSelected) ? 1 : 0)
                 } else {
                     Image(systemName: "arrow.right.circle")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                         .foregroundStyle(textSecondary.opacity(0.40))
                 }
             }

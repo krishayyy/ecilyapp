@@ -148,6 +148,11 @@ exports.callGroq = onCall(
   }
 );
 
+// ─── Competitive trade execution (challenges & leagues) ─────────────────────
+// Server-priced challenge/league trades — see functions/trading.js. Exported
+// here so `firebase deploy --only functions` picks it up alongside callGroq.
+exports.executeTrade = require("./trading").executeTrade;
+
 // ─── Account deletion purge ──────────────────────────────────────────────────
 // Auth onDelete trigger: fires automatically when the Auth user is removed
 // (the client calls user.delete() in AuthViewModel.deleteAccount). The client

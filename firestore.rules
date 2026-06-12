@@ -237,25 +237,49 @@ service cloud.firestore {
         ]);
       }
 
+      // A brand-new challenge portfolio: all cash, no positions. Blocks a
+      // tampered client from opening a duel pre-loaded with forged holdings.
+      function freshPortfolio(p, startingAmount) {
+        return p.keys().hasOnly(['cash','holdings'])
+               && p.cash == startingAmount
+               && p.holdings is list
+               && p.holdings.size() == 0;
+      }
+
       allow read: if isParticipant();
 
-      // Creator opens the challenge and must be the creator.
+      // Creator opens the challenge and must be the creator. Both portfolios
+      // must be fresh and there can be no pre-declared winner — everything
+      // that moves money afterwards goes through the executeTrade Cloud
+      // Function, which prices trades server-side.
       allow create: if isSignedIn()
                     && hasOnlyChallengeFields()
                     && request.resource.data.creatorID == request.auth.uid
                     && request.resource.data.opponentID is string
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.startingAmount is number
+                    && request.resource.data.startingAmount > 0
+                    && request.resource.data.startingAmount <= 10000000
+                    && freshPortfolio(request.resource.data.creatorPortfolio,
+                                      request.resource.data.startingAmount)
+                    && freshPortfolio(request.resource.data.opponentPortfolio,
+                                      request.resource.data.startingAmount)
+                    && !request.resource.data.keys().hasAny(['winnerID'])
                     // message is optional trash-talk; cap it when present
                     && (!request.resource.data.keys().hasAny(['message'])
                         || (request.resource.data.message is string
                             && request.resource.data.message.size() <= 200));
 
-      // Either participant can update (accept/decline, trade, settle) — but
-      // the participants themselves are frozen so neither side can swap the
-      // other out of the duel or hijack a stranger's challenge.
+      // Clients may only accept or decline a pending challenge. Trades,
+      // mark-to-market, and settlement are executed server-side by the
+      // executeTrade Cloud Function (Admin SDK bypasses these rules), so
+      // portfolios, winnerID, and completion can never be forged by a
+      // modified client — that's what keeps duel prices honest.
       allow update: if isParticipant()
                     && hasOnlyChallengeFields()
-                    && request.resource.data.creatorID == resource.data.creatorID
-                    && request.resource.data.opponentID == resource.data.opponentID;
+                    && onlyChanged(['status','startedAt','endsAt'])
+                    && resource.data.status == 'pending'
+                    && request.resource.data.status in ['active','declined'];
       allow delete: if isParticipant();
     }
 
@@ -337,19 +361,35 @@ service cloud.firestore {
                     && request.resource.data.memberUsernames[request.auth.uid].size() <= 40;
 
       // ── Members subcollection ──────────────────────────────────────────
-      // Each member doc is keyed by uid. A member reads all members (standings)
-      // but writes only their own doc (their portfolio/trades). The commissioner
-      // may write any member doc (season settlement updates wins/losses/values).
+      // Each member doc is keyed by uid. A member reads all members
+      // (standings) but can NO LONGER write their own doc: trades go through
+      // the executeTrade Cloud Function, which resolves the market price
+      // server-side and writes with the Admin SDK — so a tampered client
+      // cannot fabricate fill prices that decide weekly matchups. The
+      // commissioner may still write member docs (weekly settlement updates
+      // wins/losses/weekStartValue and marks portfolios to market).
       match /members/{memberUID} {
-        allow read: if isSignedIn()
-                    && request.auth.uid in get(
-                         /databases/$(database)/documents/leagues/$(leagueID)
-                       ).data.memberIDs;
+        function leagueData() {
+          return get(/databases/$(database)/documents/leagues/$(leagueID)).data;
+        }
 
-        allow write: if isOwner(memberUID)
-                     || (isSignedIn()
-                         && get(/databases/$(database)/documents/leagues/$(leagueID))
-                              .data.commissionerUID == request.auth.uid);
+        allow read: if isSignedIn()
+                    && request.auth.uid in leagueData().memberIDs;
+
+        // Join: a member creates ONLY their own stats doc, seeded fresh —
+        // the portfolio starts at the league's startingCash with no holdings
+        // and a clean record, so nobody joins pre-loaded.
+        allow create: if isOwner(memberUID)
+                      && request.auth.uid in leagueData().memberIDs
+                      && request.resource.data.portfolio.cash == leagueData().startingCash
+                      && request.resource.data.portfolio.holdings is list
+                      && request.resource.data.portfolio.holdings.size() == 0
+                      && request.resource.data.wins == 0
+                      && request.resource.data.losses == 0
+                      && request.resource.data.weekStartValue == leagueData().startingCash;
+
+        allow update, delete: if isSignedIn()
+                              && leagueData().commissionerUID == request.auth.uid;
       }
 
       // ── Matchups subcollection ─────────────────────────────────────────

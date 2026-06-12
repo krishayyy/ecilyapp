@@ -182,7 +182,7 @@ struct PrivacyPolicyView: View {
                 icon: "bubble.left.and.bubble.right.fill",
                 category: "AI Coach Conversations",
                 examples: "Messages you send to Cily",
-                why: "Sent to Groq's API to generate responses. Ecily sends your age group and goals for context.",
+                why: "Sent to Groq's API to generate responses. For context, Ecily also sends your first name, age group (never your exact age or birthday), US state, money situation, goals, explanation style, and a short summary of your recent in-app activity.",
                 retention: "NOT stored by Ecily after the response is returned. Groq's privacy policy applies (groq.com/privacy)."
             )
             DataRow(

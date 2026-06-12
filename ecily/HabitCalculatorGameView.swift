@@ -151,7 +151,7 @@ struct HabitCalculatorGameView: View {
                 .minimumScaleFactor(0.8)
 
             Text(formatCurrency(value))
-                .font(.system(size: value >= 10000 ? 16 : 19, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(value >= 10000 ? 16 : 19, weight: .black))
                 .foregroundStyle(color)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.82), value: value)

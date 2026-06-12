@@ -616,7 +616,7 @@ struct LeagueDetailSheet: View {
                         }.frame(width: 30, height: 30)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(isMe ? "You" : m.displayName)
-                                .font(.system(size: 13, weight: isMe ? .black : .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(13, weight: isMe ? .black : .semibold))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             Text(m.recordText)
                                 .font(EcilyDesign.Fonts.display(10, weight: .medium))

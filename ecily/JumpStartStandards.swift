@@ -582,7 +582,7 @@ enum JumpStartStandards {
                 "Categories of purchases analyzed",
                 "Whether formal cost-benefit framework is introduced"
             ],
-            coveringLessonIDs: ["bc_06", "mm_03"],
+            coveringLessonIDs: ["bc_06", "mm_03", "ab_06"],
             primaryWorldIDs: ["budget_city", "money_mindset"],
             recommendedAssessments: [.knowledgeQuiz, .reflection],
             requiresNewLesson: false,
@@ -656,7 +656,7 @@ enum JumpStartStandards {
                 "Complexity of APR calculation shown",
                 "Credit types illustrated (adapt to user's goals)"
             ],
-            coveringLessonIDs: ["cc_01", "cc_04", "cc_05"],
+            coveringLessonIDs: ["cc_01", "cc_04", "cc_05", "ab_06"],
             primaryWorldIDs: ["credit_city"],
             recommendedAssessments: [.knowledgeQuiz, .simulation],
             requiresNewLesson: false,
@@ -726,11 +726,11 @@ enum JumpStartStandards {
                 "Timeline of credit-building steps",
                 "Whether credit-builder loans are introduced"
             ],
-            coveringLessonIDs: ["cc_03", "cc_05", "ab_03"],
+            coveringLessonIDs: ["cc_03", "cc_05", "ab_03", "cc_10"],
             primaryWorldIDs: ["credit_city", "adulting_basics"],
             recommendedAssessments: [.productionTask, .scenarioBased],
-            requiresNewLesson: true,
-            gapDescription: "Credit-building strategy is well covered (cc_03, cc_05, ab_03). Remaining gap: co-signing risk — the invariant concept that co-signing creates full liability for the co-signer — is not taught in any shipped lesson."
+            requiresNewLesson: false,
+            gapDescription: nil
         ),
 
         JSStandard(
@@ -1154,7 +1154,7 @@ enum JumpStartStandards {
                 "Whether umbrella policies are mentioned",
                 "Depth of claims process explanation"
             ],
-            coveringLessonIDs: ["ir_03", "ir_04", "re_05"],
+            coveringLessonIDs: ["ir_03", "ir_04", "re_05", "ab_06"],
             primaryWorldIDs: ["insurance_risk"],
             recommendedAssessments: [.knowledgeQuiz, .scenarioBased],
             requiresNewLesson: false,
@@ -1544,8 +1544,8 @@ enum JSWorldMappings {
             worldName: "Credit City",
             primaryStandardIDs: ["CD-1", "CD-2", "CD-3", "CD-4", "CD-5"],
             partialStandardIDs: ["CD-6", "SS-6"],
-            gapStandardIDs: ["CD-3", "CD-5"],
-            notes: "Credit fundamentals fully covered: cc_08 (Getting Out of Debt) closes CD-4 and cc_09 (How Lenders Actually Decide) covers the 5 Cs for CD-5. Remaining honest gaps: co-signing liability (CD-3) and TILA disclosures (CD-5) are not taught in any lesson. CD-6 (student loans) is primary in Adulting 101 (ab_04)."
+            gapStandardIDs: ["CD-5"],
+            notes: "Credit fundamentals fully covered: cc_08 (Getting Out of Debt) closes CD-4, cc_09 (How Lenders Actually Decide) covers the 5 Cs for CD-5, and cc_10 (Co-Signing) closes the CD-3 co-signer liability gap — full liability, authorized-user distinction, and DTI impact are now taught directly. Remaining honest gap: TILA disclosures (CD-5) are not taught in any lesson. CD-6 (student loans) is primary in Adulting 101 (ab_04)."
         ),
 
         JSWorldMapping(
@@ -1588,9 +1588,9 @@ enum JSWorldMappings {
             worldID: "adulting_basics",
             worldName: "Adulting 101",
             primaryStandardIDs: ["CD-6", "EI-3"],
-            partialStandardIDs: ["CD-3", "CD-4"],
+            partialStandardIDs: ["CD-3", "CD-4", "CD-1", "SS-5", "MR-3"],
             gapStandardIDs: [],
-            notes: "ab_04 (FAFSA and Student Loans) is the primary CD-6 coverage and ab_05 (College vs Trade School) closes EI-3 with education-ROI math. ab_03 (Credit at 18) reinforces CD-3 credit building; ab_02 (BNPL Traps) reinforces CD-4 debt consequences. ab_01 covers leases and tenant rights."
+            notes: "ab_04 (FAFSA and Student Loans) is the primary CD-6 coverage and ab_05 (College vs Trade School) closes EI-3 with education-ROI math. ab_03 (Credit at 18) reinforces CD-3 credit building; ab_02 (BNPL Traps) reinforces CD-4 debt consequences. ab_01 covers leases and tenant rights. ab_06 (Your First Car) reinforces CD-1 (auto loan APR and total-cost math), SS-5 (cost-benefit analysis of a major purchase), and MR-3 (teen auto insurance premium factors)."
         ),
 
         JSWorldMapping(

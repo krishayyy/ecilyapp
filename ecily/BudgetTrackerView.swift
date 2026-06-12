@@ -1774,7 +1774,7 @@ struct MerchantIcon: View {
                 .fill(merchant.brandColor)
                 .shadow(color: merchant.brandColor.opacity(0.30), radius: size * 0.10, y: size * 0.05)
             Image(systemName: merchant.icon)
-                .font(.system(size: size * 0.38, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(size * 0.38, weight: .bold))
                 .foregroundColor(.white)
         }
         .frame(width: size, height: size)

@@ -73,7 +73,7 @@ struct WatchlistStubRow: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
-            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            EcilyMotion.stagger.delay(Double(listIndex) * 0.04),
             value: appeared
         )
         .onAppear { appeared = true }
@@ -150,7 +150,7 @@ struct SymbolBadge: View {
 
     private var letterText: some View {
         Text(symbol.prefix(1).uppercased())
-            .font(.system(size: size * 0.4, weight: .black, design: .rounded))
+            .font(EcilyDesign.Fonts.display(size * 0.4, weight: .black))
             .foregroundColor(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
     }
 }
@@ -211,7 +211,7 @@ struct HoldingRow: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
-            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(index) * 0.05),
+            EcilyMotion.stagger.delay(Double(index) * 0.05),
             value: appeared
         )
         .onAppear { appeared = true }
@@ -283,7 +283,7 @@ struct StockListRow: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
-            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            EcilyMotion.stagger.delay(Double(listIndex) * 0.04),
             value: appeared
         )
         .onAppear { appeared = true }
@@ -365,7 +365,7 @@ struct SearchResultRow: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(
-            .spring(response: 0.4, dampingFraction: 0.8).delay(Double(listIndex) * 0.04),
+            EcilyMotion.stagger.delay(Double(listIndex) * 0.04),
             value: appeared
         )
         .onAppear { appeared = true }

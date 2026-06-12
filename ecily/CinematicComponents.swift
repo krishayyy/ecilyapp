@@ -181,7 +181,7 @@ struct TensionTimerBar: View {
             .animation(.spring(response: 0.28, dampingFraction: 0.75), value: isUrgent)
 
             Text("\(secondsRemaining)s")
-                .font(.system(size: isUrgent ? 15 : 11, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(isUrgent ? 15 : 11, weight: .black))
                 .foregroundStyle(barColor)
                 .scaleEffect(digitPulse)
                 .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isUrgent)

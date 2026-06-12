@@ -313,186 +313,33 @@ class SocialService: ObservableObject {
     }
 
     // MARK: - Challenge Trading
+    //
+    // Competitive trades execute SERVER-SIDE via the executeTrade Cloud
+    // Function (functions/index.js): the client sends only symbol + shares,
+    // and the server resolves the live market price before mutating the
+    // portfolio with the Admin SDK. Firestore rules reject direct client
+    // writes to challenge portfolios, so a tampered client cannot fabricate
+    // fills at made-up prices. The UI's quote is display-only.
 
-    /// Fetches a fresh, uncached quote and verifies the client's claimed price
-    /// against it. The trade always executes at the live price; the claimed
-    /// price is only sanity-checked. >2% divergence means either a stale quote
-    /// on a slow connection or a tampered client — both should re-quote, not fill.
-    private static func authoritativePrice(symbol: String, claimed: Double) async throws -> Double {
-        let live = try await StockService.loadQuote(symbol: symbol).price
-        guard live > 0 else { throw SocialError.priceUnavailable }
-        guard abs(live - claimed) <= live * 0.02 else { throw SocialError.priceOutOfSync }
-        return live
-    }
-
-    func challengeBuy(
-        challengeID: String,
-        uid: String,
-        isCreator: Bool,
-        symbol: String,
-        shares: Double,
-        price: Double
-    ) async throws {
-        // Competitive trades execute at a freshly fetched market price, not the
-        // UI's quote — a modified client can't fabricate fills other players see.
-        let price = try await Self.authoritativePrice(symbol: symbol, claimed: price)
-        let cost = shares * price
-        let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
-        let ref = db.collection("challenges").document(challengeID)
-
-        var tradeError: Error?
-        var completedChallenge: (winnerID: String, targetHit: Bool)?
-
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(ref) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var challenge = try? snap.data(as: StockChallenge.self) else {
-                tradeError = SocialError.challengeNotFound; return nil
-            }
-            guard var portfolio = challenge.portfolioFor(uid: uid) else {
-                tradeError = SocialError.notParticipant; return nil
-            }
-            guard portfolio.cash >= cost else {
-                tradeError = SocialError.insufficientFunds; return nil
-            }
-
-            portfolio.cash -= cost
-            if let idx = portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) {
-                let existing = portfolio.holdings[idx]
-                let totalShares = existing.shares + shares
-                let avgPrice = ((existing.avgBuyPrice * existing.shares) + (price * shares)) / totalShares
-                portfolio.holdings[idx] = Portfolio.Holding(
-                    symbol: symbol, shares: totalShares, avgBuyPrice: avgPrice, currentPrice: price
-                )
-            } else {
-                portfolio.holdings.append(Portfolio.Holding(
-                    symbol: symbol, shares: shares, avgBuyPrice: price, currentPrice: price
-                ))
-            }
-            challenge.updatePortfolio(portfolio, forUID: uid)
-
-            guard let encoded = try? Firestore.Encoder().encode(portfolio) else { return nil }
-            transaction.updateData([portfolioKey: encoded], forDocument: ref)
-
-            // Check if target return hit
-            if let target = challenge.targetReturnPct {
-                let myReturn = isCreator ? challenge.creatorReturnPct : challenge.opponentReturnPct
-                if myReturn >= target {
-                    completedChallenge = (winnerID: uid, targetHit: true)
-                    transaction.updateData([
-                        "status": StockChallenge.ChallengeStatus.completed.rawValue,
-                        "winnerID": uid
-                    ], forDocument: ref)
-                }
-            }
-            return nil
-        }
-        if let err = tradeError { throw err }
-        _ = completedChallenge // winner update was applied inside the transaction
-    }
-
-    func challengeSell(
-        challengeID: String,
-        uid: String,
-        isCreator: Bool,
-        symbol: String,
-        shares: Double,
-        price: Double
-    ) async throws {
-        // Same authority rule as challengeBuy: sells fill at the live price.
-        let price = try await Self.authoritativePrice(symbol: symbol, claimed: price)
-        let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
-        let ref = db.collection("challenges").document(challengeID)
-
-        var tradeError: Error?
-
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(ref) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var challenge = try? snap.data(as: StockChallenge.self) else {
-                tradeError = SocialError.challengeNotFound; return nil
-            }
-            guard var portfolio = challenge.portfolioFor(uid: uid) else {
-                tradeError = SocialError.notParticipant; return nil
-            }
-            guard let idx = portfolio.holdings.firstIndex(where: { $0.symbol == symbol }),
-                  portfolio.holdings[idx].shares >= shares - 0.00001 else {
-                tradeError = SocialError.insufficientShares; return nil
-            }
-
-            portfolio.cash += shares * price
-            let remaining = portfolio.holdings[idx].shares - shares
-            if remaining < 0.0001 {
-                portfolio.holdings.remove(at: idx)
-            } else {
-                portfolio.holdings[idx] = Portfolio.Holding(
-                    symbol: symbol, shares: remaining,
-                    avgBuyPrice: portfolio.holdings[idx].avgBuyPrice, currentPrice: price
-                )
-            }
-            challenge.updatePortfolio(portfolio, forUID: uid)
-
-            guard let encoded = try? Firestore.Encoder().encode(portfolio) else { return nil }
-            transaction.updateData([portfolioKey: encoded], forDocument: ref)
-            return nil
-        }
-        if let err = tradeError { throw err }
-    }
-
-    func refreshChallengePrices(_ challenge: StockChallenge, stockService: StockService) async throws {
-        guard let id = challenge.id else { return }
-        guard challenge.status == .active else { return }
-
-        // Gather all symbols
-        let allSymbols = Set(
-            challenge.creatorPortfolio.holdings.map(\.symbol) +
-            challenge.opponentPortfolio.holdings.map(\.symbol)
+    func challengeBuy(challengeID: String, symbol: String, shares: Double) async throws {
+        try await CompetitiveTradeAPI.call(
+            .challengeBuy, id: challengeID, symbol: symbol, shares: shares
         )
-        guard !allSymbols.isEmpty else { return }
+    }
 
-        // Fetch quotes concurrently
-        var prices: [String: Double] = [:]
-        try await withThrowingTaskGroup(of: (String, Double).self) { group in
-            for sym in allSymbols {
-                group.addTask {
-                    let quote = try await stockService.fetchQuote(symbol: sym)
-                    return (sym, quote.price)
-                }
-            }
-            for try await (sym, price) in group { prices[sym] = price }
-        }
+    func challengeSell(challengeID: String, symbol: String, shares: Double) async throws {
+        try await CompetitiveTradeAPI.call(
+            .challengeSell, id: challengeID, symbol: symbol, shares: shares
+        )
+    }
 
-        // Update holdings with current prices
-        func update(_ portfolio: ChallengePortfolio) -> ChallengePortfolio {
-            var p = portfolio
-            p.holdings = p.holdings.map { h in
-                var h = h; h.currentPrice = prices[h.symbol] ?? h.currentPrice; return h
-            }
-            return p
-        }
-
-        let updatedCreator  = update(challenge.creatorPortfolio)
-        let updatedOpponent = update(challenge.opponentPortfolio)
-        let creatorData  = try Firestore.Encoder().encode(updatedCreator)
-        let opponentData = try Firestore.Encoder().encode(updatedOpponent)
-
-        var updates: [String: Any] = [
-            "creatorPortfolio": creatorData,
-            "opponentPortfolio": opponentData
-        ]
-
-        // Auto-complete if time expired
-        if let end = challenge.endsAt, end < Date() {
-            let creatorWon = challenge.creatorReturnPct >= challenge.opponentReturnPct
-            updates["status"] = StockChallenge.ChallengeStatus.completed.rawValue
-            updates["winnerID"] = creatorWon ? challenge.creatorID : challenge.opponentID
-        }
-
-        try await db.collection("challenges").document(id).updateData(updates)
+    /// Mark-to-market + expiry settlement happen server-side too: the function
+    /// fetches its own quotes, so a tampered client can't inflate currentPrice
+    /// to steal a win. `stockService` is retained for call-site compatibility;
+    /// the server is the price authority now.
+    func refreshChallengePrices(_ challenge: StockChallenge, stockService: StockService) async throws {
+        guard let id = challenge.id, challenge.status == .active else { return }
+        try await CompetitiveTradeAPI.call(.challengeRefresh, id: id)
     }
 
     // MARK: - Helpers

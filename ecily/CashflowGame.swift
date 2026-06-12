@@ -639,7 +639,7 @@ private struct ScenarioPickerView: View {
                 HStack {
                     Button(action: onDismiss) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundColor(textSecondary)
                             .frame(width: 36, height: 36)
                             .background(Circle().fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
@@ -705,7 +705,7 @@ private struct ScenarioCard: View {
                         .fill(scenario.accent.opacity(isDark ? 0.18 : 0.14))
                         .frame(width: 60, height: 60)
                     Image(systemName: scenario.icon)
-                        .font(.system(size: 24, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(24, weight: .semibold))
                         .foregroundColor(scenario.accent)
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -719,7 +719,7 @@ private struct ScenarioCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                     .foregroundColor(scenario.accent.opacity(0.55))
             }
             .padding(18)
@@ -869,7 +869,7 @@ private struct CashflowPlayView: View {
         HStack(alignment: .center, spacing: 12) {
             Button(action: onQuit) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                     .foregroundColor(textSecondary)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
@@ -879,7 +879,7 @@ private struct CashflowPlayView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text("DAY")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .tracking(2)
                     .foregroundColor(textSecondary)
                 Text("\(state.currentDay) of \(state.totalDays)")
@@ -892,7 +892,7 @@ private struct CashflowPlayView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text(state.scenario.title.uppercased())
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(state.scenario.accent)
                     .lineLimit(1)
@@ -919,7 +919,7 @@ private struct CashflowPlayView: View {
                                        height: day == state.currentDay ? 22 : 8)
                             if day == state.currentDay {
                                 Text("\(day)")
-                                    .font(.system(size: 10, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                                     .foregroundColor(.white)
                             }
                         }
@@ -969,10 +969,10 @@ private struct CashflowPlayView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 9, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(9, weight: .bold))
                     .foregroundColor(color.opacity(0.8))
                 Text(label)
-                    .font(.system(size: 9, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(9, weight: .black))
                     .tracking(1.4)
                     .foregroundColor(textSecondary)
             }
@@ -999,10 +999,10 @@ private struct CashflowPlayView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Image(systemName: "waveform.path.ecg")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(9, weight: .bold))
                     .foregroundColor(stressColor.opacity(0.8))
                 Text("STRESS")
-                    .font(.system(size: 9, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(9, weight: .black))
                     .tracking(1.4)
                     .foregroundColor(textSecondary)
             }
@@ -1044,9 +1044,9 @@ private struct CashflowPlayView: View {
                 // Category badge
                 HStack(spacing: 6) {
                     Image(systemName: event.category.icon)
-                        .font(.system(size: 10, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(10, weight: .black))
                     Text(event.category.label)
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1.5)
                 }
                 .foregroundColor(.white)
@@ -1089,7 +1089,7 @@ private struct CashflowPlayView: View {
                                     .multilineTextAlignment(.leading)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Image(systemName: "arrow.right")
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                                     .foregroundColor(event.category.color.opacity(0.7))
                             }
                             .padding(.vertical, 14)
@@ -1131,7 +1131,7 @@ private struct CashflowPlayView: View {
                         .fill((positive ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning).opacity(0.15))
                         .frame(width: 70, height: 70)
                     Image(systemName: positive ? "checkmark" : "info.circle.fill")
-                        .font(.system(size: 30, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(30, weight: .black))
                         .foregroundColor(positive ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
                 }
                 .padding(.top, 22)
@@ -1168,10 +1168,10 @@ private struct CashflowPlayView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                                 .foregroundColor(EcilyDesign.Colors.gold)
                             Text("WHY THIS MATTERS")
-                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
                                 .tracking(1.5)
                                 .foregroundColor(EcilyDesign.Colors.gold)
                         }
@@ -1234,7 +1234,7 @@ private struct CashflowPlayView: View {
     private var dayEndCard: some View {
         VStack(spacing: 12) {
             Text("END OF DAY \(state.currentDay)")
-                .font(.system(size: 11, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
                 .tracking(2)
                 .foregroundColor(textSecondary)
                 .padding(.top, 22)
@@ -1242,7 +1242,7 @@ private struct CashflowPlayView: View {
             HStack(spacing: 24) {
                 VStack(spacing: 4) {
                     Text("EARNED")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1.2)
                         .foregroundColor(textSecondary)
                     Text("+$\(Int(state.earnedToday.rounded()))")
@@ -1252,7 +1252,7 @@ private struct CashflowPlayView: View {
                 Rectangle().fill(textSecondary.opacity(0.2)).frame(width: 1, height: 30)
                 VStack(spacing: 4) {
                     Text("PAID OUT")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1.2)
                         .foregroundColor(textSecondary)
                     Text("-$\(Int(state.paidToday.rounded()))")
@@ -1316,7 +1316,7 @@ private struct CashflowPlayView: View {
         let v = state.verdict
         return VStack(spacing: 14) {
             Text("MONTH COMPLETE")
-                .font(.system(size: 11, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
                 .tracking(2.4)
                 .foregroundColor(textSecondary)
                 .padding(.top, 28)
@@ -1354,7 +1354,7 @@ private struct CashflowPlayView: View {
             // Could you handle a $500 emergency?
             HStack(spacing: 8) {
                 Image(systemName: state.canHandleEmergency ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                 Text(state.canHandleEmergency
                      ? "You could handle a $500 emergency."
                      : "You couldn't handle a $500 emergency.")

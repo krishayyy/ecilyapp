@@ -55,11 +55,11 @@ struct MoneyRaceGameView: View {
     private var raceHeader: some View {
         VStack(spacing: 6) {
             Text("THE MONEY RACE")
-                .font(.system(size: 11, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(11, weight: .black))
                 .tracking(2.5)
                 .foregroundStyle(accentColor.opacity(0.75))
             Text("Where does $\(Int(challenge.startAmount)) go in \(challenge.totalYears) years?")
-                .font(.system(size: 22, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
         }
@@ -74,11 +74,11 @@ struct MoneyRaceGameView: View {
     private var yearCounter: some View {
         HStack(spacing: 4) {
             Text("YEAR")
-                .font(.system(size: 13, weight: .black))
+                .font(EcilyDesign.Fonts.sans(13, weight: .black))
                 .tracking(2)
                 .foregroundStyle(textSecondary)
             Text("\(currentYear)")
-                .font(.system(size: 48, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(48, weight: .black))
                 .foregroundStyle(textPrimary)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.80), value: currentYear)
@@ -111,15 +111,15 @@ struct MoneyRaceGameView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(account.name)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
                         .foregroundStyle(textPrimary)
                     Text(account.sublabel)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(11, weight: .medium))
                         .foregroundStyle(textSecondary)
                 }
                 Spacer()
                 Text(formatCurrency(balance))
-                    .font(.system(size: 18, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(18, weight: .black))
                     .foregroundStyle(account.color)
                     .contentTransition(.numericText())
                     .animation(.spring(response: 0.45, dampingFraction: 0.85), value: currentYear)
@@ -165,9 +165,9 @@ struct MoneyRaceGameView: View {
         Button { startRace() } label: {
             HStack(spacing: 8) {
                 Image(systemName: "play.fill")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                 Text("RACE")
-                    .font(.system(size: 16, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(16, weight: .black))
                     .tracking(2.5)
             }
             .foregroundColor(.black)
@@ -192,7 +192,7 @@ struct MoneyRaceGameView: View {
     private var quizSection: some View {
         VStack(spacing: 16) {
             Text(challenge.quizPrompt)
-                .font(.system(size: 16, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(16, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 28)
@@ -216,13 +216,13 @@ struct MoneyRaceGameView: View {
         } label: {
             VStack(spacing: 6) {
                 Text(account.name)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(11, weight: .bold))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(isSelected ? .black : textPrimary)
                     .lineLimit(2)
                 if answered {
                     Image(systemName: account.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .bold))
                         .foregroundStyle(account.isCorrect
                                          ? Color(hex: "#5EA88A")
                                          : (isSelected ? Color.white.opacity(0.60) : textSecondary.opacity(0.40)))

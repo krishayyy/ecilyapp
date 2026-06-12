@@ -32,7 +32,7 @@ struct HomeView: View {
     private var accent: Color  { userVM.accentColor }
     private var isDark: Bool   { colorScheme == .dark }
 
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     // MARK: - Computed values
@@ -234,7 +234,7 @@ struct HomeView: View {
                 WorldDetailView(
                     world: world,
                     onDismiss: {
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.88)) {
+                        withAnimation(EcilyMotion.flow) {
                             selectedWorld = nil
                         }
                     }
@@ -359,11 +359,11 @@ struct HomeView: View {
             // Cily waves hello on first appear
             if !headerPulsed {
                 headerPulsed = true
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.68).delay(0.3)) {
+                withAnimation(EcilyMotion.snap.delay(0.3)) {
                     headerExpression = .celebrating
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
+                    withAnimation(EcilyMotion.slam) {
                         headerExpression = naturalExpression
                     }
                 }
@@ -430,12 +430,12 @@ struct HomeView: View {
     private var headerSection: some View {
         HStack(alignment: .top, spacing: 18) {
             Button {
-                withAnimation(.spring(response: 0.22, dampingFraction: 0.70)) {
+                withAnimation(EcilyMotion.snap) {
                     headerExpression = .hype
                 }
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+                    withAnimation(EcilyMotion.slam) {
                         headerExpression = naturalExpression
                     }
                 }
@@ -669,7 +669,7 @@ struct HomeView: View {
         )
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: progressAppeared ? 0 : 10)
-        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: progressAppeared)
+        .animation(EcilyMotion.flow.delay(0.05), value: progressAppeared)
     }
 
     // MARK: - Daily path
@@ -688,7 +688,7 @@ struct HomeView: View {
                         .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
                         .foregroundStyle(EcilyDesign.Colors.streakFire)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: streak)
+                        .animation(EcilyMotion.toggle, value: streak)
                     if streak > 0 {
                         // ONE living element: solid flame, single gentle pulse,
                         // static glow shadow. Under reduce-motion both rest.
@@ -729,7 +729,7 @@ struct HomeView: View {
                         .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
                         .foregroundStyle(EcilyDesign.Colors.gold)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: coins)
+                        .animation(EcilyMotion.toggle, value: coins)
                     // Two-layer coin mark — reads as currency, not a placeholder dot.
                     ZStack {
                         Circle()
@@ -770,7 +770,7 @@ struct HomeView: View {
                 .font(EcilyDesign.Fonts.display(30, weight: .bold).monospacedDigit())
                 .foregroundStyle(valueColor)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: value)
+                .animation(EcilyMotion.toggle, value: value)
             Text(label)
                 .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                 .foregroundStyle(labelColor)
@@ -933,7 +933,7 @@ struct HomeView: View {
         .accessibilityHint("Opens spaced review of past lessons")
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: progressAppeared || reduceMotion ? 0 : 10)
-        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: progressAppeared)
+        .animation(EcilyMotion.flow.delay(0.10), value: progressAppeared)
     }
 
     // MARK: - Portfolio card
@@ -951,7 +951,7 @@ struct HomeView: View {
                         .font(EcilyDesign.Fonts.display(26, weight: .bold).monospacedDigit())
                         .foregroundStyle(textPrimary)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: portfolioValue)
+                        .animation(EcilyMotion.toggle, value: portfolioValue)
 
                     let isUp = portfolioReturn >= 0
                     let returnColor = isUp ? EcilyDesign.Colors.success : EcilyDesign.Colors.error
@@ -1147,7 +1147,7 @@ private struct WorldCardView: View {
                                     .strokeBorder(world.accentColor.opacity(isActive ? 0.40 : 0.0), lineWidth: 1.5)
                             )
                         Image(systemName: isCompleted ? "checkmark" : world.icon)
-                            .font(.system(size: isCompleted ? 16 : 18, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(isCompleted ? 16 : 18, weight: .bold))
                             .foregroundStyle(world.accentColor.opacity(iconOpacity))
                     }
                     .saturation(isLocked ? 0.2 : 1)

@@ -55,19 +55,19 @@ struct StockDetailSheet: View {
                         // Spine — the user's intent: understand it, then act on it.
                         Group {
                             priceHero
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.04), value: contentAppeared)
                             SymbolChartCard(symbol: quote.symbol, isUp: quote.isUp)
                                 .padding(.horizontal, EcilyDesign.Spacing.md)
                                 .padding(.top, EcilyDesign.Spacing.md)
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.08), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.08), value: contentAppeared)
                             actionRow
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.12), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.12), value: contentAppeared)
                             quantityPriceRow
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.16), value: contentAppeared)
                             informationCard
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.20), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.20), value: contentAppeared)
                             askCilyCard
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.24), value: contentAppeared)
+                                .animation(EcilyMotion.stagger.delay(0.24), value: contentAppeared)
                         }
                         .opacity(contentAppeared ? 1 : 0)
                         .offset(y: contentAppeared ? 0 : 10)
@@ -75,7 +75,7 @@ struct StockDetailSheet: View {
                         // Progressive disclosure — the deep dive is one tap away, not in the way.
                         moreDisclosure
                             .opacity(contentAppeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.28), value: contentAppeared)
+                            .animation(EcilyMotion.stagger.delay(0.28), value: contentAppeared)
 
                         Spacer(minLength: EcilyDesign.Spacing.xl)
                     }
@@ -119,7 +119,7 @@ struct StockDetailSheet: View {
             // Live-refresh stale quotes — the hero settles via .numericText().
             guard Date().timeIntervalSince(quote.fetchedAt) > 30 else { return }
             if let fresh = try? await stockService.fetchQuote(symbol: quote.symbol) {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { quote = fresh }
+                withAnimation(EcilyMotion.toggle) { quote = fresh }
             }
         }
         .sheet(isPresented: $showBuy) {
@@ -158,12 +158,12 @@ struct StockDetailSheet: View {
                 .shadow(color: .black.opacity(isDark ? 0.5 : 0.12), radius: 16, y: 6)
             VStack(spacing: 8) {
                 Text(String(format: "$%.2f", quote.price))
-                    .font(.system(size: 48, weight: .heavy, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(48, weight: .heavy))
                     .foregroundColor(textPrimary)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.3, dampingFraction: 0.75), value: quote.price)
+                    .animation(EcilyMotion.toggle, value: quote.price)
                 Text("\(quote.changeString) (\(quote.changePercentString))")
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundColor(trend)
                     .contentTransition(.numericText())
                     .padding(.horizontal, 14)
@@ -242,7 +242,7 @@ struct StockDetailSheet: View {
                 .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.0)
                 .foregroundColor(textSecondary)
             Text(value)
-                .font(.system(size: 24, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(24, weight: .bold))
                 .foregroundColor(textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())

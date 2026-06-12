@@ -402,7 +402,7 @@ private struct LeaderboardTab: View {
     private func podiumCard(_ entry: LeaderboardEntry, height: CGFloat) -> some View {
         VStack(spacing: 6) {
             Image(systemName: entry.rank == 1 ? "trophy.fill" : "medal.fill")
-                .font(.system(size: entry.rank == 1 ? 26 : 20, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(entry.rank == 1 ? 26 : 20, weight: .bold))
                 .foregroundStyle(rankColor(rank: entry.rank))
             Text("@\(entry.username)")
                 .font(EcilyDesign.Fonts.display(10, weight: .bold))
@@ -499,7 +499,7 @@ private struct LeaderboardRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(entry.isCurrentUser ? "You" : entry.displayName)
-                        .font(.system(size: 14, weight: entry.isCurrentUser ? .black : .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: entry.isCurrentUser ? .black : .semibold))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                     if entry.isCurrentUser {
                         Text("YOU")

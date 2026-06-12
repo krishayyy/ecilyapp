@@ -190,6 +190,20 @@ class GroqService: ObservableObject {
         history = []
     }
 
+    // MARK: - Age Band (privacy)
+
+    /// Age-band phrasing for prompts sent to Groq. The exact age never leaves
+    /// the device — only the three-tier band, matching the Privacy Policy
+    /// disclosure ("age group, never your exact age"). Phrases are chosen so
+    /// "A \(band) student" reads naturally and keeps coaching quality.
+    private func ageBandDescriptor(_ group: AgeGroup) -> String {
+        switch group {
+        case .youngTeen: return "young high-school-age (13-14)"
+        case .midTeen:   return "mid-high-school-age (15-16)"
+        case .olderTeen: return "late-teen (17+)"
+        }
+    }
+
     // MARK: - Personalized Lesson Intro
 
     /// Returns a single sentence (≤15 words) connecting the lesson to the user's specific situation.
@@ -205,7 +219,7 @@ class GroqService: ObservableObject {
         let goalsLabel = user.goals.isEmpty ? "building financial skills" : user.goals.prefix(2).map(\.rawValue).joined(separator: " and ")
 
         let prompt = """
-        A \(user.age)-year-old student who \(situationLabel) (focused on \(goalsLabel)) is about to do the "\(lessonTitle)" lesson.
+        A \(ageBandDescriptor(user.ageGroup)) student who \(situationLabel) (focused on \(goalsLabel)) is about to do the "\(lessonTitle)" lesson.
         Write ONE sentence (max 15 words) that connects this lesson to their specific situation.
         Casual teen voice. No "Hey!" or emojis. No quotes around the sentence. Just the sentence.
         """
@@ -249,7 +263,7 @@ class GroqService: ObservableObject {
 
         Worlds (exact IDs): budget_city, wall_street, tax_town, credit_city, first_job, insurance_risk, crypto_zone, real_estate, adulting_basics, money_mindset
 
-        Student: \(user.age)yo in \(user.state.displayName), \(user.moneySituation.rawValue). Goals: \(user.goals.isEmpty ? "none" : user.goals.map(\.rawValue).joined(separator: ", ")).
+        Student: \(ageBandDescriptor(user.ageGroup)), in \(user.state.displayName), \(user.moneySituation.rawValue). Goals: \(user.goals.isEmpty ? "none" : user.goals.map(\.rawValue).joined(separator: ", ")).
 
         Also write one sentence (under 18 words) for their home screen — second person, specific to their situation, no praise, no filler. Start with "You" or a dollar amount.
 
@@ -325,7 +339,7 @@ class GroqService: ObservableObject {
 
         let name      = user?.name.components(separatedBy: " ").first ?? "you"
         let state     = user?.state.displayName ?? "your state"
-        let age       = user?.age ?? 17
+        let ageBand   = (user?.ageGroup ?? .midTeen).label   // "13-14"/"15-16"/"17+" — never the exact age
         let style     = user?.explanationStyle.rawValue ?? "Normal"
         let situation = user?.moneySituation.rawValue ?? "learning"
 
@@ -336,7 +350,7 @@ class GroqService: ObservableObject {
         """
 
         let userMessage = """
-        {"name":"\(name)","state":"\(state)","age":\(age),"situation":"\(situation)",\
+        {"name":"\(name)","state":"\(state)","ageBand":"\(ageBand)","situation":"\(situation)",\
         "cash":\(Int(cash)),"savings":\(Int(savings)),"episode":"\(episode.title)",\
         "lesson":"\(episode.lessonName)","chapter":\(episode.chapter)}
         Return JSON: {"opening":"...","stakes":"...","prompt":"...","correct":"...","wrong":"...","cliffhanger":"..."}

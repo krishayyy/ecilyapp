@@ -22,7 +22,7 @@ struct LessonQuizBank {
         "tt_05": tt05, "tt_06": tt06, "tt_07": tt07, "tt_08": tt08,
         "cc_01": cc01, "cc_02": cc02, "cc_03": cc03, "cc_04": cc04,
         "cc_05": cc05, "cc_06": cc06, "cc_07": cc07, "cc_08": cc08,
-        "cc_09": cc09,
+        "cc_09": cc09, "cc_10": cc10,
         "fj_01": fj01, "fj_02": fj02, "fj_03": fj03, "fj_04": fj04,
         "fj_05": fj05, "fj_06": fj06, "fj_07": fj07, "fj_08": fj08,
         "cz_01": cz01, "cz_02": cz02, "cz_03": cz03, "cz_04": cz04,
@@ -33,7 +33,7 @@ struct LessonQuizBank {
         "mm_05": mm05, "mm_06": mm06, "mm_07": mm07, "mm_08": mm08,
         "mm_09": mm09, "mm_10": mm10, "mm_11": mm11,
         "ab_01": ab01, "ab_02": ab02, "ab_03": ab03, "ab_04": ab04,
-        "ab_05": ab05,
+        "ab_05": ab05, "ab_06": ab06,
         "ir_01": ir01, "ir_02": ir02, "ir_03": ir03, "ir_04": ir04,
         "ir_05": ir05, "ir_06": ir06,
     ]
@@ -1450,6 +1450,42 @@ struct LessonQuizBank {
             ]),
     ]
 
+    private static let cc10: [QuizQuestion] = [
+        QuizQuestion(id: "cc_10_q1", question: "Your friend's loan application says 'co-signer required.' If you sign, what are you legally agreeing to?",
+            options: ["To vouch for their character, like a reference", "To pay your half if they can't cover the whole payment", "To pay the entire loan — every dollar — if they don't", "To be contacted before the lender takes any action against them"],
+            correctIndex: 2,
+            explanation: "A co-signer is a full debtor from day one — equally responsible for the entire balance, not a share of it. If payments stop, the lender can come straight after the co-signer, and in many states doesn't have to sue the borrower first. The loan and every payment (or miss) also appear on the co-signer's credit report.",
+            difficulty: .easy,
+            optionExplanations: [
+                "That's exactly the misunderstanding co-signing trades on — a reference costs nothing if things go wrong. A co-signature is a binding promise to PAY, enforceable in court.",
+                "There is no 'half' — co-signed liability isn't split. Both signers each owe 100% of the balance, and the lender collects from whichever one is easier to collect from.",
+                "Right — full liability for the whole debt. The lender asked for your signature precisely because their underwriting didn't trust the borrower to repay alone.",
+                "No courtesy call is required — the first sign of trouble is often a late mark already sitting on YOUR credit report. Visibility only exists if you demand account access up front."
+            ]),
+        QuizQuestion(id: "cc_10_q2", question: "What's the key difference between being an AUTHORIZED USER on someone's credit card and CO-SIGNING their loan?",
+            options: ["They're the same thing with different names", "An authorized user can use the account but owes nothing; a co-signer may never touch the money but owes everything", "An authorized user owes the debt; a co-signer doesn't", "Co-signing builds your credit faster, so it's the better deal"],
+            correctIndex: 1,
+            explanation: "Authorized user: you can spend on the card and inherit its payment history, but you have zero legal obligation to pay. Co-signer: you're fully liable for the entire debt even if you never used a cent of it. AU status is the classic zero-risk teen credit-building move; co-signing is the opposite end of the risk scale.",
+            difficulty: .medium,
+            optionExplanations: [
+                "The names mark opposite ends of the risk scale — one borrows someone's good history for free, the other takes on their entire debt.",
+                "Right — AU gets the benefit (inherited history) with none of the liability; a co-signer gets all of the liability, often with none of the benefit.",
+                "Exactly backwards — the authorized user owes nothing and can't be pursued for the balance. The co-signer is the one the collection calls come for.",
+                "Both can add history to your report, but 'faster' isn't the test — AU builds credit at zero risk, while co-signing stakes your score and your wallet on someone else's behavior."
+            ]),
+        QuizQuestion(id: "cc_10_q3", question: "You earn $5,000/month gross with $1,100 in monthly debt payments. You co-sign a friend's $400/month car loan and they never miss a payment. When YOU apply for a mortgage, what debt-to-income ratio does the lender see?",
+            options: ["22% — the co-signed loan isn't yours", "30% — the $400 counts as your payment, perfect record or not", "8% — only the co-signed loan counts", "0% — co-signed debts don't appear on credit reports"],
+            correctIndex: 1,
+            explanation: "($1,100 + $400) ÷ $5,000 = 30%. The co-signed payment counts in YOUR debt-to-income ratio for the life of the loan, because legally it's your obligation — the lender doesn't care that your friend has been flawless. This is the quiet cost of co-signing: it can shrink your own borrowing power for years even when nothing goes wrong.",
+            difficulty: .hard,
+            optionExplanations: [
+                "22% is the math WITHOUT the co-signed loan ($1,100 ÷ $5,000) — but you signed for that $400, so underwriting counts it as yours. Perfect payment history doesn't remove the obligation.",
+                "Right — ($1,100 + $400) ÷ $5,000 = 30%. The co-signed payment rides in your DTI for the loan's whole life, quietly shrinking your own borrowing power even when nothing goes wrong.",
+                "8% counts ONLY the co-signed loan ($400 ÷ $5,000) and forgets your own $1,100 — lenders add every monthly obligation together, yours and co-signed alike.",
+                "Co-signed loans absolutely appear on your credit report — that's half the point of requiring a co-signer. The lender wants your report on the hook, not just your goodwill."
+            ]),
+    ]
+
     // MARK: - First Job
 
     private static let fj01: [QuizQuestion] = [
@@ -2802,6 +2838,42 @@ struct LessonQuizBank {
                 "Right — the BLS Occupational Outlook Handbook has median pay and 10-year projections for nearly every job, free.",
                 "A school's brochure is marketing — it gets paid when you enroll, so its numbers are curated. Check the neutral source.",
                 "One job posting is one employer's budget on one day — medians across thousands of workers tell the real story."
+            ]),
+    ]
+
+    private static let ab06: [QuizQuestion] = [
+        QuizQuestion(id: "ab_06_q1", question: "You've saved exactly $8,000 and found an $8,000 used car. Why isn't your savings enough?",
+            options: ["It is enough — the price is the price", "Sales tax, title, and registration add costs on top, then insurance and repairs start — the price tag is only the entry fee", "Used cars always need a 20% down payment", "Dealers add a mandatory financing fee to cash purchases"],
+            correctIndex: 1,
+            explanation: "The sticker is where the costs BEGIN. Sales tax, title, and registration vary by state but commonly add several hundred to over a thousand dollars at purchase. Then insurance starts the day you drive — teen rates are the highest of any age group — and used cars need repairs on their own schedule. The move: buy below your savings and keep the rest for fees and a repair fund.",
+            difficulty: .easy,
+            optionExplanations: [
+                "The price is just the biggest line, not the only one — the state takes its cut (tax, title, registration), and insurance and repairs start immediately. Budgeting the sticker alone is how first cars become debt.",
+                "Right — the real number is price plus tax, title, and registration, plus insurance from day one and a repair fund. Total cost of ownership, not sticker price, is the number that has to fit.",
+                "Down payments only exist when you're borrowing — paying cash means no loan at all. The real gap here is taxes, fees, insurance, and repairs.",
+                "Financing fees come with FINANCING — a cash purchase skips them entirely. What you can't skip is the state's tax-title-registration bill and the insurance meter."
+            ]),
+        QuizQuestion(id: "ab_06_q2", question: "Same $15,000 loan at 9% APR: 60 months costs about $311/month with roughly $3,700 total interest. The dealer offers 72 months at about $270/month. What does the longer loan actually do?",
+            options: ["Saves you money — $41 less every month", "Costs about $800 more in total interest, and you owe more than the car is worth for longer", "Costs the same — the interest rate didn't change", "Cuts the interest, since each payment is smaller"],
+            correctIndex: 1,
+            explanation: "At 72 months the same loan runs to roughly $4,500 in interest — about $800 more than the 60-month version, for the identical car. Same rate, more months of balance for that rate to feed on. Dealers sell the payment because it sounds like a discount; the total is where the truth lives.",
+            difficulty: .medium,
+            optionExplanations: [
+                "The $41/month is real — and it's the bait. You make 12 EXTRA payments, so the 'savings' adds up to about $800 more out of your pocket. Payment down, total up.",
+                "Right — about $4,500 vs $3,700 in interest, plus an extra year of being underwater (owing more than the car's falling value). Watch the total, never the payment.",
+                "The RATE didn't change, but the TIME did — interest accrues on the balance every month it exists, and 72 months gives it 12 more months to feed. Same rate, bigger bill.",
+                "Smaller payments shrink the balance SLOWER, which means more interest, not less — each payment covers more interest and less principal. The math runs opposite to the instinct."
+            ]),
+        QuizQuestion(id: "ab_06_q3", question: "First question at the dealership: 'What monthly payment are you looking for?' Why is that the salesperson's favorite question?",
+            options: ["It helps them find the car that genuinely fits your budget", "A target payment lets them stretch the loan term and pack in add-ons while still 'hitting your number'", "Monthly payment is legally how cars must be priced", "It's small talk — the real negotiation comes later"],
+            correctIndex: 1,
+            explanation: "Once you name a payment, almost any total can be made to 'fit' — stretch the term, fold in add-ons and financing markup, and your number still appears on the page while the real cost climbs. The counter-move: negotiate the out-the-door price in writing (price with tax, title, and every fee), and walk in pre-approved by a bank or credit union so their financing has to beat a real offer.",
+            difficulty: .hard,
+            optionExplanations: [
+                "It sounds helpful — that's what makes it work. Your budget is about TOTAL cost, and the payment question exists to keep the total off the table.",
+                "Right — the payment is a lever: longer term plus packed add-ons can hit any monthly number while the true cost grows. Negotiate the out-the-door price and bring your own pre-approval.",
+                "No law prices cars by the month — the out-the-door price is exactly what you're entitled to demand in writing. Payment-first framing is a sales tactic, not a regulation.",
+                "It IS the negotiation — anchoring you to a payment before you've seen the total is the opening move. By the time numbers go on paper, the frame is already set."
             ]),
     ]
 

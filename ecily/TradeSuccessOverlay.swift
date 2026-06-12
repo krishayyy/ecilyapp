@@ -39,7 +39,7 @@ struct TradeSuccessOverlay: View {
                 SymbolBadge(symbol: quote.symbol, size: 64, circular: true)
                     .scaleEffect(shown ? 1 : 0.5)
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 30, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(30, weight: .black))
                     .foregroundColor(green)
                     .background(Circle().fill(isDark ? Color(hex: "#050508") : .white).frame(width: 26, height: 26))
                     .offset(x: 24, y: 24)

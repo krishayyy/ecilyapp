@@ -529,7 +529,7 @@ struct ImmersiveLessonView: View {
 
                     // Headline
                     Text(c.headline)
-                        .font(.system(size: isWin ? 40 : 36, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(isWin ? 40 : 36, weight: .black))
                         .foregroundStyle(isWin ? resultColor : textPrimary)
                         .tracking(isWin ? 1.5 : 0.5)
                         .multilineTextAlignment(.center)

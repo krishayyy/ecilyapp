@@ -298,7 +298,7 @@ struct BudgetCityEpisodeView: View {
                     .padding(.bottom, 24)
 
                 Text(headline)
-                    .font(.system(size: ok ? 36 : 30, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(ok ? 36 : 30, weight: .black))
                     .foregroundStyle(ok ? col : tp).tracking(ok ? 0.8 : 0.2)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
                     .opacity(resultVisible ? 1 : 0).offset(y: resultVisible ? 0 : 14)

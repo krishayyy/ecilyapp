@@ -219,7 +219,7 @@ struct OnboardingFlowView: View {
                         .transition(slideTransition)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.spring(response: 0.5, dampingFraction: 0.85), value: currentStep)
+                .animation(EcilyMotion.transition, value: currentStep)
             }
         }
         .preferredColorScheme(.dark)
@@ -723,7 +723,7 @@ private struct NameStep: View {
                 .padding(.top, 36)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : 16)
-                .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05), value: appeared)
+                .animation(EcilyMotion.transition.delay(0.05), value: appeared)
 
             Spacer().frame(height: 36)
 
@@ -836,7 +836,7 @@ private struct NameStep: View {
             }
             .padding(.horizontal, 24)
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.1), value: appeared)
+            .animation(EcilyMotion.transition.delay(0.1), value: appeared)
 
             Spacer()
 
@@ -847,7 +847,7 @@ private struct NameStep: View {
             .padding(.bottom, 48)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.05)) { appeared = true }
             let field: NameField = usernameError == nil ? .name : .handle
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusedField = field }
         }
@@ -995,7 +995,7 @@ private struct AgeStep: View {
                         .font(EcilyDesign.Fonts.display(72, weight: .black))
                         .foregroundColor(fg)
                         .contentTransition(.numericText())
-                        .animation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion), value: age)
+                        .animation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion), value: age)
                 }
                 .gesture(
                     DragGesture()
@@ -1031,7 +1031,7 @@ private struct AgeStep: View {
                         .foregroundColor(fg.opacity(0.6))
                 }
             }
-            .animation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion), value: age)
+            .animation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion), value: age)
             .padding(.top, 16)
 
             Spacer()
@@ -1048,7 +1048,7 @@ private struct AgeStep: View {
         let target = min(max(age + delta, minAge), maxAge)
         guard target != age else { return }
         Haptics.tap()
-        withAnimation(EcilyMotion.adapted(.spring(response: 0.4, dampingFraction: 0.85), reduceMotion: reduceMotion)) {
+        withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
             age = target
         }
     }
@@ -1142,7 +1142,7 @@ private struct PersonalizeChoiceStep: View {
                     }
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 12)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(Double(index) * 0.07), value: appeared)
+                    .animation(EcilyMotion.entry(at: index), value: appeared)
                 }
             }
             .padding(.horizontal, 24)
@@ -1287,7 +1287,7 @@ private struct IncomeStep: View {
                     .buttonStyle(PressableButtonStyle())
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 12)
-                    .animation(.spring(response: 0.40, dampingFraction: 0.80).delay(Double(index) * 0.07), value: appeared)
+                    .animation(EcilyMotion.entry(at: index), value: appeared)
                 }
             }
             .padding(.horizontal, 24)
@@ -1334,7 +1334,7 @@ private struct IncomeStep: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.40, dampingFraction: 0.80).delay(0.28), value: appeared)
+            .animation(EcilyMotion.stagger.delay(0.28), value: appeared)
 
             EcilyPrimaryCTA(title: "Continue", accent: accent, fg: fg) {
                 onNext()
@@ -1541,7 +1541,7 @@ private struct VibeStep: View {
         Button {
             Haptics.medium()
             self.isDarkMode = isDark
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { phase = .accent }
+            withAnimation(EcilyMotion.transition) { phase = .accent }
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 24)
@@ -1754,7 +1754,7 @@ private struct ReadyStep: View {
             .padding(.bottom, 48)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.1)) { appeared = true }
         }
         .task(id: isGenerating) {
             guard isGenerating else { return }

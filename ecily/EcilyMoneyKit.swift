@@ -90,7 +90,7 @@ struct CoinView: View {
 
             // Stamped glyph
             Image(systemName: symbol)
-                .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
+                .font(EcilyDesign.Fonts.display(size * 0.42, weight: .heavy))
                 .foregroundStyle(EcilyDesign.Colors.goldDeep.opacity(0.65))
 
             // Moving shine sweep — the bit that makes it feel alive

@@ -174,7 +174,7 @@ struct EpisodeNodeView: View {
 
             // Icon
             Image(systemName: episode.icon)
-                .font(.system(size: state == .current ? 30 : 24, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(state == .current ? 30 : 24, weight: .semibold))
                 .foregroundStyle(iconColor)
                 .symbolRenderingMode(.hierarchical)
 

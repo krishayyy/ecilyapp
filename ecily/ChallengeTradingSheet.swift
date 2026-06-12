@@ -461,30 +461,29 @@ struct ChallengeTradingSheet: View {
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
         Task {
             do {
+                // No price is sent: the executeTrade Cloud Function resolves
+                // the authoritative fill price server-side. The quote here is
+                // display-only, so a tampered client can't fabricate fills.
                 switch context {
-                case .challenge(let c, let isCreator):
+                case .challenge(let c, _):
                     guard let cid = c.id else { return }
                     if side == .buy {
                         try await socialService.challengeBuy(
-                            challengeID: cid, uid: uid, isCreator: isCreator,
-                            symbol: q.symbol, shares: shares, price: q.price
+                            challengeID: cid, symbol: q.symbol, shares: shares
                         )
                     } else {
                         try await socialService.challengeSell(
-                            challengeID: cid, uid: uid, isCreator: isCreator,
-                            symbol: q.symbol, shares: shares, price: q.price
+                            challengeID: cid, symbol: q.symbol, shares: shares
                         )
                     }
                 case .league(let lid, _):
                     if side == .buy {
                         try await socialService.leagueBuy(
-                            leagueID: lid, uid: uid,
-                            symbol: q.symbol, shares: shares, price: q.price
+                            leagueID: lid, symbol: q.symbol, shares: shares
                         )
                     } else {
                         try await socialService.leagueSell(
-                            leagueID: lid, uid: uid,
-                            symbol: q.symbol, shares: shares, price: q.price
+                            leagueID: lid, symbol: q.symbol, shares: shares
                         )
                     }
                 }

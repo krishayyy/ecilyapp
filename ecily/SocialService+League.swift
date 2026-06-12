@@ -126,82 +126,25 @@ extension SocialService {
     }
 
     // MARK: - League Trading
+    //
+    // League trades execute SERVER-SIDE via the executeTrade Cloud Function
+    // (functions/index.js): the client sends only symbol + shares, and the
+    // server resolves the live market price before mutating the member doc
+    // with the Admin SDK. Firestore rules no longer let members write their
+    // own member doc, so a tampered client cannot fabricate fill prices that
+    // decide weekly matchups. The UI's quote is display-only.
 
-    // Uses a Firestore transaction so concurrent trades from multiple devices
-    // never corrupt each other's portfolio data (read-modify-write is atomic).
-    func leagueBuy(leagueID: String, uid: String, symbol: String, shares: Double, price: Double) async throws {
-        let cost = shares * price
-        let memberRef = db.collection(TradingLeague.collection).document(leagueID)
-            .collection("members").document(uid)
-
-        var tradeError: Error?
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(memberRef) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var stats = try? snap.data(as: LeagueMemberStats.self) else {
-                errorPointer?.pointee = LeagueError.memberNotFound as NSError; return nil
-            }
-            guard stats.portfolio.cash >= cost else {
-                tradeError = SocialError.insufficientFunds; return nil
-            }
-
-            stats.portfolio.cash -= cost
-            if let idx = stats.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) {
-                let h = stats.portfolio.holdings[idx]
-                let totalShares = h.shares + shares
-                let avgPrice = ((h.avgBuyPrice * h.shares) + (price * shares)) / totalShares
-                stats.portfolio.holdings[idx] = Portfolio.Holding(
-                    symbol: symbol, shares: totalShares, avgBuyPrice: avgPrice, currentPrice: price
-                )
-            } else {
-                stats.portfolio.holdings.append(Portfolio.Holding(
-                    symbol: symbol, shares: shares, avgBuyPrice: price, currentPrice: price
-                ))
-            }
-            guard let encoded = try? Firestore.Encoder().encode(stats.portfolio) else { return nil }
-            transaction.updateData(["portfolio": encoded], forDocument: memberRef)
-            return nil
-        }
-        if let err = tradeError { throw err }
+    func leagueBuy(leagueID: String, symbol: String, shares: Double) async throws {
+        try await CompetitiveTradeAPI.call(
+            .leagueBuy, id: leagueID, symbol: symbol, shares: shares
+        )
         await loadLeagueMembers(leagueID: leagueID)
     }
 
-    func leagueSell(leagueID: String, uid: String, symbol: String, shares: Double, price: Double) async throws {
-        let memberRef = db.collection(TradingLeague.collection).document(leagueID)
-            .collection("members").document(uid)
-
-        var tradeError: Error?
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(memberRef) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var stats = try? snap.data(as: LeagueMemberStats.self) else {
-                errorPointer?.pointee = LeagueError.memberNotFound as NSError; return nil
-            }
-            guard let idx = stats.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }),
-                  stats.portfolio.holdings[idx].shares >= shares else {
-                tradeError = SocialError.insufficientShares; return nil
-            }
-
-            let proceeds = shares * price
-            stats.portfolio.cash += proceeds
-            let remaining = stats.portfolio.holdings[idx].shares - shares
-            if remaining < 0.0001 {
-                stats.portfolio.holdings.remove(at: idx)
-            } else {
-                stats.portfolio.holdings[idx] = Portfolio.Holding(
-                    symbol: symbol, shares: remaining,
-                    avgBuyPrice: stats.portfolio.holdings[idx].avgBuyPrice, currentPrice: price
-                )
-            }
-            guard let encoded = try? Firestore.Encoder().encode(stats.portfolio) else { return nil }
-            transaction.updateData(["portfolio": encoded], forDocument: memberRef)
-            return nil
-        }
-        if let err = tradeError { throw err }
+    func leagueSell(leagueID: String, symbol: String, shares: Double) async throws {
+        try await CompetitiveTradeAPI.call(
+            .leagueSell, id: leagueID, symbol: symbol, shares: shares
+        )
         await loadLeagueMembers(leagueID: leagueID)
     }
 

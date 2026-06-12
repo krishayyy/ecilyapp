@@ -22,7 +22,7 @@ struct ProfileView: View {
     private var user: EcilyUser? { userVM.user }
     private var isDark: Bool { colorScheme == .dark }
     private var accent: Color { userVM.accentColor }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45) }
     private var cardFill: Color      { isDark ? EcilyDesign.Colors.darkCard : .white }
     private var borderColor: Color   { isDark ? EcilyDesign.Colors.darkBorder : EcilyDesign.Colors.lightBorder }
@@ -407,7 +407,7 @@ struct ProfileView: View {
                                         startPoint: .leading, endPoint: .trailing
                                     ))
                                     .frame(width: geo.size.width * pct, height: 8)
-                                    .animation(.spring(response: 0.75, dampingFraction: 0.88), value: pct)
+                                    .animation(EcilyMotion.fill, value: pct)
 
                                 ForEach([0.25, 0.5, 0.75], id: \.self) { fraction in
                                     Rectangle()

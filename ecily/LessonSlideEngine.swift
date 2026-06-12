@@ -245,6 +245,7 @@ struct LessonSlideEngine {
             "cc_07": "Identity theft hits 1 in 15 Americans yearly. Teens are now a top target because they have clean credit nobody monitors. Lock yours down.",
             "cc_08": "Your debt-to-income ratio decides if you can get a mortgage. Most adults don't even know what theirs is. Yours starts now.",
             "cc_09": "Bankruptcy stays on your record for 7-10 years. Knowing how it works — and how to avoid it — protects your future credit.",
+            "cc_10": "Co-signing is the one credit decision where someone ELSE's behavior writes on YOUR report. You'll stand on both sides of it — asking a parent soon, being asked by a friend later — and 'it's just a signature' has wrecked credit scores and friendships alike.",
 
             // Crypto Zone
             "cz_01": "Crypto is real, but most of it is scams. The skill is telling the real innovation from the hype.",
@@ -285,6 +286,7 @@ struct LessonSlideEngine {
             "ab_03": "Cars depreciate 20% the second you drive off the lot. New vs used vs lease is a 6-figure decision most teens make without thinking.",
             "ab_04": "FAFSA unlocks Pell Grants (up to $7,395/yr — never repaid), federal loans with income-driven repayment, and work-study. Millions of eligible students never file it. That's free money left on the table.",
             "ab_05": "Building a personal financial dashboard puts your goals where you can't ignore them — and what you watch is what you fix. Visibility creates accountability.",
+            "ab_06": "A first car is usually a teen's first four- or five-figure financial decision — and the only one where a trained professional negotiates against you. Insurance, interest, and depreciation can quietly double the price. Ten minutes of math levels the table.",
 
             // Money Mindset
             "mm_01": "Most financial decisions are emotional, not rational. Knowing this — and overriding it — is the single biggest predictor of wealth.",
@@ -356,6 +358,7 @@ struct LessonSlideEngine {
             "cc_07": ("Identity theft only happens to people who are careless.", "Massive data breaches (Equifax, T-Mobile) leak millions of records at once. You can be perfectly careful and still get hit. Credit freezes are the actual defense."),
             "cc_08": ("Debt-to-income ratio is just a banker thing.", "DTI decides if you can get a mortgage, car loan, or even some apartments. Under 36% is healthy. Over 50% means you're financially stuck. Track it now."),
             "cc_09": ("Bankruptcy is the easy way out of debt.", "It stays on your credit 7-10 years, can prevent you from getting housing, and doesn't even clear all debts (student loans, recent taxes survive). It's a last resort, not a shortcut."),
+            "cc_10": ("A co-signer is just a backup the lender calls if everything else fails.", "A co-signer is a full debtor from day one. In many states the lender can pursue the co-signer FIRST — no courtesy call, no waiting. Missed payments hit the co-signer's report in real time, and the whole loan counts against their borrowing power even when every payment is on time."),
 
             // Crypto Zone
             "cz_01": ("Crypto is the future of all money.", "Some crypto has real use cases. Most is speculation. Treat it as high-risk, not as a savings account. Never invest what you can't afford to lose."),
@@ -396,6 +399,7 @@ struct LessonSlideEngine {
             "ab_03": ("New cars are safer and more reliable than used.", "A 3-year-old car costs 30-40% less and has the same safety features. It already took the biggest depreciation hit. Used + reliable brand wins for most buyers."),
             "ab_04": ("My family makes too much money to qualify for FAFSA aid.", "FAFSA is not just for low-income families. Many middle-income households qualify for subsidized federal loans regardless of family income. Additionally, filing FAFSA is required to access work-study programs and some merit scholarships at schools that use FAFSA data for all aid decisions."),
             "ab_05": ("Tracking net worth is for rich people.", "It's how anyone — at any income — sees if they're moving forward or backward. Numbers don't lie. Tracking is the diagnostic that comes before any treatment."),
+            "ab_06": ("If the monthly payment fits my budget, I can afford the car.", "The payment is the dial dealers turn to make any car 'fit' — stretch the term and the number drops while the total climbs. Affording a car means the out-the-door price, the interest, the insurance, the gas, AND the repairs all fit. Judge the total; the monthly is just the total wearing a disguise."),
 
             // Money Mindset
             "mm_01": ("I'm just bad with money — I always have been.", "Money skills are LEARNED, not innate. People who feel 'bad with money' just weren't taught. You're not bad — you're early."),
@@ -467,6 +471,7 @@ struct LessonSlideEngine {
             "cc_07": ["Freeze your credit at Equifax, Experian, and TransUnion (free)", "Enable 2FA on your bank and email", "Set up free fraud alerts on Credit Karma"],
             "cc_08": ["Calculate your debt-to-income ratio (monthly debt ÷ monthly gross income)", "Under 36% = healthy", "Plan how to keep it that way as you grow"],
             "cc_09": ["Look up your state's bankruptcy laws", "Understand what survives bankruptcy (student loans, child support)", "Build the emergency fund that means you'll never need this"],
+            "cc_10": ["Before asking anyone to co-sign for you, write down the full monthly payment and exactly how your income covers it — then show them", "Decide your own co-signing rule today: account access and payment alerts required, payment must fit YOUR budget, or the answer is no", "Practice the alternative: point a friend with thin credit toward a secured card or credit-builder loan — it fixes the real problem with nobody's score at stake"],
 
             // Crypto Zone
             "cz_01": ["Decide a max % of your portfolio for crypto (most experts: 1-5%)", "Stick to top 2-3 by market cap (Bitcoin, Ethereum)", "Never invest what you can't lose"],
@@ -507,6 +512,7 @@ struct LessonSlideEngine {
             "ab_03": ["Pick a car you'd buy if money were no object", "Look up the same model used (2-3 years old)", "Compare prices — feel the depreciation"],
             "ab_04": ["Go to studentaid.gov and create your FSA ID — you'll need it to file FAFSA", "File FAFSA October 1 or as soon as possible — some aid is first-come, first-served", "Compare any subsidized loan offers before considering unsubsidized — subsidized is always the better deal"],
             "ab_05": ["List your assets (cash, investments) minus your debts", "Write the number down", "That's your net worth — track it monthly"],
+            "ab_06": ["Get a real insurance quote on one specific car you'd actually buy — before you ever shop", "Run $15,000 at 9% through any auto loan calculator at 60 vs 72 months — compare the TOTALS, not the payments", "Look up your state DMV's sales tax, title, and registration costs — that's the rest of your out-the-door number"],
 
             // Money Mindset
             "mm_01": ["Notice one emotional money decision you made this week", "Identify the trigger", "Write down what you'd do differently next time"],
@@ -610,6 +616,7 @@ struct LessonSlideEngine {
             "cc_05": [.youngTeen: "Credit card companies make their profit from people who only pay the minimum.", .midTeen: "$1,000 in credit card debt at 24% APR with minimum payments = 5 years and $800 in interest.", .olderTeen: "The credit card industry is a $100B/year industry. Their revenue = your mistakes."],
             "cc_06": [.youngTeen: "Payday loans charge 400%+ interest — that's not a typo.", .midTeen: "80% of payday loans are rolled over or renewed — the trap is by design.", .olderTeen: "The CFPB found payday lending disproportionately targets low-income communities and people of color."],
             "cc_07": [.youngTeen: "Identity theft affects 1 in 15 Americans every year — teens are a prime target.", .midTeen: "Cleaning up identity theft takes an average of 200 hours and 6 months.", .olderTeen: "Child identity theft can go undetected for years — victims don't discover it until they apply for credit."],
+            "cc_10": [.youngTeen: "A co-signature isn't a recommendation — it's a legal promise to pay every dollar of someone else's loan if they don't.", .midTeen: "Lenders ask for a co-signer when their own math says the borrower is too risky. The co-signer volunteers for exactly the risk the bank refused.", .olderTeen: "A co-signed loan sits on YOUR credit report and counts in YOUR debt-to-income ratio for its entire life — it can shrink your own mortgage approval years later, even with a perfect payment record."],
             "fj_01": [.youngTeen: "Your first paycheck will be less than you expected — but knowing why makes it less shocking.", .midTeen: "Most teens are confused about taxes on their first paycheck. Today that changes.", .olderTeen: "Understanding your paycheck is the foundation of every financial decision you'll make."],
             "fj_02": [.youngTeen: "Negotiating your first salary could mean $500,000 more over a 40-year career.", .midTeen: "68% of people accept the first salary offer without negotiating.", .olderTeen: "Salary negotiation compounds — every raise builds on your previous base. First salary matters most."],
             "fj_03": [.youngTeen: "Building a resume at 16 gives you a massive head start on everyone who waits.", .midTeen: "Employers spend an average of 7 seconds reviewing a resume.", .olderTeen: "ATS software screens most resumes before a human ever sees them — formatting and keywords decide if yours survives."],
@@ -631,6 +638,7 @@ struct LessonSlideEngine {
             "re_04": [.youngTeen: "Mortgage interest is one of the biggest deductions on your taxes.", .midTeen: "Understanding your mortgage means knowing where $1,000 in payments actually goes.", .olderTeen: "Amortization front-loads interest — in year 1, most of your payment is interest, not principal."],
             "re_05": [.youngTeen: "Buying a property to rent it out is how many people earn passive income.", .midTeen: "Rental properties cash-flow positive when rent exceeds mortgage + expenses.", .olderTeen: "The 1% rule: monthly rent should be ≥1% of purchase price for positive cash flow. Calculate cap rate."],
             "re_06": [.youngTeen: "You can invest in real estate without buying a building through REITs.", .midTeen: "REITs are required by law to pay out 90% of profits as dividends to shareholders.", .olderTeen: "REITs vs direct real estate: liquidity vs leverage. REITs in tax-advantaged accounts maximize after-tax return."],
+            "ab_06": [.youngTeen: "A new car starts losing value the moment it leaves the lot — commonly around 20% in the first year. A 3-year-old used car is the same machine after someone else paid that bill.", .midTeen: "Insurance is the first-car shocker: teen drivers pay the highest rates of any age group — commonly thousands per year, varying by state, insurer, and the exact car. Quote it before you choose.", .olderTeen: "Dealers often make more profit on the financing and add-ons than on the car itself. 'What monthly payment are you looking for?' is their favorite tool — after this lesson it stops working on you."],
             "mm_01": [.youngTeen: "Your money mindset was mostly set by age 7 — but it can absolutely be changed.", .midTeen: "People with growth money mindsets accumulate 2-3x more wealth than those with fixed mindsets.", .olderTeen: "Behavioral economics shows most money decisions run on fast, emotional 'System 1' thinking — not careful logic."],
             "mm_02": [.youngTeen: "Waiting 24 hours before buying anything over $50 can save you hundreds per year.", .midTeen: "Researchers estimate a third to half of all purchases are unplanned — stores are engineered around that fact.", .olderTeen: "Temporal discounting — valuing future rewards less than present ones — is the root of most financial self-sabotage."],
             "mm_03": [.youngTeen: "FOMO is how most people lose money in investments. Others' excitement is your warning sign.", .midTeen: "Herd behavior in investing consistently leads to buying high and selling low.", .olderTeen: "Loss aversion is twice as powerful as equivalent gains — knowing this changes how you invest."],
@@ -715,6 +723,8 @@ struct LessonSlideEngine {
             "cc_05": "Pay your credit card in FULL every single month. The minimum payment is a trap.",
             "cc_06": "Payday loans and predatory lenders are designed to keep you trapped. Use credit unions instead.",
             "cc_07": "Freeze your credit at all three bureaus. Check it free weekly at AnnualCreditReport.com.",
+            "cc_10": "Co-signing makes someone else's loan fully, legally yours. Say yes only when you could absorb every payment without hardship, you have account visibility, and there's an exit plan — otherwise point them to the authorized-user or secured-card path that builds credit without risking yours.",
+            "ab_06": "Buy the total, not the payment: out-the-door price + interest + insurance + gas + repairs. A reliable used car, the shortest loan you can manage (or none), and your own pre-approval beat every trick in the showroom.",
             "fj_01": "Your take-home pay is less than your gross salary. Plan your budget around net income.",
             "fj_02": "Always negotiate. Even a $2,000 raise at 22 becomes over $100,000 by retirement through compounding.",
             "fj_03": "Your resume is your first impression. Make it clear, quantified, and tailored to the job.",
@@ -914,6 +924,10 @@ struct LessonSlideEngine {
                       ["Click it — better safe than sorry", "Delete it and go directly to your bank's official site", "Reply asking for proof it's real"],
                       1,
                       "Phishing emails mimic real institutions. Legitimate companies never ask for your SSN via email. Always go directly to the official website."),
+            "cc_10": ("A close friend asks you to co-sign their $15,000 car loan — the bank turned them down on their own. What's the clearest way to see the decision?",
+                      ["They're a good friend who promises to pay — your signature is mostly a formality", "The bank, with all its data, priced this loan as too risky — co-signing means accepting the exact risk the bank refused", "Co-sign, but have them sign a private IOU to you as protection"],
+                      1,
+                      "The lender's 'no' was a professional risk assessment. A co-signature doesn't make the loan safer — it moves the refused risk onto you: full liability, both credit reports, your DTI. Helping them build credit fixes the real problem without staking your score on it."),
 
             // First Job — missing lessons
             "fj_03": ("Your gross pay is $800. After taxes you take home $640. Which number do you budget with?",
@@ -1014,6 +1028,12 @@ struct LessonSlideEngine {
                       ["About 1 in 4 — each leg only halves it a little", "1 in 16 — a fair payout would be 16x, so the app keeps the gap", "1 in 8 — so 13x is actually better than fair"],
                       1,
                       "½ × ½ × ½ × ½ = 1/16. A fair payout on a 1-in-16 shot is 16x — the app pays about 13x and keeps the difference. Every leg you add widens that gap, which is exactly why the app keeps suggesting one more leg."),
+
+            // Adulting Basics
+            "ab_06": ("At the dealership, the salesperson opens with: 'What monthly payment are you looking for?' What's the savvy move?",
+                      ["Name a payment a little below what you can afford — leave negotiating room", "Don't negotiate the payment — ask for the out-the-door price in writing, with your own pre-approval ready", "Give your honest number — transparency gets the best deals"],
+                      1,
+                      "Any payment target can be 'hit' by stretching the loan term and packing in add-ons while the true cost climbs. The out-the-door price in writing plus your own bank or credit-union pre-approval removes both levers at once."),
 
             // Demo world
             "dm_01": ("You hand a cashier $10. They give you change. Money just acted as…",
@@ -1231,6 +1251,11 @@ struct LessonSlideEngine {
             "Right — delete it and navigate to your bank's site yourself. If something's genuinely wrong, it'll be waiting in your real account.",
             "Replying confirms your address is live and you're willing to engage — you've just promoted yourself on the scammer's list. Don't ask phishers for ID."
         ],
+        "cc_10": [
+            "A promise between friends has zero legal weight against the loan contract you'd be signing — and if promises were enough, the bank wouldn't have demanded a second debtor. 'Formality' is exactly what a co-signature isn't.",
+            "Right — the bank ran the numbers and declined the risk; your signature accepts it instead. Full liability, both credit reports, and your DTI carry that loan until it's gone.",
+            "A private IOU can't outrank the lender's contract — if your friend can't pay the BANK, the same empty wallet can't pay your IOU either. Protection that only works when it isn't needed isn't protection."
+        ],
         "fj_01": [
             "It feels like an error the first time, but the math is universal — every paycheck in America arrives pre-shrunk. Your employer didn't shortchange you.",
             "Right — federal, state, and FICA taxes come out before you see a dollar. Budget on net pay, not gross.",
@@ -1320,6 +1345,11 @@ struct LessonSlideEngine {
             "There's risk in any leverage, but 'risky bet' misses that a tenant is paying down your mortgage — this is one of the most proven wealth plays for young buyers.",
             "Right — house hacking: tenants cover the mortgage while you build equity and live nearly free. Few moves compound faster at a young age.",
             "No conflict — being an owner-occupant landlord is legal and common (FHA loans even favor it). The interests align: you maintain the property you live in."
+        ],
+        "ab_06": [
+            "Lowballing the payment still plays their game — any number you name can be 'hit' with a longer term and packed add-ons while the real total grows. The payment conversation itself is the trap.",
+            "Right — the out-the-door price in writing kills the payment shell game, and pre-approval forces their financing to beat a real competing offer. Two moves, both levers gone.",
+            "Honesty isn't the problem — the FRAME is. A truthful payment number still lets them stretch the term and pack add-ons to meet it. Be honest about the out-the-door price you'll pay instead."
         ],
         "mm_01": [
             "FOMO is fear of missing a GAIN everyone else is getting — this is about the asymmetric sting of losses. Related wiring, different bug.",

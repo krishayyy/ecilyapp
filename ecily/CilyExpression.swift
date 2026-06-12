@@ -128,7 +128,7 @@ struct CilyMascotView: View {
 
                 if expression == .sleeping {
                     Text("z z z")
-                        .font(.system(size: size * 0.12, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(size * 0.12, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.xpBlue.opacity(0.8))
                         .offset(x: size * 0.25, y: -size * 0.3)
                         .transition(.opacity.combined(with: .scale(scale: 0.85)))
@@ -214,7 +214,7 @@ struct EyeView: View {
 
             } else if expression == .hype || expression == .celebrating {
                 Text("★")
-                    .font(.system(size: size * 0.13, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(size * 0.13, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.gold)
                     .transition(.opacity.combined(with: .scale(scale: 0.85)))
 
@@ -397,7 +397,7 @@ struct CilyOutfitView: View {
                         .frame(width: size * 0.28, height: size * 0.07)
                         .offset(y: -size * 0.065)
                     Text("HI!")
-                        .font(.system(size: size * 0.055, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(size * 0.055, weight: .black))
                         .foregroundColor(.white)
                         .offset(y: -size * 0.065)
                     Rectangle()

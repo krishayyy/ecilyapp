@@ -284,7 +284,7 @@ struct ShopView: View {
     private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
     private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
@@ -665,7 +665,7 @@ private struct ShopItemRow: View {
     private var isDark: Bool { colorScheme == .dark }
     private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     @State private var shakeTick = 0
@@ -793,7 +793,7 @@ struct KnowledgePackReader: View {
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color       { isDark ? EcilyDesign.Colors.darkBase    : EcilyDesign.Colors.lightBase }
     private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     private var paragraphs: [String] {
@@ -969,7 +969,7 @@ private struct MarketSprintGameView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
@@ -1390,7 +1390,7 @@ private struct CompoundQuestGameView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
@@ -1568,7 +1568,7 @@ private struct ComingSoonGameView: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color            { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {

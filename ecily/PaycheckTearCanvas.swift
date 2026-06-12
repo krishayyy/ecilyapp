@@ -112,7 +112,7 @@ struct PaycheckTearCanvas: View {
     private func tag(_ text: String, size: CGFloat = 10, tracking: Double = 1.5,
                      color: Color) -> some View {
         Text(text)
-            .font(.system(size: size, weight: .black, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(size, weight: .black))
             .tracking(tracking)
             .foregroundColor(color)
     }
@@ -120,7 +120,7 @@ struct PaycheckTearCanvas: View {
     /// Mono money figure with numeric roll built in.
     private func figure(_ text: String, size: CGFloat, color: Color) -> some View {
         Text(text)
-            .font(.system(size: size, weight: .bold, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(size, weight: .bold))
             .foregroundColor(color)
             .contentTransition(.numericText())
     }
