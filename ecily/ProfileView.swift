@@ -28,6 +28,8 @@ struct ProfileView: View {
     // Starts true after the first presentation this session — no value change
     // on appear means none of the `value: appeared` animations re-fire.
     @State private var appeared = ProfileEntryMemory.hasPlayed
+    // Canonical sound switch — EcilySound reads this exact key.
+    @AppStorage("ecily.soundEnabled") private var soundEnabled = true
 
     private var user: EcilyUser? { userVM.user }
     private var isDark: Bool { colorScheme == .dark }
@@ -478,6 +480,9 @@ struct ProfileView: View {
                     Divider().overlay(borderColor).padding(.leading, 56)
                 }
 
+                soundsToggle
+                Divider().overlay(borderColor).padding(.leading, 56)
+
                 settingsRow(
                     icon: "circle.hexagongrid.fill",
                     label: "Coin Shop",
@@ -594,6 +599,35 @@ struct ProfileView: View {
             ))
             .tint(EcilyDesign.Colors.gold)
             .accessibilityLabel("Appearance, \(user.colorScheme == .dark ? "Dark" : "Light")")
+        }
+        .padding(.horizontal, EcilyDesign.Spacing.md)
+        .padding(.vertical, EcilyDesign.Spacing.md + 2)
+    }
+
+    // Mirrors appearanceToggle exactly — icon in textSecondary (Phase 1
+    // convention), gold toggle tint, On/Off subline.
+    private var soundsToggle: some View {
+        HStack {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(textSecondary.opacity(0.15))
+                    .frame(width: 32, height: 32)
+                Image(systemName: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(EcilyDesign.Fonts.display(14))
+                    .foregroundColor(textSecondary)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Sounds")
+                    .font(EcilyDesign.Fonts.body(15))
+                    .foregroundColor(textPrimary)
+                Text(soundEnabled ? "On" : "Off")
+                    .font(EcilyDesign.Fonts.body(11))
+                    .foregroundColor(textSecondary)
+            }
+            Spacer()
+            Toggle("", isOn: $soundEnabled)
+                .tint(EcilyDesign.Colors.gold)
+                .accessibilityLabel("Sounds, \(soundEnabled ? "on" : "off")")
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.md + 2)

@@ -3,6 +3,13 @@
 
 import SwiftUI
 
+/// Session-scoped memory for the cold-open "welcome back" beat — HomeView is
+/// rebuilt on tab switches, so @State alone would replay it every visit.
+/// (Same pattern as ProfileEntryMemory in ProfileView.)
+private enum HomeSessionMemory {
+    static var hasPlayedColdOpen = false
+}
+
 struct HomeView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var spendingStore: SpendingStore
@@ -16,14 +23,16 @@ struct HomeView: View {
     @State private var progressAppeared = false
     @State private var selectedWorld: World? = nil
     @State private var lockedWorldInfo: World? = nil
-    @State private var flamePulse = false
     @State private var celebrationKind: CelebrationKind? = nil
     @State private var headerExpression: CilyExpression = .happy
-    @State private var headerPulsed = false
+    // Session-start moment: starts settled (1.0) on every appearance after the
+    // cold open, so re-visits never replay the welcome-back beat.
+    @State private var featuredSettle: CGFloat = HomeSessionMemory.hasPlayedColdOpen ? 1.0 : 1.02
     // Structured replacement for the asyncAfter expression choreography —
     // cancellable on dismissal, superseded by newer taps via generation.
     @State private var expressionResetTask: Task<Void, Never>? = nil
     @State private var expressionGeneration = 0
+    @State private var reviewRingBreathe = false
     @State private var showBudgetTracker = false
     @State private var showQuickAdd = false
     @State private var selectedLesson: Lesson? = nil
@@ -55,6 +64,12 @@ struct HomeView: View {
     private var xpToNext: Int    { AppConstants.xpPerLevel - xpIntoLevel }
 
     private var greeting: String {
+        // Streak-aware variants take the eyebrow once the run means something —
+        // the app remembers, without a badge or a guilt trip. Kept short:
+        // the eyebrow is uppercased + tracked and must stay one line.
+        if streak >= 30 { return "Day \(streak). A lifestyle now." }
+        if streak >= 14 { return "Two weeks deep. No notes." }
+        if streak >= 7  { return "A week straight. Quiet flex." }
         let h = Calendar.current.component(.hour, from: Date())
         switch h {
         case 0..<5:   return "Up late?"
@@ -78,6 +93,16 @@ struct HomeView: View {
 
     private var homeEcho: CilyEcho? {
         CilyEchoEngine.echo(for: .homeReturn, memory: memory)
+    }
+
+    /// The streak is already banked for today — a lesson (or world finish) was
+    /// recorded since midnight. `lastActiveDate` can't carry this signal: it's
+    /// stamped on every Home appearance, not on real work.
+    private var didLessonToday: Bool {
+        memory.moments.contains { m in
+            (m.tag == .lessonAced || m.tag == .lessonStruggled || m.tag == .worldCompleted)
+                && Calendar.current.isDateInToday(m.date)
+        }
     }
 
     private var naturalExpression: CilyExpression {
@@ -382,13 +407,23 @@ struct HomeView: View {
             withAnimation(EcilyMotion.fill.delay(0.1)) {
                 progressAppeared = true
             }
-            // Cily waves hello on first appear
-            if !headerPulsed {
-                headerPulsed = true
-                withAnimation(EcilyMotion.snap.delay(0.3)) {
-                    headerExpression = .celebrating
+            // The welcome-back beat — once per app session, not per tab visit:
+            // Cily waves hello and the featured card settles into place.
+            // Reduce-motion: skip entirely (card starts at 1.02 and lands
+            // statically at 1.0 before first paint).
+            if !HomeSessionMemory.hasPlayedColdOpen {
+                HomeSessionMemory.hasPlayedColdOpen = true
+                if reduceMotion {
+                    featuredSettle = 1.0
+                } else {
+                    withAnimation(EcilyMotion.snap.delay(0.3)) {
+                        headerExpression = .celebrating
+                    }
+                    settleExpression(after: 1.5)
+                    withAnimation(EcilyMotion.flow.delay(0.20)) {
+                        featuredSettle = 1.0
+                    }
                 }
-                settleExpression(after: 1.5)
             }
             Task { await userVM.updateStreak() }
         }
@@ -473,6 +508,10 @@ struct HomeView: View {
                     .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .tracking(1.5)
+                    // Streak variants run longer than "GOOD MORNING" — keep
+                    // the eyebrow one line, scaling slightly before wrapping.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
                 Text(firstName)
                     .font(EcilyDesign.Fonts.display(38, weight: .bold))
@@ -694,6 +733,8 @@ struct HomeView: View {
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: (progressAppeared || reduceMotion) ? 0 : 10)
         .animation(EcilyMotion.flow.delay(0.05), value: progressAppeared)
+        // Cold-open settle: 1.02 → 1.0 on the session's first appearance only.
+        .scaleEffect(featuredSettle)
     }
 
     // MARK: - Daily path
@@ -722,22 +763,10 @@ struct HomeView: View {
                             .contentTransition(.numericText())
                             .animation(EcilyMotion.toggle, value: streak)
                         if streak > 0 {
-                            // ONE living element: solid flame, single gentle pulse,
-                            // static glow shadow. Under reduce-motion both rest.
-                            Image(systemName: "flame.fill")
-                                .font(EcilyDesign.Fonts.display(streak >= 30 ? 18 : streak >= 7 ? 16 : 15, weight: .bold))
-                                .foregroundStyle(EcilyDesign.Colors.streakFire)
-                                .shadow(
-                                    color: EcilyDesign.Colors.streakFire.opacity(streak >= 30 ? 0.45 : 0.30),
-                                    radius: streak >= 30 ? 10 : 6
-                                )
-                                .scaleEffect(flamePulse && !reduceMotion ? 1.10 : 1.0)
-                                .animation(
-                                    reduceMotion
-                                        ? nil
-                                        : .easeInOut(duration: 1.6).repeatForever(autoreverses: true),
-                                    value: flamePulse
-                                )
+                            // ONE living element: the flame flickers like a real
+                            // one (organic wobble, not a metronome) and gives a
+                            // single celebratory pulse when today is already banked.
+                            StreakFlameView(streak: streak, aliveToday: didLessonToday)
                         }
                     }
                     Text("Day Streak")
@@ -828,12 +857,6 @@ struct HomeView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
         .background(card(radius: 20))
-        .onAppear {
-            flamePulse = streak > 0
-        }
-        .onChange(of: streak) { _, new in
-            flamePulse = new > 0
-        }
     }
 
     private func floatStat(value: String, label: String) -> some View {
@@ -983,11 +1006,20 @@ struct HomeView: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 20)
             .background(card(radius: 24))
-            // Due reviews get an accent ring so the card can't be skimmed past.
+            // Due reviews get an accent ring with a slow breathing pulse —
+            // quiet urgency, no badge, no red dot. Reduce-motion: static at 0.8.
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .strokeBorder(accent.opacity(isDark ? 0.35 : 0.28), lineWidth: 1.5)
+                    .opacity(reduceMotion ? 0.8 : (reviewRingBreathe ? 1.0 : 0.5))
+                    .animation(
+                        reduceMotion
+                            ? nil
+                            : .easeInOut(duration: 1.25).repeatForever(autoreverses: true),
+                        value: reviewRingBreathe
+                    )
             )
+            .onAppear { reviewRingBreathe = true }
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Daily review")
@@ -1166,6 +1198,64 @@ struct HomeView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(stripSurface)
+    }
+}
+
+// MARK: - StreakFlameView (extracted to help type-checker)
+
+/// The statsRow flame, alive. Two incommensurate sine waves give an organic
+/// candle flicker (scale 0.96–1.04, opacity 0.85–1.0) — never a metronome.
+/// When the streak is already banked today, one small celebratory pulse +
+/// Haptics.tap() on appear. Reduce-motion: fully static.
+private struct StreakFlameView: View {
+    let streak: Int
+    let aliveToday: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var celebrationScale: CGFloat = 1.0
+    @State private var hasCelebrated = false
+
+    var body: some View {
+        Group {
+            if reduceMotion {
+                flame(scale: 1.0, opacity: 1.0)
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                    let t = context.date.timeIntervalSinceReferenceDate
+                    // Two frequencies that never sync — the wobble stays organic.
+                    let wobble = sin(t * 2.1) * 0.6 + sin(t * 3.7 + 1.3) * 0.4
+                    flame(
+                        scale: 1.0 + wobble * 0.04,       // 0.96 … 1.04
+                        opacity: 0.925 + wobble * 0.075   // 0.85 … 1.00
+                    )
+                }
+            }
+        }
+        .scaleEffect(celebrationScale)
+        .onAppear {
+            // Today is already banked → one small "still alive" pulse.
+            guard aliveToday, streak >= 1, !hasCelebrated else { return }
+            hasCelebrated = true
+            Haptics.tap()
+            guard !reduceMotion else { return }
+            withAnimation(EcilyMotion.snap) { celebrationScale = 1.16 }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 420_000_000)
+                withAnimation(EcilyMotion.flow) { celebrationScale = 1.0 }
+            }
+        }
+    }
+
+    private func flame(scale: CGFloat, opacity: Double) -> some View {
+        Image(systemName: "flame.fill")
+            .font(EcilyDesign.Fonts.display(streak >= 30 ? 18 : streak >= 7 ? 16 : 15, weight: .bold))
+            .foregroundStyle(EcilyDesign.Colors.streakFire)
+            .shadow(
+                color: EcilyDesign.Colors.streakFire.opacity(streak >= 30 ? 0.45 : 0.30),
+                radius: streak >= 30 ? 10 : 6
+            )
+            .scaleEffect(scale)
+            .opacity(opacity)
     }
 }
 

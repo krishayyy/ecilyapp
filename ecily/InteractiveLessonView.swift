@@ -55,11 +55,27 @@ struct InteractiveLessonView: View {
     @State private var bespokeStageProgress: Double = 0
     /// +1 forward, -1 back — drives the slide direction of beat transitions.
     @State private var navDirection = 1
+    /// Checks/predicts the learner got wrong this run — feeds the one quiet
+    /// recap card before the reward. Cleared on retry and on chaining.
+    @State private var missedChecks: [MissedCheckRecap] = []
+    /// The "Before you go —" recap beat between the last beat and the reward.
+    /// Only ever true on a pass with at least one miss — perfect runs and
+    /// retry-gate runs both skip straight to the reward screen.
+    @State private var showRecap = false
+    /// 0→1 roll-up clock for the XP and coin chips on the reward screen —
+    /// stepped by choreo so each tick lands with a haptic and a coin sound.
+    @State private var rollUpProgress: Double = 0
+    /// Set when "Next up" chains straight into the following lesson — the
+    /// whole player re-runs against this lesson inside the same cover.
+    @State private var chainedLesson: Lesson? = nil
     @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var accent: Color { world.accentColor }
+    /// The lesson currently being played — the injected one until the learner
+    /// chains forward from a reward screen.
+    private var activeLesson: Lesson { chainedLesson ?? lesson }
 
     private var currentBeat: LessonBeat? {
         beats.indices.contains(beatIndex) ? beats[beatIndex] : nil
@@ -74,6 +90,13 @@ struct InteractiveLessonView: View {
             } else if showReward {
                 rewardView
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else if showRecap {
+                MistakeRecapView(
+                    missed: missedChecks, accent: accent, fg: fg,
+                    isDark: isDark, reduceMotion: reduceMotion,
+                    onContinue: finishRecap
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else {
                 VStack(spacing: 0) {
                     topBar
@@ -82,9 +105,18 @@ struct InteractiveLessonView: View {
                     bottomButton
                 }
             }
+
+            // Streak escalation: a whisper of warm accent climbing the screen
+            // edges from 3+ correct in a row. Cools (never punishes) on a miss.
+            if !showReward && !showRecap {
+                StreakEdgeGlow(streak: streakRun, accent: accent,
+                               reduceMotion: reduceMotion)
+                    .transition(.opacity)
+            }
         }
         .animation(EcilyMotion.transition, value: beatIndex)
         .animation(EcilyMotion.transition, value: showReward)
+        .animation(EcilyMotion.transition, value: showRecap)
         .task { await prepare() }
         .sheet(isPresented: $confirmExit, onDismiss: {
             if pendingExit { dismiss() }
@@ -105,7 +137,7 @@ struct InteractiveLessonView: View {
         .sheet(isPresented: $showCilyChat) {
             LessonCilyChatSheet(
                 worldName: world.name,
-                lessonTitle: lesson.title,
+                lessonTitle: activeLesson.title,
                 currentSlideText: currentBeatContext
             )
             .presentationDragIndicator(.visible)
@@ -247,7 +279,7 @@ struct InteractiveLessonView: View {
         case .interact(_, let prompt):         return prompt
         case .check(let q):                    return q.question
         case .takeaway(let body, _, _):        return body
-        case nil:                              return lesson.title
+        case nil:                              return activeLesson.title
         }
     }
 
@@ -445,11 +477,11 @@ struct InteractiveLessonView: View {
 
     private func prepare() async {
         if let user = userVM.user {
-            await engine.loadLessonContent(lesson: lesson, world: world, user: user)
+            await engine.loadLessonContent(lesson: activeLesson, world: world, user: user)
         }
         let name = userVM.user?.name.components(separatedBy: " ").first ?? ""
         beats = InteractiveLessonEngine.build(
-            lesson: lesson, world: world,
+            lesson: activeLesson, world: world,
             ageGroup: userVM.user?.ageGroup ?? .midTeen,
             firstName: name,
             personalized: engine.currentLessonContent,
@@ -495,6 +527,7 @@ struct InteractiveLessonView: View {
             streakRun += 1
             weeklyStore.bump(.quizAccuracy)
             Haptics.success()
+            EcilySound.play(.correct)
             // Streak ladder (LessonQuizPhase pattern): 2+ in a row adds a
             // medium thump under the verdict, 3+ doubles down with a heavy
             // follow-up. Choreo-scheduled so dismissal cancels the queue.
@@ -502,22 +535,67 @@ struct InteractiveLessonView: View {
                 choreo.run(after: 0.10) { Haptics.medium() }
             }
             if streakRun >= 3 {
+                // The flame chip lands at 3+ — the rising motif lands with it.
                 choreo.run(after: 0.22) { Haptics.heavy() }
+                EcilySound.play(.streak)
             }
         } else {
             streakRun = 0
             Haptics.error()
+            EcilySound.play(.incorrect)
+            recordMiss(beat)
         }
         withAnimation(EcilyMotion.snap) { checked = true }
     }
 
+    /// Capture a wrong answer for the pre-reward recap: the question, the
+    /// right answer, and the best one-line explanation we hold for it — the
+    /// correct option's rationale when the bank has one, the generic
+    /// explanation otherwise.
+    private func recordMiss(_ beat: LessonBeat) {
+        switch beat {
+        case .check(let q):
+            var why = q.explanation
+            if let per = q.optionExplanations, per.indices.contains(q.correctIndex) {
+                let targeted = per[q.correctIndex]
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if !targeted.isEmpty { why = targeted }
+            }
+            missedChecks.append(MissedCheckRecap(
+                question: q.question,
+                answer: q.options.indices.contains(q.correctIndex)
+                    ? q.options[q.correctIndex] : "",
+                explanation: why
+            ))
+        case .predict(let prompt, let options, let correctIndex, let reveal):
+            missedChecks.append(MissedCheckRecap(
+                question: prompt,
+                answer: options.indices.contains(correctIndex)
+                    ? options[correctIndex] : "",
+                explanation: reveal
+            ))
+        default:
+            break
+        }
+    }
+
     private func advance() {
         if beatIndex == beats.count - 1 {
-            Haptics.heavy()
-            withAnimation(EcilyMotion.reveal) { showReward = true }
+            // Pass with at least one miss → one recap beat before the reward.
+            // Perfect runs skip it (perfection should feel FAST) and failed
+            // runs go straight to the retry gate.
+            if passed && !missedChecks.isEmpty {
+                Haptics.tap()
+                EcilySound.play(.whoosh)
+                withAnimation(EcilyMotion.transition) { showRecap = true }
+            } else {
+                Haptics.heavy()
+                withAnimation(EcilyMotion.reveal) { showReward = true }
+            }
             return
         }
         Haptics.tap()
+        EcilySound.play(.whoosh)
         resetBeatState()
         // Moving forward through visited territory skips answered graded
         // beats — re-entering a completed check would render it unanswered
@@ -538,6 +616,16 @@ struct InteractiveLessonView: View {
         resetBeatState()
         navDirection = -1
         withAnimation(EcilyMotion.transition) { beatIndex = target }
+    }
+
+    /// Recap acknowledged — hand over to the reward screen. This is the
+    /// pass path's Finish moment, so it keeps the heavy haptic.
+    private func finishRecap() {
+        Haptics.heavy()
+        withAnimation(EcilyMotion.reveal) {
+            showRecap = false
+            showReward = true
+        }
     }
 
     /// Re-arm the per-beat gates for whichever beat shows next.
@@ -583,18 +671,22 @@ struct InteractiveLessonView: View {
         return 1
     }
 
-    /// Accuracy-tiered verdict (harvested from LessonRewardPhase).
-    private var rewardTitle: String {
-        if accuracy >= 80 { return "LOCKED IN." }
-        if accuracy >= 50 { return "BUILDING." }
-        return "NOT THERE YET."
+    /// Seed-stable (lesson + day) reward styling: verdict copy pools, confetti
+    /// palette, star cadence — deterministic within a session, varied across
+    /// lessons and days so the climax never feels like a stamped template.
+    private var rewardTheme: LessonRewardTheme {
+        InteractiveLessonEngine.rewardTheme(lessonID: activeLesson.id, worldAccent: accent)
     }
+
+    /// Accuracy-tiered verdict (harvested from LessonRewardPhase), drawn from
+    /// the theme's per-tier pools.
+    private var rewardTitle: String { rewardTheme.title(forAccuracy: accuracy) }
 
     /// XP scales with accuracy: a pass floors at 60% of the full reward, and a
     /// perfect run earns the full reward plus a small bonus. Coins stay flat —
     /// the variable stake is the XP.
     private var earnedXP: Int {
-        let full = lesson.xpReward
+        let full = activeLesson.xpReward
         if accuracy >= 100 { return full + max(5, full / 10) }
         let scaled = Int(Double(full) * Double(accuracy) / 100.0)
         return max(scaled, Int(Double(full) * 0.6))
@@ -607,8 +699,7 @@ struct InteractiveLessonView: View {
     private var rewardView: some View {
         ZStack {
             if showConfetti {
-                ConfettiView(burst: true,
-                             palette: [accent, EcilyDesign.Colors.gold, EcilyDesign.Colors.success])
+                ConfettiView(burst: true, palette: rewardTheme.confettiPalette)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -625,6 +716,11 @@ struct InteractiveLessonView: View {
                 Text(rewardTitle)
                     .font(EcilyDesign.Fonts.display(34, weight: .black))
                     .foregroundColor(fg)
+                    // Perfect runs only: one brief gold sweep across the verdict.
+                    .modifier(GoldShimmer(
+                        active: rewardStage >= 2 && passed && accuracy >= 100,
+                        reduceMotion: reduceMotion
+                    ))
                     .opacity(rewardStage >= 2 ? 1 : 0)
                     .offset(y: rewardStage >= 2 || reduceMotion ? 0 : 12)
 
@@ -642,7 +738,7 @@ struct InteractiveLessonView: View {
                 .accessibilityElement()
                 .accessibilityLabel("\(stars) of 3 stars")
 
-                Text(passed ? "\(lesson.title) complete"
+                Text(passed ? "\(activeLesson.title) complete"
                             : "Get \(passThreshold)% to pass — you scored \(accuracy)%")
                     .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                     .foregroundColor(fg.opacity(0.55))
@@ -652,9 +748,11 @@ struct InteractiveLessonView: View {
                     .opacity(rewardStage >= 2 ? 1 : 0)
 
                 HStack(spacing: 12) {
-                    xpChip
-                    rewardChip(icon: "dollarsign.circle.fill",
-                               text: "+\(passed ? lesson.coinReward : 0)",
+                    rollUpChip(icon: "bolt.fill",
+                               value: passed ? earnedXP : 0, suffix: " XP",
+                               color: EcilyDesign.Colors.xpBlue)
+                    rollUpChip(icon: "dollarsign.circle.fill",
+                               value: passed ? activeLesson.coinReward : 0, suffix: "",
                                color: EcilyDesign.Colors.gold)
                     rewardChip(icon: "target", text: "\(accuracy)%", color: accent)
                 }
@@ -666,8 +764,31 @@ struct InteractiveLessonView: View {
 
                 Group {
                     if passed {
-                        EcilyPrimaryCTA(title: "Done", accent: accent, isEnabled: true, fg: fg) {
-                            complete()
+                        VStack(spacing: 10) {
+                            EcilyPrimaryCTA(title: "Done", accent: accent, isEnabled: true, fg: fg) {
+                                complete()
+                            }
+                            // Quiet hook into the world's next lesson — ghost
+                            // styling, never competes with Done.
+                            if let next = InteractiveLessonEngine.nextLesson(
+                                after: activeLesson.id, in: world
+                            ) {
+                                Button { chainToNext(next) } label: {
+                                    HStack(spacing: 6) {
+                                        Text("Next up: \(next.title) · \(next.duration) min")
+                                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                                            .lineLimit(1)
+                                            .truncationMode(.tail)
+                                        Image(systemName: "arrow.right")
+                                            .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
+                                    }
+                                    .foregroundColor(fg.opacity(0.55))
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(PressableButtonStyle())
+                                .accessibilityHint("Starts the next lesson right away")
+                            }
                         }
                     } else {
                         // Didn't clear the bar — no completion credit. The
@@ -699,25 +820,31 @@ struct InteractiveLessonView: View {
         .onAppear { runRewardStages() }
     }
 
-    // XP rolls up to its earned (accuracy-scaled) value once the chips land
-    // (RollingNumber snaps to the final value under reduce motion).
-    private var xpChip: some View {
+    /// The live (rolled-up) value for a reward chip — both chips ride one
+    /// shared clock so their ticks, haptics, and coin sounds stay in sync.
+    private func rolledValue(of target: Int) -> Int {
+        Int((Double(target) * min(max(rollUpProgress, 0), 1)).rounded())
+    }
+
+    /// XP and coins count up from 0 on a shared ~0.8s clock (choreo-stepped in
+    /// runRewardStages, with a throttled Haptics.tick + coinTick per step).
+    /// Reduce motion snaps straight to the final value.
+    private func rollUpChip(icon: String, value: Int, suffix: String, color: Color) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "bolt.fill")
+            Image(systemName: icon)
                 .font(EcilyDesign.Fonts.sans(13, weight: .regular))
-                .foregroundColor(EcilyDesign.Colors.xpBlue)
-            RollingNumber(
-                value: rewardStage >= 3 ? Double(passed ? earnedXP : 0) : 0,
-                font: EcilyDesign.Fonts.display(15, weight: .bold),
-                color: fg.opacity(0.9),
-                format: { "+\(Int($0.rounded())) XP" }
-            )
+                .foregroundColor(color)
+            Text("+\(rolledValue(of: value))\(suffix)")
+                .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                .foregroundColor(fg.opacity(0.9))
+                .monospacedDigit()
+                .contentTransition(.numericText())
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(EcilyDesign.Colors.xpBlue.opacity(0.12))
-                .overlay(Capsule().strokeBorder(EcilyDesign.Colors.xpBlue.opacity(0.25), lineWidth: 1))
+                .fill(color.opacity(0.12))
+                .overlay(Capsule().strokeBorder(color.opacity(0.25), lineWidth: 1))
         )
     }
 
@@ -725,6 +852,7 @@ struct InteractiveLessonView: View {
         rewardStage = 0
         starsVisible = [false, false, false]
         showConfetti = false
+        rollUpProgress = 0
         for s in 1...3 {
             withAnimation(EcilyMotion.adapted(
                 EcilyMotion.entry(at: s), reduceMotion: reduceMotion
@@ -740,12 +868,21 @@ struct InteractiveLessonView: View {
             }
         }
         choreo.run(after: 0.35) {
-            if passed { Haptics.success() } else { Haptics.warning() }
+            if passed {
+                Haptics.success()
+                // 100% earns the sparkle layer; any other pass the warm triad.
+                EcilySound.play(accuracy >= 100 ? .perfectLesson : .lessonComplete)
+            } else {
+                Haptics.warning()
+            }
         }
         // Star-by-star reveal on a haptic ladder — light, light, heavy on the
-        // third (LessonRewardPhase timing). Unearned outlines settle in
-        // silently on the same clock so the row never pops in half-drawn.
-        let starTimes = [0.55, 0.73, 0.91]
+        // third (LessonRewardPhase timing) — with the ascending chime steps
+        // riding the same clock. Cadence comes from the day's reward theme
+        // (classic or rapid-fire). Unearned outlines settle in silently so
+        // the row never pops in half-drawn.
+        let starTimes = rewardTheme.starTimes
+        let starSounds: [EcilySoundEffect] = [.star1, .star2, .star3]
         for i in 0..<3 {
             choreo.run(after: starTimes[i]) {
                 withAnimation(EcilyMotion.adapted(EcilyMotion.slam, reduceMotion: reduceMotion)) {
@@ -753,6 +890,25 @@ struct InteractiveLessonView: View {
                 }
                 if i < stars {
                     if i == 2 { Haptics.heavy() } else { Haptics.tap() }
+                    EcilySound.play(starSounds[i])
+                }
+            }
+        }
+        // XP/coin roll-up: one shared 0→1 clock after the stars settle —
+        // 8 steps over ~0.8s, each step a selection tick plus a coin sound
+        // (throttled by construction: never more than 8 ticks). Reduce motion
+        // and failed runs snap straight to the end state.
+        if reduceMotion || !passed {
+            rollUpProgress = 1
+        } else {
+            let tickCount = 8
+            for step in 1...tickCount {
+                choreo.run(after: 1.0 + Double(step) * 0.1) {
+                    withAnimation(EcilyMotion.snap) {
+                        rollUpProgress = Double(step) / Double(tickCount)
+                    }
+                    Haptics.tick()
+                    EcilySound.play(.coinTick)
                 }
             }
         }
@@ -796,6 +952,9 @@ struct InteractiveLessonView: View {
         rewardStage = 0
         starsVisible = [false, false, false]
         showConfetti = false
+        rollUpProgress = 0
+        missedChecks = []
+        showRecap = false
         retryGeneration += 1
         let firstCheck = beats.firstIndex {
             if case .check = $0 { return true }
@@ -822,20 +981,262 @@ struct InteractiveLessonView: View {
     private func complete() {
         weeklyStore.bump(.completeLessons)
         if let streak = userVM.user?.streak { weeklyStore.setExact(.streakDays, value: streak) }
+        let finished = activeLesson
         let acc = accuracy
         let xp = earnedXP
         Task {
             await userVM.markLessonComplete(
-                lessonID: lesson.id, worldID: world.id,
-                xp: xp, coins: lesson.coinReward
+                lessonID: finished.id, worldID: world.id,
+                xp: xp, coins: finished.coinReward
             )
             EcilyEvent.lessonCompleted(
-                worldID: world.id, lessonID: lesson.id,
+                worldID: world.id, lessonID: finished.id,
                 xp: xp, accuracy: acc
             )
             Haptics.success()
             onWillNavigateNext?()
             dismiss()
+        }
+    }
+
+    /// "Next up" tapped on the reward screen: credit the finished lesson
+    /// exactly as Done would (XP, coins, completion event), then hard-reset
+    /// the whole player into the next lesson inside the same cover — no
+    /// dismissal, no map round-trip. The chain is the hook.
+    private func chainToNext(_ next: Lesson) {
+        Haptics.medium()
+        EcilySound.play(.whoosh)
+        choreo.cancelAll()
+        weeklyStore.bump(.completeLessons)
+        if let streak = userVM.user?.streak { weeklyStore.setExact(.streakDays, value: streak) }
+        // Capture the finished lesson's results BEFORE the reset below.
+        let finished = activeLesson
+        let acc = accuracy
+        let xp = earnedXP
+        Task {
+            await userVM.markLessonComplete(
+                lessonID: finished.id, worldID: world.id,
+                xp: xp, coins: finished.coinReward
+            )
+            EcilyEvent.lessonCompleted(
+                worldID: world.id, lessonID: finished.id,
+                xp: xp, accuracy: acc
+            )
+        }
+        chainedLesson = next
+        beats = []
+        beatIndex = 0
+        maxBeatReached = 0
+        correctCount = 0
+        answeredCount = 0
+        streakRun = 0
+        wasCorrect = false
+        missedChecks = []
+        rewardStage = 0
+        starsVisible = [false, false, false]
+        showConfetti = false
+        rollUpProgress = 0
+        retryGeneration += 1
+        navDirection = 1
+        resetBeatState()
+        withAnimation(EcilyMotion.transition) {
+            showRecap = false
+            showReward = false
+        }
+        Task { await prepare() }
+    }
+}
+
+// MARK: - Missed Check Recap Model
+
+/// One wrong answer captured mid-run for the pre-reward recap card.
+private struct MissedCheckRecap: Identifiable {
+    let id = UUID()
+    let question: String
+    let answer: String
+    let explanation: String
+}
+
+// MARK: - Mistake Recap View
+
+/// "Before you go —": one quiet card between the last beat and the reward,
+/// shown only on a pass with at least one miss. Each missed question gets the
+/// question, the right answer, and its one-line explanation — respectful and
+/// specific, never a lecture. Perfect runs never see this screen.
+private struct MistakeRecapView: View {
+    let missed: [MissedCheckRecap]
+    let accent: Color
+    let fg: Color
+    let isDark: Bool
+    let reduceMotion: Bool
+    let onContinue: () -> Void
+
+    @State private var stage = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                ScrollView {
+                    content
+                        .frame(minHeight: geo.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            EcilyPrimaryCTA(title: "Continue", accent: accent, isEnabled: true, fg: fg) {
+                onContinue()
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer(minLength: 16)
+            Text("BEFORE YOU GO")
+                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .tracking(2)
+                .foregroundColor(accent)
+                .opacity(stage >= 1 ? 1 : 0)
+            Text("Before you go —")
+                .font(EcilyDesign.Fonts.display(26, weight: .black))
+                .foregroundColor(fg)
+                .opacity(stage >= 1 ? 1 : 0)
+                .offset(y: stage >= 1 || reduceMotion ? 0 : 10)
+            Text(missed.count == 1
+                 ? "One you missed, worth ten seconds."
+                 : "The ones you missed, worth ten seconds.")
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
+                .foregroundColor(fg.opacity(0.5))
+                .opacity(stage >= 1 ? 1 : 0)
+
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(missed.prefix(3))) { miss in
+                    recapCard(miss)
+                }
+            }
+            .opacity(stage >= 2 ? 1 : 0)
+            .offset(y: stage >= 2 || reduceMotion ? 0 : 10)
+            Spacer(minLength: 16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .onAppear {
+            for s in 1...2 {
+                withAnimation(EcilyMotion.adapted(
+                    EcilyMotion.entry(at: s), reduceMotion: reduceMotion
+                ).delay(EcilyMotion.beatDelay(s))) { stage = s }
+            }
+        }
+    }
+
+    private func recapCard(_ miss: MissedCheckRecap) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(miss.question)
+                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
+                .foregroundColor(fg.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 6) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(EcilyDesign.Fonts.sans(13, weight: .regular))
+                    .foregroundColor(EcilyDesign.Colors.success)
+                    .padding(.top, 1)
+                Text(miss.answer)
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                    .foregroundColor(EcilyDesign.Colors.success)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(miss.explanation)
+                .font(EcilyDesign.Fonts.display(13, weight: .medium))
+                .foregroundColor(fg.opacity(0.5))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(fg.opacity(isDark ? 0.06 : 0.04))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(fg.opacity(0.08), lineWidth: 1)
+                )
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Streak Edge Glow
+
+/// Whisper-subtle escalation: from 3 correct in a row, a warm world-accent
+/// gradient climbs the screen edges, brightening slightly with each streak
+/// step (hard-capped at 0.18 opacity — Brilliant restraint, never neon).
+/// A wrong answer cools it with a quick fade — never a punishment flash.
+/// Reduce motion renders the same tint statically, no animation.
+private struct StreakEdgeGlow: View {
+    let streak: Int
+    let accent: Color
+    let reduceMotion: Bool
+
+    private var intensity: Double {
+        guard streak >= 3 else { return 0 }
+        return min(0.10 + Double(streak - 3) * 0.04, 0.18)
+    }
+
+    var body: some View {
+        Rectangle()
+            .strokeBorder(
+                LinearGradient(
+                    colors: [accent.opacity(0.15), accent],
+                    startPoint: .bottom,
+                    endPoint: .top
+                ),
+                lineWidth: 5
+            )
+            .blur(radius: 4)
+            .opacity(intensity)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            // Slow fill climbing up; quick reveal fade cooling down.
+            .animation(
+                reduceMotion ? nil : (intensity > 0 ? EcilyMotion.fill : EcilyMotion.reveal),
+                value: intensity
+            )
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Gold Shimmer (perfect-run verdict sweep)
+
+/// One brief gold band sweeping across the masked content — applied to the
+/// reward title only when the run was perfect. Linear (constant motion) and
+/// single-shot; reduce motion skips it entirely.
+private struct GoldShimmer: ViewModifier {
+    let active: Bool
+    let reduceMotion: Bool
+
+    @State private var phase: CGFloat = -0.6
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if active && !reduceMotion {
+                GeometryReader { geo in
+                    LinearGradient(
+                        colors: [.clear, EcilyDesign.Colors.gold.opacity(0.9), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: geo.size.width * 0.55)
+                    .offset(x: phase * geo.size.width)
+                    .onAppear {
+                        withAnimation(.linear(duration: 0.9).delay(0.45)) {
+                            phase = 1.1
+                        }
+                    }
+                }
+                .mask(content)
+                .allowsHitTesting(false)
+            }
         }
     }
 }

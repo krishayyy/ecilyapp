@@ -322,6 +322,16 @@ struct AICoachView: View {
                                     ? .opacity
                                     : .opacity.combined(with: .offset(y: 6)))
                         }
+                        // Starter suggestions persist through the greeting — the
+                        // guidance shouldn't vanish the instant Cily says hi. They
+                        // clear the moment the user asks their first question.
+                        if !hasUserMessage && !groq.isTyping {
+                            starterRail
+                                .padding(.top, EcilyDesign.Spacing.md)
+                                .transition(reduceMotion
+                                    ? .opacity
+                                    : .opacity.combined(with: .offset(y: 8)))
+                        }
                         // Bottom sentinel — lazy container only mounts it while
                         // the user is near the bottom, so it doubles as the
                         // "is the user reading history?" signal.
@@ -402,6 +412,25 @@ struct AICoachView: View {
             promptGrid
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
+        .onAppear { emptyAppeared = true }
+    }
+
+    /// True once the user has sent at least one message — starter suggestions
+    /// stay up until then, then retire so they don't clutter a real conversation.
+    private var hasUserMessage: Bool { groq.messages.contains(where: { $0.isUser }) }
+
+    /// Suggested openers shown beneath Cily's greeting until the first user
+    /// message. Reuses the personalized `promptGrid` so the chat never strands
+    /// a new user on a blank screen wondering what to type.
+    private var starterRail: some View {
+        VStack(alignment: .leading, spacing: EcilyDesign.Spacing.sm) {
+            Text("TRY ASKING")
+                .font(EcilyDesign.Fonts.body(10, weight: .black))
+                .foregroundColor(textSecondary.opacity(0.55))
+                .tracking(1.8)
+                .padding(.horizontal, EcilyDesign.Spacing.md)
+            promptGrid
+        }
         .onAppear { emptyAppeared = true }
     }
 

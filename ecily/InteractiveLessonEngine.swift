@@ -353,6 +353,15 @@ enum InteractiveLessonEngine {
         return nil
     }
 
+    /// The lesson that follows `lessonID` in the world's curriculum order —
+    /// powers the reward screen's "Next up" chaining teaser. nil at the end
+    /// of a world, which simply hides the teaser.
+    static func nextLesson(after lessonID: String, in world: World) -> Lesson? {
+        guard let index = world.lessons.firstIndex(where: { $0.id == lessonID }),
+              index + 1 < world.lessons.count else { return nil }
+        return world.lessons[index + 1]
+    }
+
     /// The fact-checked bank is authoritative for checks. AI-generated quiz
     /// questions only fill in when the bank has nothing for this lesson —
     /// they pass only a JSON-shape check, and an unreviewed wrong answer in a
@@ -369,5 +378,68 @@ enum InteractiveLessonEngine {
             }
         }
         return []
+    }
+}
+
+// MARK: - Reward Theme (seed-stable variety)
+
+/// Per-lesson, per-day styling for the reward screen so the climax never
+/// reads as a stamped template: title copy, confetti palette, and star
+/// cadence all vary — but deterministically, so re-opening the same reward
+/// today looks identical (no slot-machine flicker between renders).
+struct LessonRewardTheme {
+    /// Accuracy-tiered verdict copy, picked from per-tier pools.
+    let titleHigh: String   // accuracy >= 80
+    let titleMid: String    // 50..<80
+    let titleLow: String    // < 50
+    let confettiPalette: [Color]
+    /// Star reveal clock — classic or rapid-fire choreography.
+    let starTimes: [Double]
+
+    func title(forAccuracy accuracy: Int) -> String {
+        if accuracy >= 80 { return titleHigh }
+        if accuracy >= 50 { return titleMid }
+        return titleLow
+    }
+}
+
+extension InteractiveLessonEngine {
+
+    // Verdict pools — same dry, confident teen register as the original
+    // "LOCKED IN." / "BUILDING." copy. No exclamation spam, no cheerleading.
+    private static let highTitles = [
+        "LOCKED IN.", "DIALED.", "YOU KNEW THAT.", "CLEAN RUN."
+    ]
+    private static let midTitles = [
+        "BUILDING.", "GETTING THERE.", "ALMOST HAD IT.", "CLOSE."
+    ]
+    private static let lowTitles = [
+        "NOT THERE YET.", "RUN IT BACK.", "ROUGH ONE.", "NOT YET."
+    ]
+
+    /// Seeded by lesson + local day (the SplitMix64/stableHash pattern the
+    /// check shuffle already uses), so the reward varies across lessons and
+    /// across days without ever flickering within a session.
+    static func rewardTheme(lessonID: String, worldAccent: Color) -> LessonRewardTheme {
+        let day = Int(Date().timeIntervalSince1970 / 86_400)
+        var rng = SplitMix64(seed: stableHash("\(lessonID)::reward::\(day)"))
+        func pick<T>(_ pool: [T]) -> T { pool[Int(rng.next() % UInt64(pool.count))] }
+
+        let palettes: [[Color]] = [
+            [worldAccent, EcilyDesign.Colors.gold],
+            [worldAccent, EcilyDesign.Colors.success],
+            [worldAccent, worldAccent.opacity(0.65), worldAccent.opacity(0.4)],
+        ]
+        let cadences: [[Double]] = [
+            [0.55, 0.73, 0.91],   // classic
+            [0.50, 0.62, 0.74],   // rapid-fire
+        ]
+        return LessonRewardTheme(
+            titleHigh: pick(highTitles),
+            titleMid: pick(midTitles),
+            titleLow: pick(lowTitles),
+            confettiPalette: pick(palettes),
+            starTimes: pick(cadences)
+        )
     }
 }

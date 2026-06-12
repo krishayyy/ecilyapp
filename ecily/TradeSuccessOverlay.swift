@@ -95,6 +95,8 @@ struct TradeSuccessOverlay: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+        // Subtle confirmation blip — money landed, not a jackpot.
+        .onAppear { EcilySound.play(.correct) }
         .transition(.asymmetric(
             insertion: .opacity.combined(with: .offset(y: 10)),
             removal: .opacity

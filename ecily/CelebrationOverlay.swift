@@ -192,6 +192,13 @@ struct CelebrationOverlay: View {
                 }
             }
             EcilyFeel.success()
+            // Sound mirrors the haptic: streak celebrations get the rising
+            // two-note motif; everything else resolves with the warm arpeggio.
+            if case .streakSaved = kind {
+                EcilySound.play(.streak)
+            } else {
+                EcilySound.play(.lessonComplete)
+            }
         }
         // Motes are a moment, not an ambience — kill the layer once they've
         // faded. `.task` cancels with the view, so the write can never land

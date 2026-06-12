@@ -38,22 +38,72 @@ enum CilyOutfit: String, Equatable, Sendable {
     }
 }
 
+// MARK: - Reaction Verbs (additive API — adopt freely from any call site)
+//
+// One-shot physical reactions for Cily. The existing API is untouched —
+// `CilyMascotView(size:expression:)`, `outfit:`, and `animated:` all keep
+// working exactly as before. To fire a reaction, chain the fluent modifier
+// and bump the trigger value:
+//
+//     @State private var hopCount = 0
+//
+//     CilyMascotView(size: 82, expression: .happy)
+//         .cilyReaction(hopCount, .hop)   // re-fires whenever hopCount changes
+//     ...
+//     hopCount += 1                       // → Cily hops once (~450ms)
+//
+// (Equivalently: pass `reaction:` + `reactionTrigger:` to the initializer.)
+//
+// Verbs:
+//   .hop    — squash-stretch jump: anticipation squash → stretch up → spring landing
+//   .wiggle — happy side-to-side shake (~450ms)
+//   .peek   — leans in slightly toward the viewer, holds, settles back
+//
+// All reactions are transform-only (scale/rotation/offset — no layout
+// invalidation), volume-preserving (scaleX widens as scaleY compresses),
+// and skipped entirely under Reduce Motion or when `animated == false`.
+enum CilyReaction: Equatable, Sendable {
+    case hop, wiggle, peek
+}
+
 struct CilyMascotView: View {
     let size: CGFloat
     let expression: CilyExpression
     var outfit: CilyOutfit = .none
     /// Pass `false` for chrome-embedded instances (toolbars, headers) —
-    /// kills the ambient float loop so toolbars stay still.
+    /// kills the ambient float/breath/look-around loops so toolbars stay still.
+    /// (Blink still runs — it reads as alive without spatial motion.)
     var animated: Bool = true
+    /// Optional one-shot reaction verb; fires each time `reactionTrigger` changes.
+    /// Prefer the fluent `.cilyReaction(_:_:)` helper below.
+    var reaction: CilyReaction? = nil
+    var reactionTrigger: AnyHashable? = nil
+
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Idle-life state — all driven by transform/opacity only.
     @State private var blinkClosed = false
     @State private var floatOffset: CGFloat = 0
     @State private var rotateAngle: Double = 0
+    @State private var breathScale: CGFloat = 1
+    @State private var pupilOffset: CGSize = .zero
+    // Expression-settle + reaction state.
+    @State private var settleScale: CGFloat = 1
+    @State private var reactionScaleX: CGFloat = 1
+    @State private var reactionScaleY: CGFloat = 1
+    @State private var reactionAngle: Double = 0
+    @State private var reactionOffset: CGSize = .zero
+    @State private var reactionTask: Task<Void, Never>?
 
     /// Detail LOD — below 48pt the ridge ticks, specular highlight, and ground
     /// shadow alias into noise, so they're skipped entirely.
     private var showsDetail: Bool { size >= 48 }
+
+    /// Idle spatial motion (float, breath, look-around) runs only for animated,
+    /// motion-tolerant instances. Under Reduce Motion the mascot is static and
+    /// the idle timers never start — zero cost.
+    private var idleMotionActive: Bool { animated && !reduceMotion }
 
     var body: some View {
         ZStack {
@@ -65,7 +115,45 @@ struct CilyMascotView: View {
                     .offset(y: size * 0.52 + floatOffset * 0.3)
             }
 
+            // Single transform wrapper: breath + settle + reactions compose on
+            // one group, so the whole body (face, arms, feet, outfit) moves as
+            // a unit. Transform-only — no per-frame layout invalidation.
             ZStack {
+                face
+                CilyArmsView(size: size, expression: expression)
+                CilyFeetView(size: size)
+                if outfit != .none {
+                    CilyOutfitView(size: size, outfit: outfit)
+                }
+            }
+            .scaleEffect(x: reactionScaleX, y: reactionScaleY * breathScale, anchor: .bottom)
+            .scaleEffect(settleScale)
+            .rotationEffect(.degrees(reactionAngle), anchor: .bottom)
+            .offset(x: reactionOffset.width, y: reactionOffset.height + floatOffset)
+        }
+        .frame(width: size, height: size * 1.5)
+        .onAppear { startAnimations() }
+        .onDisappear {
+            reactionTask?.cancel()
+            reactionTask = nil
+        }
+        .onChange(of: expression) { _, newValue in
+            syncExpressionMotion(newValue)
+            settleFeatures()
+        }
+        .onChange(of: reactionTrigger) { _, _ in
+            if let reaction { performReaction(reaction) }
+        }
+        // Idle loops — `.task` auto-cancels on disappear, so no timer ever
+        // outlives the view. Keyed so a Reduce Motion toggle restarts/stops them.
+        .task(id: reduceMotion) { await blinkLoop() }
+        .task(id: idleMotionActive) { await lookAroundLoop() }
+    }
+
+    // MARK: Face
+
+    private var face: some View {
+        ZStack {
                 Circle()
                     .fill(AngularGradient(
                         colors: [Color(hex: "#FFE066"), Color(hex: "#F5C842"), Color(hex: "#D4A017"), Color(hex: "#FFE066")],
@@ -101,8 +189,10 @@ struct CilyMascotView: View {
 
                 VStack(spacing: size * 0.06) {
                     HStack(spacing: size * 0.14) {
-                        EyeView(size: size, closed: blinkClosed, expression: expression, isLeft: true)
-                        EyeView(size: size, closed: blinkClosed, expression: expression, isLeft: false)
+                        EyeView(size: size, closed: blinkClosed, expression: expression,
+                                isLeft: true, pupilOffset: pupilOffset)
+                        EyeView(size: size, closed: blinkClosed, expression: expression,
+                                isLeft: false, pupilOffset: pupilOffset)
                     }
                     .offset(y: size * 0.02)
                     MouthView(size: size, expression: expression)
@@ -119,16 +209,18 @@ struct CilyMascotView: View {
                 }
 
                 if expression == .worried {
+                    // 4pt floor — at 36pt the raw 0.07 ratio (2.5pt) vanishes.
                     Circle()
                         .fill(EcilyDesign.Colors.taxBlue.opacity(0.8))
-                        .frame(width: size * 0.07, height: size * 0.07)
+                        .frame(width: max(size * 0.07, 4), height: max(size * 0.07, 4))
                         .offset(x: size * 0.28, y: -size * 0.1)
                         .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
 
                 if expression == .sleeping {
+                    // 8pt floor keeps "z z z" legible at the 36pt top-bar size.
                     Text("z z z")
-                        .font(EcilyDesign.Fonts.display(size * 0.12, weight: .black))
+                        .font(EcilyDesign.Fonts.display(max(size * 0.12, 8), weight: .black))
                         .foregroundColor(EcilyDesign.Colors.xpBlue.opacity(0.8))
                         .offset(x: size * 0.25, y: -size * 0.3)
                         .transition(.opacity.combined(with: .scale(scale: 0.85)))
@@ -138,30 +230,154 @@ struct CilyMascotView: View {
             // to a plain crossfade under Reduce Motion.
             .animation(EcilyMotion.adapted(EcilyMotion.toggle, reduceMotion: reduceMotion),
                        value: expression)
-            .offset(y: floatOffset)
             .rotation3DEffect(.degrees(rotateAngle * 0.5), axis: (x: 0, y: 1, z: 0))
-
-            CilyArmsView(size: size, expression: expression).offset(y: floatOffset)
-            CilyFeetView(size: size).offset(y: floatOffset)
-
-            if outfit != .none {
-                CilyOutfitView(size: size, outfit: outfit).offset(y: floatOffset)
-            }
-        }
-        .frame(width: size, height: size * 1.5)
-        .onAppear { startAnimations() }
-        .onChange(of: expression) { _, newValue in
-            syncExpressionMotion(newValue)
-        }
-        .task { await blinkLoop() }
     }
 
+    // MARK: Idle Life
+
     private func startAnimations() {
-        guard animated, !reduceMotion else { return }
+        guard idleMotionActive else { return }
         withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
             floatOffset = -size * 0.06
         }
+        // Breath — gentle 1.5% vertical swell anchored at the feet, ~3s cycle.
+        withAnimation(.easeInOut(duration: 3.0).repeatForever(autoreverses: true)) {
+            breathScale = 1.015
+        }
         syncExpressionMotion(expression)
+    }
+
+    /// Blink loop — randomized 3–6s interval (with jitter) so the blink never
+    /// reads as metronomic. `.task` auto-cancels on disappear, so the mascot
+    /// never leaks a forever-firing timer. Gated off entirely under Reduce
+    /// Motion (static mascot, zero timers).
+    private func blinkLoop() async {
+        guard !reduceMotion else { return }
+        while !Task.isCancelled {
+            let interval = Double.random(in: 3.0...6.0)
+            try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            guard expression != .sleeping else { continue }
+            withAnimation(.easeInOut(duration: 0.06)) { blinkClosed = true }
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = false }
+        }
+    }
+
+    /// Micro look-around — every 8–15s the pupils drift up to ±2pt (scaled
+    /// down for tiny instances), hold a beat, then return to center.
+    /// Auto-cancelled on disappear; never starts when idle motion is off.
+    private func lookAroundLoop() async {
+        guard idleMotionActive else { return }
+        let range = min(2.0, size * 0.035)
+        while !Task.isCancelled {
+            let interval = Double.random(in: 8.0...15.0)
+            try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            guard !Task.isCancelled else { break }
+            guard expression != .sleeping else { continue }
+            let glance = CGSize(width: CGFloat.random(in: -range...range),
+                                height: CGFloat.random(in: -range * 0.5...range * 0.5))
+            withAnimation(.easeOut(duration: 0.18)) { pupilOffset = glance }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled else { break }
+            withAnimation(.easeOut(duration: 0.22)) { pupilOffset = .zero }
+        }
+        pupilOffset = .zero
+    }
+
+    // MARK: Expression Transition Settle
+
+    /// Soft physical settle when `expression` changes — features crossfade via
+    /// the `.animation(value: expression)` on the face; this adds a one-shot
+    /// 0.96 → 1.0 spring so the swap lands instead of teleporting.
+    /// (0.96 respects the 0.94 minimum-scale rule.)
+    private func settleFeatures() {
+        guard idleMotionActive else { return }
+        var snap = Transaction()
+        snap.disablesAnimations = true
+        withTransaction(snap) { settleScale = 0.96 }
+        withAnimation(EcilyMotion.snap) { settleScale = 1.0 }
+    }
+
+    // MARK: Reactions
+
+    private func performReaction(_ verb: CilyReaction) {
+        guard idleMotionActive else { return }
+        reactionTask?.cancel()
+        resetReactionState()
+        reactionTask = Task { @MainActor in
+            switch verb {
+            case .hop:    await runHop()
+            case .wiggle: await runWiggle()
+            case .peek:   await runPeek()
+            }
+            if !Task.isCancelled { reactionTask = nil }
+        }
+    }
+
+    private func resetReactionState() {
+        var snap = Transaction()
+        snap.disablesAnimations = true
+        withTransaction(snap) {
+            reactionScaleX = 1
+            reactionScaleY = 1
+            reactionAngle = 0
+            reactionOffset = .zero
+        }
+    }
+
+    /// ~450ms squash-stretch hop. Volume-preserving: X widens as Y compresses
+    /// (anticipation), then narrows as Y stretches (launch). Landing settles
+    /// via spring overshoot — classic animation principles, all transform-only.
+    private func runHop() async {
+        withAnimation(.easeOut(duration: 0.09)) {
+            reactionScaleX = 1.06
+            reactionScaleY = 0.94
+        }
+        try? await Task.sleep(nanoseconds: 90_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.17)) {
+            reactionScaleX = 0.96
+            reactionScaleY = 1.06
+            reactionOffset.height = -size * 0.14
+        }
+        try? await Task.sleep(nanoseconds: 170_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.68)) {
+            reactionScaleX = 1
+            reactionScaleY = 1
+            reactionOffset.height = 0
+        }
+    }
+
+    /// ~450ms happy shake — five quick ±5° swings around the feet, then snap home.
+    private func runWiggle() async {
+        withAnimation(.easeInOut(duration: 0.09).repeatCount(5, autoreverses: true)) {
+            reactionAngle = 5
+        }
+        try? await Task.sleep(nanoseconds: 450_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(EcilyMotion.snap) { reactionAngle = 0 }
+    }
+
+    /// Lean-in peek — tilts toward the viewer with a slight grow, holds a beat,
+    /// settles back. Scale stays within the 0.94–1.04 band.
+    private func runPeek() async {
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.80)) {
+            reactionAngle = -4
+            reactionOffset = CGSize(width: -size * 0.03, height: -size * 0.02)
+            reactionScaleX = 1.03
+            reactionScaleY = 1.03
+        }
+        try? await Task.sleep(nanoseconds: 480_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
+            reactionAngle = 0
+            reactionOffset = .zero
+            reactionScaleX = 1
+            reactionScaleY = 1
+        }
     }
 
     /// Starts the hype wobble when entering hype/celebrating, and snaps it back
@@ -179,18 +395,22 @@ struct CilyMascotView: View {
         }
     }
 
-    /// Blink loop — `.task` is auto-cancelled when the view disappears,
-    /// so the mascot never leaks a forever-firing timer.
-    private func blinkLoop() async {
-        guard expression != .sleeping else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(nanoseconds: 3_500_000_000)
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = true }
-            try? await Task.sleep(nanoseconds: 120_000_000)
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.08)) { blinkClosed = false }
-        }
+}
+
+// MARK: - Fluent Reaction Modifier
+
+extension CilyMascotView {
+    /// Attaches a one-shot reaction verb — purely additive, see the
+    /// `CilyReaction` doc block above. Fires each time `trigger` changes,
+    /// so bump a counter (or swap any Hashable id) to re-fire:
+    ///
+    ///     CilyMascotView(size: 96, expression: .celebrating)
+    ///         .cilyReaction(streakCount, .hop)
+    func cilyReaction(_ trigger: some Hashable, _ reaction: CilyReaction) -> CilyMascotView {
+        var copy = self
+        copy.reaction = reaction
+        copy.reactionTrigger = AnyHashable(trigger)
+        return copy
     }
 }
 
@@ -201,6 +421,8 @@ struct EyeView: View {
     let closed: Bool
     let expression: CilyExpression
     let isLeft: Bool
+    /// Idle look-around drift (±2pt max) — additive, defaults to centered.
+    var pupilOffset: CGSize = .zero
 
     var body: some View {
         ZStack {
@@ -222,18 +444,23 @@ struct EyeView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.85)))
 
             } else {
-                Circle()
-                    .fill(Color(hex: "#3A2000"))
-                    .frame(width: size * 0.12, height: size * 0.12)
-                Circle()
-                    .fill(.white)
-                    .frame(width: size * 0.04, height: size * 0.04)
-                    .offset(x: size * 0.03, y: -size * 0.03)
+                // Pupil + highlight drift together for the idle look-around.
+                ZStack {
+                    Circle()
+                        .fill(Color(hex: "#3A2000"))
+                        .frame(width: size * 0.12, height: size * 0.12)
+                    Circle()
+                        .fill(.white)
+                        .frame(width: size * 0.04, height: size * 0.04)
+                        .offset(x: size * 0.03, y: -size * 0.03)
+                }
+                .offset(pupilOffset)
 
                 if expression == .worried {
+                    // 5×2pt floor — the raw 0.1 ratio brow disappears at 36pt.
                     RoundedRectangle(cornerRadius: 1)
                         .fill(Color(hex: "#3A2000"))
-                        .frame(width: size * 0.1, height: 2)
+                        .frame(width: max(size * 0.1, 5), height: max(2, size * 0.022))
                         .rotationEffect(.degrees(isLeft ? -15 : 15))
                         .offset(y: -size * 0.1)
                 }
