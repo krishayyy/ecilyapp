@@ -388,7 +388,7 @@ struct CompoundCurveCanvas: View {
                 Spacer()
                 Text("$400")
             }
-            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
             .foregroundColor(fg.opacity(0.35))
         }
     }
@@ -477,7 +477,7 @@ struct CompoundCurveCanvas: View {
         ZStack {
             Capsule().fill(color).frame(width: 28, height: 18)
             Image(systemName: "arrow.left.and.right")
-                .font(.system(size: 9, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(9, weight: .bold))
                 .foregroundColor(.white.opacity(0.95))
         }
         .shadow(color: color.opacity(0.4), radius: 5, y: 1)
@@ -488,7 +488,7 @@ struct CompoundCurveCanvas: View {
             Circle().fill(color).frame(width: 7, height: 7)
             capLabel(label, size: 9, tracking: 1.2, color: fg.opacity(0.5))
             Text(value)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(12, weight: .bold))
                 .foregroundColor(color)
                 .contentTransition(.numericText())
                 .animation(EcilyMotion.tap, value: value)

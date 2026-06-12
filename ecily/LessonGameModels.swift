@@ -38,10 +38,10 @@ struct GameResult {
 
         var color: Color {
             switch self {
-            case .s: return Color(hex: "#C9A96E")
-            case .a: return Color(hex: "#5EA88A")
-            case .b: return Color(hex: "#7B8FD4")
-            case .c: return Color(hex: "#C46E6E")
+            case .s: return EcilyDesign.Colors.gold
+            case .a: return EcilyDesign.Colors.wallStreetGreen
+            case .b: return EcilyDesign.Colors.xpBlue
+            case .c: return EcilyDesign.Colors.error
             }
         }
 

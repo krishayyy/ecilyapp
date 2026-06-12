@@ -165,7 +165,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "YOU JUST GOT PAID",
                     subtext: nil,
-                    stat: .init(value: "$800", label: "in your account", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$800", label: "in your account", color: EcilyDesign.Colors.gold),
                     duration: 2.2,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -174,7 +174,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "RENT IS DUE",
                     subtext: "Tomorrow.",
-                    stat: .init(value: "$650", label: "landlord is waiting", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "$650", label: "landlord is waiting", color: EcilyDesign.Colors.error),
                     duration: 2.0,
                     haptic: .collision,
                     entry: .vignette
@@ -183,7 +183,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "NEW JORDANS DROPPED",
                     subtext: "Limited. Gone by tonight.",
-                    stat: .init(value: "$180", label: "exclusive colorway", color: Color(hex: "#8B94D4")),
+                    stat: .init(value: "$180", label: "exclusive colorway", color: EcilyDesign.Colors.periwinkle),
                     duration: 2.0,
                     haptic: .tension,
                     entry: .normal
@@ -191,8 +191,8 @@ struct ScenarioLibrary {
                 ScenarioBeat(
                     type: .split(
                         left: "NEED", right: "WANT",
-                        leftColor: Color(hex: "#5EA88A"),
-                        rightColor: Color(hex: "#C47B96")
+                        leftColor: EcilyDesign.Colors.wallStreetGreen,
+                        rightColor: EcilyDesign.Colors.creditPink
                     ),
                     headline: "WHAT HAPPENS NEXT?",
                     subtext: nil,
@@ -249,7 +249,7 @@ struct ScenarioLibrary {
                     type: .reveal,
                     headline: "ONE DOLLAR.",
                     subtext: nil,
-                    stat: .init(value: "$1", label: "right now", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$1", label: "right now", color: EcilyDesign.Colors.gold),
                     duration: 2.0,
                     haptic: .heavyImpact,
                     entry: .flash
@@ -336,7 +336,7 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "NEEDS", right: "$500",
-                                 leftColor: Color(hex: "#6B9BC4"),
+                                 leftColor: EcilyDesign.Colors.taxBlue,
                                  rightColor: .white),
                     headline: "50% GOES HERE FIRST",
                     subtext: "Rent. Food. Transport. Non-negotiable.",
@@ -347,7 +347,7 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "WANTS", right: "$300",
-                                 leftColor: Color(hex: "#C47B96"),
+                                 leftColor: EcilyDesign.Colors.creditPink,
                                  rightColor: .white),
                     headline: "30% IS YOURS",
                     subtext: "Games. Food. Clothes. Have fun.",
@@ -360,7 +360,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "20% MAKES FUTURE YOU RICH",
                     subtext: nil,
-                    stat: .init(value: "$200", label: "every month, automatically", color: Color(hex: "#5EA88A")),
+                    stat: .init(value: "$200", label: "every month, automatically", color: EcilyDesign.Colors.wallStreetGreen),
                     duration: 2.2,
                     haptic: .success,
                     entry: .flash
@@ -420,8 +420,8 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "LOW SCORE", right: "HIGH SCORE",
-                                 leftColor: Color(hex: "#C46E6E"),
-                                 rightColor: Color(hex: "#5EA88A")),
+                                 leftColor: EcilyDesign.Colors.error,
+                                 rightColor: EcilyDesign.Colors.wallStreetGreen),
                     headline: "SAME CAR. VERY DIFFERENT COST.",
                     subtext: "Bad score = $4,000 more in interest.",
                     stat: nil,
@@ -477,7 +477,7 @@ struct ScenarioLibrary {
             id: "debt_trap",
             missionTitle: "DANGER ZONE",
             lessonTitle: "The Debt Trap",
-            accentColor: Color(hex: "#C46E6E"),
+            accentColor: EcilyDesign.Colors.error,
             worldID: worldID,
             xpReward: 55,
             coinReward: 11,
@@ -486,7 +486,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "YOU BORROWED $500",
                     subtext: "25% APR credit card. Easy money.",
-                    stat: .init(value: "$500", label: "borrowed", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "$500", label: "borrowed", color: EcilyDesign.Colors.error),
                     duration: 2.0,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -513,7 +513,7 @@ struct ScenarioLibrary {
                     type: .reveal,
                     headline: "MINIMUM PAYMENTS ARE A TRAP",
                     subtext: "They keep you paying forever.",
-                    stat: .init(value: "+$476", label: "in interest. for $500.", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "+$476", label: "in interest. for $500.", color: EcilyDesign.Colors.error),
                     duration: 2.2,
                     haptic: .error,
                     entry: .flash
@@ -558,7 +558,7 @@ struct ScenarioLibrary {
             id: "bc_apartment",
             missionTitle: "RENT DAY",
             lessonTitle: "Needs vs Wants",
-            accentColor: Color(hex: "#C9A96E"),
+            accentColor: EcilyDesign.Colors.gold,
             worldID: worldID,
             xpReward: 75,
             coinReward: 15,
@@ -568,7 +568,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "FIRST PLACE. REAL BILLS.",
                     subtext: "Independence hits different.",
-                    stat: .init(value: "$800", label: "in your account", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$800", label: "in your account", color: EcilyDesign.Colors.gold),
                     duration: 2.2,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -577,7 +577,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "RENT DUE: $650",
                     subtext: "Tomorrow. Non-negotiable.",
-                    stat: .init(value: "$650", label: "landlord is waiting", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "$650", label: "landlord is waiting", color: EcilyDesign.Colors.error),
                     duration: 2.0,
                     haptic: .collision,
                     entry: .flash
@@ -586,7 +586,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "LIMITED DROP. YOUR SIZE.",
                     subtext: "$180. Gone by tonight.",
-                    stat: .init(value: "$180", label: "exclusive release", color: Color(hex: "#8B94D4")),
+                    stat: .init(value: "$180", label: "exclusive release", color: EcilyDesign.Colors.periwinkle),
                     duration: 2.0,
                     haptic: .tension,
                     entry: .normal
@@ -595,7 +595,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "DO THE MATH FIRST.",
                     subtext: "$800 − $650 rent = $150. Drop costs $180.",
-                    stat: .init(value: "−$30", label: "you can't cover both", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "−$30", label: "you can't cover both", color: EcilyDesign.Colors.error),
                     duration: 2.5,
                     haptic: .heavyImpact,
                     entry: .vignette
@@ -622,7 +622,7 @@ struct ScenarioLibrary {
             id: "bc_bank",
             missionTitle: "MONEY WORKS",
             lessonTitle: "Why Money Grows",
-            accentColor: Color(hex: "#5EA88A"),
+            accentColor: EcilyDesign.Colors.wallStreetGreen,
             worldID: worldID,
             xpReward: 75,
             coinReward: 15,
@@ -632,15 +632,15 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "THE BANK RENTS YOUR MONEY",
                     subtext: "Your $100 deposit → loaned to someone at 8%.",
-                    stat: .init(value: "$100", label: "you deposit", color: Color(hex: "#5EA88A")),
+                    stat: .init(value: "$100", label: "you deposit", color: EcilyDesign.Colors.wallStreetGreen),
                     duration: 2.5,
                     haptic: .heavyImpact,
                     entry: .shake
                 ),
                 ScenarioBeat(
                     type: .split(left: "BANK EARNS 8%", right: "YOU GET 0.5%",
-                                 leftColor: Color(hex: "#C46E6E"),
-                                 rightColor: Color(hex: "#5EA88A")),
+                                 leftColor: EcilyDesign.Colors.error,
+                                 rightColor: EcilyDesign.Colors.wallStreetGreen),
                     headline: "YOUR CUT: $0.50 PER YEAR",
                     subtext: "They pocket $7.50. You get fifty cents.",
                     stat: nil,
@@ -650,8 +650,8 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "HYSA: 5%", right: "INVESTED: 7%",
-                                 leftColor: Color(hex: "#7B8FD4"),
-                                 rightColor: Color(hex: "#C9A96E")),
+                                 leftColor: EcilyDesign.Colors.xpBlue,
+                                 rightColor: EcilyDesign.Colors.gold),
                     headline: "HYSA PASSES MORE BACK TO YOU",
                     subtext: "$100 → Regular: $105. HYSA: $163. Invested: $197.",
                     stat: nil,
@@ -663,7 +663,7 @@ struct ScenarioLibrary {
                     type: .reveal,
                     headline: "WHERE IT LIVES MATTERS",
                     subtext: nil,
-                    stat: .init(value: "$92", label: "difference per $100 over 10yr", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$92", label: "difference per $100 over 10yr", color: EcilyDesign.Colors.gold),
                     duration: 2.5,
                     haptic: .success,
                     entry: .flash
@@ -677,21 +677,21 @@ struct ScenarioLibrary {
                         name: "Regular Savings",
                         sublabel: "Big Bank • 0.5% APY",
                         annualRate: 0.005,
-                        color: Color(hex: "#C46E6E"),
+                        color: EcilyDesign.Colors.error,
                         isCorrect: false
                     ),
                     MoneyRaceChallenge.Account(
                         name: "High-Yield Savings",
                         sublabel: "Online Bank • 5% APY • FDIC",
                         annualRate: 0.05,
-                        color: Color(hex: "#5EA88A"),
+                        color: EcilyDesign.Colors.wallStreetGreen,
                         isCorrect: true
                     ),
                     MoneyRaceChallenge.Account(
                         name: "Invested",
                         sublabel: "Index Fund • 7% avg return",
                         annualRate: 0.07,
-                        color: Color(hex: "#C9A96E"),
+                        color: EcilyDesign.Colors.gold,
                         isCorrect: false
                     ),
                 ],
@@ -706,7 +706,7 @@ struct ScenarioLibrary {
             id: "bc_grocery",
             missionTitle: "THE HIDDEN PRICE",
             lessonTitle: "Opportunity Cost",
-            accentColor: Color(hex: "#7B8FD4"),
+            accentColor: EcilyDesign.Colors.xpBlue,
             worldID: worldID,
             xpReward: 80,
             coinReward: 16,
@@ -717,7 +717,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "YOU SPENT $150 ON KICKS.",
                     subtext: "Fair. Your money. Your call.",
-                    stat: .init(value: "$150", label: "spent", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$150", label: "spent", color: EcilyDesign.Colors.gold),
                     duration: 2.2,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -727,7 +727,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "BUT THAT $150 HAD ANOTHER LIFE.",
                     subtext: "Invested for 10 years: $295.",
-                    stat: .init(value: "$295", label: "what you gave up", color: Color(hex: "#5EA88A")),
+                    stat: .init(value: "$295", label: "what you gave up", color: EcilyDesign.Colors.wallStreetGreen),
                     duration: 2.5,
                     haptic: .collision,
                     entry: .flash
@@ -737,7 +737,7 @@ struct ScenarioLibrary {
                     type: .reveal,
                     headline: "THAT'S OPPORTUNITY COST.",
                     subtext: "The value of the best thing you didn't choose.",
-                    stat: .init(value: "OC", label: "opportunity cost", color: Color(hex: "#7B8FD4")),
+                    stat: .init(value: "OC", label: "opportunity cost", color: EcilyDesign.Colors.xpBlue),
                     duration: 2.8,
                     haptic: .success,
                     entry: .vignette
@@ -746,8 +746,8 @@ struct ScenarioLibrary {
                 ScenarioBeat(
                     type: .split(left: "WHAT YOU GOT",
                                  right: "WHAT YOU GAVE UP",
-                                 leftColor: Color(hex: "#C46E6E"),
-                                 rightColor: Color(hex: "#5EA88A")),
+                                 leftColor: EcilyDesign.Colors.error,
+                                 rightColor: EcilyDesign.Colors.wallStreetGreen),
                     headline: "EVERY PURCHASE. BOTH SIDES.",
                     subtext: "Most people only see the left.",
                     stat: nil,
@@ -793,7 +793,7 @@ struct ScenarioLibrary {
             id: "bc_jobcenter",
             missionTitle: "FIRST PAYCHECK",
             lessonTitle: "Where Your Money Goes",
-            accentColor: Color(hex: "#5EA88A"),
+            accentColor: EcilyDesign.Colors.wallStreetGreen,
             worldID: worldID,
             xpReward: 85,
             coinReward: 17,
@@ -803,7 +803,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "OFFER: $15/HR",
                     subtext: "40 hours a week. Let's go.",
-                    stat: .init(value: "$600", label: "per week gross", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$600", label: "per week gross", color: EcilyDesign.Colors.gold),
                     duration: 2.2,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -819,8 +819,8 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "GROSS $600", right: "NET $490",
-                                 leftColor: Color(hex: "#C46E6E"),
-                                 rightColor: Color(hex: "#5EA88A")),
+                                 leftColor: EcilyDesign.Colors.error,
+                                 rightColor: EcilyDesign.Colors.wallStreetGreen),
                     headline: "KNOW THE DIFFERENCE",
                     subtext: "Budget from net. Never gross.",
                     stat: nil,
@@ -846,25 +846,25 @@ struct ScenarioLibrary {
                         name: "Federal Income Tax",
                         amount: 48,
                         explanation: "Goes to the federal government. Funds roads, defense, and national programs.",
-                        color: Color(hex: "#C46E6E")
+                        color: EcilyDesign.Colors.error
                     ),
                     PaycheckDecoderChallenge.Deduction(
                         name: "State Income Tax",
                         amount: 18,
                         explanation: "Goes to your state. Funds schools and local infrastructure.",
-                        color: Color(hex: "#C47B96")
+                        color: EcilyDesign.Colors.creditPink
                     ),
                     PaycheckDecoderChallenge.Deduction(
                         name: "Social Security",
                         amount: 37,
                         explanation: "6.2% of every paycheck. Funds retirement benefits for future you.",
-                        color: Color(hex: "#7B8FD4")
+                        color: EcilyDesign.Colors.xpBlue
                     ),
                     PaycheckDecoderChallenge.Deduction(
                         name: "Medicare",
                         amount: 7,
                         explanation: "1.45% always. Funds health coverage for people over 65.",
-                        color: Color(hex: "#8B94D4")
+                        color: EcilyDesign.Colors.periwinkle
                     ),
                 ]
             ))
@@ -877,7 +877,7 @@ struct ScenarioLibrary {
             id: "bc_coffeeshop",
             missionTitle: "SMALL HABITS",
             lessonTitle: "The Latte Effect",
-            accentColor: Color(hex: "#C9A96E"),
+            accentColor: EcilyDesign.Colors.gold,
             worldID: worldID,
             xpReward: 75,
             coinReward: 15,
@@ -887,7 +887,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "IT'S JUST $6",
                     subtext: "One coffee. One time. Whatever.",
-                    stat: .init(value: "$6", label: "per day", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$6", label: "per day", color: EcilyDesign.Colors.gold),
                     duration: 2.0,
                     haptic: .none,
                     entry: .normal
@@ -912,8 +912,8 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .split(left: "USED CAR", right: "MACBOOK PRO",
-                                 leftColor: Color(hex: "#5EA88A"),
-                                 rightColor: Color(hex: "#7B8FD4")),
+                                 leftColor: EcilyDesign.Colors.wallStreetGreen,
+                                 rightColor: EcilyDesign.Colors.xpBlue),
                     headline: "$21,900 COULD BUY",
                     subtext: "Or 3 years of rent, or a real trip abroad.",
                     stat: nil,
@@ -925,7 +925,7 @@ struct ScenarioLibrary {
                     type: .reveal,
                     headline: "SMALL DAILY CHOICE. REAL MONEY.",
                     subtext: "Not in 30 years. In 10.",
-                    stat: .init(value: "$21,900", label: "from one habit shift", color: Color(hex: "#C9A96E")),
+                    stat: .init(value: "$21,900", label: "from one habit shift", color: EcilyDesign.Colors.gold),
                     duration: 2.5,
                     haptic: .success,
                     entry: .vignette
@@ -966,7 +966,7 @@ struct ScenarioLibrary {
             id: "bc_mall",
             missionTitle: "FOMO ATTACK",
             lessonTitle: "The Impulse Trap",
-            accentColor: Color(hex: "#C46E6E"),
+            accentColor: EcilyDesign.Colors.error,
             worldID: worldID,
             xpReward: 80,
             coinReward: 16,
@@ -976,7 +976,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "MEMBERS ONLY DROP",
                     subtext: "Exclusive to you. 48-hour window.",
-                    stat: .init(value: "NEW", label: "release just dropped", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "NEW", label: "release just dropped", color: EcilyDesign.Colors.error),
                     duration: 1.8,
                     haptic: .heavyImpact,
                     entry: .flash
@@ -985,7 +985,7 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "ONLY 3 LEFT IN YOUR SIZE",
                     subtext: "Restocking: Unknown.",
-                    stat: .init(value: "3", label: "remaining", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "3", label: "remaining", color: EcilyDesign.Colors.error),
                     duration: 2.0,
                     haptic: .collision,
                     entry: .shake
@@ -1003,7 +1003,7 @@ struct ScenarioLibrary {
                     type: .slam,
                     headline: "OFFER EXPIRES IN 10 SECONDS",
                     subtext: nil,
-                    stat: .init(value: "$200", label: "decide now", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "$200", label: "decide now", color: EcilyDesign.Colors.error),
                     duration: 1.5,
                     haptic: .heavyImpact,
                     entry: .shake
@@ -1041,7 +1041,7 @@ struct ScenarioLibrary {
             id: "bc_hospital",
             missionTitle: "CRISIS MODE",
             lessonTitle: "Emergency Fund",
-            accentColor: Color(hex: "#C46E6E"),
+            accentColor: EcilyDesign.Colors.error,
             worldID: worldID,
             xpReward: 90,
             coinReward: 18,
@@ -1060,15 +1060,15 @@ struct ScenarioLibrary {
                     type: .alert,
                     headline: "URGENT CARE BILL: $1,200",
                     subtext: "Due in 30 days.",
-                    stat: .init(value: "$1,200", label: "unexpected, due now", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "$1,200", label: "unexpected, due now", color: EcilyDesign.Colors.error),
                     duration: 2.2,
                     haptic: .heavyImpact,
                     entry: .flash
                 ),
                 ScenarioBeat(
                     type: .split(left: "NO FUND", right: "HAS FUND",
-                                 leftColor: Color(hex: "#C46E6E"),
-                                 rightColor: Color(hex: "#5EA88A")),
+                                 leftColor: EcilyDesign.Colors.error,
+                                 rightColor: EcilyDesign.Colors.wallStreetGreen),
                     headline: "TWO DIFFERENT LIVES",
                     subtext: "Credit card debt vs zero panic.",
                     stat: nil,
@@ -1080,7 +1080,7 @@ struct ScenarioLibrary {
                     type: .counter(from: 1200, to: 1622, prefix: "$", suffix: ""),
                     headline: "CREDIT CARD — 2 YEARS LATER",
                     subtext: "Minimum payments at 24% APR.",
-                    stat: .init(value: "+$422", label: "in interest for $1,200", color: Color(hex: "#C46E6E")),
+                    stat: .init(value: "+$422", label: "in interest for $1,200", color: EcilyDesign.Colors.error),
                     duration: 2.5,
                     haptic: .tension,
                     entry: .vignette

@@ -174,6 +174,12 @@ struct EcilyDesign {
         static func mono(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
             .system(size: Typography.scaled(size, relativeTo: textStyle(for: size)), weight: weight, design: .monospaced)
         }
+        /// Default-design SF Pro at an arbitrary size, scaled with Dynamic Type.
+        /// Token added for the inline-font sweep: call sites that used
+        /// `.system(size:weight:)` without a design keep SF Pro (not rounded).
+        static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+            .system(size: Typography.scaled(size, relativeTo: textStyle(for: size)), weight: weight)
+        }
     }
 
     // MARK: Spacing
@@ -257,6 +263,13 @@ enum AppConstants {
     /// After deploying cloudflare-worker/, replace this with your Workers URL:
     /// e.g. "https://ecily-groq-proxy.<your-subdomain>.workers.dev"
     static let groqFunctionURL = "https://ecily-groq-proxy.krishaysuresh1.workers.dev"
+
+    /// Remote override payload for the VOLATILE 50-state figures (minimum
+    /// wages, tax-rate strings). Served by cloudflare-worker/ at
+    /// /state-data/v1.json with long cache headers + ETag; fetched and
+    /// validated by StateDataRemote at launch. Empty string disables the
+    /// remote refresh entirely — the compiled tables remain authoritative.
+    static let stateDataOverrideURL = groqFunctionURL + "/state-data/v1.json"
 
     // Gamification
     static let startingPortfolioValue: Double = 10_000
@@ -394,7 +407,7 @@ extension View {
     /// Standard section header style
     func sectionHeader() -> some View {
         self
-            .font(.system(size: 11, weight: .black, design: .rounded))
+            .font(EcilyDesign.Typography.caption(.black))
             .tracking(2)
             .foregroundColor(EcilyDesign.Colors.textTertiary)
     }

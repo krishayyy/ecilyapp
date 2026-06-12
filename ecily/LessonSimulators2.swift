@@ -120,7 +120,7 @@ struct BudgetSliderView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "lightbulb.fill")
                                 .font(.title3)
-                                .foregroundColor(Color(hex: "#C9A96E"))
+                                .foregroundColor(EcilyDesign.Colors.gold)
                             Text("Every dollar saved now grows through compound interest. At 7% annual return, $200/month from age 17 becomes over $1M by retirement.")
                                 .font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.8))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -286,7 +286,7 @@ struct StockTradeSimulatorView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "newspaper.fill")
                                 .font(.body)
-                                .foregroundColor(Color(hex: "#8B94D4"))
+                                .foregroundColor(EcilyDesign.Colors.periwinkle)
                             Text(newsLine).font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.8))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -414,7 +414,7 @@ struct StockTradeSimulatorView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "pin.fill")
                                 .font(.title3)
-                                .foregroundColor(Color(hex: "#8B94D4"))
+                                .foregroundColor(EcilyDesign.Colors.periwinkle)
                             Text("Real stock prices move based on company news, earnings reports, and market sentiment. Practice here builds intuition — always research before buying real stocks.")
                                 .font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -594,7 +594,7 @@ struct TaxCalculatorView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "lightbulb.fill")
                                 .font(.title3)
-                                .foregroundColor(Color(hex: "#C9A96E"))
+                                .foregroundColor(EcilyDesign.Colors.gold)
                             Text("Self-employed workers pay the full 15.3% FICA tax themselves. W-2 employees split it with their employer (7.65% each). That's a huge hidden cost of freelancing.")
                                 .font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.8))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -754,7 +754,7 @@ struct ResumeBuilderView: View {
         SimCard {
             VStack(alignment: .leading, spacing: 10) {
                 Text(fullName.isEmpty ? "Your Name" : fullName)
-                    .font(.system(size: 22, weight: .bold, design: .default)).foregroundColor(.white)
+                    .font(EcilyDesign.Fonts.sans(22, weight: .bold)).foregroundColor(.white)
                 if !email.isEmpty || !phone.isEmpty {
                     Text([email, phone].filter { !$0.isEmpty }.joined(separator: "  •  "))
                         .font(EcilyDesign.Fonts.body(11)).foregroundColor(.white.opacity(0.55))

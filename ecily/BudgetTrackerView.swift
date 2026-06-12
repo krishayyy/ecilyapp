@@ -41,7 +41,7 @@ struct Merchant: Identifiable, Hashable {
         Merchant(id: "groceries",   name: "Groceries",      icon: "basket.fill",           brandColor: Color(hex: "#4CAF50"), category: .food,      defaultAmounts: [20,40,70]),
 
         // ── Transport ─────────────────────────────────────────────────────────
-        Merchant(id: "uber",        name: "Uber",           icon: "car.fill",              brandColor: Color(hex: "#1C1C1C"), category: .transport, defaultAmounts: [8,15,25]),
+        Merchant(id: "uber",        name: "Uber",           icon: "car.fill",              brandColor: EcilyDesign.Colors.darkCard, category: .transport, defaultAmounts: [8,15,25]),
         Merchant(id: "lyft",        name: "Lyft",           icon: "car.fill",              brandColor: Color(hex: "#FF00BF"), category: .transport, defaultAmounts: [8,15,25]),
         Merchant(id: "gas",         name: "Gas",            icon: "fuelpump.fill",         brandColor: Color(hex: "#F4A62A"), category: .transport, defaultAmounts: [25,45,65]),
         Merchant(id: "parking",     name: "Parking",        icon: "p.circle.fill",         brandColor: Color(hex: "#5B8CDB"), category: .transport, defaultAmounts: [5,10,20]),
@@ -54,7 +54,7 @@ struct Merchant: Identifiable, Hashable {
         Merchant(id: "target",      name: "Target",         icon: "cart.fill",             brandColor: Color(hex: "#CC0000"), category: .shopping,  defaultAmounts: [20,40,70]),
         Merchant(id: "walmart",     name: "Walmart",        icon: "cart.fill",             brandColor: Color(hex: "#0071CE"), category: .shopping,  defaultAmounts: [20,50,100]),
         Merchant(id: "apple",       name: "Apple Store",    icon: "applelogo",             brandColor: Color(hex: "#555555"), category: .shopping,  defaultAmounts: [5,10,30]),
-        Merchant(id: "nike",        name: "Nike",           icon: "figure.run",            brandColor: Color(hex: "#111111"), category: .shopping,  defaultAmounts: [30,60,100]),
+        Merchant(id: "nike",        name: "Nike",           icon: "figure.run",            brandColor: EcilyDesign.Colors.surface1, category: .shopping,  defaultAmounts: [30,60,100]),
         Merchant(id: "hm",          name: "H&M",            icon: "tshirt.fill",           brandColor: Color(hex: "#D61B2F"), category: .shopping,  defaultAmounts: [15,30,60]),
         Merchant(id: "shein",       name: "Shein",          icon: "tshirt.fill",           brandColor: Color(hex: "#000000"), category: .shopping,  defaultAmounts: [10,20,40]),
         Merchant(id: "ebay",        name: "eBay",           icon: "tag.fill",              brandColor: Color(hex: "#E53238"), category: .shopping,  defaultAmounts: [10,25,50]),
@@ -75,13 +75,13 @@ struct Merchant: Identifiable, Hashable {
         Merchant(id: "rent",        name: "Rent",           icon: "house.fill",            brandColor: Color(hex: "#8A9BB0"), category: .bills,     defaultAmounts: [400,700,1000]),
         Merchant(id: "phone",       name: "Phone Bill",     icon: "iphone",                brandColor: Color(hex: "#4A4A4A"), category: .bills,     defaultAmounts: [35,60,80]),
         Merchant(id: "internet",    name: "Internet",       icon: "wifi",                  brandColor: Color(hex: "#2563EB"), category: .bills,     defaultAmounts: [40,60,80]),
-        Merchant(id: "electric",    name: "Electricity",    icon: "bolt.fill",             brandColor: Color(hex: "#C4A06E"), category: .bills,     defaultAmounts: [50,80,120]),
+        Merchant(id: "electric",    name: "Electricity",    icon: "bolt.fill",             brandColor: EcilyDesign.Colors.warning, category: .bills,     defaultAmounts: [50,80,120]),
         Merchant(id: "insurance",   name: "Insurance",      icon: "shield.fill",           brandColor: Color(hex: "#059669"), category: .bills,     defaultAmounts: [50,100,200]),
         Merchant(id: "gym",         name: "Gym",            icon: "figure.strengthtraining.traditional", brandColor: Color(hex: "#7B61FF"), category: .bills, defaultAmounts: [10,25,50]),
         Merchant(id: "spotify_sub", name: "Subscriptions",  icon: "creditcard.fill",       brandColor: Color(hex: "#6B7280"), category: .bills,     defaultAmounts: [5,10,20]),
 
         // ── Savings ───────────────────────────────────────────────────────────
-        Merchant(id: "savings",     name: "Savings",        icon: "banknote.fill",         brandColor: Color(hex: "#5EA88A"), category: .savings,   defaultAmounts: [25,50,100]),
+        Merchant(id: "savings",     name: "Savings",        icon: "banknote.fill",         brandColor: EcilyDesign.Colors.wallStreetGreen, category: .savings,   defaultAmounts: [25,50,100]),
         Merchant(id: "emergency",   name: "Emergency Fund", icon: "umbrella.fill",         brandColor: Color(hex: "#059669"), category: .savings,   defaultAmounts: [25,50,100]),
         Merchant(id: "goal",        name: "Goal Savings",   icon: "target",                brandColor: Color(hex: "#D97706"), category: .savings,   defaultAmounts: [10,25,50]),
         Merchant(id: "invest",      name: "Investment",     icon: "chart.line.uptrend.xyaxis", brandColor: Color(hex: "#3B82F6"), category: .savings, defaultAmounts: [25,50,100]),
@@ -90,7 +90,7 @@ struct Merchant: Identifiable, Hashable {
         Merchant(id: "haircut",     name: "Haircut",        icon: "scissors",              brandColor: Color(hex: "#92400E"), category: .other,     defaultAmounts: [15,25,50]),
         Merchant(id: "pharmacy",    name: "Pharmacy",       icon: "cross.fill",            brandColor: Color(hex: "#DC2626"), category: .other,     defaultAmounts: [5,15,30]),
         Merchant(id: "laundry",     name: "Laundry",        icon: "washer.fill",           brandColor: Color(hex: "#6B7280"), category: .other,     defaultAmounts: [3,5,10]),
-        Merchant(id: "other",       name: "Other",          icon: "plus.circle.fill",      brandColor: Color(hex: "#A08F74"), category: .other,     defaultAmounts: [10,20,50]),
+        Merchant(id: "other",       name: "Other",          icon: "plus.circle.fill",      brandColor: EcilyDesign.Colors.realEstateBrown, category: .other,     defaultAmounts: [10,20,50]),
 
         // ── Self Care ─────────────────────────────────────────────────────────
         Merchant(id: "sephora",      name: "Sephora",         icon: "sparkles",               brandColor: Color(hex: "#E8417B"), category: .selfCare,      defaultAmounts: [15,30,60]),
@@ -186,13 +186,13 @@ struct BudgetTrackerView: View {
                         showSetup = true
                     } label: {
                         Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundColor(accent)
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundColor(accent)
                 }
             }
@@ -205,9 +205,9 @@ struct BudgetTrackerView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "banknote.fill")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                             Text("Got paid")
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         }
                         .foregroundColor(accent)
                         .frame(maxWidth: .infinity).frame(height: 56)
@@ -224,10 +224,10 @@ struct BudgetTrackerView: View {
                         showQuickAdd = true
                     } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: "plus").font(.system(size: 15, weight: .bold, design: .rounded))
-                            Text("Log a spend").font(.system(size: 15, weight: .bold, design: .rounded))
+                            Image(systemName: "plus").font(EcilyDesign.Fonts.display(15, weight: .bold))
+                            Text("Log a spend").font(EcilyDesign.Fonts.display(15, weight: .bold))
                         }
-                        .foregroundColor(isDark ? Color(hex: "#080808") : .white)
+                        .foregroundColor(isDark ? EcilyDesign.Colors.void : .white)
                         .frame(maxWidth: .infinity).frame(height: 56)
                         .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(accent).shadow(color: accent.opacity(0.35), radius: 14, y: 5))
@@ -266,21 +266,21 @@ struct BudgetTrackerView: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("SPENT THIS WEEK")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                         .tracking(2)
                     Text(EcilyFormat.currency(store.thisWeekTotal))
-                        .font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit())
+                        .font(EcilyDesign.Typography.display(.black).monospacedDigit())
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                         .contentTransition(.numericText())
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(daysLeft)d left")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
                         .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
                     Text("this week")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
@@ -300,11 +300,11 @@ struct BudgetTrackerView: View {
                     .frame(height: 6)
                     HStack {
                         Text("\(EcilyFormat.currency(store.weeklyBudget - store.thisWeekTotal)) left to spend")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.semibold))
                             .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
                         Spacer()
                         Text("of \(EcilyFormat.currency(store.weeklyBudget))")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.semibold))
                             .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
                     }
                 }
@@ -338,9 +338,9 @@ struct BudgetTrackerView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.black))
                         Text("New")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.black))
                     }
                     .foregroundColor(accent)
                     .tracking(0.5)
@@ -371,11 +371,11 @@ struct BudgetTrackerView: View {
                                                 style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
                                         .frame(width: 68, height: 68)
                                     Image(systemName: "plus")
-                                        .font(.system(size: 20, weight: .medium))
+                                        .font(EcilyDesign.Fonts.sans(20, weight: .medium))
                                         .foregroundColor(isDark ? .white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.3))
                                 }
                                 Text("New goal")
-                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Typography.caption(.medium))
                                     .foregroundColor(isDark ? .white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.3))
                             }
                             .frame(width: 80)
@@ -397,19 +397,19 @@ struct BudgetTrackerView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "scope")
-                    .font(.system(size: 24, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(24, weight: .semibold))
                     .foregroundColor(accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Set a savings goal")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text("AirPods, concert tickets, car fund — make it real.")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
                 Spacer()
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                     .foregroundColor(accent)
             }
             .padding(16)
@@ -427,7 +427,7 @@ struct BudgetTrackerView: View {
                 Text("BY CATEGORY").sectionHeader()
                 Spacer()
                 Text("Hold to rename")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.22))
             }
             VStack(spacing: 10) {
@@ -494,13 +494,13 @@ struct BudgetTrackerView: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "list.bullet.rectangle")
-                .font(.system(size: 48, weight: .thin))
+                .font(EcilyDesign.Fonts.sans(48, weight: .thin))
                 .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.20))
             Text("Nothing logged yet")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Typography.headline(.bold))
                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
             Text("Tap + to log in 3 taps.")
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
                 .foregroundColor(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
         }.opacity(appeared ? 1 : 0)
     }
@@ -529,11 +529,11 @@ struct GoalRingCard: View {
                     .animation(.spring(response: 0.7, dampingFraction: 0.72), value: goal.progress)
                 if goal.isComplete {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(20, weight: .bold))
                         .foregroundColor(Color(hex: "#2DB37B"))
                 } else {
                     Image(systemName: goal.iconName)
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(22, weight: .semibold))
                         .foregroundColor(ringColor)
                 }
             }
@@ -541,13 +541,13 @@ struct GoalRingCard: View {
 
             VStack(spacing: 2) {
                 Text(goal.name)
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .lineLimit(1)
                 Text(goal.isComplete
                      ? "Complete"
                      : "\(EcilyFormat.currency(goal.remaining)) left")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                     .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
             }
         }
@@ -590,7 +590,7 @@ struct NewGoalSheet: View {
                     // Quick-start templates
                     VStack(alignment: .leading, spacing: 8) {
                         Text("QUICK START")
-                            .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                            .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.5)
                             .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -606,9 +606,9 @@ struct NewGoalSheet: View {
                                     } label: {
                                         HStack(spacing: 6) {
                                             Image(systemName: SavingsGoal.iconName(forLegacyValue: t.emoji))
-                                                .font(.system(size: 12, weight: .semibold))
+                                                .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                                             Text(t.name)
-                                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                                .font(EcilyDesign.Typography.label(.semibold))
                                         }
                                         .foregroundColor(name == t.name ? .white : (isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7)))
                                         .padding(.horizontal, 12).frame(height: 36)
@@ -624,7 +624,7 @@ struct NewGoalSheet: View {
                     // Emoji picker
                     VStack(spacing: 12) {
                         Image(systemName: SavingsGoal.iconName(forLegacyValue: selectedEmoji))
-                            .font(.system(size: 48, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(48, weight: .semibold))
                             .foregroundColor(accent)
                             .frame(width: 78, height: 78)
                             .background(Circle().fill(accent.opacity(0.12)))
@@ -636,7 +636,7 @@ struct NewGoalSheet: View {
                                         withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { selectedEmoji = e }
                                     } label: {
                                         Image(systemName: SavingsGoal.iconName(forLegacyValue: e))
-                                            .font(.system(size: 20, weight: .semibold))
+                                            .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
                                             .foregroundColor(selectedEmoji == e ? accent : (isDark ? .white.opacity(0.62) : Color(hex: "#1A1A1A").opacity(0.60)))
                                             .frame(width: 46, height: 46)
                                             .background(Circle()
@@ -656,11 +656,11 @@ struct NewGoalSheet: View {
                     // Name
                     VStack(alignment: .leading, spacing: 8) {
                         Text("GOAL NAME")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
                             .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                             .tracking(1.5)
                         TextField("e.g. AirPods, Concert tickets", text: $name)
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.body(.semibold))
                             .focused($nameFocused)
                             .padding(14)
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -670,15 +670,15 @@ struct NewGoalSheet: View {
                     // Target amount
                     VStack(alignment: .leading, spacing: 8) {
                         Text("TARGET AMOUNT")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
                             .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                             .tracking(1.5)
                         HStack(spacing: 8) {
                             Text("$")
-                                .font(.system(size: 20, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Typography.headline(.bold))
                                 .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                             TextField("0", text: $targetText)
-                                .font(.system(size: 24, weight: .black, design: .rounded).monospacedDigit())
+                                .font(EcilyDesign.Fonts.display(24, weight: .black).monospacedDigit())
                                 .keyboardType(.decimalPad)
                         }
                         .padding(14)
@@ -694,7 +694,7 @@ struct NewGoalSheet: View {
                                         ? String(Int(amt)) : String(amt)
                                 } label: {
                                     Text(EcilyFormat.currency(amt))
-                                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                        .font(EcilyDesign.Typography.label(.semibold))
                                         .foregroundColor(isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7))
                                         .padding(.horizontal, 12).padding(.vertical, 8)
                                         .background(Capsule()
@@ -709,7 +709,7 @@ struct NewGoalSheet: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Toggle(isOn: $hasDeadline.animation(.spring(response: 0.3, dampingFraction: 0.8))) {
                             Text("Set a deadline")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                         }
                         .tint(accent)
@@ -749,7 +749,7 @@ struct NewGoalSheet: View {
                         ))
                         dismiss()
                     }
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .bold))
                     .foregroundColor(canSave ? accent : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
                     .disabled(!canSave)
                 }
@@ -808,12 +808,12 @@ struct GoalDetailSheet: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("AUTO-SAVE")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                        .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.5)
                         .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     Text(on
                          ? "Saving \(EcilyFormat.currency(rule!.amount)) every \(rule!.cadence.shortLabel)"
                          : "Put it on autopilot")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.semibold))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 }
                 Spacer()
@@ -835,7 +835,7 @@ struct GoalDetailSheet: View {
                             store.setAutoSave(goalID: live.id, amount: amt, cadence: rule?.cadence ?? autoCadence)
                         } label: {
                             Text(EcilyFormat.currency(amt))
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Typography.label(.bold))
                                 .foregroundColor(selected ? .white : (isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7)))
                                 .frame(maxWidth: .infinity).frame(height: 38)
                                 .background(Capsule().fill(selected ? accent : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05))))
@@ -859,7 +859,7 @@ struct GoalDetailSheet: View {
 
                 if let r = store.autoSaveRule(for: live.id) {
                     Text("Next: \(EcilyFormat.currency(r.amount)) on \(r.nextRun.formatted(.dateTime.month(.abbreviated).day()))")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
             }
@@ -885,27 +885,27 @@ struct GoalDetailSheet: View {
         if !acts.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("ACTIVITY")
-                    .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.5)
+                    .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.5)
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                 VStack(spacing: 0) {
                     ForEach(acts) { c in
                         HStack(spacing: 10) {
                             Image(systemName: c.source.icon)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                                 .foregroundColor(accent)
                                 .frame(width: 30, height: 30)
                                 .background(Circle().fill(accent.opacity(0.12)))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(c.source.label)
-                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                                 Text(c.date.formatted(date: .abbreviated, time: .omitted))
-                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Typography.caption(.medium))
                                     .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
                             }
                             Spacer()
                             Text("+\(EcilyFormat.currency(c.amount))")
-                                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                                 .foregroundColor(accent)
                         }
                         .padding(.vertical, 9)
@@ -939,10 +939,10 @@ struct GoalDetailSheet: View {
                             .animation(.spring(response: 0.7, dampingFraction: 0.72), value: live.progress)
                         VStack(spacing: 4) {
                             Image(systemName: live.iconName)
-                                .font(.system(size: 30, weight: .semibold))
+                                .font(EcilyDesign.Fonts.sans(30, weight: .semibold))
                                 .foregroundColor(live.isComplete ? Color(hex: "#2DB37B") : accent)
                             Text("\(Int(live.progress * 100))%")
-                                .font(.system(size: 18, weight: .black, design: .rounded).monospacedDigit())
+                                .font(EcilyDesign.Fonts.display(18, weight: .black).monospacedDigit())
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                         }
                     }
@@ -972,11 +972,11 @@ struct GoalDetailSheet: View {
                                 .foregroundColor(accent)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(daysLeft) days until deadline")
-                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                                 if let w = weekly, w > 0 {
                                     Text("Save \(EcilyFormat.currency(w))/week to hit it")
-                                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                         .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                                 }
                             }
@@ -991,7 +991,7 @@ struct GoalDetailSheet: View {
                     if !live.isComplete {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("ADD TO GOAL")
-                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
                                 .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                                 .tracking(1.5)
 
@@ -1001,7 +1001,7 @@ struct GoalDetailSheet: View {
                                         contribute(amt)
                                     } label: {
                                         Text("+\(EcilyFormat.currency(amt))")
-                                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                                            .font(EcilyDesign.Fonts.display(14, weight: .bold))
                                             .foregroundColor(.white)
                                             .frame(maxWidth: .infinity).frame(height: 46)
                                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1013,10 +1013,10 @@ struct GoalDetailSheet: View {
 
                             // Custom amount
                             HStack(spacing: 10) {
-                                Text("$").font(.system(size: 16, weight: .bold, design: .rounded))
+                                Text("$").font(EcilyDesign.Typography.body(.bold))
                                     .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                                 TextField("Custom amount", text: $customText)
-                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                                     .keyboardType(.decimalPad)
                                 if let v = Double(customText), v > 0 {
                                     Button {
@@ -1024,7 +1024,7 @@ struct GoalDetailSheet: View {
                                         customText = ""
                                     } label: {
                                         Image(systemName: "checkmark.circle.fill")
-                                            .font(.system(size: 24))
+                                            .font(EcilyDesign.Fonts.sans(24, weight: .regular))
                                             .foregroundColor(accent)
                                     }
                                 }
@@ -1036,13 +1036,13 @@ struct GoalDetailSheet: View {
                     } else {
                         VStack(spacing: 8) {
                             Image(systemName: "checkmark.seal.fill")
-                                .font(.system(size: 40))
+                                .font(EcilyDesign.Fonts.sans(40, weight: .regular))
                                 .foregroundColor(Color(hex: "#2DB37B"))
                             Text("Goal complete!")
-                                .font(.system(size: 20, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Typography.headline(.black))
                                 .foregroundColor(Color(hex: "#2DB37B"))
                             Text("You saved \(EcilyFormat.currency(live.targetAmount)).")
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                                 .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                         }
                         .frame(maxWidth: .infinity)
@@ -1070,7 +1070,7 @@ struct GoalDetailSheet: View {
                         confirmDelete = true
                     } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 14))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .regular))
                             .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     }
                 }
@@ -1106,17 +1106,17 @@ struct GoalDetailSheet: View {
             ConfettiView().ignoresSafeArea().allowsHitTesting(false)
             VStack(spacing: 14) {
                 Image(systemName: percent == 100 ? "checkmark.seal.fill" : "flame.fill")
-                    .font(.system(size: 52))
-                    .foregroundColor(percent == 100 ? Color(hex: "#2DB37B") : Color(hex: "#C9A96E"))
+                    .font(EcilyDesign.Fonts.sans(52, weight: .regular))
+                    .foregroundColor(percent == 100 ? Color(hex: "#2DB37B") : EcilyDesign.Colors.gold)
                 Text(percent == 100 ? "Goal Complete!" : "\(percent)% There!")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.title(.black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text(milestoneMessage(percent: percent))
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.65))
                     .multilineTextAlignment(.center)
                 Text("Tap to continue")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30))
                     .padding(.top, 4)
             }
@@ -1145,11 +1145,11 @@ struct GoalDetailSheet: View {
     private func statCell(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 3) {
             Text(label)
-                .font(.system(size: 9, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(9, weight: .black))
                 .foregroundColor(isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30))
                 .tracking(1.4)
             Text(value)
-                .font(.system(size: 15, weight: .black, design: .rounded).monospacedDigit())
+                .font(EcilyDesign.Fonts.display(15, weight: .black).monospacedDigit())
                 .foregroundColor(color)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -1202,7 +1202,7 @@ struct QuickAddSheet: View {
         .presentationDragIndicator(.hidden)
         .animation(.spring(response: 0.38, dampingFraction: 0.82), value: selectedCategory)
         .animation(.spring(response: 0.38, dampingFraction: 0.82), value: selectedMerchant?.id)
-        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: logged)
+        .animation(EcilyMotion.flow, value: logged)
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
         }
@@ -1215,12 +1215,12 @@ struct QuickAddSheet: View {
             // Header
             HStack {
                 Text("Log a spend")
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.headline(.black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
@@ -1238,12 +1238,12 @@ struct QuickAddSheet: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: cat.icon)
-                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                                 Text(store.categoryLabel(cat))
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .font(EcilyDesign.Typography.label(.bold))
                             }
                             .foregroundColor(selectedCategory == cat
-                                ? (isDark ? Color(hex: "#080808") : .white)
+                                ? (isDark ? EcilyDesign.Colors.void : .white)
                                 : (isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55)))
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(
@@ -1273,7 +1273,7 @@ struct QuickAddSheet: View {
                             VStack(spacing: 8) {
                                 MerchantIcon(merchant: merchant, size: 52)
                                 Text(merchant.name)
-                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                                     .foregroundColor(isDark ? .white.opacity(0.70) : Color(hex: "#1A1A1A").opacity(0.70))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.65)
@@ -1302,12 +1302,12 @@ struct QuickAddSheet: View {
                                             )
                                     )
                                 Image(systemName: "pencil")
-                                    .font(.system(size: 20, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Typography.headline(.medium))
                                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                             }
                             .frame(width: 52, height: 52)
                             Text("Custom")
-                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                                 .foregroundColor(isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                         }
                     }
@@ -1333,16 +1333,16 @@ struct QuickAddSheet: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                         Text(selectedCategory.label)
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     }
                     .foregroundColor(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55))
                 }
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
@@ -1352,15 +1352,15 @@ struct QuickAddSheet: View {
 
             VStack(spacing: 20) {
                 Image(systemName: "pencil.line")
-                    .font(.system(size: 44, weight: .thin))
+                    .font(EcilyDesign.Fonts.sans(44, weight: .thin))
                     .foregroundColor(isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
                 Text("What did you spend on?")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(22, weight: .black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .multilineTextAlignment(.center)
 
                 TextField("e.g. Boba, Gas, Birthday gift", text: $customMerchantName)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
                     .multilineTextAlignment(.center)
                     .focused($customMerchantFocused)
                     .submitLabel(.done)
@@ -1380,10 +1380,10 @@ struct QuickAddSheet: View {
                     commitCustomMerchant()
                 } label: {
                     Text("Next →")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Typography.body(.bold))
                         .foregroundColor(customMerchantName.trimmingCharacters(in: .whitespaces).isEmpty
                                          ? (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
-                                         : (isDark ? Color(hex: "#080808") : .white))
+                                         : (isDark ? EcilyDesign.Colors.void : .white))
                         .frame(maxWidth: .infinity).frame(height: 52)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(customMerchantName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -1436,16 +1436,16 @@ struct QuickAddSheet: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                         Text(selectedCategory.label)
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     }
                     .foregroundColor(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55))
                 }
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
@@ -1456,10 +1456,10 @@ struct QuickAddSheet: View {
                 MerchantIcon(merchant: merchant, size: 60)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(merchant.name)
-                        .font(.system(size: 24, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(24, weight: .black))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text(merchant.category.label)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.semibold))
                         .foregroundColor(merchant.brandColor)
                 }
                 Spacer()
@@ -1467,7 +1467,7 @@ struct QuickAddSheet: View {
             .padding(.horizontal, 20).padding(.top, 18)
 
             Text("How much?")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .bold))
                 .tracking(1)
                 .foregroundColor(isDark ? .white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1482,7 +1482,7 @@ struct QuickAddSheet: View {
                             logEntry(merchant: merchant, amount: amount)
                         } label: {
                             Text(EcilyFormat.currency(amount))
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Typography.body(.bold))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 24).frame(height: 52)
                                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1494,10 +1494,10 @@ struct QuickAddSheet: View {
 
                     if showCustom {
                         HStack(spacing: 6) {
-                            Text("$").font(.system(size: 16, weight: .bold, design: .rounded))
+                            Text("$").font(EcilyDesign.Typography.body(.bold))
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                             TextField("0", text: $customAmountText)
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Typography.body(.bold))
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                                 .keyboardType(.decimalPad).frame(width: 64)
                             if let v = Double(customAmountText), v > 0 {
@@ -1506,7 +1506,7 @@ struct QuickAddSheet: View {
                                     logEntry(merchant: merchant, amount: v)
                                 } label: {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 24)).foregroundColor(merchant.brandColor)
+                                        .font(EcilyDesign.Fonts.sans(24, weight: .regular)).foregroundColor(merchant.brandColor)
                                 }
                             }
                         }
@@ -1521,7 +1521,7 @@ struct QuickAddSheet: View {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) { showCustom = true }
                         } label: {
                             Text("Custom")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                                 .foregroundColor(isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50))
                                 .padding(.horizontal, 20).frame(height: 52)
                                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1550,14 +1550,14 @@ struct QuickAddSheet: View {
             ZStack {
                 Circle().fill(EcilyDesign.Colors.success.opacity(0.12)).frame(width: 80, height: 80)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(32, weight: .bold))
                     .foregroundColor(EcilyDesign.Colors.success)
             }
             Text("Logged!")
-                .font(.system(size: 26, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(26, weight: .black))
                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
             Text(cilyMessage)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
                 .foregroundColor(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55))
                 .multilineTextAlignment(.center).padding(.horizontal, 32)
             Spacer()
@@ -1567,7 +1567,7 @@ struct QuickAddSheet: View {
                     showCustom = false; logged = false
                 } label: {
                     Text("Log Another")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                         .frame(maxWidth: .infinity).frame(height: 52)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1575,8 +1575,8 @@ struct QuickAddSheet: View {
                 }
                 Button { dismiss() } label: {
                     Text("Done")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(isDark ? Color(hex: "#080808") : .white)
+                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .foregroundColor(isDark ? EcilyDesign.Colors.void : .white)
                         .frame(maxWidth: .infinity).frame(height: 52)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(accent))
                 }
@@ -1651,19 +1651,19 @@ struct GotPaidSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Got paid")
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.headline(.black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         .foregroundColor(isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 8)
 
             Text("How much did you receive?")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.bottom, 24)
@@ -1671,10 +1671,10 @@ struct GotPaidSheet: View {
             // Big dollar amount field
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("$")
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(32, weight: .bold))
                     .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 TextField("0", text: $amountText)
-                    .font(.system(size: 48, weight: .black, design: .rounded).monospacedDigit())
+                    .font(EcilyDesign.Fonts.display(48, weight: .black).monospacedDigit())
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .keyboardType(.decimalPad)
                     .focused($amountFocused)
@@ -1693,7 +1693,7 @@ struct GotPaidSheet: View {
                                 ? String(Int(chip)) : String(chip)
                         } label: {
                             Text(EcilyFormat.currency(chip))
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Typography.label(.semibold))
                                 .foregroundColor(isDark ? .white.opacity(0.7) : Color(hex: "#1A1A1A").opacity(0.7))
                                 .padding(.horizontal, 14).padding(.vertical, 9)
                                 .background(Capsule()
@@ -1713,9 +1713,9 @@ struct GotPaidSheet: View {
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { saved = true }
             } label: {
                 Text("Update income")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Typography.body(.bold))
                     .foregroundColor(amount != nil && amount! > 0
-                                     ? (isDark ? Color(hex: "#080808") : .white)
+                                     ? (isDark ? EcilyDesign.Colors.void : .white)
                                      : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -1736,22 +1736,22 @@ struct GotPaidSheet: View {
             ZStack {
                 Circle().fill(EcilyDesign.Colors.success.opacity(0.12)).frame(width: 80, height: 80)
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 40))
+                    .font(EcilyDesign.Fonts.sans(40, weight: .regular))
                     .foregroundColor(EcilyDesign.Colors.success)
             }
             Text("Income updated!")
-                .font(.system(size: 24, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(24, weight: .black))
                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
             Text("Your budget has been recalculated based on \(EcilyFormat.currency(store.monthlyIncome))/month.")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             Spacer()
             Button { dismiss() } label: {
                 Text("Done")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(isDark ? Color(hex: "#080808") : .white)
+                    .font(EcilyDesign.Typography.body(.bold))
+                    .foregroundColor(isDark ? EcilyDesign.Colors.void : .white)
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(accent))
             }
@@ -1797,17 +1797,17 @@ private struct CategoryRow: View {
         VStack(spacing: 6) {
             HStack {
                 Image(systemName: category.icon)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.semibold))
                     .foregroundColor(category.color).frame(width: 20)
                 Text(displayLabel)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Spacer()
                 Text(EcilyFormat.currency(amount))
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text("\(Int(fraction * 100))%")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     .frame(width: 36, alignment: .trailing)
             }
@@ -1845,21 +1845,21 @@ private struct EntryRow: View {
                 ZStack {
                     Circle().fill(entry.category.color.opacity(0.15)).frame(width: 36, height: 36)
                     Image(systemName: entry.category.icon)
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                         .foregroundColor(entry.category.color)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.note.isEmpty ? entry.category.label : entry.note)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text(entry.date.formatted(date: .abbreviated, time: .omitted))
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
             }
             Spacer()
             Text(EcilyFormat.currency(entry.amount))
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .bold))
                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
         }
         .padding(.horizontal, 14).padding(.vertical, 12)

@@ -145,12 +145,12 @@ struct CreditControlBoardCanvas: View {
 
             VStack(spacing: 2) {
                 Text("\(scoreInt)")
-                    .font(.system(size: 40, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(40, weight: .bold))
                     .foregroundColor(scoreColor)
                     .contentTransition(.numericText())
                     .animation(EcilyMotion.flow, value: scoreInt)
                 Text(bandLabel)
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(10, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(scoreColor.opacity(0.85))
                     .animation(EcilyMotion.snap, value: bandLabel)
@@ -163,7 +163,7 @@ struct CreditControlBoardCanvas: View {
                     Spacer()
                     Text("850")
                 }
-                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
                 .foregroundColor(context.fg.opacity(0.35))
                 .frame(width: 138)
             }
@@ -198,12 +198,12 @@ struct CreditControlBoardCanvas: View {
             : context.fg.opacity(0.35)
         return VStack(spacing: 3) {
             Text(delta > 0 ? "+\(delta)" : delta < 0 ? "\u{2212}\(abs(delta))" : "0")
-                .font(.system(size: 16, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(16, weight: .bold))
                 .foregroundColor(color)
                 .contentTransition(.numericText())
                 .animation(EcilyMotion.snap, value: delta)
             Text(label)
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(context.fg.opacity(0.45))
         }
@@ -221,7 +221,7 @@ struct CreditControlBoardCanvas: View {
     private var trailStrip: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("SCORE HISTORY")
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(context.fg.opacity(0.4))
             ScoreTrail(trail: trail, color: scoreColor)
@@ -274,7 +274,7 @@ struct CreditControlBoardCanvas: View {
     private var monthRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("LAST 6 STATEMENTS")
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(context.fg.opacity(0.4))
             HStack(spacing: 8) {
@@ -290,11 +290,11 @@ struct CreditControlBoardCanvas: View {
         let tint = isMissed ? EcilyDesign.Colors.error : EcilyDesign.Colors.success
         return VStack(spacing: 5) {
             Text(Self.monthLabels[i])
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(isMissed ? tint : context.fg.opacity(0.45))
             Image(systemName: isMissed ? "xmark" : "checkmark")
-                .font(.system(size: 11, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                 .foregroundStyle(isMissed ? tint : tint.opacity(0.75))
         }
         .frame(maxWidth: .infinity)
@@ -394,12 +394,12 @@ private struct BoardSlider: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(label)
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(10, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(fg.opacity(0.5))
                 Spacer()
                 Text(valueText)
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundColor(accent)
                     .contentTransition(.numericText())
             }

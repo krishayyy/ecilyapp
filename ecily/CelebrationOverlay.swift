@@ -146,7 +146,7 @@ struct CelebrationOverlay: View {
                         .stroke(kind.accent.opacity(0.35), lineWidth: 1)
                         .frame(width: 96, height: 96)
                     Image(systemName: kind.icon)
-                        .font(.system(size: 44, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(44, weight: .bold))
                         .foregroundStyle(kind.accent)
                         .rotationEffect(.degrees(iconRotation))
                 }
@@ -167,7 +167,7 @@ struct CelebrationOverlay: View {
                 } label: {
                     Text("Nice")
                         .font(EcilyDesign.Fonts.body(16, weight: .bold))
-                        .foregroundStyle(isDark ? Color(hex: "#0C0C0C") : .white)
+                        .foregroundStyle(isDark ? EcilyDesign.Colors.darkBase : .white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(

@@ -164,7 +164,7 @@ struct InterestSnowballCanvas: View {
                 let debt = Self.debts[i]
                 HStack(spacing: 10) {
                     Image(systemName: debt.icon)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                         .foregroundStyle(debtColor(i))
                         .frame(width: 28, height: 28)
                         .background(RoundedRectangle(cornerRadius: 8).fill(debtColor(i).opacity(0.12)))
@@ -175,10 +175,10 @@ struct InterestSnowballCanvas: View {
                     }
                     Spacer()
                     Text(money(debt.balance))
-                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                         .foregroundColor(fg)
                     Text("+\(money(shares[i]))/mo")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                         .foregroundColor(debtColor(i))
                         .contentTransition(.numericText())
                         .frame(width: 84, alignment: .trailing)

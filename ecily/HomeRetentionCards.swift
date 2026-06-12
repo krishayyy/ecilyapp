@@ -57,7 +57,7 @@ struct MilestoneStripView: View {
                     .fill(milestone.tint.opacity(isDark ? 0.16 : 0.11))
                     .frame(width: 40, height: 40)
                 Image(systemName: milestone.icon)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                     .foregroundStyle(milestone.tint)
             }
 

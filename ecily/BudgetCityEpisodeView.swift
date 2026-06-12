@@ -88,7 +88,7 @@ struct BudgetCityEpisodeView: View {
                         }
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                             .foregroundStyle(tp.opacity(0.50))
                             .frame(width: 44, height: 44)
                             .background(Circle().fill(isDark
@@ -104,18 +104,18 @@ struct BudgetCityEpisodeView: View {
                         HStack(spacing: 10) {
                             HStack(spacing: 4) {
                                 Image(systemName: "bolt.fill")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(10, weight: .bold))
                                     .foregroundStyle(EcilyDesign.Colors.xpBlue)
                                 Text("+\(xp)")
-                                    .font(.system(size: 12, weight: .black, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(12, weight: .black))
                                     .foregroundStyle(EcilyDesign.Colors.xpBlue)
                             }
                             HStack(spacing: 4) {
                                 Image(systemName: "circle.hexagongrid.fill")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(10, weight: .bold))
                                     .foregroundStyle(EcilyDesign.Colors.gold)
                                 Text("+\(coins)")
-                                    .font(.system(size: 12, weight: .black, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(12, weight: .black))
                                     .foregroundStyle(EcilyDesign.Colors.gold)
                             }
                         }
@@ -139,8 +139,8 @@ struct BudgetCityEpisodeView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onAppear {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.15)) { briefVisible = true }
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.40)) { startVisible = true }
+            withAnimation(EcilyMotion.flow.delay(0.15)) { briefVisible = true }
+            withAnimation(EcilyMotion.flow.delay(0.40)) { startVisible = true }
         }
     }
 
@@ -162,14 +162,14 @@ struct BudgetCityEpisodeView: View {
         VStack(spacing: 0) {
             Spacer()
             Image(systemName: episode.icon)
-                .font(.system(size: 68, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(68, weight: .semibold))
                 .foregroundStyle(accent).symbolRenderingMode(.hierarchical)
                 .opacity(briefVisible ? 1 : 0).scaleEffect(briefVisible ? 1 : 0.82)
                 .animation(.spring(response: 0.45, dampingFraction: 0.80), value: briefVisible)
                 .padding(.bottom, 24)
 
             Text("CHAPTER \(episode.chapter)")
-                .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.5)
+                .font(EcilyDesign.Typography.caption(.black)).tracking(3.5)
                 .foregroundStyle(accent.opacity(0.65))
                 .opacity(briefVisible ? 1 : 0)
                 .animation(.easeOut(duration: 0.28).delay(0.07), value: briefVisible)
@@ -177,21 +177,21 @@ struct BudgetCityEpisodeView: View {
             if let hook = personalizedContent?.opening {
                 // Personalized hook IS the headline — front and center
                 Text(hook)
-                    .font(.system(size: 26, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(26, weight: .black))
                     .foregroundStyle(tp).multilineTextAlignment(.center)
                     .padding(.horizontal, 28).padding(.top, 10)
                     .opacity(briefVisible ? 1 : 0).offset(y: briefVisible ? 0 : 12)
                     .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.09), value: briefVisible)
 
                 Text(episode.title)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundStyle(ts).multilineTextAlignment(.center)
                     .padding(.horizontal, 36).padding(.top, 8)
                     .opacity(briefVisible ? 1 : 0)
                     .animation(.easeOut(duration: 0.28).delay(0.14), value: briefVisible)
             } else {
                 Text(episode.title)
-                    .font(.system(size: 36, weight: .black, design: .rounded)).tracking(-0.5)
+                    .font(EcilyDesign.Fonts.display(36, weight: .black)).tracking(-0.5)
                     .foregroundStyle(tp).multilineTextAlignment(.center)
                     .padding(.horizontal, 32).padding(.top, 6)
                     .opacity(briefVisible ? 1 : 0).offset(y: briefVisible ? 0 : 12)
@@ -200,10 +200,10 @@ struct BudgetCityEpisodeView: View {
 
             VStack(spacing: 3) {
                 Text("WHAT YOU'LL LEARN")
-                    .font(.system(size: 9, weight: .black, design: .rounded)).tracking(2.0)
+                    .font(EcilyDesign.Fonts.display(9, weight: .black)).tracking(2.0)
                     .foregroundStyle(ts.opacity(0.45))
                 Text(episode.lessonName.uppercased())
-                    .font(.system(size: 12, weight: .semibold, design: .rounded)).tracking(2.2)
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold)).tracking(2.2)
                     .foregroundStyle(accent.opacity(0.65))
             }
             .padding(.top, 8)
@@ -222,7 +222,7 @@ struct BudgetCityEpisodeView: View {
                 EchoCard(echo: echo)
                     .padding(.horizontal, 24).padding(.top, 24)
                     .opacity(briefVisible ? 1 : 0)
-                    .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.30), value: briefVisible)
+                    .animation(EcilyMotion.transition.delay(0.30), value: briefVisible)
             }
 
             Spacer()
@@ -232,7 +232,7 @@ struct BudgetCityEpisodeView: View {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             } label: {
                 Text("START")
-                    .font(.system(size: 18, weight: .black, design: .rounded)).tracking(2.5)
+                    .font(EcilyDesign.Fonts.display(18, weight: .black)).tracking(2.5)
                     .foregroundColor(.black)
                     .padding(.horizontal, 64).padding(.vertical, 18)
                     .background(Capsule().fill(accent)
@@ -240,16 +240,16 @@ struct BudgetCityEpisodeView: View {
             }
             .buttonStyle(PressableButtonStyle())
             .opacity(startVisible ? 1 : 0).scaleEffect(startVisible ? 1 : 0.92)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80), value: startVisible)
+            .animation(EcilyMotion.stagger, value: startVisible)
             .padding(.bottom, 60)
         }
     }
 
     private func chip(_ val: String, _ lbl: String, _ icon: String, _ col: Color) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(col)
-            Text(val).font(.system(size: 15, weight: .black, design: .monospaced)).foregroundStyle(col)
-            Text(lbl).font(.system(size: 10, weight: .bold, design: .rounded)).tracking(1.5).foregroundStyle(col.opacity(0.65))
+            Image(systemName: icon).font(EcilyDesign.Fonts.sans(13, weight: .bold)).foregroundStyle(col)
+            Text(val).font(EcilyDesign.Fonts.mono(15, weight: .black)).foregroundStyle(col)
+            Text(lbl).font(EcilyDesign.Fonts.display(10, weight: .bold)).tracking(1.5).foregroundStyle(col.opacity(0.65))
         }
         .padding(.horizontal, 14).padding(.vertical, 9)
         .background(Capsule().fill(col.opacity(0.12))
@@ -292,7 +292,7 @@ struct BudgetCityEpisodeView: View {
             VStack(spacing: 0) {
                 Spacer()
                 Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.system(size: 72)).foregroundStyle(col)
+                    .font(EcilyDesign.Fonts.sans(72, weight: .regular)).foregroundStyle(col)
                     .opacity(resultVisible ? 1 : 0).scaleEffect(resultVisible ? 1 : 0.65)
                     .animation(.spring(response: 0.42, dampingFraction: 0.78), value: resultVisible)
                     .padding(.bottom, 24)
@@ -305,7 +305,7 @@ struct BudgetCityEpisodeView: View {
                     .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.10), value: resultVisible)
 
                 Text(ok ? episode.lessonCorrect : episode.lessonIncorrect)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
                     .foregroundStyle(ok ? EcilyDesign.Colors.wallStreetGreen.opacity(0.85) : ts)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36).padding(.top, 12)
@@ -315,11 +315,11 @@ struct BudgetCityEpisodeView: View {
                 Group {
                     if ok {
                         Text("+\(xp) XP")
-                            .font(.system(size: 22, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(22, weight: .black))
                             .foregroundStyle(EcilyDesign.Colors.xpBlue)
                     } else {
                         Text("+\(xp / 4) XP for trying")
-                            .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(14, weight: .semibold))
                             .foregroundStyle(tp.opacity(0.32))
                     }
                 }
@@ -333,17 +333,17 @@ struct BudgetCityEpisodeView: View {
                     let deltaSign = expectedCashDelta > 0 ? "+" : ""
                     HStack(spacing: 5) {
                         Image(systemName: "dollarsign.circle.fill")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                             .foregroundStyle(deltaColor)
                         Text("\(deltaSign)\(EcilyFormat.currency(expectedCashDelta)) cash")
-                            .font(.system(size: 13, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(13, weight: .black))
                             .foregroundStyle(deltaColor)
                         if expectedSavingsDelta != 0 {
                             Text("·")
                                 .foregroundStyle(deltaColor.opacity(0.40))
                             let savingsSign = expectedSavingsDelta > 0 ? "+" : ""
                             Text("\(savingsSign)\(EcilyFormat.currency(expectedSavingsDelta)) savings")
-                                .font(.system(size: 13, weight: .black, design: .monospaced))
+                                .font(EcilyDesign.Fonts.mono(13, weight: .black))
                                 .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         }
                     }
@@ -352,7 +352,7 @@ struct BudgetCityEpisodeView: View {
                         .overlay(Capsule().stroke(deltaColor.opacity(0.28), lineWidth: 1)))
                     .padding(.top, 10)
                     .opacity(resultVisible ? 1 : 0)
-                    .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.38), value: resultVisible)
+                    .animation(EcilyMotion.flow.delay(0.38), value: resultVisible)
                 }
 
                 // The reckoning — the ER calls back the choices that led here, by name.
@@ -364,7 +364,7 @@ struct BudgetCityEpisodeView: View {
                         EchoCard(echo: echo, eyebrow: "THIS IS WHY")
                             .padding(.horizontal, 28).padding(.top, 18)
                             .opacity(resultVisible ? 1 : 0)
-                            .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.50), value: resultVisible)
+                            .animation(EcilyMotion.transition.delay(0.50), value: resultVisible)
                     }
                 }
 
@@ -375,7 +375,7 @@ struct BudgetCityEpisodeView: View {
                 VStack(spacing: 10) {
                     if !ok && !ctaUnlocked {
                         Text("Read the lesson — unlocks in \(ctaCountdown)s")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                             .foregroundStyle(ts.opacity(0.55))
                             .transition(.opacity)
                     }
@@ -384,7 +384,7 @@ struct BudgetCityEpisodeView: View {
                         else { resultVisible = false; gameAttempt += 1; phase = .game }
                     } label: {
                         Text(ctaLabel)
-                            .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.0)
+                            .font(EcilyDesign.Typography.body(.black)).tracking(2.0)
                             .foregroundColor(finished ? .black : tp)
                             .padding(.horizontal, 40).padding(.vertical, 18)
                             .background(Capsule()
@@ -428,16 +428,16 @@ struct BudgetCityEpisodeView: View {
             Spacer()
 
             Image(systemName: "trophy.fill")
-                .font(.system(size: 64)).foregroundStyle(EcilyDesign.Colors.gold)
+                .font(EcilyDesign.Fonts.sans(64, weight: .regular)).foregroundStyle(EcilyDesign.Colors.gold)
                 .opacity(doneVisible ? 1 : 0).scaleEffect(doneVisible ? 1 : 0.78)
                 .animation(.spring(response: 0.52, dampingFraction: 0.76), value: doneVisible)
 
             VStack(spacing: 6) {
                 Text("MISSION COMPLETE")
-                    .font(.system(size: 32, weight: .black, design: .rounded)).tracking(2.5)
+                    .font(EcilyDesign.Fonts.display(32, weight: .black)).tracking(2.5)
                     .foregroundStyle(tp)
                 Text(episode.lessonName.uppercased())
-                    .font(.system(size: 12, weight: .bold, design: .rounded)).tracking(2.5)
+                    .font(EcilyDesign.Fonts.display(12, weight: .bold)).tracking(2.5)
                     .foregroundStyle(accent.opacity(0.75))
             }
             .padding(.top, 20)
@@ -448,10 +448,10 @@ struct BudgetCityEpisodeView: View {
             HStack(spacing: 16) {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                         .foregroundStyle(EcilyDesign.Colors.xpBlue)
                     Text("+\(xp) XP")
-                        .font(.system(size: 18, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(18, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.xpBlue)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 9)
@@ -460,10 +460,10 @@ struct BudgetCityEpisodeView: View {
 
                 HStack(spacing: 6) {
                     Image(systemName: "circle.hexagongrid.fill")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                         .foregroundStyle(EcilyDesign.Colors.gold)
                     Text("+\(coins)")
-                        .font(.system(size: 18, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(18, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.gold)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 9)
@@ -472,12 +472,12 @@ struct BudgetCityEpisodeView: View {
             }
             .padding(.top, 20)
             .opacity(doneVisible ? 1 : 0)
-            .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.40), value: doneVisible)
+            .animation(EcilyMotion.flow.delay(0.40), value: doneVisible)
 
             // Cliffhanger — appears last, gives it room to land
             if let cliff = personalizedContent?.cliffhanger {
                 Text(cliff)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 36)
                     .padding(.top, 28)
                     .opacity(doneVisible ? 1 : 0)
@@ -488,11 +488,11 @@ struct BudgetCityEpisodeView: View {
             if let prompt = realWorldPrompt(for: episode) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "arrow.turn.down.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                         .foregroundStyle(accent.opacity(0.80))
                         .padding(.top, 2)
                     Text(prompt)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.medium))
                         .foregroundStyle(ts)
                         .multilineTextAlignment(.leading)
                         .lineSpacing(3)
@@ -515,8 +515,8 @@ struct BudgetCityEpisodeView: View {
             Button { dismiss() } label: {
                 HStack(spacing: 10) {
                     Text("CONTINUE")
-                        .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.5)
-                    Image(systemName: "arrow.right.circle.fill").font(.system(size: 18, weight: .bold))
+                        .font(EcilyDesign.Typography.body(.black)).tracking(2.5)
+                    Image(systemName: "arrow.right.circle.fill").font(EcilyDesign.Fonts.sans(18, weight: .bold))
                 }
                 .foregroundColor(.black)
                 .padding(.horizontal, 52).padding(.vertical, 18)

@@ -60,27 +60,27 @@ struct PaycheckDecoderGameView: View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 Text("PAYCHECK DECODER")
-                    .font(.system(size: 11, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .black))
                     .tracking(2.2)
                     .foregroundStyle(accentColor.opacity(0.75))
                 Text(challenge.employer)
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.headline(.black))
                     .foregroundStyle(textPrimary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text("TAP EACH ROW")
-                    .font(.system(size: 10, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(10, weight: .black))
                     .tracking(1.8)
                     .foregroundStyle(textSecondary)
                 Text("to unlock")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.medium))
                     .foregroundStyle(textSecondary)
             }
         }
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.1), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.1), value: appeared)
     }
 
     // MARK: - Gross
@@ -88,23 +88,23 @@ struct PaycheckDecoderGameView: View {
     private var grossRow: some View {
         HStack {
             Label("GROSS PAY", systemImage: "briefcase.fill")
-                .font(.system(size: 13, weight: .black))
+                .font(EcilyDesign.Fonts.sans(13, weight: .black))
                 .tracking(1.5)
                 .foregroundStyle(textPrimary)
             Spacer()
             Text(format(challenge.grossPay))
-                .font(.system(size: 24, weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "#C9A96E"))
+                .font(EcilyDesign.Fonts.mono(24, weight: .black))
+                .foregroundStyle(EcilyDesign.Colors.gold)
         }
         .padding(18)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(hex: "#C9A96E").opacity(isDark ? 0.10 : 0.07))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(hex: "#C9A96E").opacity(0.25), lineWidth: 1))
+                .fill(EcilyDesign.Colors.gold.opacity(isDark ? 0.10 : 0.07))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(EcilyDesign.Colors.gold.opacity(0.25), lineWidth: 1))
         )
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.18), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.18), value: appeared)
     }
 
     // MARK: - Deductions
@@ -141,7 +141,7 @@ struct PaycheckDecoderGameView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         if isRevealed {
                             Text(ded.name)
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .bold))
                                 .foregroundStyle(textPrimary)
                                 .transition(.opacity)
                         } else {
@@ -157,12 +157,12 @@ struct PaycheckDecoderGameView: View {
 
                     if isRevealed {
                         Text("−\(format(ded.amount))")
-                            .font(.system(size: 16, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(16, weight: .black))
                             .foregroundStyle(ded.color)
                             .transition(.opacity.combined(with: .scale(scale: 0.94)))
                     } else {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                             .foregroundStyle(textSecondary.opacity(0.50))
                     }
                 }
@@ -173,7 +173,7 @@ struct PaycheckDecoderGameView: View {
                 // Explanation (revealed only)
                 if isRevealed, let sel = selectedDeduction, sel.id == ded.id {
                     Text(ded.explanation)
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundStyle(textSecondary)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 12)
@@ -185,7 +185,7 @@ struct PaycheckDecoderGameView: View {
         .disabled(isRevealed)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(Double(idx) * 0.07 + 0.25), value: appeared)
+        .animation(EcilyMotion.stagger.delay(Double(idx) * 0.07 + 0.25), value: appeared)
     }
 
     // MARK: - Net Pay
@@ -194,14 +194,14 @@ struct PaycheckDecoderGameView: View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 Text("YOUR NET PAY")
-                    .font(.system(size: 11, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .black))
                     .tracking(2.0)
                     .foregroundStyle(allRevealed
-                                     ? Color(hex: "#5EA88A").opacity(0.80)
+                                     ? EcilyDesign.Colors.wallStreetGreen.opacity(0.80)
                                      : textSecondary.opacity(0.50))
                 if allRevealed {
                     Text("What actually hits your account")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundStyle(textSecondary)
                         .transition(.opacity)
                 }
@@ -209,8 +209,8 @@ struct PaycheckDecoderGameView: View {
             Spacer()
             if allRevealed {
                 Text(format(challenge.netPay))
-                    .font(.system(size: 28, weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "#5EA88A"))
+                    .font(EcilyDesign.Fonts.mono(28, weight: .black))
+                    .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .scaleEffect(netPulse ? 1.06 : 1.0)
                     .animation(.spring(response: 0.35, dampingFraction: 0.70), value: netPulse)
                     .transition(.opacity.combined(with: .scale(scale: 0.88)))
@@ -224,18 +224,18 @@ struct PaycheckDecoderGameView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(allRevealed
-                      ? Color(hex: "#5EA88A").opacity(isDark ? 0.10 : 0.07)
+                      ? EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.10 : 0.07)
                       : cardSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .strokeBorder(allRevealed
-                                      ? Color(hex: "#5EA88A").opacity(0.30)
+                                      ? EcilyDesign.Colors.wallStreetGreen.opacity(0.30)
                                       : cardBorder, lineWidth: 1)
                 )
         )
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: allRevealed)
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.40), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.40), value: appeared)
     }
 
     // MARK: - The Rule Card
@@ -243,18 +243,18 @@ struct PaycheckDecoderGameView: View {
     private var ruleCard: some View {
         VStack(spacing: 14) {
             Text("THE RULE")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Fonts.sans(11, weight: .black))
                 .tracking(2.5)
                 .foregroundStyle(accentColor.opacity(0.75))
 
             Text("BUDGET FROM NET.\nONLY EVER NET.")
-                .font(.system(size: 26, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(26, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
                 .tracking(-0.3)
 
             Text("Gross is a lie. Your rent, food, and savings all come from NET. Budgeting from gross is how people run out of money before the month ends.")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundStyle(textSecondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
@@ -262,7 +262,7 @@ struct PaycheckDecoderGameView: View {
 
             Button { finishGame() } label: {
                 Text("GOT IT")
-                    .font(.system(size: 15, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(15, weight: .black))
                     .tracking(2.5)
                     .foregroundColor(.black)
                     .padding(.horizontal, 48)

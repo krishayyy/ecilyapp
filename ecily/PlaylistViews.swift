@@ -61,7 +61,7 @@ struct PlaylistsSection: View {
     private var headerRow: some View {
         HStack {
             Text("MY PLAYLISTS")
-                .font(.system(size: 11, weight: .black, design: .rounded))
+                .font(EcilyDesign.Typography.caption(.black))
                 .foregroundColor(isDark ? Color.white.opacity(0.32) : Color(hex: "#1A1A1A").opacity(0.38))
                 .tracking(1.8)
             Spacer()
@@ -69,9 +69,9 @@ struct PlaylistsSection: View {
                 Button { showCreate = true } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
                         Text("NEW")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
                             .tracking(0.8)
                     }
                     .foregroundColor(EcilyDesign.Colors.xpBlue)
@@ -94,28 +94,28 @@ struct PlaylistsSection: View {
                         .fill(EcilyDesign.Colors.xpBlue.opacity(isDark ? 0.14 : 0.10))
                         .frame(width: 48, height: 48)
                     Image(systemName: "music.note.list")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text("CREATE YOUR FIRST PLAYLIST")
-                        .font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundColor(isDark ? Color.white.opacity(0.85) : Color(hex: "#111111"))
+                        .font(EcilyDesign.Typography.label(.black))
+                        .foregroundColor(isDark ? Color.white.opacity(0.85) : EcilyDesign.Colors.surface1)
                         .tracking(0.2)
                     Text("Group your stocks like albums — share or keep it private")
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.regular))
                         .foregroundColor(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45))
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "arrow.up.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                     .foregroundColor(EcilyDesign.Colors.xpBlue.opacity(0.6))
             }
             .padding(EcilyDesign.Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    .fill(isDark ? Color(hex: "#141414") : Color(hex: "#F5F4F0"))
+                    .fill(isDark ? EcilyDesign.Colors.darkSurface : EcilyDesign.Colors.lightCard)
                     .overlay(
                         RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
                             .strokeBorder(EcilyDesign.Colors.xpBlue.opacity(0.22), lineWidth: 1)
@@ -141,10 +141,10 @@ struct PlaylistsSection: View {
                         )
                     VStack(spacing: 6) {
                         Image(systemName: "plus")
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(22, weight: .semibold))
                             .foregroundColor(isDark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.35))
                         Text("NEW")
-                            .font(.system(size: 9, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(9, weight: .black))
                             .foregroundColor(isDark ? Color.white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.28))
                             .tracking(1.2)
                     }
@@ -180,24 +180,24 @@ struct PlaylistCard: View {
             // Name + meta
             VStack(alignment: .leading, spacing: 2) {
                 Text(playlist.name)
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(isDark ? Color.white.opacity(0.88) : Color(hex: "#111111"))
+                    .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                    .foregroundColor(isDark ? Color.white.opacity(0.88) : EcilyDesign.Colors.surface1)
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     if !playlist.isPublic {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 8, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(8, weight: .semibold))
                             .foregroundColor(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.32))
                     }
                     Text("\(playlist.symbols.count) stocks")
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .medium))
                         .foregroundColor(isDark ? Color.white.opacity(0.32) : Color(hex: "#1A1A1A").opacity(0.38))
                     if !playlist.symbols.isEmpty {
                         Text("·")
                             .foregroundColor(isDark ? Color.white.opacity(0.20) : Color(hex: "#1A1A1A").opacity(0.25))
-                            .font(.system(size: 10))
+                            .font(EcilyDesign.Fonts.sans(10, weight: .regular))
                         Text(String(format: "%@%.1f%%", isUp ? "+" : "", avgChange))
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(10, weight: .bold))
                             .foregroundColor(isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     }
                 }
@@ -216,7 +216,7 @@ struct PlaylistCard: View {
 
             if playlist.symbols.isEmpty {
                 Image(systemName: "music.note.list")
-                    .font(.system(size: 30, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(30, weight: .semibold))
                     .foregroundColor(.white.opacity(0.55))
             } else {
                 // 2×2 logo grid
@@ -406,13 +406,13 @@ struct PlaylistDetailSheet: View {
                 // Name + tagline
                 VStack(spacing: 5) {
                     Text(playlist.name)
-                        .font(.system(size: 22, weight: .black, design: .rounded))
-                        .foregroundColor(isDark ? .white : Color(hex: "#111111"))
+                        .font(EcilyDesign.Fonts.display(22, weight: .black))
+                        .foregroundColor(isDark ? .white : EcilyDesign.Colors.surface1)
                         .multilineTextAlignment(.center)
 
                     if !playlist.tagline.isEmpty {
                         Text(playlist.tagline)
-                            .font(.system(size: 13, weight: .regular, design: .rounded))
+                            .font(EcilyDesign.Typography.label(.regular))
                             .foregroundColor(isDark ? Color.white.opacity(0.52) : Color(hex: "#1A1A1A").opacity(0.50))
                             .multilineTextAlignment(.center)
                     }
@@ -448,9 +448,9 @@ struct PlaylistDetailSheet: View {
     private func metaChip(icon: String, label: String, color: Color? = nil) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(9, weight: .semibold))
             Text(label)
-                .font(.system(size: 9, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(9, weight: .black))
                 .tracking(0.6)
         }
         .foregroundColor(color ?? (isDark ? Color.white.opacity(0.60) : Color(hex: "#1A1A1A").opacity(0.55)))
@@ -486,7 +486,7 @@ struct PlaylistDetailSheet: View {
         }
         .background(
             RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                 .overlay(
                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
                         .strokeBorder(isDark ? Color.white.opacity(0.06) : Color(hex: "#E4E2DC"), lineWidth: 0.5)
@@ -498,13 +498,13 @@ struct PlaylistDetailSheet: View {
     private var emptySymbolsPrompt: some View {
         VStack(spacing: 10) {
             Image(systemName: "plus.circle.dashed")
-                .font(.system(size: 32, weight: .light))
+                .font(EcilyDesign.Fonts.sans(32, weight: .light))
                 .foregroundColor(accent.opacity(0.55))
             Text("No stocks yet")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Typography.label(.semibold))
                 .foregroundColor(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
             Text("Tap ADD STOCKS to build your playlist")
-                .font(.system(size: 11, weight: .regular, design: .rounded))
+                .font(EcilyDesign.Typography.caption(.regular))
                 .foregroundColor(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30))
         }
         .frame(maxWidth: .infinity)
@@ -515,9 +515,9 @@ struct PlaylistDetailSheet: View {
         Button { showAddSymbol = true } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                 Text("ADD STOCKS")
-                    .font(.system(size: 13, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.black))
                     .tracking(0.4)
             }
             .foregroundColor(isDark ? Color(hex: "#050508") : .white)
@@ -548,11 +548,11 @@ struct PlaylistStockRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(symbol)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(isDark ? Color.white.opacity(0.88) : Color(hex: "#111111"))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                    .foregroundColor(isDark ? Color.white.opacity(0.88) : EcilyDesign.Colors.surface1)
                 if let desc = stockDescriptions[symbol] {
                     Text(desc)
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.regular))
                         .foregroundColor(isDark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.42))
                         .lineLimit(1)
                 }
@@ -562,10 +562,10 @@ struct PlaylistStockRow: View {
             if let q = quote {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(String(format: "$%.2f", q.price))
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                        .foregroundColor(isDark ? Color.white.opacity(0.85) : Color(hex: "#111111"))
+                        .font(EcilyDesign.Fonts.mono(13, weight: .semibold))
+                        .foregroundColor(isDark ? Color.white.opacity(0.85) : EcilyDesign.Colors.surface1)
                     Text(q.changePercentString)
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                         .foregroundColor(q.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                 }
             }
@@ -573,7 +573,7 @@ struct PlaylistStockRow: View {
             if isOwner {
                 Button { onRemove() } label: {
                     Image(systemName: "minus.circle.fill")
-                        .font(.system(size: 20))
+                        .font(EcilyDesign.Fonts.sans(20, weight: .regular))
                         .foregroundColor(EcilyDesign.Colors.error.opacity(0.70))
                 }
                 .buttonStyle(.plain)
@@ -602,7 +602,7 @@ struct TrendingPlaylistsRow: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 6) {
                     Text("TRENDING PLAYLISTS")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundColor(isDark ? Color.white.opacity(0.32) : Color(hex: "#1A1A1A").opacity(0.38))
                         .tracking(2)
                     Spacer()

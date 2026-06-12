@@ -130,7 +130,7 @@ struct AnimatedBudgetPieView: View {
         [
             ("Needs 50%", 0.50, accentColor),
             ("Wants 30%", 0.30, EcilyDesign.Colors.warning),
-            ("Savings 20%", 0.20, Color(hex: "#9E7EC4"))
+            ("Savings 20%", 0.20, EcilyDesign.Colors.mindsetViolet)
         ]
     }
 
@@ -172,7 +172,7 @@ struct AnimatedBudgetPieView: View {
                 var inner = Path()
                 inner.addEllipse(in: CGRect(x: center.x - radius * 0.5, y: center.y - radius * 0.5,
                                             width: radius, height: radius))
-                ctx.fill(inner, with: .color(isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#F5F4F0")))
+                ctx.fill(inner, with: .color(isDark ? EcilyDesign.Colors.darkSurface : EcilyDesign.Colors.lightCard))
             }
             .frame(width: 160, height: 160)
 
@@ -207,7 +207,7 @@ struct AnimatedPaycheckView: View {
         ("Gross Pay", 1.0, EcilyDesign.Colors.success),
         ("Federal Tax (12%)", -0.12, EcilyDesign.Colors.error),
         ("FICA (7.65%)", -0.0765, EcilyDesign.Colors.warning),
-        ("State Tax (~3%)", -0.03, Color(hex: "#9E7EC4"))
+        ("State Tax (~3%)", -0.03, EcilyDesign.Colors.mindsetViolet)
     ]
 
     private var netPercent: Double { 1.0 + items.dropFirst().map(\.1).reduce(0, +) }
@@ -648,7 +648,7 @@ struct AnimatedNeedsWantsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                     .foregroundColor(color)
                 Text(title)
                     .font(EcilyDesign.Fonts.display(10, weight: .black))
@@ -660,7 +660,7 @@ struct AnimatedNeedsWantsView: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
                     HStack(spacing: 6) {
                         Image(systemName: item.icon)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                             .foregroundColor(color.opacity(0.8))
                         Text(item.label)
                             .font(EcilyDesign.Fonts.display(11, weight: .medium))

@@ -115,11 +115,11 @@ struct BudgetBuilderCanvas: View {
     private var paycheckHeader: some View {
         HStack(alignment: .firstTextBaseline) {
             Text("MONTHLY PAYCHECK")
-                .font(.system(size: 10, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(10, weight: .black))
                 .tracking(1.6).foregroundColor(context.fg.opacity(0.45))
             Spacer()
             Text("$500")
-                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(18, weight: .bold))
                 .foregroundColor(context.accent)
         }
     }
@@ -151,7 +151,7 @@ struct BudgetBuilderCanvas: View {
                            depth: Int, shake: CGFloat) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                 .foregroundStyle(context.accent)
                 .frame(width: 36, height: 36)
                 .background(RoundedRectangle(cornerRadius: 10).fill(context.accent.opacity(0.12)))
@@ -160,7 +160,7 @@ struct BudgetBuilderCanvas: View {
                 .foregroundColor(context.fg)
             Spacer()
             Text(amount)
-                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(18, weight: .bold))
                 .foregroundColor(context.fg)
                 .contentTransition(.numericText())
         }
@@ -190,11 +190,11 @@ struct BudgetBuilderCanvas: View {
         Button { action(bucket) } label: {
             VStack(spacing: 3) {
                 Text(bucket.label)
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(10, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(bucketColor(bucket))
                 Text(value)
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                     .foregroundColor(context.fg)
                     .contentTransition(.numericText())
             }
@@ -307,7 +307,7 @@ struct BudgetBuilderCanvas: View {
     private var shapeReference: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("THE SHAPE — 50 / 30 / 20")
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.4).foregroundColor(context.fg.opacity(0.4))
             GeometryReader { geo in
                 HStack(spacing: 2) {

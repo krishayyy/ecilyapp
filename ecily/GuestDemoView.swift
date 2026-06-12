@@ -174,7 +174,7 @@ private struct GuestLessonInterstitialView: View {
 
                         Button(action: onExit) {
                             Text("Exit demo")
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                 .foregroundColor(Color.white.opacity(0.5))
                         }
                         .buttonStyle(PressableButtonStyle())
@@ -205,16 +205,16 @@ private struct GuestAgePickerView: View {
             // Left-anchored editorial header — one clean edge, matching onboarding
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "person.crop.circle.badge.questionmark")
-                    .font(.system(size: 44, weight: .medium))
+                    .font(EcilyDesign.Fonts.sans(44, weight: .medium))
                     .foregroundStyle(EcilyDesign.Colors.gold)
                     .padding(.bottom, 12)
 
                 Text("Quick question first")
-                    .font(.system(size: 32, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(32, weight: .black))
                     .foregroundColor(.white)
 
                 Text("We'll tailor the demo to you.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundColor(Color.white.opacity(0.45))
             }
             .multilineTextAlignment(.leading)
@@ -273,13 +273,13 @@ private struct AgeGroupButton: View {
         Button(action: onTap) {
             HStack {
                 Text(label)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
                     .foregroundColor(isSelected ? .black : .white)
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.black)
-                        .font(.system(size: 20, design: .rounded))
+                        .font(EcilyDesign.Typography.headline(.regular))
                 }
             }
             .padding(.horizontal, 20)
@@ -320,22 +320,22 @@ struct GuestPaywallView: View {
             // Left-anchored editorial header — one clean edge, matching onboarding
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 44, weight: .medium))
+                    .font(EcilyDesign.Fonts.sans(44, weight: .medium))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .padding(.bottom, 8)
 
                 Text("You've got the basics.")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(30, weight: .black))
                     .foregroundColor(.white)
 
                 Text("Now make it yours.")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(22, weight: .black))
                     .foregroundColor(EcilyDesign.Colors.gold)
 
                 Spacer().frame(height: 12)
 
                 Text("Sign in to unlock 8 worlds, track your progress, and get a personalized learning path.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundColor(Color.white.opacity(0.50))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -351,7 +351,7 @@ struct GuestPaywallView: View {
             VStack(spacing: 12) {
                 if let err = errorMsg {
                     Text(err)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.semibold))
                         .foregroundColor(EcilyDesign.Colors.error)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
@@ -364,10 +364,10 @@ struct GuestPaywallView: View {
                             ProgressView().tint(.black).scaleEffect(0.85)
                         } else {
                             Image(systemName: "apple.logo")
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(18, weight: .semibold))
                         }
                         Text("Continue with Apple")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.body(.semibold))
                     }
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
@@ -387,11 +387,11 @@ struct GuestPaywallView: View {
                             ProgressView().tint(.white).scaleEffect(0.85)
                         } else {
                             Text("G")
-                                .font(.system(size: 18, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(18, weight: .bold))
                                 .foregroundColor(.white)
                         }
                         Text("Continue with Google")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.body(.semibold))
                     }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -410,7 +410,7 @@ struct GuestPaywallView: View {
 
                 Button(action: onNotNow) {
                     Text("Not now")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                         .foregroundColor(Color.white.opacity(0.5))
                         .frame(height: 36)
                 }

@@ -390,7 +390,7 @@ struct InteractiveLessonView: View {
         VStack(spacing: 20) {
             Spacer()
             Image(systemName: "trophy.fill")
-                .font(.system(size: 56))
+                .font(EcilyDesign.Fonts.sans(56, weight: .regular))
                 .foregroundStyle(accent)
                 .opacity(rewardStage >= 1 ? 1 : 0)
                 .scaleEffect(rewardStage >= 1 || reduceMotion ? 1.0 : 0.8)
@@ -420,7 +420,7 @@ struct InteractiveLessonView: View {
     // final value under reduce motion).
     private var xpChip: some View {
         HStack(spacing: 6) {
-            Image(systemName: "bolt.fill").font(.system(size: 13))
+            Image(systemName: "bolt.fill").font(EcilyDesign.Fonts.sans(13, weight: .regular))
             RollingNumber(
                 value: rewardStage >= 3 ? Double(lesson.xpReward) : 0,
                 font: EcilyDesign.Fonts.display(15, weight: .bold),
@@ -448,7 +448,7 @@ struct InteractiveLessonView: View {
 
     private func rewardChip(icon: String, text: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 13))
+            Image(systemName: icon).font(EcilyDesign.Fonts.sans(13, weight: .regular))
             Text(text).font(EcilyDesign.Fonts.display(15, weight: .bold))
         }
         .foregroundColor(fg.opacity(0.85))
@@ -498,7 +498,7 @@ private struct HookBeat: View {
                 .foregroundColor(accent)
                 .opacity(stage >= 1 ? 1 : 0)
             Image(systemName: icon)
-                .font(.system(size: 40, weight: .medium))
+                .font(EcilyDesign.Fonts.sans(40, weight: .medium))
                 .foregroundStyle(accent)
                 .opacity(stage >= 1 ? 1 : 0)
             Text(title)
@@ -807,7 +807,7 @@ private struct OptionsBeat: View {
                 Spacer()
                 if correct && streak >= 2 {
                     HStack(spacing: 4) {
-                        Image(systemName: "flame.fill").font(.system(size: 11))
+                        Image(systemName: "flame.fill").font(EcilyDesign.Fonts.sans(11, weight: .regular))
                         Text("\(streak) in a row")
                             .font(EcilyDesign.Fonts.display(12, weight: .bold))
                     }
@@ -990,7 +990,7 @@ private struct TakeawayBeat: View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Image(systemName: icon)
-                .font(.system(size: 36, weight: .medium))
+                .font(EcilyDesign.Fonts.sans(36, weight: .medium))
                 .foregroundStyle(accent)
                 .opacity(stage >= 1 ? 1 : 0)
             Text(body_)
@@ -1055,7 +1055,7 @@ private struct TakeawayBeat: View {
             if linked {
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                     .foregroundColor(accent.opacity(0.7))
                     .padding(.top, 4)
             }

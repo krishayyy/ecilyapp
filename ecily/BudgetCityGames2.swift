@@ -58,10 +58,10 @@ struct SubscriptionAuditGame: View {
         VStack(spacing: 0) {
             VStack(spacing: 5) {
                 Text("THE SUBSCRIPTION DRAIN")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
                 Text("This is what you'd spend. Cut what you can.")
-                    .font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(ts)
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
             }.padding(.top, 88)
 
             // Live cost HUD
@@ -80,11 +80,11 @@ struct SubscriptionAuditGame: View {
             VStack(spacing: 6) {
                 HStack {
                     Text("INCOME FREEDOM")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(2.0)
+                        .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(2.0)
                         .foregroundStyle(ts)
                     Spacer()
                     Text("\(Int(freedomPct * 100))%")
-                        .font(.system(size: 12, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(12, weight: .black))
                         .foregroundStyle(freedomColor)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: freedomPct)
@@ -118,15 +118,15 @@ struct SubscriptionAuditGame: View {
             if monthly > 0 {
                 VStack(spacing: 4) {
                     Text("IF INVESTED FOR 10 YEARS")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(2.2)
+                        .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(2.2)
                         .foregroundStyle(ts)
                     Text("$\(Int(tenYear))")
-                        .font(.system(size: 26, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(26, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .contentTransition(.numericText())
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
                     Text(MoneyTranslator.equivalent(tenYear))
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts.opacity(0.60))
                         .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
                 }
@@ -136,7 +136,7 @@ struct SubscriptionAuditGame: View {
 
             Button { emitMoment(); onResult(isPassing, freedomPct) } label: {
                 Text(isPassing ? "DONE" : "CUT SOME · DONE")
-                    .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.2)
+                    .font(EcilyDesign.Typography.body(.black)).tracking(2.2)
                     .foregroundColor(isPassing ? .black : tp)
                     .padding(.horizontal, 52).padding(.vertical, 18)
                     .background(Capsule()
@@ -167,21 +167,21 @@ struct SubscriptionAuditGame: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: sub.wrappedValue.icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                     .foregroundStyle(isOn ? EcilyDesign.Colors.error : ts)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(sub.wrappedValue.name)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                         .foregroundStyle(isOn ? tp : ts)
                         .lineLimit(1)
                     Text("$\(String(format: "%.2f", sub.wrappedValue.monthly))/mo")
-                        .font(.system(size: 11, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .black))
                         .foregroundStyle(isOn ? EcilyDesign.Colors.error : ts.opacity(0.60))
                 }
                 Spacer()
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(18, weight: .semibold))
                     .foregroundStyle(isOn ? EcilyDesign.Colors.error : ts.opacity(0.35))
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
@@ -228,12 +228,12 @@ struct SubscriptionAuditGame: View {
     private func statCell(_ label: String, _ value: String, _ col: Color) -> some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.system(size: 18, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(18, weight: .black))
                 .foregroundStyle(col)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.80), value: value)
             Text(label)
-                .font(.system(size: 9, weight: .black, design: .rounded)).tracking(1.5)
+                .font(EcilyDesign.Fonts.display(9, weight: .black)).tracking(1.5)
                 .foregroundStyle(ts)
         }
         .frame(maxWidth: .infinity)
@@ -279,10 +279,10 @@ struct MallPullGame: View {
         VStack(spacing: 0) {
             VStack(spacing: 5) {
                 Text("OPPORTUNITY COST")
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
                 Text("You have $\(price). Both futures are real.")
-                    .font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(ts)
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
             }.padding(.top, 88)
 
             Spacer()
@@ -307,10 +307,10 @@ struct MallPullGame: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("JORDAN")
-                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(2.2)
+                        .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(2.2)
                         .foregroundStyle(EcilyDesign.Colors.xpBlue.opacity(0.75))
                     Text("iMessage · just now")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts)
                 }
                 Spacer()
@@ -332,7 +332,7 @@ struct MallPullGame: View {
                     withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { phase = .deciding }
                 } label: {
                     Text("He's got a point...")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundStyle(tp).padding(.vertical, 16).frame(maxWidth: .infinity)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -359,7 +359,7 @@ struct MallPullGame: View {
                     }
                 } label: {
                     Text("Not buying it.")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .padding(.vertical, 16).frame(maxWidth: .infinity)
                         .background(
@@ -384,11 +384,11 @@ struct MallPullGame: View {
                 .frame(width: 24, height: 24)
                 .overlay(
                     Text("J")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(EcilyDesign.Colors.xpBlue)
                 )
             Text(text)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundStyle(tp)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(
@@ -406,17 +406,17 @@ struct MallPullGame: View {
             // Item identity
             VStack(spacing: 8) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 52, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(52, weight: .semibold))
                     .foregroundStyle(accent).symbolRenderingMode(.hierarchical)
                     .opacity(appeared ? 1 : 0).scaleEffect(appeared ? 1 : 0.94)
                     .animation(.spring(response: 0.45, dampingFraction: 0.80), value: appeared)
                 Text(item.name)
-                    .font(.system(size: 28, weight: .black, design: .rounded)).tracking(-0.3)
+                    .font(EcilyDesign.Typography.title(.black)).tracking(-0.3)
                     .foregroundStyle(tp)
                     .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 10)
                     .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.07), value: appeared)
                 Text("$\(price)")
-                    .font(.system(size: 18, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(18, weight: .black))
                     .foregroundStyle(ts)
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.25).delay(0.12), value: appeared)
@@ -432,7 +432,7 @@ struct MallPullGame: View {
                     secondary: "Worth it for maybe a week"
                 )
                 Text("OR")
-                    .font(.system(size: 13, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.black))
                     .foregroundStyle(ts)
                 futurePannel(
                     title: "SAVE IT",
@@ -464,7 +464,7 @@ struct MallPullGame: View {
                     }
                 } label: {
                     Text("BUY IT")
-                        .font(.system(size: 14, weight: .black, design: .rounded)).tracking(1.5)
+                        .font(EcilyDesign.Fonts.display(14, weight: .black)).tracking(1.5)
                         .foregroundStyle(EcilyDesign.Colors.error)
                         .padding(.horizontal, 28).padding(.vertical, 16)
                         .frame(maxWidth: .infinity)
@@ -492,7 +492,7 @@ struct MallPullGame: View {
                     }
                 } label: {
                     Text("WALK AWAY")
-                        .font(.system(size: 14, weight: .black, design: .rounded)).tracking(1.5)
+                        .font(EcilyDesign.Fonts.display(14, weight: .black)).tracking(1.5)
                         .foregroundColor(.black)
                         .padding(.horizontal, 28).padding(.vertical, 16)
                         .frame(maxWidth: .infinity)
@@ -515,18 +515,18 @@ struct MallPullGame: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                     .foregroundStyle(color)
                 Text(title)
-                    .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.8)
+                    .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.8)
                     .foregroundStyle(color)
             }
             Text(primary)
-                .font(.system(size: 14, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(14, weight: .black))
                 .foregroundStyle(tp)
                 .lineLimit(2)
             Text(secondary)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .medium))
                 .foregroundStyle(ts)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -546,18 +546,18 @@ struct MallPullGame: View {
         let col = saved ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
         VStack(spacing: 18) {
             Image(systemName: saved ? "checkmark.circle.fill" : item.icon)
-                .font(.system(size: 56, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(56, weight: .semibold))
                 .foregroundStyle(col).symbolRenderingMode(.hierarchical)
                 .transition(.scale(scale: 0.94).combined(with: .opacity))
 
             Text(saved ? "Smart." : "It's yours.")
-                .font(.system(size: 32, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(32, weight: .black))
                 .foregroundStyle(tp)
 
             Text(saved
                  ? "That $\(price) starts working for you today."
                  : "The $\(tenYearValue) it would've been in 10 years is gone.")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 40)
         }
         .transition(.opacity.combined(with: .offset(y: 12)))
@@ -623,34 +623,34 @@ struct ShockAbsorberGame: View {
             VStack(spacing: 32) {
                 VStack(spacing: 8) {
                     Text("CHAPTER 7 · FINALE")
-                        .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                        .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                         .foregroundStyle(EcilyDesign.Colors.error.opacity(0.70))
                     Text("Something's about to go wrong.")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.title(.black))
                         .foregroundStyle(tp).multilineTextAlignment(.center).padding(.horizontal, 32)
                     Text("Before it hits — this is what you have.")
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .medium))
                         .foregroundStyle(ts).multilineTextAlignment(.center)
                 }
 
                 VStack(spacing: 10) {
                     HStack {
                         Label("Emergency savings", systemImage: "shield.fill")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Typography.label(.semibold))
                             .foregroundStyle(savings > 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         Spacer()
                         Text(savings > 0 ? EcilyFormat.currency(savings) : "$0")
-                            .font(.system(size: 18, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(18, weight: .black))
                             .foregroundStyle(savings > 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     }
                     if cash > 0 {
                         HStack {
                             Label("Cash on hand", systemImage: "dollarsign.circle.fill")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Typography.label(.semibold))
                                 .foregroundStyle(EcilyDesign.Colors.gold)
                             Spacer()
                             Text(EcilyFormat.currency(cash))
-                                .font(.system(size: 18, weight: .black, design: .monospaced))
+                                .font(EcilyDesign.Fonts.mono(18, weight: .black))
                                 .foregroundStyle(EcilyDesign.Colors.gold)
                         }
                     }
@@ -666,9 +666,9 @@ struct ShockAbsorberGame: View {
                         } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: "shield.fill")
-                                    .font(.system(size: 14, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                                 Text("MOVE $100 TO SAVINGS NOW")
-                                    .font(.system(size: 15, weight: .black, design: .rounded)).tracking(1.5)
+                                    .font(EcilyDesign.Fonts.display(15, weight: .black)).tracking(1.5)
                             }
                             .foregroundColor(.black)
                             .padding(.horizontal, 28).padding(.vertical, 18)
@@ -683,7 +683,7 @@ struct ShockAbsorberGame: View {
                         withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { preImpactDone = true }
                     } label: {
                         Text("Keep going as-is")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                             .foregroundStyle(ts).padding(.vertical, 16).frame(maxWidth: .infinity)
                             .background(Capsule()
                                 .fill(EcilyDesign.Colors.adaptiveCardFill(colorScheme))
@@ -729,10 +729,10 @@ struct ShockAbsorberGame: View {
             VStack(spacing: 0) {
                 VStack(spacing: 5) {
                     Text("THE EMERGENCY")
-                        .font(.system(size: 11, weight: .black, design: .rounded)).tracking(3.0)
+                        .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                         .foregroundStyle(EcilyDesign.Colors.error.opacity(0.80))
                     Text("It's never a good time. It never warns you.")
-                        .font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(ts)
+                        .font(EcilyDesign.Fonts.display(14, weight: .medium)).foregroundStyle(ts)
                 }.padding(.top, 88)
 
                 Spacer()
@@ -740,7 +740,7 @@ struct ShockAbsorberGame: View {
                 VStack(spacing: 28) {
                     VStack(spacing: 8) {
                         Image(systemName: scenario.icon)
-                            .font(.system(size: 46, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(46, weight: .semibold))
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .symbolRenderingMode(.hierarchical)
                             .opacity(billDropped ? 1 : 0)
@@ -749,7 +749,7 @@ struct ShockAbsorberGame: View {
                             .animation(.spring(response: 0.38, dampingFraction: 0.68), value: billDropped)
 
                         Text(scenario.headline)
-                            .font(.system(size: 26, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(26, weight: .black))
                             .foregroundStyle(tp)
                             .multilineTextAlignment(.center)
                             .opacity(billDropped ? 1 : 0)
@@ -757,7 +757,7 @@ struct ShockAbsorberGame: View {
                             .animation(.spring(response: 0.42, dampingFraction: 0.78).delay(0.06), value: billDropped)
 
                         Text(scenario.detail)
-                            .font(.system(size: 14, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .medium))
                             .foregroundStyle(ts)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 40)
@@ -765,7 +765,7 @@ struct ShockAbsorberGame: View {
                             .animation(.easeOut(duration: 0.28).delay(0.14), value: billDropped)
 
                         Text("$\(Int(billAmount))")
-                            .font(.system(size: 56, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(56, weight: .black))
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .opacity(billDropped ? 1 : 0)
                             .scaleEffect(billDropped ? 1 : 0.80)
@@ -778,11 +778,11 @@ struct ShockAbsorberGame: View {
                             VStack(spacing: 6) {
                                 HStack {
                                     Text("SAVINGS BUFFER")
-                                        .font(.system(size: 10, weight: .black, design: .rounded)).tracking(1.8)
+                                        .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1.8)
                                         .foregroundStyle(ts)
                                     Spacer()
                                     Text("$\(Int(effectiveSavings)) of $\(Int(billAmount))")
-                                        .font(.system(size: 12, weight: .black, design: .monospaced))
+                                        .font(EcilyDesign.Fonts.mono(12, weight: .black))
                                         .foregroundStyle(covered ? EcilyDesign.Colors.wallStreetGreen
                                                          : partial ? EcilyDesign.Colors.warning
                                                          : EcilyDesign.Colors.error)
@@ -805,10 +805,10 @@ struct ShockAbsorberGame: View {
                             if covered {
                                 HStack(spacing: 8) {
                                     Image(systemName: "checkmark.shield.fill")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                                     Text("Emergency fund absorbs it. You're good.")
-                                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                                 }
                                 .padding(.horizontal, 36)
@@ -816,16 +816,16 @@ struct ShockAbsorberGame: View {
                                 VStack(spacing: 6) {
                                     HStack {
                                         Text("PARTIAL COVER")
-                                            .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.8)
+                                            .font(EcilyDesign.Typography.caption(.black)).tracking(1.8)
                                             .foregroundStyle(EcilyDesign.Colors.warning.opacity(0.85))
                                         Spacer()
                                         Text("$\(Int(shortfall)) on credit")
-                                            .font(.system(size: 14, weight: .black, design: .monospaced))
+                                            .font(EcilyDesign.Fonts.mono(14, weight: .black))
                                             .foregroundStyle(EcilyDesign.Colors.error)
                                     }
                                     .padding(.horizontal, 36)
                                     Text("Saved $\(Int(effectiveSavings)) cushioned the blow. The rest goes on a credit card at 24% APR — +$\(Int(creditInterest)) in interest.")
-                                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                         .foregroundStyle(ts).multilineTextAlignment(.center)
                                         .padding(.horizontal, 36)
                                 }
@@ -833,16 +833,16 @@ struct ShockAbsorberGame: View {
                                 VStack(spacing: 6) {
                                     HStack {
                                         Text("NO BUFFER")
-                                            .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.8)
+                                            .font(EcilyDesign.Typography.caption(.black)).tracking(1.8)
                                             .foregroundStyle(EcilyDesign.Colors.error.opacity(0.80))
                                         Spacer()
                                         Text("$\(Int(billAmount)) on credit")
-                                            .font(.system(size: 14, weight: .black, design: .monospaced))
+                                            .font(EcilyDesign.Fonts.mono(14, weight: .black))
                                             .foregroundStyle(EcilyDesign.Colors.error)
                                     }
                                     .padding(.horizontal, 36)
                                     Text("All $\(Int(billAmount)) goes on a credit card at 24% APR.\nThat's +$\(Int(creditInterest)) in interest this year alone.")
-                                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                         .foregroundStyle(EcilyDesign.Colors.error.opacity(0.75))
                                         .multilineTextAlignment(.center).padding(.horizontal, 36)
                                 }
@@ -872,7 +872,7 @@ struct ShockAbsorberGame: View {
                         }
                     } label: {
                         Text("SEE WHAT HAPPENED")
-                            .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.0)
+                            .font(EcilyDesign.Typography.body(.black)).tracking(2.0)
                             .foregroundColor(.white)
                             .padding(.horizontal, 48).padding(.vertical, 18)
                             .background(Capsule().fill(EcilyDesign.Colors.error)
@@ -900,7 +900,7 @@ struct ShockAbsorberGame: View {
                                              : EcilyDesign.Colors.adaptiveCardFill(colorScheme)
                         let fgColor: Color  = (covered || partial) ? .black : tp
                         Text("CONTINUE")
-                            .font(.system(size: 16, weight: .black, design: .rounded)).tracking(2.2)
+                            .font(EcilyDesign.Typography.body(.black)).tracking(2.2)
                             .foregroundColor(fgColor)
                             .padding(.horizontal, 52).padding(.vertical, 18)
                             .background(Capsule()
@@ -915,7 +915,7 @@ struct ShockAbsorberGame: View {
                 }
             }
         }
-        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: showContinue)
+        .animation(EcilyMotion.flow, value: showContinue)
     }
 }
 

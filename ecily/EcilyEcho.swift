@@ -370,22 +370,22 @@ struct CilyEchoBanner: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 9, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(9, weight: .black))
                     Text(eyebrow)
-                        .font(.system(size: 9, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .black))
                         .tracking(1.8)
                 }
                 .foregroundStyle(echo.color.opacity(0.80))
 
                 Text(echo.line)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundStyle(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(2)
 
                 if let chip = echo.chip {
                     Text(chip)
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(echo.color)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(
@@ -412,7 +412,7 @@ struct CilyEchoBanner: View {
             if reduceMotion {
                 appeared = true
             } else {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1)) {
+                withAnimation(EcilyMotion.transition.delay(0.1)) {
                     appeared = true
                 }
             }

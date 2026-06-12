@@ -15,8 +15,49 @@
  *   Then copy the deployed URL into AppConstants.groqFunctionURL in Xcode
  */
 
+import STATE_DATA from "./state-data/v1.json";
+
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL   = "llama-3.3-70b-versatile";
+
+// ─── State-data override payload ────────────────────────────────────────────
+// Volatile 50-state figures (minimum wages, tax-rate strings) served to the
+// iOS app so the compiled-in tables can be refreshed without an App Store
+// release (see ecily/StateDataRemote.swift). Public and non-sensitive — no
+// auth, long cache + ETag. The app validates schemaVersion, verifiedAsOf
+// vintage, and sanity bounds before applying; a bad payload is simply ignored.
+//
+// To ship new figures: edit state-data/v1.json (bump "verifiedAsOf" — the app
+// rejects payloads older than its compiled baseline) and `npx wrangler deploy`.
+const STATE_DATA_PATH = "/state-data/v1.json";
+const STATE_DATA_BODY = JSON.stringify(STATE_DATA);
+
+let stateDataETag = null; // lazily computed, cached per isolate
+
+async function getStateDataETag() {
+  if (stateDataETag) return stateDataETag;
+  const digest = await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode(STATE_DATA_BODY)
+  );
+  const hex = [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  stateDataETag = `"${hex.slice(0, 32)}"`;
+  return stateDataETag;
+}
+
+async function stateDataResponse(request, origin) {
+  const etag = await getStateDataETag();
+  const headers = {
+    "Content-Type":  "application/json",
+    "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+    "ETag":          etag,
+    ...corsHeaders(origin),
+  };
+  if (request.headers.get("If-None-Match") === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(STATE_DATA_BODY, { status: 200, headers });
+}
 
 // ─── Server-enforced safety preamble ────────────────────────────────────────
 // Always injected as the FIRST system message, ahead of any client-supplied
@@ -199,6 +240,12 @@ export default {
     // CORS preflight — only browsers send these. Native clients skip it.
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders(origin) });
+    }
+
+    // Public state-data payload — GET, no auth (non-sensitive, cacheable).
+    if (request.method === "GET" &&
+        new URL(request.url).pathname === STATE_DATA_PATH) {
+      return stateDataResponse(request, origin);
     }
 
     if (request.method !== "POST") {

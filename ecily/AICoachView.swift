@@ -199,7 +199,7 @@ struct AICoachView: View {
                     } label: {
                         ZStack(alignment: .topTrailing) {
                             Image(systemName: "bookmark")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(EcilyDesign.Fonts.sans(14, weight: .medium))
                                 .foregroundColor(textSecondary)
                                 .frame(width: 36, height: 36)
                             if let count = userVM.user?.savedCilyMessages.count, count > 0 {
@@ -220,7 +220,7 @@ struct AICoachView: View {
                         confirmClear = true
                     } label: {
                         Image(systemName: "square.and.pencil")
-                            .font(.system(size: 14, weight: .medium))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .medium))
                             .foregroundColor(textSecondary)
                             .frame(width: 36, height: 36)
                     }
@@ -434,7 +434,7 @@ struct AICoachView: View {
                                    radius: 8, y: 2)
 
                         Image(systemName: groq.isTyping ? "stop.fill" : "arrow.up")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundColor(active ? .white : textSecondary)
                             .contentTransition(.symbolEffect(.replace))
                     }
@@ -662,7 +662,7 @@ struct MessageBubble: View {
                         .foregroundColor(timeColor)
                     if isSaved {
                         Image(systemName: "bookmark.fill")
-                            .font(.system(size: 9))
+                            .font(EcilyDesign.Fonts.sans(9, weight: .regular))
                             .foregroundColor(EcilyDesign.Colors.gold)
                             .transition(.scale(scale: 0.4).combined(with: .opacity))
                     }
@@ -840,7 +840,7 @@ struct SavedMessagesView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "bookmark")
-                .font(.system(size: 40, weight: .light))
+                .font(EcilyDesign.Fonts.sans(40, weight: .light))
                 .foregroundColor(textSecondary)
             VStack(spacing: 4) {
                 Text("Nothing saved yet")
@@ -887,7 +887,7 @@ private struct SavedMessageCard: View {
 
                 Button(action: onUnsave) {
                     Image(systemName: "bookmark.fill")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .medium))
                         .foregroundColor(EcilyDesign.Colors.gold)
                 }
                 .buttonStyle(PressableButtonStyle())

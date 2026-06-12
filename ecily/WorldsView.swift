@@ -71,7 +71,7 @@ struct WorldsView: View {
                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 showBudgetCity = true
                             } else {
-                                withAnimation(.spring(response: 0.50, dampingFraction: 0.82)) {
+                                withAnimation(EcilyMotion.transition) {
                                     selectedWorld = resume
                                 }
                             }
@@ -114,7 +114,7 @@ struct WorldsView: View {
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                     showBudgetCity = true
                                 } else {
-                                    withAnimation(.spring(response: 0.50, dampingFraction: 0.82)) {
+                                    withAnimation(EcilyMotion.transition) {
                                         selectedWorld = world
                                     }
                                 }
@@ -476,7 +476,7 @@ struct WorldCard: View {
                         .stroke(
                             isDark
                                 ? world.accentColor.opacity(0.18)
-                                : Color(hex: "#E8E6E0"),
+                                : EcilyDesign.Colors.lightBorder,
                             lineWidth: 1
                         )
                 )

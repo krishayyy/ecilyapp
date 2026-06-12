@@ -654,7 +654,13 @@ struct StoryTitleCardView: View {
             withAnimation(EcilyMotion.heroDrop.delay(0.18))        { titleIn = true }
             withAnimation(EcilyMotion.flow.delay(0.55))            { taglineIn = true }
             withAnimation(EcilyMotion.cinematic.delay(0.75))       { mascotIn = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { Haptics.tick() }
+        }
+        .task {
+            // Cancellable beat haptic — auto-cancelled if the card disappears.
+            guard !reduceMotion else { return }
+            try? await Task.sleep(for: .seconds(0.22))
+            guard !Task.isCancelled else { return }
+            Haptics.tick()
         }
     }
 
@@ -674,13 +680,13 @@ struct StoryTitleCardView: View {
                 .fill(Color.clear)
                 .ecilyLiquidGradient(
                     colorA: world.accentColor,
-                    colorB: Color(hex: "#0C0C0C"),
+                    colorB: EcilyDesign.Colors.darkBase,
                     speed: 0.45
                 )
                 .overlay(Color.black.opacity(isDark ? 0.30 : 0.20))
         } else {
             LinearGradient(
-                colors: [world.accentColor.opacity(0.85), Color(hex: "#0C0C0C")],
+                colors: [world.accentColor.opacity(0.85), EcilyDesign.Colors.darkBase],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
         }
@@ -702,6 +708,7 @@ struct StoryBeatCardView: View {
     @State private var statIn = false
     @State private var celebrationPhase: Double = 0
     @State private var ambientDrift = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -775,6 +782,7 @@ struct StoryBeatCardView: View {
         )
         .modifier(BeatEntranceModifier(animation: beat.animation, done: bgIn, reduceMotion: reduceMotion))
         .onAppear { runEntrance() }
+        .onDisappear { choreo.cancelAll() }
     }
 
     private func runEntrance() {
@@ -791,10 +799,10 @@ struct StoryBeatCardView: View {
         withAnimation(EcilyMotion.heroDrop.delay(0.18))  { textIn = true }
         withAnimation(EcilyMotion.slam.delay(0.45))      { statIn = true }
         if beat.statValue != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { Haptics.heavy() }
+            choreo.run(after: 0.45) { Haptics.heavy() }
         }
         if beat.celebration != .none {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            choreo.run(after: 0.55) {
                 Haptics.success()
                 withAnimation(.linear(duration: 2.4)) { celebrationPhase = 3.0 }
             }
@@ -912,6 +920,7 @@ struct StoryChoiceCardView: View {
     @State private var phase: Phase = .prompt
     @State private var promptIn = false
     @State private var cameraPush = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -965,11 +974,12 @@ struct StoryChoiceCardView: View {
             }
             withAnimation(EcilyMotion.cinematic) { promptIn = true }
             // Dramatic hold before the options land.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            choreo.run(after: 0.9) {
                 withAnimation(EcilyMotion.heroDrop) { phase = .options }
                 Haptics.medium()
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // Prompt + (after dramatic pause) the two options
@@ -1019,7 +1029,7 @@ struct StoryChoiceCardView: View {
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                     .foregroundColor(world.accentColor.opacity(0.5))
             }
             .padding(EcilyDesign.Spacing.md)
@@ -1048,7 +1058,7 @@ struct StoryChoiceCardView: View {
         }
         // Camera push — the world rushes in on your decision.
         withAnimation(EcilyMotion.cinematic) { cameraPush = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+        choreo.run(after: 0.45) {
             withAnimation(EcilyMotion.transition) {
                 phase = option.consequence.isEmpty ? .resolved(option) : .consequence(option, beatIndex: 0)
             }

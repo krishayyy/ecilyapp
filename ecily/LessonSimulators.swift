@@ -113,7 +113,7 @@ struct PaycheckCalculatorView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "lightbulb.fill")
                                 .font(.title3)
-                                .foregroundColor(Color(hex: "#C9A96E"))
+                                .foregroundColor(EcilyDesign.Colors.gold)
                             Text(facts[factIndex])
                                 .font(EcilyDesign.Fonts.body(13))
                                 .foregroundColor(.white.opacity(0.85))
@@ -491,7 +491,7 @@ struct LoanAmortizationView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "pin.fill")
                                 .font(.title3)
-                                .foregroundColor(Color(hex: "#8B94D4"))
+                                .foregroundColor(EcilyDesign.Colors.periwinkle)
                             Text(String(format: "In month 1, $%.0f goes to interest and only $%.0f reduces your balance.", month1Interest, month1Principal))
                                 .font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.85))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -513,7 +513,7 @@ struct LoanAmortizationView: View {
 enum SimPalette {
     static func bg(_ isDark: Bool) -> Color    { isDark ? EcilyDesign.Colors.darkBase : EcilyDesign.Colors.lightBase }
     static func card(_ isDark: Bool) -> Color  { isDark ? EcilyDesign.Colors.darkCard : Color.white }
-    static func border(_ isDark: Bool) -> Color { isDark ? EcilyDesign.Colors.darkBorder : Color(hex: "#E8E6E0") }
+    static func border(_ isDark: Bool) -> Color { isDark ? EcilyDesign.Colors.darkBorder : EcilyDesign.Colors.lightBorder }
     static func textPrimary(_ isDark: Bool) -> Color   { isDark ? Color.white : Color(hex: "#1A1A1A") }
     static func textSecondary(_ isDark: Bool, opacity: Double = 0.7) -> Color {
         isDark ? Color.white.opacity(opacity) : Color(hex: "#1A1A1A").opacity(opacity * 0.85)

@@ -138,7 +138,7 @@ struct TaxBracketCanvas: View {
             incomeBar
             if let stamp = blockStamp {
                 Text(stamp)
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(12, weight: .bold))
                     .foregroundColor(accent)
                     .contentTransition(.numericText())
                     .transition(.opacity)
@@ -161,11 +161,11 @@ struct TaxBracketCanvas: View {
         Button(action: stackNextBlock) {
             HStack(spacing: 8) {
                 Image(systemName: "square.stack.3d.up.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                 Text(stacked < totalIncome
                      ? "STACK THE NEXT $10,000  ·  \(Int(stacked / blockSize) + 1) OF 6"
                      : "ALL STACKED")
-                    .font(.system(size: 12, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(12, weight: .black))
                     .tracking(1.2)
             }
             .foregroundColor(.white)
@@ -293,7 +293,7 @@ struct TaxBracketCanvas: View {
                     handlePrediction(i)
                 } label: {
                     Text(Self.predictions[i])
-                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                         .foregroundColor(fg)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
@@ -385,7 +385,7 @@ struct TaxBracketCanvas: View {
                 Spacer()
                 Text("$52,000")
             }
-            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
             .foregroundColor(fg.opacity(0.35))
         }
     }

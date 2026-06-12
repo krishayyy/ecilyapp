@@ -313,7 +313,7 @@ struct CilyOutfitView: View {
                         .fill(Color(hex: "#1A1A1A"))
                         .frame(width: size * 0.42, height: size * 0.22)
                     Rectangle()
-                        .fill(Color(hex: "#111111"))
+                        .fill(EcilyDesign.Colors.surface1)
                         .frame(width: size * 0.55, height: size * 0.05)
                         .offset(y: size * 0.085)
                     // Gold band
@@ -356,7 +356,7 @@ struct CilyOutfitView: View {
                         .frame(width: size * 0.52, height: size * 0.06)
                         .offset(y: size * 0.02)
                     Rectangle()
-                        .fill(Color(hex: "#111111"))
+                        .fill(EcilyDesign.Colors.surface1)
                         .frame(width: size * 0.38, height: size * 0.16)
                         .offset(y: -size * 0.06)
                     // Tassel

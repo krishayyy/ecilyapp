@@ -462,7 +462,7 @@ private struct WelcomeStep: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Build real\nmoney skills.")
-                    .font(.system(size: 40, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.display(.black))
                     .foregroundColor(.white)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -590,7 +590,7 @@ private struct WelcomeStep: View {
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.20), lineWidth: 1))
                 .shadow(color: EcilyDesign.Colors.gold.opacity(0.40), radius: 22, y: 6)
             Text("e")
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(30, weight: .black))
                 .foregroundColor(.black.opacity(0.82))
         }
     }
@@ -606,7 +606,7 @@ private struct WelcomeStep: View {
     private func valueProp(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                 .foregroundColor(EcilyDesign.Colors.gold)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(EcilyDesign.Colors.gold.opacity(0.12)))
@@ -815,7 +815,7 @@ private struct NameStep: View {
                                 HStack(spacing: 4) {
                                     Text("@\(username) looks good")
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 11))
+                                        .font(EcilyDesign.Fonts.sans(11, weight: .regular))
                                 }
                                 .foregroundColor(accent)
                             case .unknown, .checking:
@@ -1207,7 +1207,7 @@ private struct IncomeStep: View {
             HStack {
                 Button(action: onBack) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(18, weight: .semibold))
                         .foregroundStyle(fg.opacity(0.55))
                         .frame(width: 44, height: 44)
                 }
@@ -1215,7 +1215,7 @@ private struct IncomeStep: View {
                 Spacer()
                 Button(action: onSkip) {
                     Text("Skip")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                         .foregroundStyle(fg.opacity(0.45))
                         .frame(height: 44)
                         .padding(.horizontal, 4)
@@ -1246,16 +1246,16 @@ private struct IncomeStep: View {
                                           : fg.opacity(0.06))
                                     .frame(width: 48, height: 48)
                                 Image(systemName: option.icon)
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .font(EcilyDesign.Fonts.sans(18, weight: .semibold))
                                     .foregroundStyle(selected == option.situation ? accent : fg.opacity(0.55))
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(option.title)
-                                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                                    .font(EcilyDesign.Typography.body(.bold))
                                     .foregroundStyle(fg)
                                 Text(option.subtitle)
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Typography.label(.medium))
                                     .foregroundStyle(fg.opacity(0.45))
                             }
 
@@ -1263,7 +1263,7 @@ private struct IncomeStep: View {
 
                             if selected == option.situation {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 20))
+                                    .font(EcilyDesign.Fonts.sans(20, weight: .regular))
                                     .foregroundStyle(accent)
                                     .transition(.scale.combined(with: .opacity))
                             }

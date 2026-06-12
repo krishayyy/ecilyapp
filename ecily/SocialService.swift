@@ -314,6 +314,17 @@ class SocialService: ObservableObject {
 
     // MARK: - Challenge Trading
 
+    /// Fetches a fresh, uncached quote and verifies the client's claimed price
+    /// against it. The trade always executes at the live price; the claimed
+    /// price is only sanity-checked. >2% divergence means either a stale quote
+    /// on a slow connection or a tampered client — both should re-quote, not fill.
+    private static func authoritativePrice(symbol: String, claimed: Double) async throws -> Double {
+        let live = try await StockService.loadQuote(symbol: symbol).price
+        guard live > 0 else { throw SocialError.priceUnavailable }
+        guard abs(live - claimed) <= live * 0.02 else { throw SocialError.priceOutOfSync }
+        return live
+    }
+
     func challengeBuy(
         challengeID: String,
         uid: String,
@@ -322,6 +333,9 @@ class SocialService: ObservableObject {
         shares: Double,
         price: Double
     ) async throws {
+        // Competitive trades execute at a freshly fetched market price, not the
+        // UI's quote — a modified client can't fabricate fills other players see.
+        let price = try await Self.authoritativePrice(symbol: symbol, claimed: price)
         let cost = shares * price
         let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
         let ref = db.collection("challenges").document(challengeID)
@@ -387,6 +401,8 @@ class SocialService: ObservableObject {
         shares: Double,
         price: Double
     ) async throws {
+        // Same authority rule as challengeBuy: sells fill at the live price.
+        let price = try await Self.authoritativePrice(symbol: symbol, claimed: price)
         let portfolioKey = isCreator ? "creatorPortfolio" : "opponentPortfolio"
         let ref = db.collection("challenges").document(challengeID)
 
@@ -508,6 +524,7 @@ class SocialService: ObservableObject {
 
 enum SocialError: LocalizedError {
     case notSignedIn, challengeNotFound, notParticipant, insufficientFunds, insufficientShares
+    case priceOutOfSync, priceUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -516,6 +533,8 @@ enum SocialError: LocalizedError {
         case .notParticipant:   return "You're not part of this challenge."
         case .insufficientFunds:return "Not enough cash in your challenge portfolio."
         case .insufficientShares: return "You don't own that many shares."
+        case .priceOutOfSync:   return "That quote went stale. Refresh the price and try again."
+        case .priceUnavailable: return "Couldn't confirm the live price. Try again in a moment."
         }
     }
 }

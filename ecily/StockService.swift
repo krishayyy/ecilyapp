@@ -181,7 +181,10 @@ class StockService: ObservableObject {
     /// Builds a fully-formed quote for a symbol. `nonisolated` so the network
     /// round-trip and JSON decode of the (large) v8 chart payload run off the
     /// main actor — `StockService` itself is `@MainActor`.
-    nonisolated private static func loadQuote(symbol: String) async throws -> StockQuote {
+    /// Internal (not private) so SocialService can fetch an authoritative,
+    /// uncached price for competitive challenge trades — never trusting a
+    /// client-supplied number for fills a peer's leaderboard depends on.
+    nonisolated static func loadQuote(symbol: String) async throws -> StockQuote {
         let upper = symbol.uppercased()
         let urlString = "https://query1.finance.yahoo.com/v8/finance/chart/\(upper)?interval=1d&range=1d"
         guard let url = URL(string: urlString) else { throw StockError.invalidURL }

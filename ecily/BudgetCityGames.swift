@@ -157,7 +157,7 @@ struct WantsNeedsSwipeGame: View {
         let isHurt = liveBalance < startingBalance
         return HStack(spacing: 5) {
             Image(systemName: isHurt ? "exclamationmark.triangle.fill" : "dollarsign.circle.fill")
-                .font(.system(size: 11, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                 .foregroundStyle(isHurt ? EcilyDesign.Colors.error : EcilyDesign.Colors.wallStreetGreen)
             Text(EcilyFormat.currency(liveBalance))
                 .font(EcilyDesign.Fonts.mono(13, weight: .black))
@@ -213,7 +213,7 @@ struct WantsNeedsSwipeGame: View {
         ZStack {
             VStack(spacing: 16) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 46, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(46, weight: .semibold))
                     .foregroundStyle(active && swipeResult != nil ? feedbackColor : accent)
                     .symbolRenderingMode(.hierarchical)
                     .animation(.easeOut(duration: 0.15), value: swipeResult != nil)
@@ -231,7 +231,7 @@ struct WantsNeedsSwipeGame: View {
             if active, let result = swipeResult {
                 VStack(spacing: 8) {
                     Image(systemName: result ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 44, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(44, weight: .bold))
                         .foregroundStyle(result ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     Text(result ? "CORRECT" : "WRONG")
                         .font(EcilyDesign.Fonts.body(14, weight: .black))
@@ -285,7 +285,7 @@ struct WantsNeedsSwipeGame: View {
         let lost = startingBalance - liveBalance
         return VStack(spacing: 10) {
             Image(systemName: passed ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.system(size: 38, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(38, weight: .bold))
                 .foregroundStyle(resultColor)
             Text("\(sortedCorrect)/\(deck.count)")
                 .font(EcilyDesign.Fonts.mono(48, weight: .black))
@@ -304,13 +304,13 @@ struct WantsNeedsSwipeGame: View {
     private var directionHints: some View {
         HStack {
             HStack(spacing: 5) {
-                Image(systemName: "arrow.left").font(.system(size: 12, weight: .bold))
+                Image(systemName: "arrow.left").font(EcilyDesign.Fonts.sans(12, weight: .bold))
                 Text("WANT").font(EcilyDesign.Fonts.body(12, weight: .black)).tracking(1.5)
             }.foregroundStyle(EcilyDesign.Colors.error.opacity(0.65))
             Spacer()
             HStack(spacing: 5) {
                 Text("NEED").font(EcilyDesign.Fonts.body(12, weight: .black)).tracking(1.5)
-                Image(systemName: "arrow.right").font(.system(size: 12, weight: .bold))
+                Image(systemName: "arrow.right").font(EcilyDesign.Fonts.sans(12, weight: .bold))
             }.foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.65))
         }
     }
@@ -519,7 +519,7 @@ struct ThreeJarsGame: View {
                 }
                 .padding(.top, 20)
                 .transition(.opacity.combined(with: .offset(y: 6)))
-                .animation(.spring(response: 0.42, dampingFraction: 0.82), value: savingsAmt)
+                .animation(EcilyMotion.flow, value: savingsAmt)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Compound growth")
                 .accessibilityValue("$\(Int(tenYear)) in 10 years at 7 percent")
@@ -582,7 +582,7 @@ struct ThreeJarsGame: View {
             if draggable {
                 HStack(spacing: 3) {
                     Image(systemName: "arrow.up.arrow.down")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(9, weight: .bold))
                         .foregroundStyle(col.opacity(0.55))
                     Text("DRAG")
                         .font(EcilyDesign.Fonts.body(9, weight: .black))
@@ -592,7 +592,7 @@ struct ThreeJarsGame: View {
             } else {
                 Color.clear.frame(height: 14)
             }
-            Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(col)
+            Image(systemName: icon).font(EcilyDesign.Fonts.sans(18, weight: .semibold)).foregroundStyle(col)
             ZStack(alignment: .bottom) {
                 RoundedRectangle(cornerRadius: 12).fill(col.opacity(isDark ? 0.10 : 0.07))
                     .frame(width: 72, height: jarHeight)
@@ -603,7 +603,7 @@ struct ThreeJarsGame: View {
                     )
                 RoundedRectangle(cornerRadius: 10).fill(col.opacity(isDark ? 0.55 : 0.45))
                     .frame(width: 68, height: fillH)
-                    .animation(.spring(response: 0.28, dampingFraction: 0.80), value: fill)
+                    .animation(EcilyMotion.toggle, value: fill)
             }
             .contentShape(Rectangle())
             .gesture(draggable ? dragGesture : nil)
@@ -681,7 +681,7 @@ struct ThreeJarsGame: View {
                                a11yLabel: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                 .foregroundStyle(color)
                 .frame(width: 34, height: 34)
                 .background(
@@ -830,7 +830,7 @@ struct CartBuilderGame: View {
         } label: {
             VStack(spacing: 10) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(28, weight: .semibold))
                     .foregroundStyle(sel ? accent : ts)
                     .symbolRenderingMode(.hierarchical)
                 Text(item.name)
@@ -1032,7 +1032,7 @@ struct PaycheckRevealGame: View {
                         removal: .opacity))
                 }
             }
-            .animation(.spring(response: 0.42, dampingFraction: 0.82), value: revealedCount)
+            .animation(EcilyMotion.flow, value: revealedCount)
 
             if revealedCount >= deductions.count {
                 Divider()
@@ -1066,7 +1066,7 @@ struct PaycheckRevealGame: View {
                 .transition(.opacity)
             }
         }
-        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: revealedCount)
+        .animation(EcilyMotion.flow, value: revealedCount)
     }
 
     private var quizView: some View {

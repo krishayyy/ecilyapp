@@ -64,6 +64,8 @@ struct MoneyRaceGameView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 24)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
         .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.1), value: appeared)
@@ -81,6 +83,9 @@ struct MoneyRaceGameView: View {
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.35, dampingFraction: 0.80), value: currentYear)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Year")
+        .accessibilityValue("\(currentYear) of \(challenge.totalYears)")
         .opacity(appeared ? 1 : 0)
         .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.15), value: appeared)
     }
@@ -175,6 +180,9 @@ struct MoneyRaceGameView: View {
             )
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Start the race")
+        .accessibilityHint("Watch $\(Int(challenge.startAmount)) grow in each account over \(challenge.totalYears) years. Final balances are read out at the finish line.")
+        .accessibilityInputLabels(["Race", "Start the race"])
         .opacity(appeared ? 1 : 0)
         .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.35), value: appeared)
         .padding(.bottom, 52)
@@ -236,6 +244,11 @@ struct MoneyRaceGameView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(answered)
+        .accessibilityValue(answered
+                            ? (account.isCorrect ? "Winner" : "Not the winner")
+                            : "")
+        .accessibilityHint(answered ? "" : "Picks this account as your answer")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Actions

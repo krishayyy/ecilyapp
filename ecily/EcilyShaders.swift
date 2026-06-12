@@ -272,12 +272,12 @@ extension View {
                 // Hero card with pulsing gold glow
                 VStack(alignment: .leading, spacing: 8) {
                     Text("LEVEL UP")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .tracking(2)
                         .foregroundColor(EcilyDesign.Colors.gold)
 
                     Text("$12,450")
-                        .font(.system(size: 32, weight: .black, design: .rounded).monospacedDigit())
+                        .font(EcilyDesign.Fonts.display(32, weight: .black).monospacedDigit())
                         .foregroundColor(.white)
 
                     Text("Portfolio value")
@@ -333,11 +333,11 @@ extension View {
                     .overlay(
                         VStack(spacing: 4) {
                             Text("XP EARNED")
-                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Typography.caption(.black))
                                 .tracking(2)
                                 .foregroundColor(.white.opacity(0.7))
                             Text("+250 XP")
-                                .font(.system(size: 28, weight: .black, design: .rounded).monospacedDigit())
+                                .font(EcilyDesign.Typography.title(.black).monospacedDigit())
                                 .foregroundColor(.white)
                         }
                     )
@@ -377,13 +377,13 @@ extension View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("PREMIUM")
-                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.black))
                             .tracking(2)
                             .foregroundColor(EcilyDesign.Colors.gold)
                         Spacer()
                         Image(systemName: "star.fill")
                             .foregroundColor(EcilyDesign.Colors.gold)
-                            .font(.system(size: 14))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .regular))
                     }
                     Text("Streak Shield")
                         .font(EcilyDesign.Typography.headline())

@@ -75,7 +75,7 @@ struct NumberCounter: View {
 
     var body: some View {
         Text(formatted)
-            .font(.system(size: 72, weight: .black, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(72, weight: .black))
             .foregroundStyle(color)
             .contentTransition(.numericText(countsDown: to < from))
             .animation(
@@ -158,8 +158,8 @@ struct TensionTimerBar: View {
 
     private var barColor: Color {
         if fraction > 0.5 { return accentColor }
-        if fraction > 0.25 { return Color(hex: "#C4A06E") }
-        return Color(hex: "#C46E6E")
+        if fraction > 0.25 { return EcilyDesign.Colors.warning }
+        return EcilyDesign.Colors.error
     }
 
     var body: some View {
@@ -217,29 +217,29 @@ struct MissionBriefingCard: View {
         VStack(spacing: 12) {
             // World tag
             Text("— MISSION —")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Fonts.sans(11, weight: .black))
                 .tracking(3.5)
                 .foregroundStyle(scenario.accentColor.opacity(0.8))
 
             // Mission name
             Text(scenario.missionTitle)
-                .font(.system(size: 38, weight: .black))
+                .font(EcilyDesign.Fonts.sans(38, weight: .black))
                 .foregroundStyle(.white)
                 .tracking(-0.5)
                 .multilineTextAlignment(.center)
 
             // Lesson name
             Text(scenario.lessonTitle.uppercased())
-                .font(.system(size: 13, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                 .tracking(2.8)
                 .foregroundStyle(.white.opacity(0.55))
 
             // Reward row
             HStack(spacing: 20) {
                 missionStat(value: "+\(scenario.xpReward) XP", icon: "bolt.fill",
-                            color: Color(hex: "#8B94D4"))
+                            color: EcilyDesign.Colors.periwinkle)
                 missionStat(value: "+\(scenario.coinReward) EC", icon: "circle.hexagongrid.fill",
-                            color: Color(hex: "#C9A96E"))
+                            color: EcilyDesign.Colors.gold)
             }
             .padding(.top, 4)
         }
@@ -270,10 +270,10 @@ struct MissionBriefingCard: View {
     private func missionStat(value: String, icon: String, color: Color) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                 .foregroundStyle(color)
             Text(value)
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                 .foregroundStyle(color)
         }
     }
@@ -295,14 +295,14 @@ struct BeatSlamView: View {
         VStack(spacing: 16) {
             if let stat = beat.stat {
                 Text(stat.value)
-                    .font(.system(size: 80, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(80, weight: .black))
                     .foregroundStyle(stat.color)
                     .scaleEffect(isActive ? 1.0 : 0.94)
                     .opacity(isActive ? 1 : 0)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.75).delay(0.05), value: isActive)
+                    .animation(EcilyMotion.slam.delay(0.05), value: isActive)
 
                 Text(stat.label.uppercased())
-                    .font(.system(size: 11, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .black))
                     .tracking(2.5)
                     .foregroundStyle(stat.color.opacity(0.7))
                     .opacity(isActive ? 1 : 0)
@@ -311,7 +311,7 @@ struct BeatSlamView: View {
             }
 
             Text(beat.headline)
-                .font(.system(size: 28, weight: .black))
+                .font(EcilyDesign.Fonts.sans(28, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
                 .tracking(0.5)
@@ -321,7 +321,7 @@ struct BeatSlamView: View {
 
             if let sub = beat.subtext {
                 Text(sub)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(EcilyDesign.Fonts.sans(16, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
                     .opacity(isActive ? 1 : 0)
@@ -356,25 +356,25 @@ struct BeatAlertView: View {
                             .fill(stat.color.opacity(0.20))
                             .frame(width: 48, height: 48)
                         Text(stat.value)
-                            .font(.system(size: 14, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(14, weight: .black))
                             .foregroundStyle(stat.color)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(beat.headline)
-                        .font(.system(size: 16, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .black))
                         .foregroundStyle(textPrimary)
                     if let sub = beat.subtext {
                         Text(sub)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(EcilyDesign.Fonts.sans(13, weight: .medium))
                             .foregroundStyle(textSecondary)
                     }
                 }
                 Spacer()
                 if let stat = beat.stat {
                     Text(stat.value)
-                        .font(.system(size: 20, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(20, weight: .black))
                         .foregroundStyle(stat.color)
                 }
             }
@@ -414,7 +414,7 @@ struct BeatSplitView: View {
     var body: some View {
         VStack(spacing: 20) {
             Text(headline)
-                .font(.system(size: 22, weight: .black))
+                .font(EcilyDesign.Fonts.sans(22, weight: .black))
                 .foregroundStyle(textPrimary)
                 .tracking(0.5)
                 .opacity(isActive ? 1 : 0)
@@ -428,7 +428,7 @@ struct BeatSplitView: View {
 
             if let sub = subtext {
                 Text(sub)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
                     .opacity(isActive ? 1 : 0)
@@ -439,7 +439,7 @@ struct BeatSplitView: View {
 
     private func splitCard(label: String, color: Color, delay: Double) -> some View {
         Text(label)
-            .font(.system(size: 20, weight: .black))
+            .font(EcilyDesign.Fonts.sans(20, weight: .black))
             .tracking(1.5)
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
@@ -486,11 +486,11 @@ struct DecisionCard: View {
                     .animation(.spring(response: 0.30, dampingFraction: 0.75), value: isSelected)
 
                 Text(option.label)
-                    .font(.system(size: 18, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(18, weight: .black))
                     .foregroundStyle(textPrimary)
 
                 Text(option.sublabel)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -522,9 +522,9 @@ struct XPExplosionLabel: View {
 
     var body: some View {
         Text("+\(xp) XP")
-            .font(.system(size: 52, weight: .black, design: .monospaced))
-            .foregroundStyle(Color(hex: "#C9A96E"))
-            .shadow(color: Color(hex: "#C9A96E").opacity(0.20), radius: 4, y: 0)
+            .font(EcilyDesign.Fonts.mono(52, weight: .black))
+            .foregroundStyle(EcilyDesign.Colors.gold)
+            .shadow(color: EcilyDesign.Colors.gold.opacity(0.20), radius: 4, y: 0)
             .opacity(isVisible ? 1 : 0)
             .offset(y: isVisible ? 0 : 12)
             .animation(.spring(response: 0.45, dampingFraction: 0.80), value: isVisible)
@@ -642,7 +642,7 @@ struct AnimatedXMark: View {
             }
             withAnimation(.easeOut(duration: 0.20).delay(0.12)) { firstArmScale = 1.0 }
             withAnimation(.easeOut(duration: 0.20).delay(0.22)) { secondArmScale = 1.0 }
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.75).delay(0.55)) {
+            withAnimation(EcilyMotion.slam.delay(0.55)) {
                 shaking.toggle()
             }
         }
@@ -695,10 +695,10 @@ struct ImmersiveConfettiPiece: Identifiable {
     let duration: Double = Double.random(in: 1.1...2.0)
     let delay: Double = Double.random(in: 0...0.5)
     let color: Color = [
-        Color(hex: "#C9A96E"),
-        Color(hex: "#5EA88A"),
-        Color(hex: "#8B94D4"),
-        Color(hex: "#C46E6E"),
+        EcilyDesign.Colors.gold,
+        EcilyDesign.Colors.wallStreetGreen,
+        EcilyDesign.Colors.periwinkle,
+        EcilyDesign.Colors.error,
         Color.white.opacity(0.9)
     ].randomElement() ?? Color.white.opacity(0.9)
 }

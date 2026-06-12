@@ -870,7 +870,9 @@ enum QuickPracticeBank {
                 feedback: "Insurance companies raise rates on loyal customers (it's called 'price optimization'). Comparing quotes every year or two can save $200-1,000+ annually."
             ),
         ],
-        "ir_02": [
+        // Keyed to the shipped curriculum: ir_02 = Health Insurance Decoded,
+        // ir_03 = Car Insurance 101 (these two sets were previously swapped).
+        "ir_03": [
             PracticeScenario(
                 setup: "Liability insurance protects you when…",
                 choices: ["Something happens to YOU", "You're responsible for harm to someone else", "You miss a payment"],
@@ -890,7 +892,7 @@ enum QuickPracticeBank {
                 feedback: "Statistically, drivers under 25 cause more crashes. Insurance companies know this. Rates drop noticeably at 25 — sometimes 20-30%."
             ),
         ],
-        "ir_03": [
+        "ir_02": [
             PracticeScenario(
                 setup: "Health insurance premium vs deductible — high-deductible plans usually have…",
                 choices: ["Higher monthly cost", "Lower monthly cost, bigger out-of-pocket when sick", "Same cost"],
@@ -1236,6 +1238,26 @@ enum QuickPracticeBank {
                 feedback: "Income matters but the gap between earning and spending matters more. Someone earning $80k spending $82k is broke. Earning $40k saving $5k is winning."
             ),
         ],
+        "mm_10": [
+            PracticeScenario(
+                setup: "A creator with 2M followers says a coin will '100x by summer' — and their bio has a referral link to the exchange. What are you actually watching?",
+                choices: ["A hot tip from someone successful", "Marketing — they get paid when you sign up, whether or not the coin moves", "Insider information"],
+                correctIndex: 1,
+                feedback: "Follow the incentive: a referral link pays them for YOUR deposit, not for being right. A prediction plus a payout link is an ad wearing advice's clothes."
+            ),
+            PracticeScenario(
+                setup: "You want to verify a tax rule you saw in a video. The most reliable source is…",
+                choices: ["The video's comment section", "IRS.gov — the primary source", "A second video by a bigger creator"],
+                correctIndex: 1,
+                feedback: "Always trace advice to a primary source — for taxes, that's IRS.gov. A bigger following doesn't mean better facts; it means better marketing."
+            ),
+            PracticeScenario(
+                setup: "Before trusting an online 'financial advisor,' the 60-second credibility check is…",
+                choices: ["Count their followers", "Look for real credentials (CFP, CPA) and check FINRA BrokerCheck", "See if their lifestyle looks rich"],
+                correctIndex: 1,
+                feedback: "Credentials are verifiable; vibes aren't. CFPs at cfp.net, advisors at brokercheck.finra.org. Rented Lamborghinis don't show up in either database."
+            ),
+        ],
         "mm_07": [
             PracticeScenario(
                 setup: "The 24-hour rule for purchases over $50 saves money because…",
@@ -1309,7 +1331,7 @@ struct QuickPracticeView: View {
                 HStack(spacing: 14) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundColor(.white.opacity(0.6))
                             .frame(width: 34, height: 34)
                             .background(Circle().fill(Color.white.opacity(0.08)))
@@ -1356,11 +1378,11 @@ struct QuickPracticeView: View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("SCENARIO \(currentIndex + 1) OF \(scenarios.count)")
-                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.black))
                     .foregroundColor(accentColor)
                     .tracking(2.4)
                 Text(scenario.setup)
-                    .font(.system(size: 21, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(21, weight: .bold))
                     .foregroundColor(.white)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1390,7 +1412,7 @@ struct QuickPracticeView: View {
             if revealed {
                 Button { advance() } label: {
                     Text(currentIndex == scenarios.count - 1 ? "See My Score" : "Next Scenario →")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(17, weight: .bold))
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
@@ -1408,7 +1430,7 @@ struct QuickPracticeView: View {
                 // Submit button — locks in answer, prevents accidental taps from auto-revealing
                 Button { submitChoice() } label: {
                     Text("Submit Answer")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(17, weight: .bold))
                         .foregroundColor(selectedChoice == nil ? .white.opacity(0.5) : .black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
@@ -1454,7 +1476,7 @@ struct QuickPracticeView: View {
         } label: {
             HStack(spacing: 12) {
                 Text(scenario.choices[idx])
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                     .foregroundColor(.white)
                     .multilineTextAlignment(.leading)
                     .lineSpacing(2)
@@ -1464,12 +1486,12 @@ struct QuickPracticeView: View {
                 if showResult {
                     if isCorrect {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(18, weight: .bold))
                             .foregroundColor(Color(hex: "#2DB37B"))
                             .transition(.scale.combined(with: .opacity))
                     } else if isSelected {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(18, weight: .bold))
                             .foregroundColor(Color(hex: "#E55050"))
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -1515,16 +1537,16 @@ struct QuickPracticeView: View {
         let isCorrect = selectedChoice == scenario.correctIndex
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: isCorrect ? "checkmark.seal.fill" : "lightbulb.fill")
-                .font(.system(size: 18, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(18, weight: .bold))
                 .foregroundColor(isCorrect ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 6) {
                 Text(isCorrect ? "EXACTLY" : "HERE'S THE THING")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundColor(isCorrect ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
                     .tracking(1.8)
                 Text(scenario.feedback)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundColor(.white.opacity(0.92))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1559,15 +1581,15 @@ struct QuickPracticeView: View {
                     .fill(accentColor.opacity(0.18))
                     .frame(width: 130, height: 130)
                 Image(systemName: allRight ? "trophy.fill" : "checkmark.seal.fill")
-                    .font(.system(size: 52, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(52, weight: .black))
                     .foregroundColor(accentColor)
             }
             VStack(spacing: 8) {
                 Text(allRight ? "Perfect!" : "Practice Complete")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.title(.black))
                     .foregroundColor(.white)
                 Text("You got \(scoreStr) right")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Typography.body(.semibold))
                     .foregroundColor(.white.opacity(0.6))
             }
 
@@ -1589,7 +1611,7 @@ struct QuickPracticeView: View {
                  : pct >= 0.66
                     ? "Solid practice. The misses are where the real learning happens."
                     : "Don't sweat the score — scrolling back through is how it locks in.")
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(.white.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -1598,7 +1620,7 @@ struct QuickPracticeView: View {
 
             Button { dismiss() } label: {
                 Text("Done")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)

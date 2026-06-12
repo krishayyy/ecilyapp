@@ -181,7 +181,7 @@ struct BudgetCityTrailView: View {
         HStack(spacing: 12) {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                     .foregroundStyle(textPrimary.opacity(0.70))
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06)))
@@ -254,13 +254,13 @@ struct BudgetCityTrailView: View {
                 // Identity label
                 HStack(spacing: 5) {
                     Image(systemName: storyStore.identity.icon)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(10, weight: .semibold))
                     Text(storyStore.identity.title)
                         .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                 }
                 .foregroundStyle(storyStore.identity.color)
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.4), value: appeared)
+                .animation(EcilyMotion.flow.delay(0.4), value: appeared)
             }
 
             Spacer()
@@ -306,7 +306,7 @@ struct BudgetCityTrailView: View {
             HStack {
                 if !isRight { Spacer(minLength: 40) }
                 Text(districtName(for: episode.chapter))
-                    .font(.system(size: 11, weight: .black, design: .rounded)).tracking(1.8)
+                    .font(EcilyDesign.Typography.caption(.black)).tracking(1.8)
                     .foregroundStyle(episode.accentColor.opacity(state == .locked ? 0.22 : 0.55))
                 if isRight { Spacer(minLength: 40) }
             }
@@ -423,7 +423,7 @@ struct BudgetCityTrailView: View {
 
                 HStack(spacing: 4) {
                     Image(systemName: "clock")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(9, weight: .semibold))
                     Text(timeEstimate(for: episode))
                         .font(EcilyDesign.Fonts.display(10, weight: .medium))
                 }
@@ -436,7 +436,7 @@ struct BudgetCityTrailView: View {
     private func finaleLabel(episode: BudgetEpisode) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "star.fill")
-                .font(.system(size: 10, weight: .black))
+                .font(EcilyDesign.Fonts.sans(10, weight: .black))
             Text("SEASON FINALE")
                 .font(EcilyDesign.Fonts.display(11, weight: .black))
                 .tracking(2.0)
@@ -545,7 +545,7 @@ struct BudgetCityTrailView: View {
                 .frame(height: 1)
             HStack(spacing: 5) {
                 Image(systemName: "flag.fill")
-                    .font(.system(size: 9, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(9, weight: .black))
                 Text("HALFWAY THERE")
                     .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .tracking(2.0)
@@ -599,7 +599,7 @@ struct BudgetCityTrailView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                     Text("SHARE YOUR RESULTS")
                         .font(EcilyDesign.Fonts.display(14, weight: .black))
                         .tracking(1.5)

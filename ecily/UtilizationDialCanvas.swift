@@ -234,7 +234,7 @@ struct UtilizationDialCanvas: View {
             VStack(spacing: 0) {
                 Spacer()
                 Text("\(Int(score.rounded()))")
-                    .font(.system(size: 26, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(26, weight: .black))
                     .foregroundColor(dialAccent)
                     .contentTransition(.numericText())
                     .animation(EcilyMotion.tap, value: Int(score.rounded()))
@@ -317,7 +317,7 @@ struct UtilizationDialCanvas: View {
                 }
                 Text(money(range.upperBound))
             }
-            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
             .foregroundColor(fg.opacity(0.35))
         }
     }

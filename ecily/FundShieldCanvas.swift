@@ -115,11 +115,11 @@ struct FundShieldCanvas: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FUND")
-                        .font(.system(size: 9, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(9, weight: .black))
                         .tracking(1.5)
                         .foregroundColor(context.fg.opacity(0.45))
                     Text("$\(Int(fund))")
-                        .font(.system(size: 34, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(34, weight: .bold))
                         .foregroundColor(fund > 0 ? context.accent : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                 }
@@ -127,11 +127,11 @@ struct FundShieldCanvas: View {
                 if debt > 0 {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("-$\(Int(debt))")
-                            .font(.system(size: 26, weight: .bold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(26, weight: .bold))
                             .foregroundColor(EcilyDesign.Colors.error)
                             .contentTransition(.numericText())
                         Text("DEBT \u{2022} 24% APR")
-                            .font(.system(size: 9, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(9, weight: .black))
                             .tracking(1.2)
                             .foregroundColor(EcilyDesign.Colors.error.opacity(0.7))
                     }
@@ -172,14 +172,14 @@ struct FundShieldCanvas: View {
                 let hit = shockIndex >= shock.id
                 VStack(spacing: 4) {
                     Image(systemName: shock.icon)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                         .foregroundStyle(hit ? EcilyDesign.Colors.error : context.fg.opacity(0.5))
                     Text("-$\(Int(shock.amount))")
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                         .foregroundColor(hit ? EcilyDesign.Colors.error : context.fg.opacity(0.6))
                         .contentTransition(.numericText())
                     Text(shock.label)
-                        .font(.system(size: 9, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(9, weight: .black))
                         .tracking(1.2)
                         .foregroundColor(context.fg.opacity(0.4))
                         .lineLimit(1)
@@ -228,7 +228,7 @@ struct FundShieldCanvas: View {
     private var runButton: some View {
         Button(action: runShocks) {
             Text(isRunning ? "RUNNING\u{2026}" : "RUN IT")
-                .font(.system(size: 13, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(13, weight: .black))
                 .tracking(2)
                 .foregroundColor(EcilyDesign.Colors.void)
                 .frame(maxWidth: .infinity)
@@ -326,7 +326,7 @@ struct FundShieldCanvas: View {
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .foregroundStyle(context.fg.opacity(0.35))
                 Text("FLOOR $600")
-                    .font(.system(size: 9, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(9, weight: .black))
                     .tracking(1.2)
                     .foregroundColor(context.fg.opacity(0.45))
                     .offset(x: 2, y: floorY - chartH - 13)
@@ -356,12 +356,12 @@ struct FundShieldCanvas: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(label)
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(10, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(context.fg.opacity(0.5))
                 Spacer()
                 Text(valueText)
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundColor(context.accent)
                     .contentTransition(.numericText())
             }

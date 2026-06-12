@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SplashCinematicView: View {
     @Binding var isComplete: Bool
+    @StateObject private var choreo = ChoreoBag()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -65,7 +66,7 @@ struct SplashCinematicView: View {
                 HStack(spacing: 2) {
                     ForEach(Array(letters.enumerated()), id: \.offset) { i, letter in
                         Text(letter)
-                            .font(.system(size: 54, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(54, weight: .black))
                             .foregroundStyle(EcilyDesign.Colors.gold)
                             .opacity(letterOpacities[i])
                             .offset(y: letterOffsets[i])
@@ -76,7 +77,7 @@ struct SplashCinematicView: View {
                 Spacer().frame(height: 10)
 
                 Text("Your money. Your future.")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.40))
                     .tracking(2)
                     .opacity(taglineOpacity)
@@ -86,6 +87,7 @@ struct SplashCinematicView: View {
             }
         }
         .onAppear { runSequence() }
+        .onDisappear { choreo.cancelAll() }
     }
 
     private func runSequence() {
@@ -104,12 +106,12 @@ struct SplashCinematicView: View {
                 letterOpacities = [1, 1, 1, 1, 1]
                 taglineOpacity = 1.0
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            choreo.run(after: 1.6) {
                 withAnimation(.easeOut(duration: 0.3)) {
                     letterOpacities = [0, 0, 0, 0, 0]
                     taglineOpacity = 0
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                choreo.run(after: 0.32) {
                     withAnimation(.easeInOut(duration: 0.3)) { isComplete = false }
                 }
             }
@@ -133,7 +135,7 @@ struct SplashCinematicView: View {
         }
 
         // Cily celebrates on landing
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+        choreo.run(after: 0.65) {
             withAnimation(.spring(response: 0.25, dampingFraction: 0.68)) {
                 cilyExpression = .celebrating
             }
@@ -153,7 +155,7 @@ struct SplashCinematicView: View {
         }
 
         // Cily settles to happy
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
+        choreo.run(after: 1.35) {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
                 cilyExpression = .happy
             }
@@ -162,7 +164,7 @@ struct SplashCinematicView: View {
         // Exit choreography — letters/tagline fade and the mascot settles to 0.92
         // so RootView's crossfade lands on a near-empty frame and the mascot can
         // carry through to EcilyLoadingView (same gold, same void, ~96pt scale).
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.3) {
+        choreo.run(after: 2.3) {
             withAnimation(.easeOut(duration: 0.3)) {
                 letterOpacities = [0, 0, 0, 0, 0]
                 taglineOpacity = 0
@@ -171,7 +173,7 @@ struct SplashCinematicView: View {
             withAnimation(EcilyMotion.transition) {
                 cilyScale = 0.92
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+            choreo.run(after: 0.32) {
                 withAnimation(.easeInOut(duration: 0.45)) {
                     isComplete = false
                 }

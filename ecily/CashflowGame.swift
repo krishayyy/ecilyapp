@@ -644,6 +644,7 @@ private struct ScenarioPickerView: View {
                             .frame(width: 36, height: 36)
                             .background(Circle().fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
                     }
+                    .accessibilityLabel("Close game")
                     Spacer()
                 }
                 .padding(.horizontal, 20)
@@ -667,6 +668,8 @@ private struct ScenarioPickerView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
                 .padding(.bottom, 32)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
 
                 VStack(spacing: 14) {
                     ForEach(Array(CashflowScenarioCatalog.all.enumerated()), id: \.element.id) { idx, scenario in
@@ -732,6 +735,9 @@ private struct ScenarioCard: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(scenario.title). \(scenario.subtitle)")
+        .accessibilityHint("Starts your 30 days with this life. \(scenario.context)")
+        .accessibilityInputLabels([scenario.title])
     }
 }
 
@@ -791,6 +797,61 @@ private struct CashflowPlayView: View {
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.85), value: state.phase)
         .animation(.spring(response: 0.5, dampingFraction: 0.85), value: state.currentDay)
+        // VoiceOver: the game advances through phases on card swaps, so each
+        // transition gets announced — focus doesn't follow the new card on its own.
+        .onChange(of: state.phase) { _, newPhase in
+            announcePhase(newPhase)
+        }
+    }
+
+    // MARK: VoiceOver announcements
+
+    private func announcePhase(_ phase: CashflowGameState.Phase) {
+        switch phase {
+        case .event:
+            guard let event = state.currentEvent else { return }
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "Day \(state.currentDay). \(event.category.label.capitalized): \(event.title). \(event.setup)"
+            )
+        case .outcome:
+            guard let choice = state.lastChoice else { return }
+            var parts = [choice.outcome, spokenImpacts(choice)]
+            if let insight = choice.insight {
+                parts.append("Why this matters: \(insight)")
+            }
+            UIAccessibility.post(notification: .announcement, argument: parts.joined(separator: " "))
+        case .dayEnd:
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "End of day \(state.currentDay). Earned $\(Int(state.earnedToday.rounded())), paid out $\(Int(state.paidToday.rounded())). Cash \(spokenDollars(state.cash))."
+            )
+        case .finale:
+            let v = state.verdict
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "Month complete. \(v.title). Cash \(spokenDollars(state.cash)), savings $\(Int(state.savings.rounded())), stress \(state.stress) out of 10."
+            )
+        }
+    }
+
+    private func spokenImpacts(_ choice: CashflowChoice) -> String {
+        var parts: [String] = []
+        if choice.cashImpact != 0 {
+            parts.append("Cash \(choice.cashImpact > 0 ? "plus" : "minus") $\(Int(abs(choice.cashImpact)))")
+        }
+        if choice.savingsImpact != 0 {
+            parts.append("Savings \(choice.savingsImpact > 0 ? "plus" : "minus") $\(Int(abs(choice.savingsImpact)))")
+        }
+        if choice.stressDelta != 0 {
+            parts.append("Stress \(choice.stressDelta > 0 ? "up" : "down") \(abs(choice.stressDelta))")
+        }
+        return parts.isEmpty ? "No change to your money." : parts.joined(separator: ". ") + "."
+    }
+
+    private func spokenDollars(_ value: Double) -> String {
+        let v = Int(value.rounded())
+        return v < 0 ? "minus $\(abs(v))" : "$\(v)"
     }
 
     private var phaseOrdinal: Int {
@@ -813,6 +874,8 @@ private struct CashflowPlayView: View {
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)))
             }
+            .accessibilityLabel("Quit game")
+            .accessibilityHint("Ends the month early. Your progress isn't saved.")
             Spacer()
             VStack(spacing: 1) {
                 Text("DAY")
@@ -823,6 +886,9 @@ private struct CashflowPlayView: View {
                     .font(EcilyDesign.Fonts.display(17, weight: .black))
                     .foregroundColor(textPrimary)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Day")
+            .accessibilityValue("\(state.currentDay) of \(state.totalDays)")
             Spacer()
             VStack(spacing: 1) {
                 Text(state.scenario.title.uppercased())
@@ -833,6 +899,9 @@ private struct CashflowPlayView: View {
                     .minimumScaleFactor(0.7)
             }
             .frame(width: 110)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Your life")
+            .accessibilityValue(state.scenario.title)
         }
     }
 
@@ -866,6 +935,8 @@ private struct CashflowPlayView: View {
                 }
             }
         }
+        // Decorative: the dot strip repeats what the day counter already says.
+        .accessibilityHidden(true)
     }
 
     private func dayColor(_ day: Int) -> Color {
@@ -883,16 +954,18 @@ private struct CashflowPlayView: View {
                      color: state.cash < 0 ? EcilyDesign.Colors.error
                           : state.cash < 100 ? EcilyDesign.Colors.warning
                           : EcilyDesign.Colors.success,
-                     icon: "dollarsign.circle.fill")
+                     icon: "dollarsign.circle.fill",
+                     spokenValue: spokenDollars(state.cash))
             statPill(label: "SAVED",
                      value: "$\(Int(state.savings.rounded()))",
                      color: EcilyDesign.Colors.gold,
-                     icon: "lock.fill")
+                     icon: "lock.fill",
+                     spokenValue: "$\(Int(state.savings.rounded()))")
             stressPill
         }
     }
 
-    private func statPill(label: String, value: String, color: Color, icon: String) -> some View {
+    private func statPill(label: String, value: String, color: Color, icon: String, spokenValue: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
@@ -917,6 +990,9 @@ private struct CashflowPlayView: View {
                 .fill(cardBg)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.15), lineWidth: 1))
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label.capitalized)
+        .accessibilityValue(spokenValue ?? value)
     }
 
     private var stressPill: some View {
@@ -948,6 +1024,9 @@ private struct CashflowPlayView: View {
                 .fill(cardBg)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(stressColor.opacity(0.15), lineWidth: 1))
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Stress")
+        .accessibilityValue("\(state.stress) out of 10")
     }
 
     private var stressColor: Color {
@@ -975,6 +1054,8 @@ private struct CashflowPlayView: View {
                 .padding(.vertical, 6)
                 .background(Capsule().fill(event.category.color))
                 .padding(.top, 16)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(event.category.label.capitalized) event")
 
                 Text(event.title)
                     .font(EcilyDesign.Fonts.display(26, weight: .black))
@@ -982,6 +1063,7 @@ private struct CashflowPlayView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                     .padding(.top, 14)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text(event.setup)
                     .font(EcilyDesign.Fonts.body(15))
@@ -1019,6 +1101,7 @@ private struct CashflowPlayView: View {
                             )
                         }
                         .buttonStyle(PressableButtonStyle())
+                        .accessibilityHint("Locks in your choice for day \(state.currentDay)")
                     }
                 }
                 .padding(.horizontal, 20)
@@ -1052,6 +1135,7 @@ private struct CashflowPlayView: View {
                         .foregroundColor(positive ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
                 }
                 .padding(.top, 22)
+                .accessibilityHidden(true)
 
                 Text(choice.outcome)
                     .font(EcilyDesign.Fonts.display(19, weight: .bold))
@@ -1076,6 +1160,9 @@ private struct CashflowPlayView: View {
                     }
                 }
                 .padding(.top, 6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("What it cost you")
+                .accessibilityValue(spokenImpacts(choice))
 
                 if let insight = choice.insight {
                     VStack(alignment: .leading, spacing: 8) {
@@ -1102,6 +1189,7 @@ private struct CashflowPlayView: View {
                     )
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
+                    .accessibilityElement(children: .combine)
                 }
 
                 Button(action: {
@@ -1173,6 +1261,9 @@ private struct CashflowPlayView: View {
                 }
             }
             .padding(.top, 4)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Day \(state.currentDay) totals")
+            .accessibilityValue("Earned $\(Int(state.earnedToday.rounded())), paid out $\(Int(state.paidToday.rounded()))")
 
             Text(dayMessage)
                 .font(EcilyDesign.Fonts.body(13))
@@ -1236,6 +1327,7 @@ private struct CashflowPlayView: View {
                 .tracking(-0.5)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
+                .accessibilityAddTraits(.isHeader)
 
             Text(v.body)
                 .font(EcilyDesign.Fonts.body(15))
@@ -1275,6 +1367,10 @@ private struct CashflowPlayView: View {
                 Capsule().fill((state.canHandleEmergency ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning).opacity(0.10))
             )
             .padding(.top, 16)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(state.canHandleEmergency
+                                ? "You could handle a $500 emergency."
+                                : "You couldn't handle a $500 emergency.")
 
             Button(action: {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -1315,5 +1411,8 @@ private struct CashflowPlayView: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(isDark ? Color.white.opacity(0.04) : Color.black.opacity(0.03))
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 }

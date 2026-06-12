@@ -232,7 +232,7 @@ private struct LeaderboardTab: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 24)
                         .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1), value: appeared)
+                        .animation(EcilyMotion.transition.delay(0.1), value: appeared)
                 }
 
                 // Section header
@@ -288,11 +288,11 @@ private struct LeaderboardTab: View {
                         .frame(width: 56, height: 56)
                     Group {
                         if entry.rank == 1 {
-                            Image(systemName: "trophy.fill").font(.system(size: 24))
+                            Image(systemName: "trophy.fill").font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         } else if entry.rank == 2 || entry.rank == 3 {
-                            Image(systemName: "medal.fill").font(.system(size: 24))
+                            Image(systemName: "medal.fill").font(EcilyDesign.Fonts.sans(24, weight: .regular))
                         } else {
-                            Text("#\(entry.rank)").font(.system(size: 18, weight: .black, design: .rounded))
+                            Text("#\(entry.rank)").font(EcilyDesign.Fonts.display(18, weight: .black))
                         }
                     }
                     .foregroundStyle(.white)
@@ -469,11 +469,11 @@ private struct LeaderboardRow: View {
             Group {
                 if entry.rank <= 3 {
                     Image(systemName: entry.rank == 1 ? "trophy.fill" : "medal.fill")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .bold))
                         .foregroundStyle(rankColor)
                 } else {
                     Text("\(entry.rank)")
-                        .font(.system(size: 13, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.black))
                         .foregroundStyle(EcilyDesign.Colors.adaptiveTextTertiary(colorScheme))
                 }
             }
@@ -688,7 +688,7 @@ private struct ChallengesTab: View {
                     emptyChallenges
                         .padding(.top, 40)
                         .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1), value: appeared)
+                        .animation(EcilyMotion.transition.delay(0.1), value: appeared)
                 }
 
                 Spacer(minLength: 120)
@@ -1140,7 +1140,7 @@ private struct FriendsTab: View {
                     emptyFriends
                         .padding(.top, 40)
                         .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1), value: appeared)
+                        .animation(EcilyMotion.transition.delay(0.1), value: appeared)
                 }
 
                 Spacer(minLength: 120)
@@ -1460,7 +1460,7 @@ struct CreateChallengeSheet: View {
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#141414") : Color.white)
+                    .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1)
@@ -1543,7 +1543,7 @@ struct CreateChallengeSheet: View {
                                     .padding(.vertical, 12).padding(.horizontal, 14)
                                     .background(
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .fill(isDark ? Color(hex: "#141414") : Color.white)
+                                            .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                                                 .stroke(isDark ? Color.white.opacity(0.08) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                                     )
@@ -1639,7 +1639,7 @@ struct CreateChallengeSheet: View {
                         .padding(14)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                         )
@@ -1815,7 +1815,7 @@ struct CreateChallengeSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .stroke(isDark ? Color.white.opacity(0.07) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
         )
@@ -1879,7 +1879,7 @@ struct AddFriendSheet: View {
                     .padding(14)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(isDark ? Color(hex: "#141414") : Color.white)
+                            .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .stroke(isDark ? Color.white.opacity(0.10) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
                     )
@@ -2189,7 +2189,7 @@ struct ChallengeDetailSheet: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#111111") : Color.white)
+                    .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(isDark ? Color.white.opacity(0.07) : EcilyDesign.Colors.lightBorder, lineWidth: 1))
             )

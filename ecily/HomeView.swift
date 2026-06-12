@@ -476,7 +476,7 @@ struct HomeView: View {
                         .fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.06))
                         .frame(width: 40, height: 40)
                     Image(systemName: "person.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                         .foregroundStyle(textSecondary)
                 }
             }
@@ -518,7 +518,7 @@ struct HomeView: View {
 
                 // ── Ghost icon — atmospheric backdrop ────────────────
                 Image(systemName: world.icon)
-                    .font(.system(size: 96, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(96, weight: .black))
                     .foregroundStyle(world.accentColor.opacity(isDark ? 0.08 : 0.06))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, 8)
@@ -533,10 +533,10 @@ struct HomeView: View {
                     if levelsUp {
                         HStack(spacing: 5) {
                             Image(systemName: "bolt.fill")
-                                .font(.system(size: 9, weight: .black))
+                                .font(EcilyDesign.Fonts.sans(9, weight: .black))
                                 .foregroundStyle(EcilyDesign.Colors.gold)
                             Text("THIS LESSON LEVELS YOU UP")
-                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
                                 .foregroundColor(EcilyDesign.Colors.gold)
                                 .tracking(1.6)
                         }
@@ -553,7 +553,7 @@ struct HomeView: View {
                                 .fill(world.accentColor)
                                 .frame(width: 6, height: 6)
                             Text(ctaLabel)
-                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .black))
                                 .foregroundColor(world.accentColor)
                                 .tracking(2.0)
                         }
@@ -561,8 +561,8 @@ struct HomeView: View {
 
                     // Lesson title
                     Text(lesson?.title ?? world.name)
-                        .font(.system(size: 24, weight: .black, design: .rounded))
-                        .foregroundStyle(isDark ? Color.white : Color(hex: "#111111"))
+                        .font(EcilyDesign.Fonts.display(24, weight: .black))
+                        .foregroundStyle(isDark ? Color.white : EcilyDesign.Colors.surface1)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
@@ -570,16 +570,16 @@ struct HomeView: View {
                     // World name subtitle
                     HStack(spacing: 5) {
                         Image(systemName: world.icon)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(10, weight: .semibold))
                             .foregroundStyle(world.accentColor.opacity(0.75))
                         Text(world.name)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                             .foregroundStyle(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
                         if total > 0 {
                             Text("·")
                                 .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.22))
                             Text("\(completed)/\(total) lessons")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                 .foregroundStyle(isDark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.38))
                         }
                     }
@@ -615,10 +615,10 @@ struct HomeView: View {
                         HStack(spacing: 7) {
                             if lesson != nil {
                                 Image(systemName: "play.fill")
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                             }
                             Text(lesson != nil ? "Play" : "Explore")
-                                .font(.system(size: 13, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Typography.label(.black))
                         }
                         .foregroundColor(isDark ? Color(hex: "#050508") : .white)
                         .padding(.horizontal, 18)
@@ -737,7 +737,7 @@ struct HomeView: View {
                         Circle()
                             .strokeBorder(EcilyDesign.Colors.gold, lineWidth: 1.5)
                         Image(systemName: "dollarsign")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(9, weight: .bold))
                             .foregroundStyle(EcilyDesign.Colors.gold)
                     }
                     .frame(width: 17, height: 17)
@@ -1104,7 +1104,7 @@ private struct WorldCardView: View {
     private var nameColor: Color {
         if isLocked { return isDark ? Color.white.opacity(0.34) : Color(hex: "#1A1A1A").opacity(0.34) }
         let engaged = isActive || isStarted || isCompleted
-        if engaged { return isDark ? .white : Color(hex: "#111111") }
+        if engaged { return isDark ? .white : EcilyDesign.Colors.surface1 }
         return isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.42)
     }
     private var subColor: Color {
@@ -1154,7 +1154,7 @@ private struct WorldCardView: View {
                     Spacer()
                     if isLocked {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                             .foregroundStyle(isDark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.38))
                             .padding(7)
                             .background(
@@ -1166,7 +1166,7 @@ private struct WorldCardView: View {
                                 .fill(world.accentColor)
                                 .frame(width: 5, height: 5)
                             Text("NOW")
-                                .font(.system(size: 8, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(8, weight: .black))
                                 .foregroundStyle(world.accentColor)
                                 .tracking(1.2)
                         }
@@ -1184,12 +1184,12 @@ private struct WorldCardView: View {
 
                 // ── Name + count ──────────────────────────────────────
                 Text(world.name)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.bold))
                     .foregroundStyle(nameColor)
                     .lineLimit(1)
 
                 Text(isLocked ? "Locked" : (isCompleted ? "Complete" : "\(world.lessons.count) lessons"))
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .medium))
                     .foregroundStyle(subColor)
                     .padding(.top, 2)
 

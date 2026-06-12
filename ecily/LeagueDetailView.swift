@@ -61,12 +61,12 @@ struct LeaguesTab: View {
                 if !socialService.myLeagues.isEmpty {
                     HStack {
                         Text("MY LEAGUES")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
                             .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                             .tracking(2)
                         Spacer()
                         Text("\(socialService.myLeagues.count)")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .black))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen))
@@ -90,7 +90,7 @@ struct LeaguesTab: View {
                     emptyLeagues
                         .padding(.top, 48)
                         .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1), value: appeared)
+                        .animation(EcilyMotion.transition.delay(0.1), value: appeared)
                 }
 
                 Spacer(minLength: 120)
@@ -130,14 +130,14 @@ struct LeaguesTab: View {
         Button(action: { UIImpactFeedbackGenerator(style: .medium).impactOccurred(); action() }) {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
                     .foregroundStyle(color)
                 Text(title)
-                    .font(.system(size: 12, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .black))
                     .foregroundStyle(textPrimary)
                     .tracking(0.5)
                 Text(subtitle)
-                    .font(.system(size: 11, weight: .regular, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.regular))
                     .foregroundStyle(textSecondary)
                     .lineLimit(2)
             }
@@ -145,7 +145,7 @@ struct LeaguesTab: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isDark ? Color(hex: "#111111") : Color.white)
+                    .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(color.opacity(0.22), lineWidth: 1))
             )
@@ -156,13 +156,13 @@ struct LeaguesTab: View {
     private var emptyLeagues: some View {
         VStack(spacing: 14) {
             Image(systemName: "trophy.slash.fill")
-                .font(.system(size: 36, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(36, weight: .semibold))
                 .foregroundStyle(isDark ? Color.white.opacity(0.15) : Color(hex: "#1A1A1A").opacity(0.15))
             Text("No leagues yet")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .bold))
                 .foregroundStyle(textPrimary)
             Text("Create a league or join one with a code. Trade every week, climb the standings.")
-                .font(.system(size: 12, weight: .regular, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .regular))
                 .foregroundStyle(textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -176,15 +176,15 @@ struct LeaguesTab: View {
                     .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.14 : 0.09))
                     .frame(width: 72, height: 72)
                 Image(systemName: "person.crop.circle.badge.exclamationmark")
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(32, weight: .semibold))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
             }
             VStack(spacing: 6) {
                 Text("Sign in to compete")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
                     .foregroundStyle(textPrimary)
                 Text("Create or join leagues with friends once you have a full account.")
-                    .font(.system(size: 13, weight: .regular, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.regular))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -223,23 +223,23 @@ private struct LeagueRowCard: View {
                     .fill(statusColor.opacity(0.12))
                     .frame(width: 48, height: 48)
                 Image(systemName: league.status == .completed ? "flag.checkered" : "chart.bar.fill")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
                     .foregroundStyle(statusColor)
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(league.name)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                     .lineLimit(1)
                 HStack(spacing: 8) {
                     Text(league.weekLabel)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                     Text("·")
                         .foregroundStyle(isDark ? Color.white.opacity(0.20) : Color(hex: "#1A1A1A").opacity(0.20))
                     Text("\(league.memberIDs.count)/\(league.maxMembers)")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                 }
             }
@@ -248,14 +248,14 @@ private struct LeagueRowCard: View {
 
             VStack(alignment: .trailing, spacing: 4) {
                 Text(league.status.rawValue.uppercased())
-                    .font(.system(size: 9, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(9, weight: .black))
                     .foregroundStyle(statusColor)
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(Capsule().fill(statusColor.opacity(0.12)))
                     .tracking(0.8)
                 if league.status == .forming {
                     Text("Code: \(league.joinCode)")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(10, weight: .bold))
                         .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 }
             }
@@ -263,7 +263,7 @@ private struct LeagueRowCard: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isDark ? Color(hex: "#111111") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(statusColor.opacity(0.18), lineWidth: 1))
         )
@@ -324,9 +324,9 @@ struct LeagueDetailSheet: View {
                         Button { showTrade = true; UIImpactFeedbackGenerator(style: .heavy).impactOccurred() } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "chart.line.uptrend.xyaxis")
-                                    .font(.system(size: 14, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                                 Text("TRADE")
-                                    .font(.system(size: 14, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                                     .tracking(0.8)
                             }
                             .foregroundStyle(Color(hex: "#050508"))
@@ -351,7 +351,7 @@ struct LeagueDetailSheet: View {
                 }
                 ToolbarItem(placement: .principal) {
                     Text("LEAGUE")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .tracking(1.5)
                 }
@@ -400,20 +400,20 @@ struct LeagueDetailSheet: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(league.name)
-                        .font(.system(size: 22, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(22, weight: .black))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                     Text(league.weekLabel)
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.85))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(league.memberIDs.count) members")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.semibold))
                         .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                     if league.status == .active {
                         Text("\(league.daysLeftInWeek)d left")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.bold))
                             .foregroundStyle(EcilyDesign.Colors.gold)
                     }
                 }
@@ -428,15 +428,15 @@ struct LeagueDetailSheet: View {
             // Join code display
             VStack(spacing: 8) {
                 Text("INVITE CODE")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                     .tracking(2)
                 Text(league.joinCode)
-                    .font(.system(size: 32, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(32, weight: .black))
                     .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                     .kerning(6)
                 Text("Share this code with friends to join.")
-                    .font(.system(size: 12, weight: .regular, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .regular))
                     .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
             }
             .padding(20)
@@ -452,7 +452,7 @@ struct LeagueDetailSheet: View {
             if !members.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("JOINED (\(members.count)/\(league.maxMembers))")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                         .tracking(2)
                     ForEach(members) { m in
@@ -460,15 +460,15 @@ struct LeagueDetailSheet: View {
                             ZStack {
                                 Circle().fill(EcilyDesign.Colors.wallStreetGreen.opacity(0.15))
                                 Text(String(m.displayName.prefix(1)).uppercased())
-                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                             }.frame(width: 34, height: 34)
                             Text(m.displayName)
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             if m.id == league.commissionerUID {
                                 Text("COMMISSIONER")
-                                    .font(.system(size: 8, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(8, weight: .black))
                                     .foregroundStyle(EcilyDesign.Colors.gold)
                                     .padding(.horizontal, 5).padding(.vertical, 2)
                                     .background(Capsule().fill(EcilyDesign.Colors.gold.opacity(0.15)))
@@ -480,7 +480,7 @@ struct LeagueDetailSheet: View {
                 .padding(14)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(isDark ? Color(hex: "#111111") : Color.white)
+                        .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(isDark ? Color.white.opacity(0.07) : Color(hex: "#E0DEDB"), lineWidth: 1))
                 )
@@ -506,9 +506,9 @@ struct LeagueDetailSheet: View {
                         else {
                             HStack(spacing: 8) {
                                 Image(systemName: "flag.fill")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                                 Text("START SEASON")
-                                    .font(.system(size: 14, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                                     .tracking(0.8)
                             }.foregroundStyle(Color(hex: "#050508"))
                         }
@@ -535,14 +535,14 @@ struct LeagueDetailSheet: View {
         return VStack(spacing: 14) {
             HStack {
                 Text("WEEK \(matchup.week) MATCHUP")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.85))
                     .tracking(1.5)
                 Spacer()
                 if matchup.status == .active {
                     HStack(spacing: 4) {
                         Circle().fill(EcilyDesign.Colors.wallStreetGreen).frame(width: 5, height: 5)
-                        Text("LIVE").font(.system(size: 9, weight: .black, design: .rounded))
+                        Text("LIVE").font(EcilyDesign.Fonts.display(9, weight: .black))
                             .foregroundStyle(EcilyDesign.Colors.wallStreetGreen).tracking(1)
                     }
                 }
@@ -552,7 +552,7 @@ struct LeagueDetailSheet: View {
                 returnCol(label: "You", pct: myRet, isLeading: iAmWinning)
                 Spacer()
                 Image(systemName: "bolt.fill")
-                    .font(.system(size: 14, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .black))
                     .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                 Spacer()
                 returnCol(label: opName.components(separatedBy: " ").first ?? opName, pct: opRet, isLeading: !iAmWinning)
@@ -562,7 +562,7 @@ struct LeagueDetailSheet: View {
                 ? String(format: "You're up +%.2f%% — hold the lead", matchup.gap)
                 : String(format: "Down %.2f%% — make your moves", matchup.gap)
             )
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .font(EcilyDesign.Typography.caption(.semibold))
             .foregroundStyle(iAmWinning ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
             .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -581,11 +581,11 @@ struct LeagueDetailSheet: View {
     private func returnCol(label: String, pct: Double, isLeading: Bool) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Typography.caption(.semibold))
                 .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                 .lineLimit(1)
             Text(String(format: "%@%.2f%%", pct >= 0 ? "+" : "", pct))
-                .font(.system(size: 24, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(24, weight: .black))
                 .foregroundStyle(pct >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
         }
         .frame(width: 110)
@@ -596,7 +596,7 @@ struct LeagueDetailSheet: View {
     private var standingsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("STANDINGS")
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .black))
                 .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                 .tracking(2)
 
@@ -605,13 +605,13 @@ struct LeagueDetailSheet: View {
                     let isMe = m.id == uid
                     HStack(spacing: 12) {
                         Text("#\(m.rank)")
-                            .font(.system(size: 12, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12, weight: .black))
                             .foregroundStyle(isMe ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35)))
                             .frame(width: 28)
                         ZStack {
                             Circle().fill(isMe ? EcilyDesign.Colors.wallStreetGreen.opacity(0.18) : (isDark ? Color.white.opacity(0.07) : Color(hex: "#1A1A1A").opacity(0.06)))
                             Text(String(m.displayName.prefix(1)).uppercased())
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .bold))
                                 .foregroundStyle(isMe ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50)))
                         }.frame(width: 30, height: 30)
                         VStack(alignment: .leading, spacing: 2) {
@@ -619,12 +619,12 @@ struct LeagueDetailSheet: View {
                                 .font(.system(size: 13, weight: isMe ? .black : .semibold, design: .rounded))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             Text(m.recordText)
-                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(10, weight: .medium))
                                 .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                         }
                         Spacer()
                         Text(String(format: "%@%.2f%%", m.currentWeekReturnPct >= 0 ? "+" : "", m.currentWeekReturnPct))
-                            .font(.system(size: 13, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(13, weight: .black))
                             .foregroundStyle(m.currentWeekReturnPct >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     }
                     .padding(.horizontal, 14).padding(.vertical, 11)
@@ -638,7 +638,7 @@ struct LeagueDetailSheet: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#111111") : Color.white)
+                    .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(isDark ? Color.white.opacity(0.07) : Color(hex: "#E0DEDB"), lineWidth: 1))
             )
@@ -650,18 +650,18 @@ struct LeagueDetailSheet: View {
     private func myPortfolioSection(_ me: LeagueMemberStats) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("YOUR PORTFOLIO")
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .black))
                 .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                 .tracking(2)
 
             VStack(spacing: 0) {
                 HStack {
                     Text("CASH")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                         .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                     Spacer()
                     Text(EcilyFormat.currency(me.portfolio.cash))
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
@@ -672,19 +672,19 @@ struct LeagueDetailSheet: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(h.symbol)
-                                    .font(.system(size: 13, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Typography.label(.black))
                                     .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                                 Text(String(format: "%.4g shs", h.shares))
-                                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(10, weight: .medium))
                                     .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(EcilyFormat.currency(h.currentValue))
-                                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                                     .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                                 Text(String(format: "%@%.2f%%", h.gainLossPercent >= 0 ? "+" : "", h.gainLossPercent))
-                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
                                     .foregroundStyle(h.gainLossPercent >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                             }
                         }
@@ -699,7 +699,7 @@ struct LeagueDetailSheet: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDark ? Color(hex: "#111111") : Color.white)
+                    .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(isDark ? Color.white.opacity(0.07) : Color(hex: "#E0DEDB"), lineWidth: 1))
             )
@@ -738,7 +738,7 @@ struct CreateLeagueSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             label("LEAGUE NAME")
                             TextField("e.g. Wolf of Wall St. League", text: $leagueName)
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                .font(EcilyDesign.Typography.body(.semibold))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                                 .padding(14)
                                 .background(fieldBg)
@@ -777,7 +777,7 @@ struct CreateLeagueSheet: View {
 
                         if let err = error {
                             Text(err)
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                 .foregroundStyle(EcilyDesign.Colors.error)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -811,7 +811,7 @@ struct CreateLeagueSheet: View {
                                         Text("CREATE LEAGUE")
                                             .tracking(0.8)
                                     }
-                                    .font(.system(size: 14, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                                     .foregroundStyle(Color(hex: "#050508"))
                                 }
                             }
@@ -835,7 +835,7 @@ struct CreateLeagueSheet: View {
                 }
                 ToolbarItem(placement: .principal) {
                     Text("NEW LEAGUE")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .tracking(1.5)
                 }
@@ -845,14 +845,14 @@ struct CreateLeagueSheet: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10, weight: .black, design: .rounded))
+            .font(EcilyDesign.Fonts.display(10, weight: .black))
             .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
             .tracking(1.5)
     }
 
     private var fieldBg: some View {
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(isDark ? Color(hex: "#141414") : Color.white)
+            .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(isDark ? Color.white.opacity(0.09) : Color(hex: "#E0DEDB"), lineWidth: 1))
     }
@@ -862,7 +862,7 @@ struct CreateLeagueSheet: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             Text(title)
-                .font(.system(size: 11, weight: .black, design: .rounded))
+                .font(EcilyDesign.Typography.caption(.black))
                 .foregroundStyle(isSelected ? Color(hex: "#050508") : (isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50)))
                 .padding(.vertical, 10).frame(maxWidth: .infinity)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -896,13 +896,13 @@ struct JoinLeagueCodeSheet: View {
                 VStack(spacing: 28) {
                     VStack(spacing: 8) {
                         Image(systemName: "arrow.right.circle.fill")
-                            .font(.system(size: 44, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(44, weight: .semibold))
                             .foregroundStyle(EcilyDesign.Colors.xpBlue)
                         Text("Join a League")
-                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(22, weight: .black))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                         Text("Enter the 6-letter code from your league.")
-                            .font(.system(size: 13, weight: .regular, design: .rounded))
+                            .font(EcilyDesign.Typography.label(.regular))
                             .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                             .multilineTextAlignment(.center)
                     }
@@ -910,7 +910,7 @@ struct JoinLeagueCodeSheet: View {
 
                     // Code input
                     TextField("XXXXXX", text: $code)
-                        .font(.system(size: 30, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(30, weight: .black))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                         .tint(EcilyDesign.Colors.xpBlue)
                         .multilineTextAlignment(.center)
@@ -919,7 +919,7 @@ struct JoinLeagueCodeSheet: View {
                         .padding(16)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .stroke(focused ? EcilyDesign.Colors.xpBlue.opacity(0.6) : (isDark ? Color.white.opacity(0.09) : Color(hex: "#E0DEDB")), lineWidth: focused ? 1.5 : 1))
                         )
@@ -932,7 +932,7 @@ struct JoinLeagueCodeSheet: View {
 
                     if let err = error {
                         Text(err)
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
@@ -962,11 +962,11 @@ struct JoinLeagueCodeSheet: View {
                                     Image(systemName: "checkmark")
                                     Text("JOINED!")
                                 }
-                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .black))
                                 .foregroundStyle(.white)
                             } else {
                                 Text("JOIN LEAGUE")
-                                    .font(.system(size: 14, weight: .black, design: .rounded))
+                                    .font(EcilyDesign.Fonts.display(14, weight: .black))
                                     .foregroundStyle(.white)
                                     .tracking(0.8)
                             }
@@ -992,7 +992,7 @@ struct JoinLeagueCodeSheet: View {
                 }
                 ToolbarItem(placement: .principal) {
                     Text("JOIN LEAGUE")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(EcilyDesign.Colors.xpBlue)
                         .tracking(1.5)
                 }

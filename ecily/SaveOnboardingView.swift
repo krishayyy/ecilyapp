@@ -63,7 +63,7 @@ struct SaveOnboardingView: View {
                     insertion: .opacity.combined(with: .offset(x: 0, y: 18)),
                     removal:   .opacity.combined(with: .offset(x: 0, y: -12))
                 ))
-                .animation(.spring(response: 0.42, dampingFraction: 0.82), value: step)
+                .animation(EcilyMotion.flow, value: step)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
                 Spacer(minLength: 0)
@@ -87,7 +87,7 @@ struct SaveOnboardingView: View {
         LinearGradient(
             colors: isDark
                 ? [EcilyDesign.Colors.wallStreetGreen.opacity(0.22), EcilyDesign.Colors.darkBase.opacity(0.96), EcilyDesign.Colors.darkBase]
-                : [EcilyDesign.Colors.wallStreetGreen.opacity(0.10), Color(hex: "#F5F8F5"), Color(hex: "#FAFAF8")],
+                : [EcilyDesign.Colors.wallStreetGreen.opacity(0.10), Color(hex: "#F5F8F5"), EcilyDesign.Colors.lightBase],
             startPoint: .topLeading,
             endPoint: UnitPoint(x: 0.9, y: 0.75)
         )
@@ -153,7 +153,7 @@ struct SaveOnboardingView: View {
             // After income entered — apply to drafts
             recalcDraftLimits()
         }
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+        withAnimation(EcilyMotion.flow) {
             step += 1
         }
     }
@@ -189,7 +189,7 @@ struct SaveOnboardingView: View {
                     .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.18 : 0.12))
                     .frame(width: 100, height: 100)
                 Image(systemName: "leaf.fill")
-                    .font(.system(size: 44, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(44, weight: .bold))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .repeatingBounceEffect()
             }
@@ -211,7 +211,7 @@ struct SaveOnboardingView: View {
             }
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 10)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.12), value: appeared)
+            .animation(EcilyMotion.stagger.delay(0.12), value: appeared)
 
             // Privacy badge row
             HStack(spacing: 16) {
@@ -219,7 +219,7 @@ struct SaveOnboardingView: View {
                     let parts = raw.split(separator: "|")
                     VStack(spacing: 5) {
                         Image(systemName: String(parts[0]))
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                             .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         Text(String(parts[1]))
                             .font(EcilyDesign.Fonts.display(10, weight: .semibold))
@@ -237,7 +237,7 @@ struct SaveOnboardingView: View {
             }
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 10)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.22), value: appeared)
+            .animation(EcilyMotion.stagger.delay(0.22), value: appeared)
         }
         .padding(.horizontal, 28)
     }
@@ -287,7 +287,7 @@ struct SaveOnboardingView: View {
                         .fill(iconBg)
                         .frame(width: 44, height: 44)
                     Image(systemName: stage.icon)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(18, weight: .semibold))
                         .foregroundStyle(iconFg)
                 }
 
@@ -304,7 +304,7 @@ struct SaveOnboardingView: View {
 
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(20, weight: .bold))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -369,7 +369,7 @@ struct SaveOnboardingView: View {
                             .fill(fw.accentColor.opacity(iconBgOp))
                             .frame(width: 38, height: 38)
                         Image(systemName: fw.icon)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                             .foregroundStyle(fw.accentColor)
                     }
                     VStack(alignment: .leading, spacing: 1) {
@@ -383,7 +383,7 @@ struct SaveOnboardingView: View {
                     Spacer()
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 20))
+                            .font(EcilyDesign.Fonts.sans(20, weight: .regular))
                             .foregroundStyle(fw.accentColor)
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -413,11 +413,11 @@ struct SaveOnboardingView: View {
             HStack(spacing: 2) {
                 // Needs
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color(hex: "#6B9BC4"))
+                    .fill(EcilyDesign.Colors.taxBlue)
                     .frame(width: geo.size.width * fw.needsPct)
                 // Wants
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color(hex: "#C47B96"))
+                    .fill(EcilyDesign.Colors.creditPink)
                     .frame(width: geo.size.width * fw.wantsPct)
                 // Savings
                 RoundedRectangle(cornerRadius: 4)
@@ -454,7 +454,7 @@ struct SaveOnboardingView: View {
                         .font(EcilyDesign.Fonts.display(36, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     TextField("0", text: $incomeText)
-                        .font(.system(size: 52, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(52, weight: .black))
                         .foregroundStyle(isDark ? .white : Color(hex: "#1A1A1A"))
                         .keyboardType(.decimalPad)
                         .focused($incomeFocused)
@@ -490,11 +490,11 @@ struct SaveOnboardingView: View {
 
         return HStack(spacing: 0) {
             allocationPreviewChip(
-                label: "Needs", amount: needs, color: Color(hex: "#6B9BC4")
+                label: "Needs", amount: needs, color: EcilyDesign.Colors.taxBlue
             )
             Divider().frame(height: 28).opacity(0.2)
             allocationPreviewChip(
-                label: "Wants", amount: wants, color: Color(hex: "#C47B96")
+                label: "Wants", amount: wants, color: EcilyDesign.Colors.creditPink
             )
             Divider().frame(height: 28).opacity(0.2)
             allocationPreviewChip(
@@ -513,7 +513,7 @@ struct SaveOnboardingView: View {
     private func allocationPreviewChip(label: String, amount: Double, color: Color) -> some View {
         VStack(spacing: 2) {
             Text(EcilyFormat.currency(amount))
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundStyle(color)
             Text(label)
                 .font(EcilyDesign.Fonts.display(10, weight: .medium))
@@ -564,7 +564,7 @@ struct SaveOnboardingView: View {
                         .fill(cat.color.opacity(isDark ? 0.18 : 0.12))
                         .frame(width: 30, height: 30)
                     Image(systemName: cat.icon)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                         .foregroundStyle(cat.color)
                 }
                 Text(cat.label)
@@ -572,7 +572,7 @@ struct SaveOnboardingView: View {
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Spacer()
                 Text(EcilyFormat.currency(limit.wrappedValue))
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundStyle(cat.color)
                     .contentTransition(.numericText())
                     .animation(.spring(response: 0.28, dampingFraction: 0.78), value: limit.wrappedValue)

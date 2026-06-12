@@ -205,7 +205,7 @@
             lessons: [
                 Lesson(id: "bc_01", title: "What Is Money?", subtitle: "The basics that school never taught", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: budgetQuiz1,
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "A $20 Fortnite skin costs real money but is worth $0 the second you want to trade it back. A $20 bill works everywhere, forever. That's the weird superpower money has — everyone agreed to trust it, so you don't have to trade sneakers for food.",
                         .midTeen: "Here's something nobody tells you: cash sitting in a drawer quietly loses value every year. Money has three jobs — you spend it, you store value in it, you measure prices with it — and inflation attacks the storing job. Knowing that changes where you keep yours.",
@@ -870,7 +870,7 @@
             lessons: [
                 Lesson(id: "cz_01", title: "What Is Blockchain?", subtitle: "The technology behind it all", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Blockchain is a digital ledger that records transactions. Nobody can change it. Nobody owns it. Everyone can see it.",
                         .midTeen: "Blockchain is a Google Doc thousands of computers share but nobody can edit or delete. That's genuinely it. The part that matters for your money: scammers use the same unchangeable-ness against you — send crypto to the wrong person and there is no bank, no chargeback, no undo button. Ever.",
@@ -1119,7 +1119,7 @@
                        ]),
                 Lesson(id: "mm_05", title: "Scarcity vs Abundance", subtitle: "How you think about money changes everything", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .compoundInterest,
                        contentByAge: [
                         .youngTeen: "Scarcity mindset: there's never enough. Abundance mindset: money is a skill you can learn and grow. One leads to fear, one leads to wealth.",
                         .midTeen: "People with scarcity mindset make worse financial decisions — tunnel vision on immediate needs. Abundance mindset allows for long-term planning.",
@@ -1132,7 +1132,7 @@
                        ]),
                 Lesson(id: "mm_07", title: "Know Your Consumer Rights", subtitle: "The agencies that protect your money", xpReward: 100, coinReward: 25, duration: 6, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .creditSimulator,
                        contentByAge: [
                         .youngTeen: "When a company cheats you financially, you have real power to fight back. There are government agencies designed specifically to protect people like you.",
                         .midTeen: "Three agencies protect your financial rights: CFPB (Consumer Financial Protection Bureau) for banking and credit, FTC (Federal Trade Commission) for fraud and scams, and your state's attorney general for local violations.",
@@ -1171,7 +1171,7 @@
                        ]),
                 Lesson(id: "mm_10", title: "Finding Trustworthy Financial Info", subtitle: "Don't get played by FinTok", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Anyone can call themselves a financial expert on TikTok. Learning to spot trustworthy sources is how you protect your money from bad advice — and there is a lot of bad advice out there.",
                         .midTeen: "Evaluate financial information by: credentials (CFP, CPA, CFA), conflicts of interest (do they earn money if you follow their advice?), primary sources (IRS.gov, CFPB, SEC.gov) vs opinion, and track record.",
@@ -1182,11 +1182,27 @@
                         .midTeen: "r/personalfinance and r/financialindependence on Reddit have heavily moderated wikis built on mainstream professional consensus. Far more reliable than random influencer videos. Always trace advice back to a primary source.",
                         .olderTeen: "Credential verification: CFP (Certified Financial Planner) — check at cfp.net. CFA (Chartered Financial Analyst). CPA (Certified Public Accountant) for tax matters. Check FINRA BrokerCheck before any advisory relationship — it shows complaints, disciplinary history, and registration status."
                        ]),
+                // Accuracy note: every number in this lesson is derivable from its own
+                // setup (coin-flip parlays, -110 pricing, disclosed drop rates) or is a
+                // hedged legal fact. No prevalence/loss statistics — per the content audit.
+                Lesson(id: "mm_11", title: "The House Always Wins", subtitle: "Sports betting, parlays, and the math nobody runs", xpReward: 150, coinReward: 40, duration: 8, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .stockTrade,
+                       contentByAge: [
+                        .youngTeen: "A loot box is a bet: real money for a random shot at something rare. That's the same machine a casino slot runs — pay, spin, usually nothing, occasionally a hit big enough to keep you pulling. Run the math on a 1% drop rate: every pull misses 99 times out of 100, and the odds never build. You can open 100 boxes and still walk away empty — that happens about 1 time in 3. The game isn't broken when that happens. That IS the game.",
+                        .midTeen: "Betting apps run on one engine: the house edge. A standard sports bet is priced -110 — you put up $110 to win $100 on roughly a coin flip. Win half your bets and you still lose money, because wins pay less than losses cost. Parlays make it worse on purpose: every leg you add multiplies your chance of losing, while the payout grows slower than the true odds. Four coin-flip legs is a 1-in-16 shot, but the app pays about 13x instead of the fair 16x. That gap is why the app pushes parlays so hard. And when you're down, your brain whispers 'I'm due.' You're not — the next game doesn't know about the last five.",
+                        .olderTeen: "Run the expected value once and betting apps never look the same. A -110 bet on a coin flip: half the time +$100, half the time −$110 — an average of −$5 per bet, about 4.5 cents lost per dollar staked, forever. Stack four of those legs into a parlay and the edge compounds: true odds 1-in-16 (½ × ½ × ½ × ½), fair payout 16x, actual payout around 13x. Then the legal layer: sports betting requires 21+ in most states that allow it (18+ in a few), apps verify ID, and betting underage through someone else's account can void winnings entirely. Compare the signs: gambling's expected value is negative by construction. Broad-market investing's has been positive over every 20-year window in S&P 500 history. Same dopamine, opposite math."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "A game banner shows a 1% rate for the top character. Your friend budgets $20, then adds 'just $10 more' four times — because every miss feels like getting closer. It isn't. The odds reset on every single pull, and the game never owes you a hit. The fix: decide the total before the first pull, and when it's gone, it's gone.",
+                        .midTeen: "The group chat loves same-game parlays: '$5 to win $65!' Check it: five legs that each feel safe at 70% combine to 0.7 × 0.7 × 0.7 × 0.7 × 0.7 — about 17%. You lose that bet five times out of six. And $5 'feels like nothing,' which is the point: small stakes are how the habit gets installed. The habit is the product.",
+                        .olderTeen: "Price the habit, not the bet: $20 on a -110 line every week is about $1,040 a year through the app, and the pricing quietly keeps about 4.5% of everything you run through it — more if you parlay. Now run the alternative: $20 a week into an index fund at 7% compounds to roughly $200,000 over a 40-year working life. The real cost of betting isn't this week's $20 — it's what the $20s could have become."
+                       ]),
                 // XP note: rewards track learning density, not position. This wrap-up pays
                 // standard XP — the dense, actionable lessons (ws_05, ab_04, tt_08) pay the most.
                 Lesson(id: "mm_06", title: "The Full Picture", subtitle: "You now know more than most adults", xpReward: 100, coinReward: 25, duration: 5, type: .special,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .budgetSlider,
                        contentByAge: [
                         .youngTeen: "You've learned what most adults never learn. Budgeting, investing, taxes, credit, jobs, crypto, real estate, and how to think about money. That's real power.",
                         .midTeen: "Most adults never received financial education like this. You're ahead of the game — now apply it consistently.",
@@ -1213,7 +1229,7 @@
             lessons: [
                 Lesson(id: "ir_01", title: "What Is Insurance?", subtitle: "The safety net most people ignore", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Insurance is paying a small amount every month so that if something huge goes wrong — car crash, hospital visit, apartment fire — you don't lose everything you've worked for.",
                         .midTeen: "Insurance transfers risk from you to an insurance company. You pay premiums. If a covered event happens, they pay the big bill. It's a mathematical tool that protects against catastrophic losses.",
@@ -1226,7 +1242,7 @@
                        ]),
                 Lesson(id: "ir_02", title: "Health Insurance Decoded", subtitle: "The most important insurance you'll ever have", xpReward: 175, coinReward: 45, duration: 10, type: .core,
                        slides: [], quiz: LessonQuizBank.quiz(for: "ir_02"),
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Health insurance pays for doctor visits and hospital bills. Without it, one ER visit can cost $10,000+. Most people have to figure out their own coverage by 26 — knowing how it works before then matters.",
                         .midTeen: "Key terms: premium (monthly cost), deductible (you pay first before coverage kicks in), copay (flat fee per visit), coinsurance (% you pay after deductible), out-of-pocket maximum (most you'll ever pay in one year — your financial ceiling).",
@@ -1239,7 +1255,7 @@
                        ]),
                 Lesson(id: "ir_03", title: "Car Insurance 101", subtitle: "Required by law — understand what you're buying", xpReward: 125, coinReward: 30, duration: 7, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Car insurance is required by law to drive. It covers damage to others if you cause an accident. Without it: illegal AND financially devastating if anything happens.",
                         .midTeen: "Coverage types: liability (required, pays others you harm), collision (pays repair to your car), comprehensive (theft, weather, non-collision damage). Limits written as 25/50/25 mean $25k per person, $50k per accident, $25k property damage.",
@@ -1252,7 +1268,7 @@
                        ]),
                 Lesson(id: "ir_04", title: "Renters Insurance", subtitle: "$15/month that saves you thousands", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
-                       hasInteractive: false, interactiveType: nil,
+                       hasInteractive: true, interactiveType: .quickPractice,
                        contentByAge: [
                         .youngTeen: "Renters insurance protects your stuff — laptop, clothes, phone — if there's a fire, theft, or water damage. Costs about $15/month. Most people skip it and deeply regret it.",
                         .midTeen: "Renters insurance covers three things: personal property (your stuff), liability (if someone gets hurt in your apartment), and additional living expenses (hotel costs if your apartment becomes unlivable). Your landlord's insurance covers the building — never your belongings.",

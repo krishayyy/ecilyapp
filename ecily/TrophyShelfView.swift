@@ -58,7 +58,7 @@ struct TrophyShelfView: View {
                           : (isDark ? Color.white.opacity(0.05) : Color.black.opacity(0.04)))
                     .frame(width: 44, height: 44)
                 Image(systemName: trophy.icon)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(17, weight: .bold))
                     .foregroundStyle(trophy.isUnlocked ? trophy.tint : textSecondary.opacity(0.4))
             }
             // Unlocked tint glow — static, no motion needed.
@@ -75,7 +75,7 @@ struct TrophyShelfView: View {
 
             if trophy.isUnlocked {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 9, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(9, weight: .black))
                     .foregroundStyle(trophy.tint.opacity(0.85))
                     .frame(height: 8)
             } else {

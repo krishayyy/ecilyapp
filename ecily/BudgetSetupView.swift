@@ -126,14 +126,14 @@ struct BudgetSetupView: View {
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
                         .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05)))
                 }
                 Spacer()
                 Text("BUDGET SETUP")
-                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.black))
                     .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "#1A1A1A").opacity(0.4))
                     .tracking(2.4)
                 Spacer()
@@ -164,12 +164,12 @@ struct BudgetSetupView: View {
 
             VStack(spacing: 10) {
                 Text("What's your\nmonthly income?")
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(32, weight: .bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                 Text("Total dollars you receive each month — after taxes.")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                     .multilineTextAlignment(.center)
             }
@@ -178,10 +178,10 @@ struct BudgetSetupView: View {
             // Big input
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("$")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(44, weight: .bold))
                     .foregroundColor(income > 0 ? accent : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
                 TextField("0", text: $incomeText)
-                    .font(.system(size: 64, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(64, weight: .black))
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
                     .foregroundColor(income > 0 ? (isDark ? .white : Color(hex: "#1A1A1A")) : (isDark ? .white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25)))
@@ -189,7 +189,7 @@ struct BudgetSetupView: View {
                     .frame(minWidth: 140)
                     .fixedSize()
                 Text("/mo")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     .padding(.leading, 4)
             }
@@ -199,7 +199,7 @@ struct BudgetSetupView: View {
             // Quick presets
             VStack(spacing: 10) {
                 Text("Quick set:")
-                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.black))
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     .tracking(1.5)
                 HStack(spacing: 8) {
@@ -211,7 +211,7 @@ struct BudgetSetupView: View {
                             }
                         } label: {
                             Text("$\(amt)")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Typography.label(.bold))
                                 .foregroundColor(accent)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
@@ -230,10 +230,10 @@ struct BudgetSetupView: View {
             // Inspirational note
             HStack(spacing: 6) {
                 Image(systemName: "info.circle.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                     .foregroundColor(isDark ? .white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.3))
                 Text("No job yet? Use allowance or expected income.")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
             }
             .padding(.top, 4)
@@ -246,10 +246,10 @@ struct BudgetSetupView: View {
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 Text("Pick a strategy")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Typography.title(.bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text("The split between needs, wants, and savings.")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                     .multilineTextAlignment(.center)
             }
@@ -296,7 +296,7 @@ struct BudgetSetupView: View {
             presetCardHeader(preset: preset, isSelected: isSelected)
             presetCardVisual(preset: preset)
             Text(preset.inspiration.uppercased())
-                .font(.system(size: 9, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(9, weight: .black))
                 .foregroundColor(isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                 .tracking(1.4)
         }
@@ -310,10 +310,10 @@ struct BudgetSetupView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(preset.rawValue)
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(22, weight: .black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                 Text(preset.subtitle)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.medium))
                     .foregroundColor(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55))
             }
             Spacer()
@@ -354,10 +354,10 @@ struct BudgetSetupView: View {
         } else {
             HStack(spacing: 8) {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                     .foregroundColor(accent)
                 Text("Drag sliders on the next screen")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                     .foregroundColor(accent)
             }
         }
@@ -390,7 +390,7 @@ struct BudgetSetupView: View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text(label)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Typography.caption(.semibold))
                 .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "#1A1A1A").opacity(0.55))
         }
     }
@@ -402,10 +402,10 @@ struct BudgetSetupView: View {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
                     Text("Your budget")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Typography.title(.bold))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     Text("From \(EcilyFormat.currency(income))/mo income")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.semibold))
                         .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                 }
                 .padding(.top, 24)
@@ -455,34 +455,34 @@ struct BudgetSetupView: View {
                         .fill(bucket.color.opacity(0.18))
                         .frame(width: 40, height: 40)
                     Image(systemName: bucket.icon)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .bold))
                         .foregroundColor(bucket.color)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(bucket.label)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(17, weight: .bold))
                             .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                         Spacer()
                         Text("\(Int(round(pct.wrappedValue * 100)))%")
-                            .font(.system(size: 17, weight: .black, design: .rounded).monospacedDigit())
+                            .font(EcilyDesign.Fonts.display(17, weight: .black).monospacedDigit())
                             .foregroundColor(bucket.color)
                             .contentTransition(.numericText())
                     }
                     Text(bucket.description)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
             }
 
             HStack(alignment: .firstTextBaseline) {
                 Text(EcilyFormat.currency(dollars))
-                    .font(.system(size: 26, weight: .black, design: .rounded).monospacedDigit())
+                    .font(EcilyDesign.Fonts.display(26, weight: .black).monospacedDigit())
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .contentTransition(.numericText())
                 Text("/ month")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.medium))
                     .foregroundColor(isDark ? .white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                 Spacer()
             }
@@ -518,10 +518,10 @@ struct BudgetSetupView: View {
         let isValid = abs(sum - 1.0) < 0.01
         return HStack(spacing: 8) {
             Image(systemName: isValid ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.system(size: 13, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                 .foregroundColor(isValid ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
             Text(isValid ? "Allocations sum to 100% ✓" : "Sum is \(pct)% — adjust to 100%")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Typography.label(.semibold))
                 .foregroundColor(isValid ? Color(hex: "#2DB37B") : Color(hex: "#F5A623"))
             Spacer()
         }
@@ -541,7 +541,7 @@ struct BudgetSetupView: View {
                 HStack(spacing: 10) {
                     Button { back() } label: {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "#1A1A1A").opacity(0.6))
                             .frame(width: 56, height: 56)
                             .background(
@@ -564,10 +564,10 @@ struct BudgetSetupView: View {
         Button { next() } label: {
             HStack(spacing: 8) {
                 Text(primaryLabel)
-                    .font(.system(size: 17, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .black))
                 if step != .review {
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                 }
             }
             .foregroundColor(canAdvance ? .black : (isDark ? .white.opacity(0.3) : Color(hex: "#1A1A1A").opacity(0.3)))

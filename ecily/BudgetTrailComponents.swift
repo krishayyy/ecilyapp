@@ -8,6 +8,7 @@ import SwiftUI
 struct ShimmerModifier: ViewModifier {
     @State private var phase: CGFloat = -0.6
     let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -24,6 +25,7 @@ struct ShimmerModifier: ViewModifier {
             )
             .clipped()
             .onAppear {
+                guard !reduceMotion else { return }   // gradient stays parked offscreen
                 withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) {
                     phase = 1.1
                 }
@@ -120,7 +122,7 @@ struct CilyCoachBubble: View {
                         .stroke(EcilyDesign.Colors.adaptiveBorder(colorScheme), lineWidth: 1)
                 )
         )
-        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: isLoading)
+        .animation(EcilyMotion.flow, value: isLoading)
     }
 }
 
@@ -135,6 +137,7 @@ struct EpisodeNodeView: View {
     @State private var glowPulse = false
     @State private var chevronBounce = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isDark: Bool { colorScheme == .dark }
 
@@ -150,7 +153,10 @@ struct EpisodeNodeView: View {
                     .fill(episode.accentColor.opacity(glowPulse ? 0.22 : 0.06))
                     .frame(width: nodeSize + 32, height: nodeSize + 32)
                     .blur(radius: glowPulse ? 12 : 6)
-                    .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: glowPulse)
+                    .animation(
+                        reduceMotion ? nil : .easeInOut(duration: 1.4).repeatForever(autoreverses: true),
+                        value: glowPulse
+                    )
             }
 
             // Node circle
@@ -179,7 +185,7 @@ struct EpisodeNodeView: View {
                     .frame(width: 24, height: 24)
                     .overlay(
                         Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .black))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .black))
                             .foregroundStyle(.black)
                     )
                     .offset(x: 26, y: 26)
@@ -191,7 +197,7 @@ struct EpisodeNodeView: View {
                     .fill(.black.opacity(isDark ? 0.50 : 0.25))
                     .frame(width: nodeSize, height: nodeSize)
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.45))
             }
         }
@@ -245,13 +251,15 @@ struct EpisodeNodeView: View {
 struct BouncingChevron: View {
     let color: Color
     @State private var offset: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Image(systemName: "chevron.down")
-            .font(.system(size: 13, weight: .black))
+            .font(EcilyDesign.Fonts.sans(13, weight: .black))
             .foregroundStyle(color.opacity(0.80))
             .offset(y: offset)
             .onAppear {
+                guard !reduceMotion else { return }   // chevron rests in place
                 withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
                     offset = 7
                 }
@@ -318,7 +326,7 @@ struct SeasonCompleteCard: View {
                             .fill(identity.color.opacity(isDark ? 0.18 : 0.12))
                             .frame(width: 56, height: 56)
                         Image(systemName: identity.icon)
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(22, weight: .semibold))
                             .foregroundStyle(identity.color)
                     }
                     VStack(alignment: .leading, spacing: 4) {

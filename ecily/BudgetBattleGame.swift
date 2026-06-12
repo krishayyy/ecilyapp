@@ -96,7 +96,7 @@ private let scenarios: [BudgetScenario] = [
         title: "Helping Out at Home",
         subtitle: "$2,000/month. Part of what you earn goes toward the household — bills, groceries, or family.",
         icon: "heart.fill",
-        accent: Color(hex: "#C47B96"),
+        accent: EcilyDesign.Colors.creditPink,
         monthlyIncome: 2000,
         idealAllocations: BudgetScenario.IdealAllocation(
             housing: 0.15,   // family contribution

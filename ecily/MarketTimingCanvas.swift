@@ -212,7 +212,7 @@ struct MarketTimingCanvas: View {
                 .overlay(Circle().strokeBorder(.white.opacity(0.85), lineWidth: 2))
                 .shadow(color: context.accent.opacity(0.4), radius: 5)
             Image(systemName: "plus")
-                .font(.system(size: 10, weight: .black))
+                .font(EcilyDesign.Fonts.sans(10, weight: .black))
                 .foregroundColor(.white)
         }
     }
@@ -226,7 +226,7 @@ struct MarketTimingCanvas: View {
             .position(x: p.x, y: height / 2)
             .allowsHitTesting(false)
         Text("M\(month + 1) · $\(Int(Self.prices[month]))")
-            .font(.system(size: 9, weight: .black, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(9, weight: .black))
             .tracking(1.2)
             .foregroundColor(context.fg.opacity(0.7))
             .padding(.horizontal, 6).padding(.vertical, 3)
@@ -237,7 +237,7 @@ struct MarketTimingCanvas: View {
 
     private func axisLabels(in size: CGSize) -> some View {
         HStack { Text("MONTH 1"); Spacer(); Text("MONTH 24") }
-        .font(.system(size: 9, weight: .black, design: .monospaced))
+        .font(EcilyDesign.Fonts.mono(9, weight: .black))
         .tracking(1.5)
         .foregroundColor(context.fg.opacity(0.35))
         .frame(width: size.width)
@@ -305,7 +305,7 @@ struct MarketTimingCanvas: View {
         } label: {
             let ready = buyMonths.count == 3
             Text(ready ? "LOCK IN MY 3 BUYS" : "PLACE \(3 - buyMonths.count) MORE")
-                .font(.system(size: 11, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(11, weight: .black))
                 .tracking(1.5)
                 .foregroundColor(ready ? .white : context.fg.opacity(0.4))
                 .contentTransition(.numericText())
@@ -327,7 +327,7 @@ struct MarketTimingCanvas: View {
                 completeStageTwo()
             } label: {
                 Label("COMPARE WITH DCA", systemImage: "arrow.left.arrow.right")
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -346,7 +346,7 @@ struct MarketTimingCanvas: View {
         } label: {
             HStack(spacing: 10) {
                 Text("ERASE THE 3 BEST MONTHS")
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .black))
                     .tracking(1.5)
                     .foregroundColor(context.fg.opacity(0.8))
                 Spacer()

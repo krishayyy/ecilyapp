@@ -198,7 +198,7 @@ struct PaycheckTearCanvas: View {
 
         return HStack(spacing: 10) {
             Image(systemName: d.icon)
-                .font(.system(size: 12, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                 .foregroundStyle(context.accent)
                 .frame(width: 18)
             tag(d.name, size: 10, tracking: 1.2, color: context.fg.opacity(0.7))
@@ -294,13 +294,13 @@ struct PaycheckTearCanvas: View {
     private func chipFront(_ d: Deduction) -> some View {
         HStack(spacing: 10) {
             Image(systemName: d.icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                 .foregroundStyle(context.accent)
             tag(d.name, size: 10, tracking: 1.2, color: context.fg.opacity(0.7))
             Spacer()
             figure(money(d.amount), size: 14, color: context.fg)
             Image(systemName: "hand.tap.fill")
-                .font(.system(size: 11, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                 .foregroundStyle(context.accent.opacity(0.7))
         }
         .padding(.horizontal, 14).padding(.vertical, 14)
@@ -312,7 +312,7 @@ struct PaycheckTearCanvas: View {
     private func chipBack(_ d: Deduction) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "arrow.turn.down.right")
-                .font(.system(size: 12, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                 .foregroundStyle(context.accent)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {

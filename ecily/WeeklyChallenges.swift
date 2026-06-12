@@ -34,11 +34,11 @@ enum WeeklyChallengeKind: String, Codable, CaseIterable {
 
     var tint: Color {
         switch self {
-        case .completeLessons:     return Color(hex: "#5EA88A")
-        case .quizAccuracy:        return Color(hex: "#6B9BC4")
+        case .completeLessons:     return EcilyDesign.Colors.wallStreetGreen
+        case .quizAccuracy:        return EcilyDesign.Colors.taxBlue
         case .streakDays:          return Color(hex: "#E07A5F")
-        case .logSpending:         return Color(hex: "#C4A06E")
-        case .explorerVisitWorlds: return Color(hex: "#8B94D4")
+        case .logSpending:         return EcilyDesign.Colors.warning
+        case .explorerVisitWorlds: return EcilyDesign.Colors.periwinkle
         case .budgetUnderTarget:   return Color(hex: "#2DD49E")
         }
     }
@@ -265,16 +265,16 @@ struct WeeklyChallengesSection: View {
             HStack {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar.badge.clock")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     Text("THIS WEEK")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                         .tracking(2)
                 }
                 Spacer()
                 Text(store.resetsInText())
-                    .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(EcilyDesign.Fonts.display(10, weight: .semibold).monospacedDigit())
                     .foregroundStyle(textSecondary)
             }
             .padding(.horizontal, 20)
@@ -331,7 +331,7 @@ private struct WeeklyChallengeRow: View {
                     .fill(tint.opacity(isDark ? 0.18 : 0.12))
                     .frame(width: 46, height: 46)
                 Image(systemName: challenge.kind.icon)
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(18, weight: .semibold))
                     .foregroundStyle(tint)
                     .symbolRenderingMode(.hierarchical)
                 if isComplete && !isClaimed {
@@ -345,16 +345,16 @@ private struct WeeklyChallengeRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(challenge.title)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                     if isClaimed {
                         Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 11, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.regular))
                             .foregroundStyle(tint)
                     }
                 }
                 Text(challenge.subtitle)
-                    .font(.system(size: 11, weight: .regular, design: .rounded))
+                    .font(EcilyDesign.Typography.caption(.regular))
                     .foregroundStyle(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50))
                     .lineLimit(1)
 
@@ -372,22 +372,22 @@ private struct WeeklyChallengeRow: View {
 
                 HStack(spacing: 10) {
                     Text("\(progress)/\(challenge.target)")
-                        .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(EcilyDesign.Fonts.display(10, weight: .bold).monospacedDigit())
                         .foregroundStyle(isDark ? Color.white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                     HStack(spacing: 3) {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(9, weight: .bold))
                             .foregroundStyle(EcilyDesign.Colors.xpBlue)
                         Text("+\(challenge.xpReward)")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
                             .foregroundStyle(EcilyDesign.Colors.xpBlue)
                     }
                     HStack(spacing: 3) {
                         Image(systemName: "circle.fill")
-                            .font(.system(size: 8, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(8, weight: .bold))
                             .foregroundStyle(EcilyDesign.Colors.gold)
                         Text("+\(challenge.coinReward)")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(10, weight: .bold))
                             .foregroundStyle(EcilyDesign.Colors.gold)
                     }
                 }
@@ -400,7 +400,7 @@ private struct WeeklyChallengeRow: View {
             if isComplete && !isClaimed {
                 Button(action: onClaim) {
                     Text("CLAIM")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.black))
                         .foregroundStyle(.white)
                         .tracking(1)
                         .padding(.horizontal, 12)
@@ -411,7 +411,7 @@ private struct WeeklyChallengeRow: View {
                 .buttonStyle(PressableButtonStyle())
             } else if isClaimed {
                 Text("CLAIMED")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     .tracking(1)
             }
@@ -425,7 +425,7 @@ private struct WeeklyChallengeRow: View {
                         .stroke(
                             isClaimed
                                 ? tint.opacity(0.30)
-                                : (isDark ? Color.white.opacity(0.06) : Color(hex: "#E8E6E0")),
+                                : (isDark ? Color.white.opacity(0.06) : EcilyDesign.Colors.lightBorder),
                             lineWidth: 1
                         )
                 )

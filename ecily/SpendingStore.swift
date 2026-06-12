@@ -144,13 +144,13 @@ enum SpendingCategory: String, CaseIterable, Codable {
 
     var color: Color {
         switch self {
-        case .food:          return Color(hex: "#D4956A")
-        case .transport:     return Color(hex: "#6B9BC4")
-        case .shopping:      return Color(hex: "#C47B96")
-        case .fun:           return Color(hex: "#8B94D4")
-        case .bills:         return Color(hex: "#C4A06E")
-        case .savings:       return Color(hex: "#5EA88A")
-        case .other:         return Color(hex: "#A08F74")
+        case .food:          return EcilyDesign.Colors.jobOrange
+        case .transport:     return EcilyDesign.Colors.taxBlue
+        case .shopping:      return EcilyDesign.Colors.creditPink
+        case .fun:           return EcilyDesign.Colors.periwinkle
+        case .bills:         return EcilyDesign.Colors.warning
+        case .savings:       return EcilyDesign.Colors.wallStreetGreen
+        case .other:         return EcilyDesign.Colors.realEstateBrown
         case .selfCare:      return Color(hex: "#E8A0BF")
         case .education:     return Color(hex: "#7BAFD4")
         case .health:        return Color(hex: "#D47B7B")
@@ -190,9 +190,9 @@ enum BudgetBucket: String, CaseIterable, Codable {
 
     var color: Color {
         switch self {
-        case .needs:   return Color(hex: "#6B9BC4")  // blue — essentials
-        case .wants:   return Color(hex: "#C47B96")  // pink — fun
-        case .savings: return Color(hex: "#5EA88A")  // green — future
+        case .needs:   return EcilyDesign.Colors.taxBlue  // blue — essentials
+        case .wants:   return EcilyDesign.Colors.creditPink  // pink — fun
+        case .savings: return EcilyDesign.Colors.wallStreetGreen  // green — future
         }
     }
 
@@ -366,9 +366,9 @@ enum BudgetFramework: String, CaseIterable, Codable {
 
     var accentColor: Color {
         switch self {
-        case .rule503020: return Color(hex: "#8B94D4")
-        case .rule8020:   return Color(hex: "#5EA88A")
-        case .zeroBased:  return Color(hex: "#C4A06E")
+        case .rule503020: return EcilyDesign.Colors.periwinkle
+        case .rule8020:   return EcilyDesign.Colors.wallStreetGreen
+        case .zeroBased:  return EcilyDesign.Colors.warning
         case .teenSplit:  return Color(hex: "#D47B7B")
         }
     }

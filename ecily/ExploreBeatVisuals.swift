@@ -66,7 +66,7 @@ struct ExploreCanvasView: View {
     private var goalPill: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: goalMet ? "checkmark.circle.fill" : "hand.draw.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(15, weight: .semibold))
                 .foregroundStyle(goalMet ? EcilyDesign.Colors.success : accent)
                 .padding(.top, 1)
             Text(goalMet ? challenge.insight : challenge.goal)
@@ -114,12 +114,12 @@ private struct CurveScrubCanvas: View {
             // Readout — the number IS the headline
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(spec.format(currentValue))
-                    .font(.system(size: 40, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(40, weight: .bold))
                     .foregroundColor(goalReached ? EcilyDesign.Colors.success : fg)
                     .contentTransition(.numericText())
                     .animation(EcilyMotion.tap, value: spec.format(currentValue))
                 Text("\(Int(x.rounded())) \(spec.axisUnit)")
-                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .semibold))
                     .foregroundColor(fg.opacity(0.45))
                     .contentTransition(.numericText())
             }
@@ -217,7 +217,7 @@ private struct CurveScrubCanvas: View {
             }
             .stroke(fg.opacity(0.3), style: .init(lineWidth: 1, dash: [4, 4]))
             Text(spec.targetLabel)
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(goalReached ? EcilyDesign.Colors.success : fg.opacity(0.45))
                 .position(x: width - 50, y: max(y - 12, 8))
@@ -283,12 +283,12 @@ private struct AllocationCanvas: View {
                     .foregroundColor(fg.opacity(0.8))
                 Spacer()
                 Text("\(Int(value.rounded()))%")
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                     .foregroundColor(onTarget ? EcilyDesign.Colors.success : fg)
                     .contentTransition(.numericText())
                 if onTarget {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13))
+                        .font(EcilyDesign.Fonts.sans(13, weight: .regular))
                         .foregroundStyle(EcilyDesign.Colors.success)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -381,7 +381,7 @@ private struct BucketSortCanvas: View {
                 let item = spec.items[itemIndex]
                 VStack(spacing: 6) {
                     Image(systemName: item.icon)
-                        .font(.system(size: 26, weight: .medium))
+                        .font(EcilyDesign.Fonts.sans(26, weight: .medium))
                         .foregroundStyle(accent)
                     Text(item.name)
                         .font(EcilyDesign.Fonts.display(17, weight: .bold))

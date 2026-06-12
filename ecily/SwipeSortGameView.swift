@@ -105,20 +105,20 @@ struct SwipeSortGameView: View {
     private var comboBadge: some View {
         HStack(spacing: 4) {
             Image(systemName: "bolt.fill")
-                .font(.system(size: 11, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .bold))
             Text("×\(currentCombo)")
                 .font(EcilyDesign.Fonts.mono(15, weight: .black))
         }
-        .foregroundStyle(currentCombo >= 3 ? Color(hex: "#C9A96E") : textSecondary)
+        .foregroundStyle(currentCombo >= 3 ? EcilyDesign.Colors.gold : textSecondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(
             Capsule()
                 .fill(currentCombo >= 3
-                      ? Color(hex: "#C9A96E").opacity(isDark ? 0.14 : 0.10)
+                      ? EcilyDesign.Colors.gold.opacity(isDark ? 0.14 : 0.10)
                       : (isDark ? Color.white.opacity(0.07) : Color(hex: "#1A1A1A").opacity(0.05)))
                 .overlay(Capsule().strokeBorder(currentCombo >= 3
-                                                ? Color(hex: "#C9A96E").opacity(0.30)
+                                                ? EcilyDesign.Colors.gold.opacity(0.30)
                                                 : cardBorder, lineWidth: 1))
         )
         .animation(.spring(response: 0.30, dampingFraction: 0.80), value: currentCombo)
@@ -177,7 +177,7 @@ struct SwipeSortGameView: View {
     private func sortCard(item: SwipeSortChallenge.Item) -> some View {
         VStack(spacing: 20) {
             Image(systemName: item.icon)
-                .font(.system(size: 52, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(52, weight: .semibold))
                 .foregroundStyle(accentColor)
 
             Text(item.label)
@@ -208,33 +208,33 @@ struct SwipeSortGameView: View {
         ZStack {
             // NEED (right)
             RoundedRectangle(cornerRadius: 28)
-                .fill(Color(hex: "#5EA88A").opacity(min(dragOffset.width / 100, 1) * 0.22))
+                .fill(EcilyDesign.Colors.wallStreetGreen.opacity(min(dragOffset.width / 100, 1) * 0.22))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28)
-                        .strokeBorder(Color(hex: "#5EA88A").opacity(min(dragOffset.width / 100, 1) * 0.6), lineWidth: 2)
+                        .strokeBorder(EcilyDesign.Colors.wallStreetGreen.opacity(min(dragOffset.width / 100, 1) * 0.6), lineWidth: 2)
                 )
                 .opacity(dragOffset.width > 0 ? 1 : 0)
 
             Text("NEED")
                 .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .tracking(3)
-                .foregroundStyle(Color(hex: "#5EA88A"))
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                 .opacity(min(dragOffset.width / swipeThreshold, 1))
                 .rotationEffect(.degrees(-12))
 
             // WANT (left)
             RoundedRectangle(cornerRadius: 28)
-                .fill(Color(hex: "#C47B96").opacity(min(-dragOffset.width / 100, 1) * 0.22))
+                .fill(EcilyDesign.Colors.creditPink.opacity(min(-dragOffset.width / 100, 1) * 0.22))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28)
-                        .strokeBorder(Color(hex: "#C47B96").opacity(min(-dragOffset.width / 100, 1) * 0.6), lineWidth: 2)
+                        .strokeBorder(EcilyDesign.Colors.creditPink.opacity(min(-dragOffset.width / 100, 1) * 0.6), lineWidth: 2)
                 )
                 .opacity(dragOffset.width < 0 ? 1 : 0)
 
             Text("WANT")
                 .font(EcilyDesign.Fonts.display(22, weight: .black))
                 .tracking(3)
-                .foregroundStyle(Color(hex: "#C47B96"))
+                .foregroundStyle(EcilyDesign.Colors.creditPink)
                 .opacity(min(-dragOffset.width / swipeThreshold, 1))
                 .rotationEffect(.degrees(12))
         }
@@ -244,8 +244,8 @@ struct SwipeSortGameView: View {
     private var allDoneCard: some View {
         VStack(spacing: 16) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 52))
-                .foregroundStyle(Color(hex: "#5EA88A"))
+                .font(EcilyDesign.Fonts.sans(52, weight: .regular))
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
             Text("ALL SORTED")
                 .font(EcilyDesign.Fonts.display(24, weight: .black))
                 .foregroundStyle(textPrimary)
@@ -391,13 +391,13 @@ struct SwipeSortGameView: View {
             Label("NEED", systemImage: "arrow.right")
                 .font(EcilyDesign.Typography.caption(.black))
                 .tracking(1.5)
-                .foregroundStyle(Color(hex: "#5EA88A").opacity(0.70))
+                .foregroundStyle(EcilyDesign.Colors.wallStreetGreen.opacity(0.70))
             Text("·")
                 .foregroundStyle(textSecondary.opacity(0.40))
             Label("WANT", systemImage: "arrow.left")
                 .font(EcilyDesign.Typography.caption(.black))
                 .tracking(1.5)
-                .foregroundStyle(Color(hex: "#C47B96").opacity(0.70))
+                .foregroundStyle(EcilyDesign.Colors.creditPink.opacity(0.70))
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .opacity(appeared ? 1 : 0)

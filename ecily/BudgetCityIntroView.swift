@@ -48,7 +48,7 @@ struct BudgetCityIntroView: View {
                 let s = slides[slide]
                 VStack(spacing: 28) {
                     Image(systemName: s.icon)
-                        .font(.system(size: 64, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(64, weight: .semibold))
                         .foregroundStyle(EcilyDesign.Colors.gold)
                         .symbolRenderingMode(.hierarchical)
                         .opacity(appeared ? 1 : 0).scaleEffect(appeared ? 1 : 0.88)
@@ -56,13 +56,13 @@ struct BudgetCityIntroView: View {
 
                     VStack(spacing: 12) {
                         Text(s.headline)
-                            .font(.system(size: 34, weight: .black, design: .rounded)).tracking(-0.5)
+                            .font(EcilyDesign.Fonts.display(34, weight: .black)).tracking(-0.5)
                             .foregroundStyle(tp).multilineTextAlignment(.center)
                             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
                             .animation(.spring(response: 0.48, dampingFraction: 0.82).delay(0.08), value: appeared)
 
                         Text(s.body)
-                            .font(.system(size: 16, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Typography.body(.medium))
                             .foregroundStyle(ts).multilineTextAlignment(.center)
                             .padding(.horizontal, 32)
                             .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct BudgetCityIntroView: View {
                 Button {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if slide < slides.count - 1 {
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                        withAnimation(EcilyMotion.flow) {
                             appeared = false
                         }
                         Task { @MainActor in
@@ -111,7 +111,7 @@ struct BudgetCityIntroView: View {
                     }
                 } label: {
                     Text(slide < slides.count - 1 ? "NEXT" : "BEGIN SEASON 1")
-                        .font(.system(size: 17, weight: .black, design: .rounded)).tracking(2.2)
+                        .font(EcilyDesign.Fonts.display(17, weight: .black)).tracking(2.2)
                         .foregroundColor(.black)
                         .padding(.horizontal, 56).padding(.vertical, 18)
                         .background(
@@ -121,13 +121,13 @@ struct BudgetCityIntroView: View {
                 }
                 .buttonStyle(PressableButtonStyle())
                 .opacity(appeared ? 1 : 0).scaleEffect(appeared ? 1 : 0.94)
-                .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.30), value: appeared)
+                .animation(EcilyMotion.stagger.delay(0.30), value: appeared)
                 .padding(.bottom, 60)
             }
         }
         .ignoresSafeArea()
         .onAppear {
-            withAnimation(.spring(response: 0.50, dampingFraction: 0.82).delay(0.15)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.15)) { appeared = true }
         }
     }
 }

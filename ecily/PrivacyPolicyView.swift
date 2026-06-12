@@ -85,11 +85,11 @@ private struct DataRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Typography.label(.semibold))
                     .foregroundColor(EcilyDesign.Colors.gold)
                     .frame(width: 22)
                 Text(category)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(.white)
             }
             .padding(.horizontal, 14)
@@ -119,10 +119,10 @@ private struct DataSubrow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label.uppercased())
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .semibold))
                 .foregroundColor(.white.opacity(0.3))
             Text(value)
-                .font(.system(size: 13, design: .rounded))
+                .font(EcilyDesign.Typography.label(.regular))
                 .foregroundColor(highlight ? EcilyDesign.Colors.budgetTeal : .white.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -145,7 +145,7 @@ struct PrivacyPolicyView: View {
 
             // Section header
             Text("Data We Collect")
-                .font(.system(size: 17, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(17, weight: .black))
                 .foregroundColor(.white)
                 .padding(.top, 6)
                 .padding(.horizontal, 4)
@@ -202,7 +202,7 @@ struct PrivacyPolicyView: View {
 
             // Sharing
             Text("How We Share Data")
-                .font(.system(size: 17, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(17, weight: .black))
                 .foregroundColor(.white)
                 .padding(.top, 6)
                 .padding(.horizontal, 4)
@@ -218,7 +218,7 @@ struct PrivacyPolicyView: View {
 
             // Rights
             Text("Your Rights")
-                .font(.system(size: 17, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(17, weight: .black))
                 .foregroundColor(.white)
                 .padding(.top, 6)
                 .padding(.horizontal, 4)

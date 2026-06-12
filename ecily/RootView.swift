@@ -146,7 +146,7 @@ struct EcilyLoadingView: View {
                 // Label + dots
                 VStack(spacing: 14) {
                     Text("ecily")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Typography.title(.black))
                         .foregroundColor(EcilyDesign.Colors.gold)
 
                     // Animated loading dots

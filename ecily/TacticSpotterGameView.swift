@@ -60,6 +60,7 @@ struct TacticSpotterGameView: View {
                 .opacity(appeared ? 1 : 0)
                 .scaleEffect(appeared ? 1 : 0.80)
                 .animation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.1), value: appeared)
+                .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 Text("TACTIC SPOTTER")
@@ -72,6 +73,8 @@ struct TacticSpotterGameView: View {
                     .foregroundStyle(textPrimary)
                     .multilineTextAlignment(.center)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 10)
             .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.15), value: appeared)
@@ -103,6 +106,9 @@ struct TacticSpotterGameView: View {
                 }
             }
             .padding(.top, 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Rounds")
+            .accessibilityValue("\(challenge.rounds.count) quick rounds")
             .opacity(appeared ? 1 : 0)
             .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.30), value: appeared)
 
@@ -126,6 +132,9 @@ struct TacticSpotterGameView: View {
                 )
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("Start")
+            .accessibilityHint("\(challenge.rounds.count) rounds. Read the message, name the tactic. Answering fast earns bonus points.")
+            .accessibilityInputLabels(["Start", "Start game"])
             .opacity(appeared ? 1 : 0)
             .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.38), value: appeared)
             .padding(.bottom, 60)
@@ -205,6 +214,7 @@ struct TacticSpotterGameView: View {
                 .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(cardBorder, lineWidth: 1))
                 .shadow(color: accentColor.opacity(isDark ? 0.06 : 0.04), radius: 24, y: 8)
         )
+        .accessibilityElement(children: .combine)
         .opacity(messageVisible ? 1 : 0)
         .offset(y: messageVisible ? 0 : 20)
         .animation(.spring(response: 0.42, dampingFraction: 0.80), value: messageVisible)
@@ -269,6 +279,14 @@ struct TacticSpotterGameView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(answered)
+        // VoiceOver: the visible text is the label; the value carries the
+        // verdict once the round locks so re-reading an option tells you
+        // how it landed.
+        .accessibilityValue(answered
+                            ? (isCorrect ? "Correct answer" : (isSelected ? "Your pick — not it" : ""))
+                            : "")
+        .accessibilityHint(answered ? "" : "Locks in your answer")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Actions
@@ -291,6 +309,16 @@ struct TacticSpotterGameView: View {
         }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.25)) {
             optionsVisible = true
+        }
+
+        // VoiceOver: rounds advance on a timer, so announce the new message —
+        // focus doesn't move on its own. Round 1 is skipped because the
+        // freshly-presented screen is already read naturally.
+        if roundIndex > 0, let round = currentRound {
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "Round \(roundIndex + 1) of \(challenge.rounds.count). The brand says: \(round.message)"
+            )
         }
 
         answerStartTime = Date()
@@ -348,6 +376,11 @@ struct TacticSpotterGameView: View {
         let baseScore = Int(Double(correctCount) / Double(challenge.rounds.count) * 80)
         let bonus = min(totalTimeBonus * 4, 20)
         let final = min(baseScore + bonus, 100)
+
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: "All rounds done. You spotted \(correctCount) of \(challenge.rounds.count) tactics."
+        )
 
         withAnimation(.easeInOut(duration: 0.25)) { phase = .done }
         onComplete(GameResult(

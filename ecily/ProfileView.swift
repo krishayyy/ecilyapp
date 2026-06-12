@@ -49,29 +49,29 @@ struct ProfileView: View {
                     profileHero
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 12)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: appeared)
+                        .animation(EcilyMotion.flow, value: appeared)
                     rankSection
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.07), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.07), value: appeared)
                     if let user {
                         TrophyShelfView(user: user)
                             .opacity(appeared ? 1 : 0)
                             .offset(y: appeared ? 0 : 10)
-                            .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.10), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.10), value: appeared)
                     }
                     worldProgressSection
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.13), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.13), value: appeared)
                     settingsSection
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.19), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.19), value: appeared)
                     signOutLinks
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 10)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.24), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.24), value: appeared)
                     Text("Ecily v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(EcilyDesign.Fonts.body(12))
                         .foregroundColor(textSecondary.opacity(0.45))
@@ -230,7 +230,7 @@ struct ProfileView: View {
 
                 VStack(spacing: 4) {
                     Text(user?.name ?? "—")
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(24, weight: .bold))
                         .foregroundColor(textPrimary)
                     if let handle = user?.username, !handle.isEmpty {
                         Text("@\(handle)")
@@ -313,15 +313,15 @@ struct ProfileView: View {
                     .fill(iconColor.opacity(isDark ? 0.16 : 0.11))
                     .frame(width: 34, height: 34)
                 Image(systemName: icon)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                     .foregroundStyle(iconColor)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
-                    .font(.system(size: 16, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(16, weight: .black))
                     .foregroundStyle(textPrimary)
                 Text(label)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .medium))
                     .foregroundStyle(textSecondary)
             }
             Spacer()

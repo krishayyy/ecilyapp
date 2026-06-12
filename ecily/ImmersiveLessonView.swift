@@ -29,6 +29,7 @@ struct ImmersiveLessonView: View {
     var onDecision: ((ScenarioOption) -> Void)? = nil  // story store hook — fired when player chooses
 
     @StateObject private var haptics = HapticOrchestrator()
+    @StateObject private var choreo = ChoreoBag()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -132,7 +133,7 @@ struct ImmersiveLessonView: View {
                 HStack {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                             .foregroundStyle(isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50))
                             .frame(width: 44, height: 44)
                             .background(Circle().fill(isDark ? .white.opacity(0.10) : Color(hex: "#1A1A1A").opacity(0.08)))
@@ -148,6 +149,10 @@ struct ImmersiveLessonView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onAppear { startBriefing() }
+        .onDisappear {
+            choreo.cancelAll()
+            timerTask?.cancel()
+        }
     }
 
     /// Window safe-area top inset — the ZStack ignores the safe area, so the
@@ -165,7 +170,7 @@ struct ImmersiveLessonView: View {
     private var cinematicBackground: some View {
         ZStack {
             // Base — adapts to color scheme
-            (isDark ? Color(hex: "#080808") : Color(hex: "#FAFAF8"))
+            (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
 
             // Top atmospheric glow
             RadialGradient(
@@ -193,7 +198,7 @@ struct ImmersiveLessonView: View {
 
             // Building icon — large, accent colored
             Image(systemName: scenario.icon)
-                .font(.system(size: 72, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(72, weight: .semibold))
                 .foregroundStyle(accent)
                 .opacity(briefingVisible ? 1 : 0)
                 .scaleEffect(briefingVisible ? 1 : 0.75)
@@ -202,7 +207,7 @@ struct ImmersiveLessonView: View {
 
             // Lesson title — once, large, confident
             Text(scenario.lessonTitle)
-                .font(.system(size: 38, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(38, weight: .black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
                 .tracking(-0.5)
@@ -213,7 +218,7 @@ struct ImmersiveLessonView: View {
 
             // Mission title — subtle label below
             Text(scenario.missionTitle)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Typography.label(.semibold))
                 .foregroundStyle(accent.opacity(0.75))
                 .tracking(2.0)
                 .opacity(briefingVisible ? 1 : 0)
@@ -223,7 +228,7 @@ struct ImmersiveLessonView: View {
             // Personalized intro (Groq-generated, arrives async)
             if let intro = personalizedIntro {
                 Text(intro)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
@@ -236,9 +241,9 @@ struct ImmersiveLessonView: View {
             // Rewards
             HStack(spacing: 24) {
                 rewardChip(value: "+\(scenario.xpReward)", label: "XP",
-                           icon: "bolt.fill", color: Color(hex: "#8B94D4"))
+                           icon: "bolt.fill", color: EcilyDesign.Colors.periwinkle)
                 rewardChip(value: "+\(scenario.coinReward)", label: "COINS",
-                           icon: "circle.hexagongrid.fill", color: Color(hex: "#C9A96E"))
+                           icon: "circle.hexagongrid.fill", color: EcilyDesign.Colors.gold)
             }
             .opacity(briefingVisible ? 1 : 0)
             .animation(.easeOut(duration: 0.30).delay(0.26), value: briefingVisible)
@@ -248,7 +253,7 @@ struct ImmersiveLessonView: View {
             // Start button — sentence case, one CTA recipe across the lesson surface
             Button { startBeats() } label: {
                 Text("Start")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(17, weight: .bold))
                     .foregroundColor(.black)
                     .padding(.horizontal, 64)
                     .padding(.vertical, 18)
@@ -269,13 +274,13 @@ struct ImmersiveLessonView: View {
     private func rewardChip(value: String, label: String, icon: String, color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                 .foregroundStyle(color)
             Text(value)
-                .font(.system(size: 16, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(16, weight: .black))
                 .foregroundStyle(color)
             Text(label)
-                .font(.system(size: 11, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                 .tracking(1.5)
                 .foregroundStyle(color.opacity(0.65))
         }
@@ -320,7 +325,7 @@ struct ImmersiveLessonView: View {
 
                 // Tap to continue
                 Text("TAP TO CONTINUE")
-                    .font(.system(size: 11, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .black))
                     .tracking(2.5)
                     .foregroundStyle(textPrimary.opacity(0.25))
                     .padding(.bottom, 50)
@@ -345,7 +350,7 @@ struct ImmersiveLessonView: View {
                     color: textPrimary
                 )
                 Text(beat.headline)
-                    .font(.system(size: 20, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(20, weight: .black))
                     .foregroundStyle(textPrimary)
                     .tracking(0.5)
                     .multilineTextAlignment(.center)
@@ -354,7 +359,7 @@ struct ImmersiveLessonView: View {
 
                 if let sub = beat.subtext {
                     Text(sub)
-                        .font(.system(size: 15, weight: .medium))
+                        .font(EcilyDesign.Fonts.sans(15, weight: .medium))
                         .foregroundStyle(textSecondary)
                         .multilineTextAlignment(.center)
                         .opacity(beatVisible ? 1 : 0)
@@ -397,12 +402,12 @@ struct ImmersiveLessonView: View {
             // Prompt
             VStack(spacing: 10) {
                 Text("CHOOSE.")
-                    .font(.system(size: 13, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(13, weight: .black))
                     .tracking(4)
                     .foregroundStyle(accent.opacity(0.9))
 
                 Text(dec.prompt)
-                    .font(.system(size: 24, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(24, weight: .black))
                     .foregroundStyle(textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
@@ -535,7 +540,7 @@ struct ImmersiveLessonView: View {
 
                     // Body
                     Text(c.bodyText)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(EcilyDesign.Fonts.sans(16, weight: .medium))
                         .foregroundStyle(textSecondary)
                         .multilineTextAlignment(.center)
                         .lineSpacing(4)
@@ -550,7 +555,7 @@ struct ImmersiveLessonView: View {
                         XPExplosionLabel(xp: c.xpGain, isVisible: xpVisible)
                     } else {
                         Text("+\(c.xpGain) XP for trying")
-                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(15, weight: .semibold))
                             .foregroundStyle(textPrimary.opacity(0.38))
                             .opacity(consequenceVisible ? 1 : 0)
                             .animation(.easeOut(duration: 0.30).delay(0.30), value: consequenceVisible)
@@ -563,7 +568,7 @@ struct ImmersiveLessonView: View {
                         if isWin { goToComplete() } else { retry() }
                     } label: {
                         Text(isWin ? "Continue" : "Try again")
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(17, weight: .bold))
                             .foregroundColor(isWin ? .black : textPrimary)
                             .padding(.horizontal, 40)
                             .padding(.vertical, 18)
@@ -590,19 +595,19 @@ struct ImmersiveLessonView: View {
             Spacer()
 
             Image(systemName: "trophy.fill")
-                .font(.system(size: 64))
+                .font(EcilyDesign.Fonts.sans(64, weight: .regular))
                 .foregroundStyle(EcilyDesign.Colors.gold)
                 .scaleEffect(completeScale)
                 .animation(.spring(response: 0.55, dampingFraction: 0.80), value: completeScale)
 
             Text("MISSION\nCOMPLETE")
-                .font(.system(size: 44, weight: .black))
+                .font(EcilyDesign.Fonts.sans(44, weight: .black))
                 .foregroundStyle(textPrimary)
                 .tracking(1.5)
                 .multilineTextAlignment(.center)
 
             Text(scenario.lessonTitle)
-                .font(.system(size: 16, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                 .tracking(2.0)
                 .foregroundStyle(accent.opacity(0.8))
 
@@ -610,14 +615,14 @@ struct ImmersiveLessonView: View {
             if let result = gameResult {
                 VStack(spacing: 4) {
                     Text(result.grade.rawValue)
-                        .font(.system(size: 56, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(56, weight: .black))
                         .foregroundStyle(result.grade.color)
                     Text(result.grade.label)
-                        .font(.system(size: 12, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(12, weight: .black))
                         .tracking(2.5)
                         .foregroundStyle(result.grade.color.opacity(0.80))
                     Text(result.grade.subtitle)
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.label(.medium))
                         .foregroundStyle(textSecondary)
                 }
                 .padding(.vertical, 8)
@@ -625,9 +630,9 @@ struct ImmersiveLessonView: View {
 
             HStack(spacing: 28) {
                 completeStat(value: "+\(earnedXP)", label: "XP",
-                             icon: "bolt.fill", color: Color(hex: "#8B94D4"))
+                             icon: "bolt.fill", color: EcilyDesign.Colors.periwinkle)
                 completeStat(value: "+\(scenario.coinReward)", label: "COINS",
-                             icon: "circle.hexagongrid.fill", color: Color(hex: "#C9A96E"))
+                             icon: "circle.hexagongrid.fill", color: EcilyDesign.Colors.gold)
             }
             .padding(.top, 8)
 
@@ -635,11 +640,11 @@ struct ImmersiveLessonView: View {
             if let next = nextLessonTitle {
                 VStack(spacing: 5) {
                     Text("UP NEXT")
-                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(10, weight: .black))
                         .tracking(2.5)
                         .foregroundStyle(accent.opacity(0.55))
                     Text(next)
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Typography.body(.bold))
                         .foregroundStyle(textPrimary.opacity(0.90))
                         .multilineTextAlignment(.center)
                 }
@@ -665,10 +670,10 @@ struct ImmersiveLessonView: View {
                 } label: {
                     HStack(spacing: 10) {
                         Text(nextLessonTitle != nil ? "NEXT EPISODE" : "CONTINUE")
-                            .font(.system(size: 16, weight: .black))
+                            .font(EcilyDesign.Fonts.sans(16, weight: .black))
                             .tracking(2.0)
                         Image(systemName: "arrow.right.circle.fill")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(18, weight: .bold))
                     }
                     .foregroundColor(.black)
                     .padding(.horizontal, 48)
@@ -685,7 +690,7 @@ struct ImmersiveLessonView: View {
                     dismiss()
                 } label: {
                     Text("Back to Map")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                         .foregroundStyle(textSecondary)
                 }
                 .buttonStyle(PressableButtonStyle())
@@ -698,13 +703,13 @@ struct ImmersiveLessonView: View {
     private func completeStat(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(16, weight: .bold))
                 .foregroundStyle(color)
             Text(value)
-                .font(.system(size: 28, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(28, weight: .black))
                 .foregroundStyle(color)
             Text(label)
-                .font(.system(size: 10, weight: .black))
+                .font(EcilyDesign.Fonts.sans(10, weight: .black))
                 .tracking(2)
                 .foregroundStyle(color.opacity(0.6))
         }
@@ -713,9 +718,9 @@ struct ImmersiveLessonView: View {
     // MARK: - Flow Control
 
     private func startBriefing() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+        choreo.run(after: 0.15) {
             haptics.play(.heavyImpact)
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.80)) {
+            withAnimation(EcilyMotion.stagger) {
                 briefingVisible = true
             }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.25)) {
@@ -753,7 +758,7 @@ struct ImmersiveLessonView: View {
         }
 
         // Haptic
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        choreo.run(after: 0.05) {
             haptics.play(beat.haptic)
         }
 
@@ -770,7 +775,7 @@ struct ImmersiveLessonView: View {
             beatVisible = false
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+        choreo.run(after: 0.28) {
             if currentBeatIndex < scenario.beats.count - 1 {
                 currentBeatIndex += 1
                 showCurrentBeat()
@@ -788,7 +793,7 @@ struct ImmersiveLessonView: View {
                 phase = .decision
                 vignetteIntensity = 0.5
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            choreo.run(after: 0.3) {
                 withAnimation { decisionCardsVisible = true }
                 if case .timed(let s) = dec.urgency {
                     timerSeconds = s
@@ -830,7 +835,7 @@ struct ImmersiveLessonView: View {
 
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+        choreo.run(after: 0.55) {
             showConsequence(for: option)
         }
     }
@@ -840,7 +845,7 @@ struct ImmersiveLessonView: View {
 
         if c.type == .win {
             haptics.play(.success)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            choreo.run(after: 0.3) {
                 haptics.play(.success)
             }
         } else {
@@ -852,15 +857,15 @@ struct ImmersiveLessonView: View {
             phase = .consequence
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        choreo.run(after: 0.25) {
             withAnimation { consequenceVisible = true }
         }
 
         if c.type == .win {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            choreo.run(after: 0.45) {
                 withAnimation { showConfetti = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            choreo.run(after: 0.6) {
                 withAnimation { xpVisible = true }
                 haptics.play(.success)
             }
@@ -878,7 +883,7 @@ struct ImmersiveLessonView: View {
             vignetteIntensity = 0.5
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+        choreo.run(after: 0.45) {
             withAnimation { decisionCardsVisible = true }
             if let dec = currentDecision, case .timed(let s) = dec.urgency {
                 timerSeconds = s
@@ -901,7 +906,7 @@ struct ImmersiveLessonView: View {
         }
 
         haptics.play(.success)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        choreo.run(after: 0.5) {
             haptics.play(.success)
         }
     }

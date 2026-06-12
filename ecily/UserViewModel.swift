@@ -189,112 +189,32 @@ class UserViewModel: ObservableObject {
         await saveUser(newUser)
     }
 
-    // MARK: - Atomic Portfolio Trades
+    // MARK: - Atomic Portfolio Trades (delegated to PortfolioService)
     //
-    // These use a Firestore transaction that reads the live user document and
-    // writes back ONLY the portfolio field — so no concurrent XP grant, lesson
-    // completion, or streak update can be silently overwritten.
+    // The single-player money-moving mutations live in PortfolioService —
+    // Firestore transactions + pure trade math (PortfolioTradeMath). The
+    // public API here is unchanged: views keep calling portfolioBuy/Sell
+    // and this view model publishes the updated portfolio.
+
+    private let portfolioService = PortfolioService()
 
     func portfolioBuy(symbol: String, shares: Double, price: Double) async throws {
         guard let uid = firestoreUID else { throw TradeError.notSignedIn }
-        let userRef = db.collection("users").document(uid)
-        let cost = shares * price
-
-        var tradeError: Error?
-        var updatedPortfolio: Portfolio?
-
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(userRef) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var u = try? snap.data(as: EcilyUser.self) else {
-                errorPointer?.pointee = NSError(domain: "TradeError", code: 100,
-                    userInfo: [NSLocalizedDescriptionKey: "Could not read account data."])
-                return nil
-            }
-            guard u.portfolio.balance >= cost else {
-                tradeError = TradeError.insufficientFunds; return nil
-            }
-
-            u.portfolio.balance -= cost
-            if let idx = u.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) {
-                let existing = u.portfolio.holdings[idx]
-                let totalShares = existing.shares + shares
-                let newAvg = ((existing.avgBuyPrice * existing.shares) + (price * shares)) / totalShares
-                u.portfolio.holdings[idx].shares      = totalShares
-                u.portfolio.holdings[idx].avgBuyPrice = newAvg
-                u.portfolio.holdings[idx].currentPrice = price
-            } else {
-                u.portfolio.holdings.append(Portfolio.Holding(
-                    symbol: symbol, shares: shares, avgBuyPrice: price, currentPrice: price
-                ))
-            }
-            u.portfolio.recordSnapshot()
-
-            guard let encoded = try? Firestore.Encoder().encode(u.portfolio) else { return nil }
-            transaction.updateData(["portfolio": encoded], forDocument: userRef)
-            updatedPortfolio = u.portfolio
-            return nil
+        if let p = try await portfolioService.executeBuy(uid: uid, symbol: symbol, shares: shares, price: price) {
+            self.user?.portfolio = p
         }
-
-        if let err = tradeError { throw err }
-        if let p = updatedPortfolio { self.user?.portfolio = p }
         // No tradeWin/tradeLoss moment on a buy — there is no realized P&L until
         // the position is closed (see portfolioSell).
     }
 
     func portfolioSell(symbol: String, shares: Double, price: Double) async throws {
         guard let uid = firestoreUID else { throw TradeError.notSignedIn }
-        let userRef = db.collection("users").document(uid)
-
-        var tradeError: Error?
-        var updatedPortfolio: Portfolio?
-        var realizedPnL: Double?
-
-        _ = try await db.runTransaction { transaction, errorPointer in
-            let snap: DocumentSnapshot
-            do { snap = try transaction.getDocument(userRef) }
-            catch let e as NSError { errorPointer?.pointee = e; return nil }
-
-            guard var u = try? snap.data(as: EcilyUser.self) else {
-                errorPointer?.pointee = NSError(domain: "TradeError", code: 100,
-                    userInfo: [NSLocalizedDescriptionKey: "Could not read account data."])
-                return nil
-            }
-            guard let idx = u.portfolio.holdings.firstIndex(where: { $0.symbol == symbol }) else {
-                tradeError = TradeError.notOwned; return nil
-            }
-            guard u.portfolio.holdings[idx].shares >= shares - 0.00001 else {
-                tradeError = TradeError.insufficientShares; return nil
-            }
-
-            // Realized P&L on the shares being sold (proceeds vs cost basis).
-            realizedPnL = (price - u.portfolio.holdings[idx].avgBuyPrice) * shares
-            u.portfolio.balance += shares * price
-            let remaining = u.portfolio.holdings[idx].shares - shares
-            if remaining < 0.0001 {
-                u.portfolio.holdings.remove(at: idx)
-            } else {
-                u.portfolio.holdings[idx].shares       = remaining
-                u.portfolio.holdings[idx].currentPrice = price
-            }
-            u.portfolio.recordSnapshot()
-
-            guard let encoded = try? Firestore.Encoder().encode(u.portfolio) else { return nil }
-            transaction.updateData(["portfolio": encoded], forDocument: userRef)
-            updatedPortfolio = u.portfolio
-            return nil
-        }
-
-        if let err = tradeError { throw err }
-        if let p = updatedPortfolio { self.user?.portfolio = p }
+        guard let result = try await portfolioService.executeSell(uid: uid, symbol: symbol, shares: shares, price: price) else { return }
+        self.user?.portfolio = result.portfolio
 
         // Record the closed-trade moment (side-effect only — never blocks the
         // Firestore write, which already succeeded above).
-        if let pnl = realizedPnL {
-            CilyMemoryRecorder.tradeClosed(symbol: symbol, pnl: pnl)
-        }
+        CilyMemoryRecorder.tradeClosed(symbol: symbol, pnl: result.realizedPnL)
     }
 
     // Writes only the portfolio field — safe to call concurrently with
@@ -302,12 +222,7 @@ class UserViewModel: ObservableObject {
     func savePortfolioOnly(_ portfolio: Portfolio) async {
         self.user?.portfolio = portfolio
         guard let uid = firestoreUID else { return }
-        do {
-            let encoded = try Firestore.Encoder().encode(portfolio)
-            try await db.collection("users").document(uid).updateData(["portfolio": encoded])
-        } catch {
-            AppConstants.logError(error, context: "savePortfolioOnly")
-        }
+        await portfolioService.savePortfolio(uid: uid, portfolio)
     }
 
     /// Returns false if the chosen handle is taken — the onboarding flow shows the

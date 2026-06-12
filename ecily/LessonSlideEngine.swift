@@ -297,6 +297,7 @@ struct LessonSlideEngine {
             "mm_08": "Lifestyle inflation is why people earning $300k still feel broke. Locking in your savings rate before raises is how you keep getting ahead.",
             "mm_09": "Gratitude practice changes brain chemistry around money. People who practice it report higher financial satisfaction at lower income levels.",
             "mm_10": "Knowledge only counts when it's used. The next step is doing one small thing today instead of waiting for the perfect plan.",
+            "mm_11": "Betting apps and loot boxes are engineered to reach you years before you can legally use a casino. The house edge isn't luck — it's arithmetic baked into every price. See the math once and the 'easy money' pitch never works on you again.",
 
             // Demo
             "dm_01": "Money is just a tool — but the people who understand the tool always end up using it better. Even one concept changes how you spend tomorrow.",
@@ -407,6 +408,7 @@ struct LessonSlideEngine {
             "mm_08": ("If I get a raise, I deserve to upgrade my life.", "Lifestyle inflation is the #1 wealth killer. People who lock in their savings rate and invest raises get rich. People who upgrade their cars don't."),
             "mm_09": ("Gratitude has nothing to do with money.", "Studies link gratitude to lower impulse spending and higher financial satisfaction. Brain chemistry around 'enough' matters more than dollar amounts."),
             "mm_10": ("I should keep learning more before I take any action.", "Knowledge without action is entertainment. Open ONE account today. Move $50. Doing one tiny thing beats learning everything and doing nothing."),
+            "mm_11": ("After losing five bets in a row, you're due for a win.", "That's the gambler's fallacy. The coin, the wheel, and the game have no memory — a 50/50 event is 50/50 on every single try, whatever the streak. 'Due' is the feeling that empties accounts; independence is the math that protects yours."),
 
             // Demo
             "dm_01": ("Money is bad or evil.", "Money is a tool. Hammers can build houses or break windows. Money is the same. What matters is what you do with it."),
@@ -517,6 +519,7 @@ struct LessonSlideEngine {
             "mm_08": ["Calculate your current savings rate (savings ÷ gross income)", "Commit to keeping it the same when you get a raise", "Bank the rest"],
             "mm_09": ["List 5 things money has already given you that you're grateful for", "Notice you have more than you remember", "Spend from abundance, not scarcity"],
             "mm_10": ["Pick the SINGLE most important money move you've learned", "Do it this week", "Tell one person what you did"],
+            "mm_11": ["Count the betting and loot box ads you see in one day of sports or gaming content — noticing the push is half the defense", "If a game you play sells loot boxes, find its disclosed drop rates and run the real odds on one banner", "Want stakes? Open the Trade tab and paper trade instead — real practice, fake consequences"],
 
             // Demo
             "dm_01": ["Open your banking app", "Look at one purchase you made this week", "Ask: was it worth what it cost?"],
@@ -634,7 +637,8 @@ struct LessonSlideEngine {
             "mm_04": [.youngTeen: "Setting a specific financial goal makes you 42% more likely to achieve it.", .midTeen: "SMART financial goals (Specific, Measurable, Achievable, Relevant, Time-bound) work because they create accountability.", .olderTeen: "Implementation intentions ('If X, then Y') dramatically outperform vague goals in behavioral research."],
             "mm_05": [.youngTeen: "Automation is the biggest secret of wealthy people — they save before they spend.", .midTeen: "Automating savings removes willpower from the equation — and willpower always runs out.", .olderTeen: "The 'pay yourself first' principle works best automated — when companies made 401k saving the default, new-hire participation jumped from about a third to nearly 90%."],
             "mm_06": [.youngTeen: "The people you spend time with influence your spending habits more than you think.", .midTeen: "People spend 25-50% more when shopping with friends than alone — keeping up is expensive.", .olderTeen: "Your income is often the average of your 5 closest friends. Network deliberately."],
-            "mm_07": [.youngTeen: "Learning about money is the highest-return investment you can make at your age.", .midTeen: "Financial literacy directly correlates with higher lifetime earnings and lower debt.", .olderTeen: "Financial education ROI is measurable: financially literate individuals retire with 25% more wealth on average."]
+            "mm_07": [.youngTeen: "Learning about money is the highest-return investment you can make at your age.", .midTeen: "Financial literacy directly correlates with higher lifetime earnings and lower debt.", .olderTeen: "Financial education ROI is measurable: financially literate individuals retire with 25% more wealth on average."],
+            "mm_11": [.youngTeen: "Loot boxes run on the same psychology as slot machines — random rewards are the most habit-forming kind. Some countries regulate them as gambling.", .midTeen: "A 4-leg parlay of coin flips hits 1 time in 16 — but betting apps pay about 13x, not 16x. That gap is the entire business model.", .olderTeen: "Every dollar through a standard -110 line costs about 4.5 cents in expected value. The sportsbook doesn't need you to lose today — the math collects on its own schedule."]
         ]
 
         let lessonFacts = facts[lesson.id]
@@ -644,6 +648,10 @@ struct LessonSlideEngine {
     // MARK: - Visual Captions
 
     private static func visualCaption(for lesson: Lesson, ageGroup: AgeGroup) -> String {
+        // Lesson-specific captions outrank the interactive-type defaults.
+        if lesson.id == "mm_11" {
+            return "Markets drift up over decades. The house edge grinds down forever. Opposite signs."
+        }
         switch lesson.interactiveType {
         case .compoundInterest:
             return ageGroup == .youngTeen ? "Watch your money multiply over time" : "Compound growth vs. simple savings — the gap grows exponentially"
@@ -734,7 +742,8 @@ struct LessonSlideEngine {
             "mm_04": "Write down a specific financial goal with a deadline. Vague goals stay vague.",
             "mm_05": "Automate every savings goal. Remove willpower from the equation. Set it and forget it.",
             "mm_06": "Your peer group shapes your spending more than you realize. Choose financially-minded friends.",
-            "mm_07": "Financial education is the highest-ROI investment available to you right now. Keep going."
+            "mm_07": "Financial education is the highest-ROI investment available to you right now. Keep going.",
+            "mm_11": "Gambling is entertainment with a negative-math engine attached. Know the real price, set a hard limit before you start, and never call it a way to make money — the house's edge never takes a day off."
         ]
 
         return takeaways[lesson.id] ?? "Knowledge is power. Apply what you've learned and let your money work for you."
@@ -1001,6 +1010,10 @@ struct LessonSlideEngine {
                       ["Keep learning — there's always more to know", "Open a Roth IRA, automate savings, and start now", "Share what you know — teach others"],
                       1,
                       "Knowledge without action is entertainment. The real win is doing one thing today: open that account, start that budget, make that first investment. You're ready."),
+            "mm_11": ("Your 4-leg parlay is four coin flips. The app pays about 13x your stake if all four hit. What's the true chance — and the fair payout?",
+                      ["About 1 in 4 — each leg only halves it a little", "1 in 16 — a fair payout would be 16x, so the app keeps the gap", "1 in 8 — so 13x is actually better than fair"],
+                      1,
+                      "½ × ½ × ½ × ½ = 1/16. A fair payout on a 1-in-16 shot is 16x — the app pays about 13x and keeps the difference. Every leg you add widens that gap, which is exactly why the app keeps suggesting one more leg."),
 
             // Demo world
             "dm_01": ("You hand a cashier $10. They give you change. Money just acted as…",
@@ -1337,6 +1350,11 @@ struct LessonSlideEngine {
             "More learning is the most comfortable way to avoid acting — at some point another video is procrastination with a clear conscience.",
             "Right — open the account, automate the transfer, start now. Action converts everything you've learned into actual money.",
             "Teaching others is generous and it reinforces YOUR knowledge — but explaining compound interest doesn't compound anything. Your accounts need you first."
+        ],
+        "mm_11": [
+            "1 in 4 is the chance of hitting just TWO coin flips (½ × ½). Four legs multiply twice more, down to 1/16 — parlays always feel closer than they are, and that feeling is the product.",
+            "Right — ½ taken four times is 1/16, so fair pay is 16x. At about 13x, the missing chunk is the house edge, and it compounds with every leg you add.",
+            "1 in 8 is three coin flips (½ × ½ × ½). The fourth leg halves it again to 1/16 — and at true 16-to-1 odds, a 13x payout is well under fair, not above it."
         ],
         "dm_01": [
             "Store of value is money sitting still, holding its worth for later — this money moved, doing a job right now.",

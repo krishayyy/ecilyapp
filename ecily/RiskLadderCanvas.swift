@@ -190,7 +190,7 @@ struct RiskLadderCanvas: View {
     private func goalCard(_ goal: Goal, depth: Int) -> some View {
         HStack(spacing: 12) {
             Image(systemName: goal.icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
                 .foregroundStyle(accent)
                 .frame(width: 36, height: 36)
                 .background(RoundedRectangle(cornerRadius: 10).fill(accent.opacity(0.12)))
@@ -199,7 +199,7 @@ struct RiskLadderCanvas: View {
                 .foregroundColor(fg)
             Spacer()
             Text(goal.amount)
-                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                 .foregroundColor(fg)
         }
         .opacity(depth == 0 ? 1 : 0)
@@ -248,7 +248,7 @@ struct RiskLadderCanvas: View {
                 HStack(spacing: 4) {
                     ForEach(0..<count, id: \.self) { _ in
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
                             .foregroundStyle(EcilyDesign.Colors.success)
                     }
                 }

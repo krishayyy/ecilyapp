@@ -66,21 +66,21 @@ struct HabitCalculatorGameView: View {
     private var header: some View {
         VStack(spacing: 6) {
             Text("THE LATTE EFFECT")
-                .font(.system(size: 11, weight: .black))
+                .font(EcilyDesign.Fonts.sans(11, weight: .black))
                 .tracking(2.2)
                 .foregroundStyle(accentColor.opacity(0.75))
             HStack(spacing: 8) {
                 Image(systemName: challenge.habitIcon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
                     .foregroundStyle(accentColor)
                 Text(challenge.habitLabel)
-                    .font(.system(size: 24, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(24, weight: .black))
                     .foregroundStyle(textPrimary)
             }
         }
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.1), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.1), value: appeared)
     }
 
     // MARK: - Slider
@@ -89,12 +89,12 @@ struct HabitCalculatorGameView: View {
         VStack(spacing: 16) {
             HStack {
                 Text("DAILY SPEND")
-                    .font(.system(size: 11, weight: .black))
+                    .font(EcilyDesign.Fonts.sans(11, weight: .black))
                     .tracking(2.0)
                     .foregroundStyle(textSecondary)
                 Spacer()
                 Text(String(format: "$%.0f/day", dailySpend))
-                    .font(.system(size: 22, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(22, weight: .black))
                     .foregroundStyle(accentColor)
                     .contentTransition(.numericText())
                     .animation(.spring(response: 0.25, dampingFraction: 0.80), value: dailySpend)
@@ -112,11 +112,11 @@ struct HabitCalculatorGameView: View {
 
             HStack {
                 Text("$1")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .medium))
                     .foregroundStyle(textSecondary)
                 Spacer()
                 Text("$\(Int(challenge.maxDailySpend))")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(11, weight: .medium))
                     .foregroundStyle(textSecondary)
             }
         }
@@ -128,23 +128,23 @@ struct HabitCalculatorGameView: View {
         )
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.18), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.18), value: appeared)
     }
 
     // MARK: - Counters
 
     private var countersGrid: some View {
         HStack(spacing: 12) {
-            counterCard(label: "MONTHLY", value: monthly, color: Color(hex: "#7B8FD4"), delay: 0.22)
-            counterCard(label: "YEARLY",  value: yearly,  color: Color(hex: "#C9A96E"), delay: 0.29)
-            counterCard(label: "10 YEARS", value: tenYear, color: Color(hex: "#C46E6E"), delay: 0.36)
+            counterCard(label: "MONTHLY", value: monthly, color: EcilyDesign.Colors.xpBlue, delay: 0.22)
+            counterCard(label: "YEARLY",  value: yearly,  color: EcilyDesign.Colors.gold, delay: 0.29)
+            counterCard(label: "10 YEARS", value: tenYear, color: EcilyDesign.Colors.error, delay: 0.36)
         }
     }
 
     private func counterCard(label: String, value: Double, color: Color, delay: Double) -> some View {
         VStack(spacing: 6) {
             Text(label)
-                .font(.system(size: 9, weight: .black))
+                .font(EcilyDesign.Fonts.sans(9, weight: .black))
                 .tracking(1.8)
                 .foregroundStyle(color.opacity(0.70))
                 .lineLimit(1)
@@ -168,7 +168,7 @@ struct HabitCalculatorGameView: View {
         )
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(delay), value: appeared)
+        .animation(EcilyMotion.stagger.delay(delay), value: appeared)
     }
 
     // MARK: - Quiz
@@ -179,7 +179,7 @@ struct HabitCalculatorGameView: View {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { showQuiz = true }
         } label: {
             Text("TEST YOUR KNOWLEDGE")
-                .font(.system(size: 15, weight: .black))
+                .font(EcilyDesign.Fonts.sans(15, weight: .black))
                 .tracking(2.0)
                 .foregroundColor(.black)
                 .padding(.horizontal, 40)
@@ -192,13 +192,13 @@ struct HabitCalculatorGameView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.40), value: appeared)
+        .animation(EcilyMotion.stagger.delay(0.40), value: appeared)
     }
 
     private var quizSection: some View {
         VStack(spacing: 16) {
             Text("Which habit costs the MOST per year?")
-                .font(.system(size: 16, weight: .black, design: .rounded))
+                .font(EcilyDesign.Typography.body(.black))
                 .foregroundStyle(textPrimary)
                 .multilineTextAlignment(.center)
 
@@ -219,25 +219,25 @@ struct HabitCalculatorGameView: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(option.label)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(14, weight: .bold))
                         .foregroundStyle(isSelected ? .black : textPrimary)
                     Text(option.sublabel)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(isSelected ? .black.opacity(0.65) : textSecondary)
                 }
                 Spacer()
                 Text(formatCurrency(option.annualCost))
-                    .font(.system(size: 15, weight: .black, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(15, weight: .black))
                     .foregroundStyle(isSelected
                                      ? .black
                                      : (answered && isCorrect
-                                        ? Color(hex: "#5EA88A")
+                                        ? EcilyDesign.Colors.wallStreetGreen
                                         : accentColor))
 
                 if answered {
                     Image(systemName: isCorrect ? "checkmark.circle.fill" : (isSelected ? "xmark.circle.fill" : ""))
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(isCorrect ? Color(hex: "#5EA88A") : Color(hex: "#C46E6E"))
+                        .font(EcilyDesign.Fonts.sans(15, weight: .bold))
+                        .foregroundStyle(isCorrect ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .opacity((isCorrect || isSelected) ? 1 : 0)
                 }
             }
@@ -248,7 +248,7 @@ struct HabitCalculatorGameView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
                             .strokeBorder(answered && isCorrect
-                                          ? Color(hex: "#5EA88A")
+                                          ? EcilyDesign.Colors.wallStreetGreen
                                           : (isSelected ? Color.clear : cardBorder), lineWidth: 1.5)
                     )
             )

@@ -1263,7 +1263,7 @@ enum JumpStartStandards {
                 "Which biases are introduced (tune to user's demonstrated behaviors)",
                 "Complexity of scenarios used for practice"
             ],
-            coveringLessonIDs: ["mm_01", "mm_04", "mm_06"],
+            coveringLessonIDs: ["mm_01", "mm_04", "mm_06", "mm_11"],
             primaryWorldIDs: ["money_mindset"],
             recommendedAssessments: [.reflection, .scenarioBased],
             requiresNewLesson: false,
@@ -1597,9 +1597,9 @@ enum JSWorldMappings {
             worldID: "money_mindset",
             worldName: "Money Mindset",
             primaryStandardIDs: ["FDM-1", "FDM-2", "FDM-3", "FDM-4"],
-            partialStandardIDs: ["SS-4", "SS-5", "SS-6", "CD-5"],
+            partialStandardIDs: ["SS-4", "SS-5", "SS-6", "CD-5", "MR-1"],
             gapStandardIDs: [],
-            notes: "Behavioral finance and goal-setting are strong, and the former FDM gaps are closed: mm_08 (How the Economy Affects Your Money, FDM-2), mm_09 (Build Your Financial Plan, FDM-3), and mm_10 (Finding Trustworthy Financial Info, FDM-4). mm_07 (Know Your Consumer Rights) supports SS-6 and CD-5."
+            notes: "Behavioral finance and goal-setting are strong, and the former FDM gaps are closed: mm_08 (How the Economy Affects Your Money, FDM-2), mm_09 (Build Your Financial Plan, FDM-3), and mm_10 (Finding Trustworthy Financial Info, FDM-4). mm_07 (Know Your Consumer Rights) supports SS-6 and CD-5. mm_11 (The House Always Wins) covers gambling, sports betting, and loot boxes under FDM-1's bias framework and reinforces MR-1 risk concepts."
         )
     ]
 

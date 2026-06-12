@@ -42,12 +42,12 @@ struct DialCanvas: View {
                     width: 10)
                 VStack(spacing: 2) {
                     Text("\(Int(output.rounded()))")
-                        .font(.system(size: 38, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(38, weight: .bold))
                         .foregroundColor(inZone ? EcilyDesign.Colors.error : fg)
                         .contentTransition(.numericText())
                         .animation(EcilyMotion.tap, value: Int(output.rounded()))
                     Text(inZone ? spec.zoneLabel : "SCORE")
-                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(10, weight: .black))
                         .tracking(1.5)
                         .foregroundColor(inZone ? EcilyDesign.Colors.error : fg.opacity(0.4))
                 }
@@ -63,7 +63,7 @@ struct DialCanvas: View {
                         .foregroundColor(fg.opacity(0.5))
                     Spacer()
                     Text(spec.inputFormat(input))
-                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                         .foregroundColor(accent)
                         .contentTransition(.numericText())
                 }
@@ -147,7 +147,7 @@ struct GuessSliderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(committed ? config.format(config.answer) : config.format(guess))
-                .font(.system(size: 44, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(44, weight: .bold))
                 .foregroundColor(committed ? EcilyDesign.Colors.success : fg)
                 .contentTransition(.numericText())
                 .animation(committed ? EcilyMotion.fill : EcilyMotion.tap,
@@ -201,7 +201,7 @@ struct GuessSliderView: View {
                 Spacer()
                 Text(config.format(range.upperBound))
             }
-            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+            .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
             .foregroundColor(fg.opacity(0.35))
 
             if committed {

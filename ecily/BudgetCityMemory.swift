@@ -285,15 +285,15 @@ struct EchoCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 9, weight: .black))
+                        .font(EcilyDesign.Fonts.sans(9, weight: .black))
                     Text(eyebrow)
-                        .font(.system(size: 9, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .black))
                         .tracking(1.8)
                 }
                 .foregroundStyle(echo.color.opacity(0.80))
 
                 Text(echo.line)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundStyle(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(2)
@@ -301,12 +301,12 @@ struct EchoCard: View {
                 if let chip = echo.chip {
                     HStack(spacing: 6) {
                         Text(chip)
-                            .font(.system(size: 11, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(11, weight: .black))
                             .foregroundStyle(echo.color)
                         // Anchor the dollar amount to something a teen feels
                         if let dollars = extractDollars(from: chip) {
                             Text(MoneyTranslator.equivalent(dollars))
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Typography.caption(.medium))
                                 .foregroundStyle(echo.color.opacity(0.70))
                         }
                     }
@@ -332,7 +332,7 @@ struct EchoCard: View {
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.82).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.1)) { appeared = true }
         }
     }
 }

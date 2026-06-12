@@ -110,7 +110,7 @@ struct ExploreStageDots: View {
             }
             Spacer()
             Text(current >= total ? "DONE" : "STEP \(current + 1) OF \(total)")
-                .font(.system(size: 10, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(10, weight: .black))
                 .tracking(1.5)
                 .foregroundColor(current >= total
                                  ? EcilyDesign.Colors.success : fg.opacity(0.4))
@@ -242,7 +242,7 @@ struct StageInsight: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(15, weight: .semibold))
                 .foregroundStyle(EcilyDesign.Colors.success)
                 .padding(.top, 1)
             Text(text)
@@ -271,11 +271,11 @@ struct ValuePill: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(.system(size: 9, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(fg.opacity(0.45))
             Text(value)
-                .font(.system(size: 17, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(17, weight: .bold))
                 .foregroundColor(color)
                 .contentTransition(.numericText())
         }

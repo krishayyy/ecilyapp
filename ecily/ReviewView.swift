@@ -265,7 +265,7 @@ struct ReviewView: View {
         VStack(spacing: 20) {
             Spacer()
             Image(systemName: "brain.head.profile")
-                .font(.system(size: 56)).foregroundStyle(accent)
+                .font(EcilyDesign.Fonts.sans(56, weight: .regular)).foregroundStyle(accent)
                 .opacity(endStage >= 1 ? 1 : 0)
                 .scaleEffect(endStage >= 1 || reduceMotion ? 1.0 : 0.8)
             Text("Review done")
@@ -302,7 +302,7 @@ struct ReviewView: View {
 
     private func chip<Content: View>(icon: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 13))
+            Image(systemName: icon).font(EcilyDesign.Fonts.sans(13, weight: .regular))
             content()
         }
         .foregroundColor(fg.opacity(0.85))
@@ -336,7 +336,7 @@ struct ReviewView: View {
         VStack(spacing: 18) {
             Spacer()
             Image(systemName: "tray.fill")
-                .font(.system(size: 44, weight: .medium))
+                .font(EcilyDesign.Fonts.sans(44, weight: .medium))
                 .foregroundStyle(accent.opacity(0.8))
             Text("Nothing due.")
                 .font(EcilyDesign.Fonts.display(26, weight: .black)).foregroundColor(fg)

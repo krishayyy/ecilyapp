@@ -452,7 +452,7 @@ class GroqService: ObservableObject {
         let st = u.state
         let profile = st.pflProfile
         let taxLine = st.hasStateIncomeTax
-            ? "State income tax: \(st.stateIncomeTaxRate)"
+            ? "State income tax: \(st.liveStateIncomeTaxRate)"
             : "NO state income tax — a major financial advantage for \(st.displayName) residents."
 
         let topFacts = profile.aiCoachFacts.prefix(3)
@@ -468,9 +468,9 @@ class GroqService: ObservableObject {
 
         let stateBlock = """
         STUDENT'S STATE — \(st.displayName) (\(st.abbreviation)):
-        • Minimum wage: $\(String(format: "%.2f", st.minimumWage))/hr
+        • Minimum wage: $\(String(format: "%.2f", st.liveMinimumWage))/hr
         • \(taxLine)
-        • Sales tax: \(st.salesTaxRate)
+        • Sales tax: \(st.liveSalesTaxRate)
         • \(permitLine) | Min work age: \(profile.minWorkAge)
         • School-year work limit (under 16): \(Int(profile.weeklyHoursLimitSchoolYear)) hrs/week, \(Int(profile.schoolDayHoursLimit)) hrs/school day
         • PFL curriculum: \(pflLine)
@@ -479,7 +479,7 @@ class GroqService: ObservableObject {
         KEY STATE FACTS (use these when relevant):
         \(topFacts)
 
-        These \(st.displayName) figures were verified as of \(StatePFLData.verifiedAsOf). When a student asks for current rates, present them as "as of \(StatePFLData.verifiedAsOf)" and suggest they confirm the latest numbers on \(st.displayName)'s official labor or revenue website (minimum wages and tax thresholds in many states adjust every year). Never invent figures that are not listed here, and never substitute national averages for \(st.displayName) data.
+        These \(st.displayName) figures were verified as of \(StateDataRemote.shared.verifiedAsOf). When a student asks for current rates, present them as "as of \(StateDataRemote.shared.verifiedAsOf)" and suggest they confirm the latest numbers on \(st.displayName)'s official labor or revenue website (minimum wages and tax thresholds in many states adjust every year). Never invent figures that are not listed here, and never substitute national averages for \(st.displayName) data.
         """
 
         // ── Financial goals ────────────────────────────────────────────────

@@ -49,6 +49,11 @@ struct EcilyApp: App {
             await NotificationManager.shared.requestPermission()
             NotificationManager.shared.clearBadge()
         }
+        // Load cached state-data override, then refresh from the edge.
+        // Compiled tables stay authoritative until a payload validates.
+        Task {
+            await StateDataRemote.shared.bootstrap()
+        }
     }
 
     var body: some Scene {

@@ -60,7 +60,7 @@ struct MarketNewsFeed: View {
     private var headerRow: some View {
         HStack(spacing: 6) {
             Text(sectionLabel)
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .black))
                 .foregroundColor(isDark
                     ? Color.white.opacity(0.32)
                     : Color(hex: "#1A1A1A").opacity(0.38))
@@ -87,7 +87,7 @@ struct MarketNewsFeed: View {
         HStack {
             Spacer()
             Text("No news right now — check back soon.")
-                .font(.system(size: 12, weight: .regular, design: .rounded))
+                .font(EcilyDesign.Fonts.display(12, weight: .regular))
                 .foregroundColor(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.33))
             Spacer()
         }
@@ -173,7 +173,7 @@ private struct NewsCardSkeleton: View {
                 .fill(isDark ? Color(hex: "#1A1A26") : Color.white)
                 .overlay(
                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.md, style: .continuous)
-                        .stroke(isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0"), lineWidth: 1)
+                        .stroke(isDark ? Color(hex: "#2A2A3A") : EcilyDesign.Colors.lightBorder, lineWidth: 1)
                 )
                 .shadow(color: isDark ? .clear : .black.opacity(0.05), radius: 8, y: 2)
         )
@@ -208,7 +208,7 @@ struct NewsArticleCard: View {
     // stock cards in the same Discover scroll (matches tradingCard).
     private var bgColor: Color { isDark ? Color(hex: "#1A1A26") : .white }
     private var borderColor: Color {
-        isDark ? Color(hex: "#2A2A3A") : Color(hex: "#E8E6E0")
+        isDark ? Color(hex: "#2A2A3A") : EcilyDesign.Colors.lightBorder
     }
 
     var body: some View {
@@ -220,8 +220,8 @@ struct NewsArticleCard: View {
             VStack(alignment: .leading, spacing: 7) {
                 // Simplified headline — most prominent
                 Text(item.simple)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(isDark ? Color.white.opacity(0.92) : Color(hex: "#111111"))
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                    .foregroundColor(isDark ? Color.white.opacity(0.92) : EcilyDesign.Colors.surface1)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -229,7 +229,7 @@ struct NewsArticleCard: View {
                 // One-line teen context (only when we have a real take — never a blank gap)
                 if !item.take.isEmpty {
                     Text(item.take)
-                        .font(.system(size: 12, weight: .regular, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(12, weight: .regular))
                         .foregroundColor(isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.50))
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -238,7 +238,7 @@ struct NewsArticleCard: View {
                 // Meta: publisher · time · arrow
                 HStack(spacing: 5) {
                     Text(item.original.publisher.uppercased())
-                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.wallStreetGreen.opacity(0.75))
                         .tracking(0.4)
                         .lineLimit(1)
@@ -248,13 +248,13 @@ struct NewsArticleCard: View {
                         .frame(width: 2.5, height: 2.5)
 
                     Text(timeAgo(item.original.publishedAt))
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(9, weight: .medium))
                         .foregroundColor(isDark ? Color.white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.28))
 
                     Spacer()
 
                     Image(systemName: "arrow.up.right")
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(EcilyDesign.Fonts.sans(8, weight: .semibold))
                         .foregroundColor(isDark ? Color.white.opacity(0.18) : Color(hex: "#1A1A1A").opacity(0.22))
                 }
             }

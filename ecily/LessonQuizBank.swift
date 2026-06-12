@@ -31,7 +31,7 @@ struct LessonQuizBank {
         "re_05": re05, "re_06": re06,
         "mm_01": mm01, "mm_02": mm02, "mm_03": mm03, "mm_04": mm04,
         "mm_05": mm05, "mm_06": mm06, "mm_07": mm07, "mm_08": mm08,
-        "mm_09": mm09, "mm_10": mm10,
+        "mm_09": mm09, "mm_10": mm10, "mm_11": mm11,
         "ab_01": ab01, "ab_02": ab02, "ab_03": ab03, "ab_04": ab04,
         "ab_05": ab05,
         "ir_01": ir01, "ir_02": ir02, "ir_03": ir03, "ir_04": ir04,
@@ -2571,6 +2571,45 @@ struct LessonQuizBank {
                 "Right — BrokerCheck is the free official registry of licenses, complaints, and discipline; legitimate advisors all appear there.",
                 "Google reviews can be bought, filtered, and faked — regulatory records can't. Check the registry, then the reviews.",
                 "Testimonial pages are curated by the person being vetted — the regulatory database is curated by regulators. Big difference."
+            ]),
+    ]
+
+    // Accuracy note: every figure below is computed inside its own question
+    // (independent-event products, -110 payout asymmetry, 0.99^100) — no
+    // prevalence statistics, per the content audit's no-invented-numbers rule.
+    private static let mm11: [QuizQuestion] = [
+        QuizQuestion(id: "mm_11_q1", question: "A game's loot box shows a flat 1% drop rate for the top prize, no guarantee counter. You've opened 99 boxes without a hit. What's true about box #100?",
+            options: ["It's guaranteed — 100 boxes × 1% adds up to 100%", "Still 1% — each box is independent, and the game never owes you a hit", "Better than 1% — the odds build after every miss", "Worse than 1% — games quietly lower the odds after big spending"],
+            correctIndex: 1,
+            explanation: "Each pull is its own 1-in-100 longshot — odds don't accumulate. Run it: 100 pulls that each miss 99% of the time leave you with nothing about 37% of the time (0.99 multiplied by itself 100 times). That 'almost there' feeling is the design — it's why some countries regulate loot boxes as gambling.",
+            difficulty: .easy,
+            optionExplanations: [
+                "Percentages don't stack across independent tries — 100 pulls at 1% still leave you empty about 37% of the time (0.99 multiplied 100 times). Some games add a separate 'pity' guarantee, but that's a printed rule, not the odds building.",
+                "Right — every box is its own 1-in-100 longshot. No memory, no momentum, no 'due.' The near-miss feeling is engineered, not mathematical.",
+                "That's the gambler's fallacy in a loot box skin — random events don't owe you anything. The 99 misses bought you nothing but the receipts.",
+                "Disclosed rates are fixed where law requires disclosure — the trap isn't secret rate-rigging, it's that a flat 1% is far worse than your brain wants to believe."
+            ]),
+        QuizQuestion(id: "mm_11_q2", question: "A standard sports bet is priced -110: you stake $110 to win $100 on roughly a coin flip. If you bet this line over and over and win exactly half the time, what happens?",
+            options: ["You break even — half wins, half losses", "You slowly lose — wins pay $100 but losses cost $110, about $5 lost per bet on average", "You come out ahead — winning half your bets is solid", "It depends on streaks — a hot run beats the pricing"],
+            correctIndex: 1,
+            explanation: "Half the time you're +$100, half the time you're −$110 — that averages out to −$5 per bet, about 4.5 cents lost per dollar staked. The asymmetry IS the house edge: you can win half your bets and still bleed money. Parlays multiply that edge with every leg you add.",
+            difficulty: .medium,
+            optionExplanations: [
+                "Feels like it should — but the payouts aren't symmetric. +$100 on wins and −$110 on losses nets out to −$5 per bet at a 50% win rate. The edge hides in the pricing, not the picks.",
+                "Right — the book wins on the pricing gap, automatically, on volume. To merely break even at -110 you'd need to win about 52.4% of the time (110 ÷ 210).",
+                "Winning half only works when wins pay at least what losses cost. At -110 they don't — that missing $10 per win is the sportsbook's entire business model.",
+                "Streaks are real as experiences and useless as math — over many bets, results converge on the built-in −$5 average. The book prices for the long run, and the long run always shows up."
+            ]),
+        QuizQuestion(id: "mm_11_q3", question: "A fair coin lands heads 5 times straight. Your friend bets big on tails because it's 'due.' What's the actual chance of tails on flip six?",
+            options: ["Well above 50% — tails has to catch up", "Exactly 50% — the coin has no memory", "Below 50% — heads is clearly on a hot streak", "Unknowable without watching more flips"],
+            correctIndex: 1,
+            explanation: "Each flip is independent: 50/50 every time, regardless of history. 'Due' is the gambler's fallacy, and 'hot streak' is the same error in the other direction. Five straight heads was unlikely in advance (1 in 32) — but it already happened, and flip six starts from scratch.",
+            difficulty: .hard,
+            optionExplanations: [
+                "'Due' is the gambler's fallacy — the law of large numbers works by drowning streaks in volume over thousands of flips, not by correcting them on the next one.",
+                "Right — independence is the whole lesson. The coin doesn't know, the roulette wheel doesn't know, and the betting app is counting on you feeling otherwise.",
+                "The 'hot streak' read is the mirror-image mistake — past flips of a fair coin carry zero information about the next one, in either direction.",
+                "More flips would only confirm what's already knowable: a fair coin is 50/50 by definition, on every single flip, forever."
             ]),
     ]
 

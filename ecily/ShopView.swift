@@ -234,7 +234,7 @@ If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI
             description: "Pick a life, live a month. Every choice bites back.",
             priceEC: 0,
             icon: "calendar.badge.clock",
-            accent: Color(hex: "#5FA88A"),
+            accent: EcilyDesign.Colors.success,
             bodyContent: nil
         ),
 
@@ -294,6 +294,7 @@ struct ShopView: View {
     @State private var toastMessage: String? = nil
     @State private var insufficientItemID: String? = nil
     @State private var toastTask: Task<Void, Never>? = nil
+    @StateObject private var choreo = ChoreoBag()
 
     private var coins: Int { userVM.user?.ecilyCoins ?? 0 }
     private var owned: Set<String> { Set(userVM.user?.ownedShopItemIDs ?? []) }
@@ -386,7 +387,10 @@ struct ShopView: View {
             }
             .presentationCornerRadius(32)
         }
-        .onDisappear { toastTask?.cancel() }
+        .onDisappear {
+            toastTask?.cancel()
+            choreo.cancelAll()
+        }
     }
 
     // MARK: Sections
@@ -484,7 +488,7 @@ struct ShopView: View {
             // shake + toast
             insufficientItemID = item.id
             toast("So close — \(item.priceEC - coins) EC short. Go grab it.")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            choreo.run(after: 0.4) {
                 insufficientItemID = nil
             }
         }
@@ -517,7 +521,7 @@ struct ShopView: View {
 
         // Auto-open knowledge packs after purchase
         if item.category == .knowledge {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            choreo.run(after: 0.5) {
                 openedKnowledgePack = item
             }
         }
@@ -556,6 +560,7 @@ private struct PurchaseConfirmSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmed = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -607,7 +612,7 @@ private struct PurchaseConfirmSheet: View {
                 withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.snap, reduceMotion: reduceMotion)) {
                     confirmed = true
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                choreo.run(after: 0.6) {
                     dismiss()
                     onConfirm()
                 }
@@ -642,6 +647,7 @@ private struct PurchaseConfirmSheet: View {
                 .padding(.bottom, 18)
                 .opacity(confirmed ? 0 : 1)
         }
+        .onDisappear { choreo.cancelAll() }
     }
 }
 
@@ -925,7 +931,7 @@ struct KnowledgePackReader: View {
             let afterOpen = remaining[openRange.upperBound...]
             if let closeRange = afterOpen.range(of: "**") {
                 var bold = AttributedString(String(afterOpen[afterOpen.startIndex..<closeRange.lowerBound]))
-                bold.font = .system(size: 15, weight: .bold, design: .rounded)
+                bold.font = EcilyDesign.Fonts.display(15, weight: .bold)
                 bold.foregroundColor = EcilyDesign.Colors.adaptiveTextPrimary(colorScheme)
                 result += bold
                 remaining = afterOpen[closeRange.upperBound...]
@@ -995,6 +1001,7 @@ private struct MarketSprintGameView: View {
     @State private var actualDirection: Bool = false
     @State private var signal: MarketSignal? = nil
     @State private var rewardSaved = false
+    @StateObject private var choreo = ChoreoBag()
 
     enum Phase { case question, feedback, done }
 
@@ -1025,6 +1032,7 @@ private struct MarketSprintGameView: View {
         .onAppear { startRound() }
         .onDisappear {
             timer?.invalidate()
+            choreo.cancelAll()
             // Save reward even if user swipes away instead of tapping Done
             if phase == .done && !rewardSaved {
                 let xp = score >= 10 ? 100 : score >= 8 ? 75 : 50
@@ -1124,7 +1132,7 @@ private struct MarketSprintGameView: View {
                     // News headline card
                     HStack(spacing: 10) {
                         Image(systemName: "newspaper.fill")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                             .foregroundColor(EcilyDesign.Colors.gold)
                         Text(s.headline)
                             .font(EcilyDesign.Fonts.body(14, weight: .semibold))
@@ -1283,7 +1291,7 @@ private struct MarketSprintGameView: View {
             notification: .announcement,
             argument: (correct == true ? "Called it. " : "Nope. ") + "Score \(score) of \(min(round + 1, 10))."
         )
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        choreo.run(after: 1.2) {
             if round + 1 >= 10 {
                 round += 1
                 withAnimation { phase = .done }

@@ -120,10 +120,10 @@ struct ChallengeTradingSheet: View {
     private var searchBar: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 14, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                 .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
             TextField("Search stocks…", text: $searchText)
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(EcilyDesign.Fonts.display(15, weight: .medium))
                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                 .autocapitalization(.allCharacters)
                 .disableAutocorrection(true)
@@ -139,7 +139,7 @@ struct ChallengeTradingSheet: View {
         .padding(13)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .stroke(isDark ? Color.white.opacity(0.09) : Color(hex: "#E0DEDB"), lineWidth: 1))
         )
@@ -163,16 +163,16 @@ struct ChallengeTradingSheet: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(result.symbol)
-                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(14, weight: .black))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             Text(result.name)
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Typography.caption(.medium))
                                 .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                                 .lineLimit(1)
                         }
                         Spacer()
                         Text(result.exchange)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(10, weight: .semibold))
                             .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.25))
                     }
                     .padding(.horizontal, 14).padding(.vertical, 10)
@@ -184,7 +184,7 @@ struct ChallengeTradingSheet: View {
         }
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isDark ? Color(hex: "#1C1C1C") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.darkCard : Color.white)
                 .shadow(color: Color.black.opacity(isDark ? 0.4 : 0.12), radius: 12, y: 4)
         )
         .padding(.horizontal, 0)
@@ -195,7 +195,7 @@ struct ChallengeTradingSheet: View {
     private var popularGrid: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("POPULAR")
-                .font(.system(size: 10, weight: .black, design: .rounded))
+                .font(EcilyDesign.Fonts.display(10, weight: .black))
                 .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                 .tracking(2)
 
@@ -209,15 +209,15 @@ struct ChallengeTradingSheet: View {
                     } label: {
                         VStack(spacing: 4) {
                             Text(sym)
-                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Typography.caption(.black))
                                 .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             if let q {
                                 Text(q.changePercentString)
-                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(10, weight: .bold))
                                     .foregroundStyle(q.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                             } else {
                                 Text("—")
-                                    .font(.system(size: 10, design: .monospaced))
+                                    .font(EcilyDesign.Fonts.mono(10, weight: .regular))
                                     .foregroundStyle(isDark ? Color.white.opacity(0.20) : Color(hex: "#1A1A1A").opacity(0.20))
                             }
                         }
@@ -225,7 +225,7 @@ struct ChallengeTradingSheet: View {
                         .padding(.vertical, 10)
                         .background(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(isDark ? Color(hex: "#141414") : Color.white)
+                                .fill(isDark ? EcilyDesign.Colors.darkSurface : Color.white)
                                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .stroke(isDark ? Color.white.opacity(0.07) : Color(hex: "#E0DEDB"), lineWidth: 1))
                         )
@@ -246,20 +246,20 @@ struct ChallengeTradingSheet: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(q.symbol)
-                            .font(.system(size: 20, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Typography.headline(.black))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                         Text(q.name)
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
                             .foregroundStyle(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40))
                             .lineLimit(1)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 4) {
                         Text(q.priceString)
-                            .font(.system(size: 22, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(22, weight: .black))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                         Text("\(q.changeString)  \(q.changePercentString)")
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                             .foregroundStyle(q.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     }
                 }
@@ -276,7 +276,7 @@ struct ChallengeTradingSheet: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isDark ? Color(hex: "#111111") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isDark ? Color.white.opacity(0.08) : Color(hex: "#E0DEDB"), lineWidth: 1))
         )
@@ -294,7 +294,7 @@ struct ChallengeTradingSheet: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         Text(s == .buy ? "BUY" : "SELL")
-                            .font(.system(size: 13, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Typography.label(.black))
                             .foregroundStyle(isActive ? (s == .buy ? Color(hex: "#050508") : .white) : (isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.40)))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
@@ -317,7 +317,7 @@ struct ChallengeTradingSheet: View {
             // Shares input
             VStack(spacing: 8) {
                 Text("SHARES")
-                    .font(.system(size: 10, weight: .black, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(10, weight: .black))
                     .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                     .tracking(1.5)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -328,7 +328,7 @@ struct ChallengeTradingSheet: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         Image(systemName: "minus")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             .frame(width: 40, height: 40)
                             .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#E8E8E8")))
@@ -336,10 +336,10 @@ struct ChallengeTradingSheet: View {
 
                     VStack(spacing: 2) {
                         Text(String(format: shares.truncatingRemainder(dividingBy: 1) == 0 ? "%.0f" : "%.2f", shares))
-                            .font(.system(size: 26, weight: .black, design: .monospaced))
+                            .font(EcilyDesign.Fonts.mono(26, weight: .black))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                         Text("shares")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .font(EcilyDesign.Typography.caption(.medium))
                             .foregroundStyle(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.35))
                     }
                     .frame(maxWidth: .infinity)
@@ -349,7 +349,7 @@ struct ChallengeTradingSheet: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                             .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                             .frame(width: 40, height: 40)
                             .background(Circle().fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#E8E8E8")))
@@ -361,12 +361,12 @@ struct ChallengeTradingSheet: View {
             if let q = quote {
                 HStack {
                     Text("TOTAL")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .foregroundStyle(isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28))
                         .tracking(1.5)
                     Spacer()
                     Text(EcilyFormat.currency(q.price * shares))
-                        .font(.system(size: 16, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(16, weight: .black))
                         .foregroundStyle(isDark ? .white : Color(hex: "#0A0A0A"))
                 }
             }
@@ -374,7 +374,7 @@ struct ChallengeTradingSheet: View {
             // Error
             if let err = tradeError {
                 Text(err)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundStyle(EcilyDesign.Colors.error)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -391,11 +391,11 @@ struct ChallengeTradingSheet: View {
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark")
                             Text("DONE")
-                        }.font(.system(size: 14, weight: .black, design: .rounded))
+                        }.font(EcilyDesign.Fonts.display(14, weight: .black))
                             .foregroundStyle(.white)
                     } else {
                         Text(side == .buy ? "EXECUTE BUY" : "EXECUTE SELL")
-                            .font(.system(size: 14, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(14, weight: .black))
                             .foregroundStyle(side == .buy ? Color(hex: "#050508") : .white)
                     }
                 }
@@ -417,7 +417,7 @@ struct ChallengeTradingSheet: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isDark ? Color(hex: "#111111") : Color.white)
+                .fill(isDark ? EcilyDesign.Colors.surface1 : Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isDark ? Color.white.opacity(0.08) : Color(hex: "#E0DEDB"), lineWidth: 1))
         )
@@ -427,7 +427,7 @@ struct ChallengeTradingSheet: View {
 
     private func infoChip(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .font(EcilyDesign.Typography.caption(.bold))
             .foregroundStyle(color)
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background(Capsule().fill(color.opacity(0.12)))

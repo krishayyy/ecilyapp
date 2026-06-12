@@ -171,7 +171,7 @@ struct DiversificationCanvas: View {
 
         return HStack(spacing: 10) {
             Image(systemName: asset.icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                 .foregroundStyle(accent)
                 .frame(width: 30, height: 30)
                 .background(RoundedRectangle(cornerRadius: 9).fill(accent.opacity(0.12)))
@@ -188,7 +188,7 @@ struct DiversificationCanvas: View {
             }
             Spacer()
             Text(money(value))
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundColor(showBalance && value < Double(chips[i]) * chipValue
                                  ? EcilyDesign.Colors.error : fg)
                 .contentTransition(.numericText())
@@ -217,7 +217,7 @@ struct DiversificationCanvas: View {
             withAnimation(EcilyMotion.tap) { action() }
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .bold))
+                .font(EcilyDesign.Fonts.sans(12, weight: .bold))
                 .foregroundColor(enabled ? accent : fg.opacity(0.2))
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(accent.opacity(enabled ? 0.12 : 0.04)))
@@ -230,7 +230,7 @@ struct DiversificationCanvas: View {
     private var ghostRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "eye.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
                 .foregroundStyle(EcilyDesign.Colors.warning)
                 .frame(width: 30, height: 30)
                 .background(RoundedRectangle(cornerRadius: 9)
@@ -239,7 +239,7 @@ struct DiversificationCanvas: View {
                      color: EcilyDesign.Colors.warning)
             Spacer()
             Text(money(ghostBalance))
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundColor(EcilyDesign.Colors.warning)
                 .contentTransition(.numericText())
         }
@@ -254,7 +254,7 @@ struct DiversificationCanvas: View {
     private var runButton: some View {
         Button(action: runYears) {
             Text(yearIndex >= 2 && !stage1Landed ? "RESET AND TRY AGAIN" : "RUN 3 MARKET YEARS")
-                .font(.system(size: 12, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(12, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -376,7 +376,7 @@ struct DiversificationCanvas: View {
 
         return HStack(spacing: 10) {
             Image(systemName: asset.icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                 .foregroundStyle(i == 1 ? EcilyDesign.Colors.success : accent)
                 .frame(width: 30, height: 30)
                 .background(RoundedRectangle(cornerRadius: 9)
@@ -385,7 +385,7 @@ struct DiversificationCanvas: View {
                 capLabel(asset.name + (i == 1 ? " · ON SALE" : ""), size: 10, tracking: 1.2,
                          color: i == 1 ? EcilyDesign.Colors.success : fg.opacity(0.6))
                 Text(crashBalances.isEmpty ? "—" : money(crashBalances[i]))
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundColor(crashed && !stage2Ran ? EcilyDesign.Colors.error : fg)
                     .contentTransition(.numericText())
             }
@@ -395,7 +395,7 @@ struct DiversificationCanvas: View {
                     moveIntoIndex(from: i)
                 } label: {
                     Text("MOVE $100")
-                        .font(.system(size: 10, weight: .black, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(10, weight: .black))
                         .tracking(1.0)
                         .foregroundColor(canMove(from: i) ? accent : fg.opacity(0.25))
                         .padding(.horizontal, 12)
@@ -432,7 +432,7 @@ struct DiversificationCanvas: View {
     private var recoveryButton: some View {
         Button(action: runRecovery) {
             Text(stage2Ran && !stage2Landed ? "RESET THE CRASH ROUND" : "RUN THE RECOVERY YEAR")
-                .font(.system(size: 12, weight: .black, design: .monospaced))
+                .font(EcilyDesign.Fonts.mono(12, weight: .black))
                 .tracking(1.2)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
