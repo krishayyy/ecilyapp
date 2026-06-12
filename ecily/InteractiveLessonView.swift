@@ -37,6 +37,7 @@ struct InteractiveLessonView: View {
     @State private var showReward = false
     @State private var rewardStage = 0
     @State private var confirmExit = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -71,6 +72,7 @@ struct InteractiveLessonView: View {
             Button("Keep learning", role: .cancel) {}
             Button("Leave", role: .destructive) { dismiss() }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Chrome
@@ -441,7 +443,7 @@ struct InteractiveLessonView: View {
             ).delay(EcilyMotion.beatDelay(s))) { rewardStage = s }
         }
         // The win lands with the trophy, a beat after the Finish tap's heavy.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+        choreo.run(after: 0.35) {
             Haptics.success()
         }
     }

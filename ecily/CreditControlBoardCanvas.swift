@@ -41,6 +41,7 @@ struct CreditControlBoardCanvas: View {
     @State private var stage = 0                    // active stage, 0-based
     @State private var landed = [false, false, false]
     @State private var trail: [Double] = [850]      // score history sparkline
+    @StateObject private var choreo = ChoreoBag()
 
     // MARK: - Derived model
 
@@ -123,6 +124,7 @@ struct CreditControlBoardCanvas: View {
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Gauge
@@ -361,7 +363,7 @@ struct CreditControlBoardCanvas: View {
             context.onAllComplete()
         } else {
             context.onStageComplete(i)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            choreo.run(after: 0.9) {
                 withAnimation(advanceAnimation) { stage = i + 1 }
             }
         }

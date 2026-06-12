@@ -76,6 +76,7 @@ struct BudgetBuilderCanvas: View {
     @State private var eventIndex = 0; @State private var pockets: [Int] = [250, 150, 100]
     @State private var eventShake: CGFloat = 0; @State private var eventHint: String? = nil
     @State private var allFired = false
+    @StateObject private var choreo = ChoreoBag()
 
     // MARK: Body
 
@@ -100,6 +101,7 @@ struct BudgetBuilderCanvas: View {
             }
             .animation(EcilyMotion.flow, value: stage)
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     private var stageTransition: AnyTransition {
@@ -269,13 +271,13 @@ struct BudgetBuilderCanvas: View {
     }
 
     private func resolveSavingsCard() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+        choreo.run(after: 0.8) {
             Haptics.tick()
             withAnimation(EcilyMotion.fill) {
                 savingsRevealed = true
                 sortedAmounts[Bucket.savings.rawValue] = 290
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { completeStage1() }
+            choreo.run(after: 1.2) { completeStage1() }
         }
     }
 
@@ -424,7 +426,7 @@ struct BudgetBuilderCanvas: View {
             needsEnd = 0.5
             wantsEnd = 0.8
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+        choreo.run(after: 0.8) {
             withAnimation(EcilyMotion.flow) { stage = 2 }
             context.onStageComplete(1)
         }
@@ -482,7 +484,7 @@ struct BudgetBuilderCanvas: View {
     private func completeAll() {
         guard !allFired else { return }
         allFired = true; Haptics.success()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        choreo.run(after: 0.5) {
             withAnimation(EcilyMotion.flow) { stage = 3 }
             context.onAllComplete()
         }

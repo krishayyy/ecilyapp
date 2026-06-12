@@ -145,7 +145,7 @@ struct CreatePlaylistSheet: View {
                 ForEach(StockPlaylist.presetAccents, id: \.self) { hex in
                     let isSelected = hex == selectedAccent
                     Button {
-                        withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                        withAnimation(EcilyMotion.toggle) {
                             selectedAccent = hex
                         }
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -421,7 +421,7 @@ struct AddToPlaylistRow: View {
                     Image(systemName: contains ? "checkmark.circle.fill" : "plus.circle")
                         .font(EcilyDesign.Fonts.sans(22, weight: .regular))
                         .foregroundColor(contains ? accent : (isDark ? Color.white.opacity(0.22) : Color.black.opacity(0.20)))
-                        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: contains)
+                        .animation(EcilyMotion.snap, value: contains)
                 }
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -546,7 +546,7 @@ struct AddSymbolToPlaylistSheet: View {
                                     Image(systemName: contains ? "checkmark.circle.fill" : "plus.circle")
                                         .font(EcilyDesign.Fonts.sans(22, weight: .regular))
                                         .foregroundColor(contains ? accent : (isDark ? Color.white.opacity(0.22) : Color.black.opacity(0.18)))
-                                        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: contains)
+                                        .animation(EcilyMotion.snap, value: contains)
                                 }
                                 .padding(.horizontal, EcilyDesign.Spacing.md)
                                 .padding(.vertical, 12)

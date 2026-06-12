@@ -60,7 +60,7 @@ struct SegmentedLessonHUD: View {
                     Image(systemName: i < hearts ? "heart.fill" : "heart")
                         .font(EcilyDesign.Fonts.display(11))
                         .foregroundColor(i < hearts ? EcilyDesign.Colors.error : textTertiary)
-                        .animation(.spring(response: 0.3, dampingFraction: 0.72), value: hearts)
+                        .animation(EcilyMotion.toggle, value: hearts)
                 }
             }
         }

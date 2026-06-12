@@ -109,7 +109,7 @@ struct WantsNeedsSwipeGame: View {
             }
             .frame(height: 295)
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 20)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
+            .animation(EcilyMotion.flow, value: appeared)
 
             if !showSummary {
                 sortButtons
@@ -126,7 +126,7 @@ struct WantsNeedsSwipeGame: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
                     .transition(.opacity.combined(with: .offset(y: 4)))
-                    .animation(.spring(response: 0.38, dampingFraction: 0.82), value: wrongExplanation)
+                    .animation(EcilyMotion.slam, value: wrongExplanation)
             }
 
             Spacer()
@@ -137,7 +137,7 @@ struct WantsNeedsSwipeGame: View {
         .onAppear {
             deck = swipeItems.shuffled()
             liveBalance = startingBalance
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.12)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.12)) { appeared = true }
         }
         .onDisappear { advanceTask?.cancel() }
     }
@@ -163,7 +163,7 @@ struct WantsNeedsSwipeGame: View {
                 .font(EcilyDesign.Fonts.mono(13, weight: .black))
                 .foregroundStyle(isHurt ? EcilyDesign.Colors.error : tp)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: liveBalance)
+                .animation(EcilyMotion.slam, value: liveBalance)
             if isHurt {
                 Text("−\(EcilyFormat.currency(startingBalance - liveBalance))")
                     .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
@@ -181,7 +181,7 @@ struct WantsNeedsSwipeGame: View {
                     isHurt ? EcilyDesign.Colors.error.opacity(0.25) : EcilyDesign.Colors.wallStreetGreen.opacity(0.20),
                     lineWidth: 1))
         )
-        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isHurt)
+        .animation(EcilyMotion.slam, value: isHurt)
         .opacity(appeared ? 1 : 0)
         .animation(.easeOut(duration: 0.28).delay(0.18), value: appeared)
         .accessibilityElement(children: .ignore)
@@ -195,7 +195,7 @@ struct WantsNeedsSwipeGame: View {
                 Circle()
                     .fill(i < currentIndex ? accent : (isDark ? Color.white.opacity(0.15) : Color.black.opacity(0.12)))
                     .frame(width: 7, height: 7)
-                    .animation(.spring(response: 0.28), value: currentIndex)
+                    .animation(EcilyMotion.toggle, value: currentIndex)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -251,7 +251,7 @@ struct WantsNeedsSwipeGame: View {
                         lineWidth: active && swipeResult != nil ? 2.5 : 1))
                 .shadow(color: active ? (swipeResult != nil ? feedbackColor.opacity(0.22) : accent.opacity(isDark ? 0.18 : 0.10)) : .clear, radius: 22, y: 8)
         )
-        .animation(.spring(response: 0.22, dampingFraction: 0.85), value: swipeResult != nil)
+        .animation(EcilyMotion.tap, value: swipeResult != nil)
     }
 
     @ViewBuilder
@@ -352,7 +352,7 @@ struct WantsNeedsSwipeGame: View {
                 if abs(v.translation.width) > 80 {
                     commitSwipe(v.translation.width > 0)
                 } else {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) { dragX = 0 }
+                    withAnimation(EcilyMotion.slam) { dragX = 0 }
                 }
             }
     }
@@ -367,13 +367,13 @@ struct WantsNeedsSwipeGame: View {
         if correct {
             sortedCorrect += 1
         } else {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) {
+            withAnimation(EcilyMotion.slam) {
                 liveBalance = max(0, liveBalance - wrongPenalty)
             }
             withAnimation { wrongExplanation = item.whyExplanation }
         }
 
-        withAnimation(.spring(response: 0.22, dampingFraction: 0.85)) { swipeResult = correct }
+        withAnimation(EcilyMotion.tap) { swipeResult = correct }
         UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
         if !correct { UINotificationFeedbackGenerator().notificationOccurred(.error) }
 
@@ -390,7 +390,7 @@ struct WantsNeedsSwipeGame: View {
         // Reduce Motion: skip the card fly-off — the correct/wrong overlay and
         // the deck advance carry the feedback without spatial movement.
         if !reduceMotion {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82).delay(0.20)) {
+            withAnimation(EcilyMotion.slam.delay(0.20)) {
                 dragX = right ? 520 : -520
             }
         }
@@ -500,7 +500,7 @@ struct ThreeJarsGame: View {
             }
             .padding(.horizontal, 32)
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 18)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
+            .animation(EcilyMotion.flow, value: appeared)
 
             if savingsAmt > 0 {
                 VStack(spacing: 4) {
@@ -511,11 +511,11 @@ struct ThreeJarsGame: View {
                         .font(EcilyDesign.Fonts.mono(28, weight: .black))
                         .foregroundStyle(isPassing ? EcilyDesign.Colors.wallStreetGreen : ts)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
+                        .animation(EcilyMotion.slam, value: tenYear)
                     Text(MoneyTranslator.equivalent(tenYear))
                         .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts.opacity(0.60))
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
+                        .animation(EcilyMotion.slam, value: tenYear)
                 }
                 .padding(.top, 20)
                 .transition(.opacity.combined(with: .offset(y: 6)))
@@ -562,11 +562,11 @@ struct ThreeJarsGame: View {
             .disabled(savePct < 0.10)
             .opacity(savePct < 0.10 ? 0.42 : 1.0)
             .padding(.top, 16).padding(.bottom, 56)
-            .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isPassing)
-            .animation(.spring(response: 0.35, dampingFraction: 0.80), value: savePct < 0.10)
+            .animation(EcilyMotion.slam, value: isPassing)
+            .animation(EcilyMotion.slam, value: savePct < 0.10)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.12)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.12)) { appeared = true }
         }
     }
 
@@ -608,11 +608,11 @@ struct ThreeJarsGame: View {
             .contentShape(Rectangle())
             .gesture(draggable ? dragGesture : nil)
             .scaleEffect(draggable ? 1.04 : 1.0)
-            .animation(.spring(response: 0.30, dampingFraction: 0.80), value: highlight)
+            .animation(EcilyMotion.toggle, value: highlight)
             Text(amount)
                 .font(EcilyDesign.Fonts.mono(13, weight: .black)).foregroundStyle(col)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.20, dampingFraction: 0.80), value: amount)
+                .animation(EcilyMotion.tap, value: amount)
             Text(label)
                 .font(EcilyDesign.Fonts.body(10, weight: .bold)).tracking(1.5)
                 .foregroundStyle(ts)
@@ -752,7 +752,7 @@ struct CartBuilderGame: View {
                         .font(EcilyDesign.Fonts.mono(32, weight: .black))
                         .foregroundStyle(isOver ? EcilyDesign.Colors.error : tp)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: total)
+                        .animation(EcilyMotion.slam, value: total)
                     Text("/ $\(Int(budget)) budget")
                         .font(EcilyDesign.Typography.body(.medium))
                         .foregroundStyle(ts)
@@ -767,7 +767,7 @@ struct CartBuilderGame: View {
                         Capsule()
                             .fill(isOver ? EcilyDesign.Colors.error : accent)
                             .frame(width: min(g.size.width, g.size.width * CGFloat(total / budget)), height: 6)
-                            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: total)
+                            .animation(EcilyMotion.flow, value: total)
                     }
                 }.frame(height: 6).padding(.horizontal, 32)
             }
@@ -791,13 +791,13 @@ struct CartBuilderGame: View {
                 }
             }
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
+            .animation(EcilyMotion.flow, value: appeared)
         }
         .overlay(alignment: .bottom) {
             checkoutBar
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.12)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.12)) { appeared = true }
         }
     }
 
@@ -820,7 +820,7 @@ struct CartBuilderGame: View {
         let sel = selected.contains(item.id)
         Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+            withAnimation(EcilyMotion.toggle) {
                 if sel { selected.remove(item.id) } else { selected.insert(item.id) }
             }
             UIAccessibility.post(
@@ -850,7 +850,7 @@ struct CartBuilderGame: View {
                         .stroke(sel ? accent.opacity(0.35) : EcilyDesign.Colors.adaptiveBorder(colorScheme), lineWidth: 1))
             )
             .scaleEffect(sel ? 1.0 : 0.97)
-            .animation(.spring(response: 0.28, dampingFraction: 0.78), value: sel)
+            .animation(EcilyMotion.toggle, value: sel)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("\(item.name), $\(Int(item.price))")
@@ -903,7 +903,7 @@ struct CartBuilderGame: View {
                 .buttonStyle(PressableButtonStyle())
                 .disabled(blocked || selected.isEmpty)
                 .opacity(selected.isEmpty ? 0.40 : (blocked ? 0.55 : 1.0))
-                .animation(.spring(response: 0.30, dampingFraction: 0.80), value: blocked)
+                .animation(EcilyMotion.toggle, value: blocked)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 44)
@@ -972,7 +972,7 @@ struct PaycheckRevealGame: View {
             Spacer()
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.12)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.12)) { appeared = true }
         }
     }
 
@@ -989,7 +989,7 @@ struct PaycheckRevealGame: View {
                     .font(EcilyDesign.Fonts.body(14, weight: .medium)).foregroundStyle(ts)
             }
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 14)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
+            .animation(EcilyMotion.flow, value: appeared)
 
             Button {
                 UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
@@ -1091,7 +1091,7 @@ struct PaycheckRevealGame: View {
 
         return Button {
             guard tappedAnswer == nil else { return }
-            withAnimation(.spring(response: 0.22, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.tap) {
                 tappedAnswer = text
             }
             UIImpactFeedbackGenerator(style: correct ? .heavy : .medium).impactOccurred()
@@ -1121,7 +1121,7 @@ struct PaycheckRevealGame: View {
                 )
         }
         .buttonStyle(PressableButtonStyle())
-        .animation(.spring(response: 0.25, dampingFraction: 0.80), value: tappedAnswer)
+        .animation(EcilyMotion.toggle, value: tappedAnswer)
     }
 
     private func startReveal() {

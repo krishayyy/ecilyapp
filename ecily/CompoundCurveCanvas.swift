@@ -36,6 +36,8 @@ struct CompoundCurveCanvas: View {
     @State private var monthly: Double = 50
     @State private var payDetent = -1
 
+    @StateObject private var choreo = ChoreoBag()
+
     // MARK: Constants
     private let ratePct: Double = 7
     private let yMax1: Double = 140_000
@@ -79,6 +81,7 @@ struct CompoundCurveCanvas: View {
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Header & Copy
@@ -213,7 +216,7 @@ struct CompoundCurveCanvas: View {
         withAnimation(context.reduceMotion ? .easeOut(duration: 0.5) : .easeInOut(duration: 1.6)) {
             revealProgress = 1
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + (context.reduceMotion ? 0.7 : 1.8)) {
+        choreo.run(after: context.reduceMotion ? 0.7 : 1.8) {
             guard !stage1Landed else { return }
             withAnimation(EcilyMotion.snap) { stage1Landed = true }
             Haptics.success()
@@ -530,7 +533,7 @@ struct CompoundCurveCanvas: View {
     }
 
     private func advance(to next: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) {
+        choreo.run(after: 1.15) {
             withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.flow) {
                 stage = next
             }

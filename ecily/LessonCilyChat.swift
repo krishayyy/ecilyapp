@@ -32,7 +32,7 @@ struct AskCilyFloatingButton: View {
                     .shadow(color: accent.opacity(0.4), radius: 12, y: 4)
                 VStack(spacing: 0) {
                     Image(systemName: "bubble.left.and.bubble.right.fill")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(18, weight: .bold))
                         .foregroundColor(.white)
                 }
             }
@@ -78,7 +78,7 @@ struct LessonCilyChatSheet: View {
                     // Context bar — shows what Cily knows you're working on
                     HStack(spacing: 8) {
                         Image(systemName: "book.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                             .foregroundColor(EcilyDesign.Colors.gold)
                         Text("\(worldName) · \(lessonTitle)")
                             .font(EcilyDesign.Fonts.body(12, weight: .semibold))
@@ -162,11 +162,11 @@ struct LessonCilyChatSheet: View {
                     HStack {
                         Text(prompt)
                             .font(EcilyDesign.Fonts.body(13, weight: .semibold))
-                            .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
+                            .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                             .multilineTextAlignment(.leading)
                         Spacer()
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .bold))
                             .foregroundColor(.secondary)
                     }
                     .padding(.horizontal, 14)
@@ -223,7 +223,7 @@ struct LessonCilyChatSheet: View {
                 .font(EcilyDesign.Fonts.body(14))
                 .foregroundColor(msg.isUser
                                  ? .white
-                                 : (isDark ? .white : Color(hex: "#1A1A1A")))
+                                 : EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .background(
@@ -252,7 +252,7 @@ struct LessonCilyChatSheet: View {
                 input = ""
             } label: {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EcilyDesign.Fonts.sans(14, weight: .bold))
                     .foregroundColor(.white)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(

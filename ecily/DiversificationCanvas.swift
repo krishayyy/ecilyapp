@@ -60,6 +60,7 @@ struct DiversificationCanvas: View {
     @State private var movedIntoIndex: Double = 0
     @State private var stage2Ran = false
     @State private var stage2Feedback: String? = nil
+    @StateObject private var choreo = ChoreoBag()
 
     private var accent: Color { context.accent }
     private var fg: Color { context.fg }
@@ -93,6 +94,7 @@ struct DiversificationCanvas: View {
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Copy
@@ -287,7 +289,7 @@ struct DiversificationCanvas: View {
 
     private func playYear(_ y: Int) {
         let delay = context.reduceMotion ? 0.35 : 0.95
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        choreo.run(after: delay) {
             Haptics.tick()
             withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.fill) {
                 yearIndex = y
@@ -310,7 +312,7 @@ struct DiversificationCanvas: View {
             withAnimation(EcilyMotion.snap) { stage1Landed = true; runFeedback = nil }
             Haptics.success()
             context.onStageComplete(0)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+            choreo.run(after: 1.3) {
                 prepareStageTwo()
                 withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.flow) {
                     stage = 1
@@ -463,7 +465,7 @@ struct DiversificationCanvas: View {
         let rebalanced = crashBalances.reduce(0, +)
         let untouched = untouchedSnapshot.reduce(0, +)
         if rebalanced > untouched {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            choreo.run(after: 0.7) {
                 withAnimation(EcilyMotion.snap) { stage2Landed = true; stage2Feedback = nil }
                 Haptics.success()
                 context.onAllComplete()

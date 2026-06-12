@@ -344,7 +344,10 @@ struct WorldCard: View {
     var isLocked: Bool = false
     let onTap: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAnimated: Double = 0
+    /// Increments on locked-card taps — drives the shake-lite refusal gesture.
+    @State private var shakeTick = 0
 
     // Round, don't truncate — 3/7 complete is 0.428…, and Int() would show "2/7".
     private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
@@ -355,7 +358,13 @@ struct WorldCard: View {
     var body: some View {
         Button(action: {
             // Locked cards still fire — the parent shows the lock reason.
-            if !isLocked { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            // The card itself answers by touch: shake-lite refusal alongside
+            // the parent's soft warning haptic, never silence.
+            if isLocked {
+                if !reduceMotion { shakeTick += 1 }
+            } else {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            }
             onTap()
         }) {
             HStack(spacing: 16) {
@@ -385,7 +394,9 @@ struct WorldCard: View {
                     Text(world.subtitle)
                         .font(EcilyDesign.Fonts.display(13, weight: .regular))
                         .foregroundStyle(textSecondary.opacity(isLocked ? 0.7 : 1))
-                        .lineLimit(1)
+                        // Two lines before truncating — long subtitles survive
+                        // accessibility text sizes (content is never 1-line clipped).
+                        .lineLimit(2)
 
                     if isLocked {
                         // No progress bar on a gated world — the row reads as
@@ -481,6 +492,19 @@ struct WorldCard: View {
                         )
                 )
             )
+            // Shake-lite: a short decaying oscillation that reads as "not yet" —
+            // smaller amplitude than the shop's insufficient-funds shake.
+            .keyframeAnimator(initialValue: CGFloat(0), trigger: shakeTick) { view, x in
+                view.offset(x: x)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    LinearKeyframe(CGFloat(-5), duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(4),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(-2), duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(1),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                    LinearKeyframe(CGFloat(0),  duration: EcilyMotion.impactShakeDuration * 0.2)
+                }
+            }
         }
         .accessibilityLabel(
             isLocked
@@ -561,7 +585,9 @@ struct WorldLockSheet: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
-        .presentationDetents([.height(310)])
+        // Second detent gives Dynamic Type room — long lock reasons can expand
+        // instead of clipping behind the fixed-height sheet.
+        .presentationDetents([.height(310), .medium])
         .presentationCornerRadius(32)
         .presentationBackground(
             isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
@@ -602,19 +628,10 @@ struct WorldDetailView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // Cinematic header — deeper gradient, hero icon springs into place
-                    ZStack(alignment: .bottomLeading) {
-                        LinearGradient(
-                            colors: [
-                                world.accentColor.opacity(isDark ? 0.68 : 0.88),
-                                world.accentColor.opacity(isDark ? 0.32 : 0.52),
-                                sheetBg
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .frame(height: 320)
-
+                    // Cinematic header — deeper gradient, hero icon springs into place.
+                    // The gradient is a background of the content (not a fixed slab),
+                    // so Dynamic Type grows the header instead of overflowing it.
+                    Group {
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 10) {
                                 // Hero icon — enters at 1.45× and springs to 1.0 with low damping for bounce
@@ -690,6 +707,18 @@ struct WorldDetailView: View {
                         }
                         .padding(24)
                         .padding(.top, topInset + 16)
+                        .frame(maxWidth: .infinity, minHeight: 320, alignment: .bottomLeading)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    world.accentColor.opacity(isDark ? 0.68 : 0.88),
+                                    world.accentColor.opacity(isDark ? 0.32 : 0.52),
+                                    sheetBg
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
                     }
 
                     // Lesson rows — stagger fly-in from below

@@ -87,7 +87,7 @@ struct SubscriptionAuditGame: View {
                         .font(EcilyDesign.Fonts.mono(12, weight: .black))
                         .foregroundStyle(freedomColor)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: freedomPct)
+                        .animation(EcilyMotion.slam, value: freedomPct)
                 }
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
@@ -95,7 +95,7 @@ struct SubscriptionAuditGame: View {
                             .frame(height: 5)
                         Capsule().fill(freedomColor)
                             .frame(width: max(8, g.size.width * CGFloat(freedomPct)), height: 5)
-                            .animation(.spring(response: 0.55, dampingFraction: 0.85), value: freedomPct)
+                            .animation(EcilyMotion.transition, value: freedomPct)
                     }
                 }.frame(height: 5)
             }
@@ -112,7 +112,7 @@ struct SubscriptionAuditGame: View {
                 .padding(.bottom, 16)
             }
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: appeared)
+            .animation(EcilyMotion.flow, value: appeared)
 
             // 10-year invest reveal
             if monthly > 0 {
@@ -124,11 +124,11 @@ struct SubscriptionAuditGame: View {
                         .font(EcilyDesign.Fonts.mono(26, weight: .black))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
+                        .animation(EcilyMotion.slam, value: tenYear)
                     Text(MoneyTranslator.equivalent(tenYear))
                         .font(EcilyDesign.Typography.caption(.medium))
                         .foregroundStyle(ts.opacity(0.60))
-                        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: tenYear)
+                        .animation(EcilyMotion.slam, value: tenYear)
                 }
                 .padding(.top, 8)
                 .transition(.opacity.combined(with: .offset(y: 6)))
@@ -147,10 +147,10 @@ struct SubscriptionAuditGame: View {
             }
             .buttonStyle(PressableButtonStyle())
             .padding(.top, 20).padding(.bottom, 56)
-            .animation(.spring(response: 0.30, dampingFraction: 0.80), value: isPassing)
+            .animation(EcilyMotion.toggle, value: isPassing)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.12)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.12)) { appeared = true }
         }
     }
 
@@ -161,7 +161,7 @@ struct SubscriptionAuditGame: View {
 
         Button {
             UIImpactFeedbackGenerator(style: isOn ? .medium : .light).impactOccurred()
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.toggle) {
                 sub.wrappedValue.on.toggle()
             }
         } label: {
@@ -231,7 +231,7 @@ struct SubscriptionAuditGame: View {
                 .font(EcilyDesign.Fonts.mono(18, weight: .black))
                 .foregroundStyle(col)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: value)
+                .animation(EcilyMotion.slam, value: value)
             Text(label)
                 .font(EcilyDesign.Fonts.display(9, weight: .black)).tracking(1.5)
                 .foregroundStyle(ts)
@@ -296,7 +296,7 @@ struct MallPullGame: View {
             Spacer()
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.15)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.15)) { appeared = true }
         }
     }
 
@@ -329,7 +329,7 @@ struct MallPullGame: View {
             VStack(spacing: 10) {
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { phase = .deciding }
+                    withAnimation(EcilyMotion.slam) { phase = .deciding }
                 } label: {
                     Text("He's got a point...")
                         .font(EcilyDesign.Fonts.display(15, weight: .semibold))
@@ -352,7 +352,7 @@ struct MallPullGame: View {
                         dollarsMonthly: 0,
                         dollarsOnce: Double(price)
                     ))
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { phase = .chose(true) }
+                    withAnimation(EcilyMotion.slam) { phase = .chose(true) }
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(1400))
                         onResult(true, 1.0)
@@ -373,7 +373,7 @@ struct MallPullGame: View {
             }
             .padding(.horizontal, 28)
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.58), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.58), value: appeared)
         }
     }
 
@@ -398,7 +398,7 @@ struct MallPullGame: View {
             Spacer()
         }
         .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 6)
-        .animation(.spring(response: 0.38, dampingFraction: 0.82).delay(delay), value: appeared)
+        .animation(EcilyMotion.slam.delay(delay), value: appeared)
     }
 
     private var decidingView: some View {
@@ -409,12 +409,12 @@ struct MallPullGame: View {
                     .font(EcilyDesign.Fonts.sans(52, weight: .semibold))
                     .foregroundStyle(accent).symbolRenderingMode(.hierarchical)
                     .opacity(appeared ? 1 : 0).scaleEffect(appeared ? 1 : 0.94)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.80), value: appeared)
+                    .animation(EcilyMotion.flow, value: appeared)
                 Text(item.name)
                     .font(EcilyDesign.Typography.title(.black)).tracking(-0.3)
                     .foregroundStyle(tp)
                     .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 10)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.07), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.07), value: appeared)
                 Text("$\(price)")
                     .font(EcilyDesign.Fonts.mono(18, weight: .black))
                     .foregroundStyle(ts)
@@ -444,7 +444,7 @@ struct MallPullGame: View {
             }
             .padding(.horizontal, 24)
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 14)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.18), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.18), value: appeared)
 
             // Two irreversible buttons
             HStack(spacing: 12) {
@@ -457,7 +457,7 @@ struct MallPullGame: View {
                         dollarsMonthly: 0,
                         dollarsOnce: Double(price)
                     ))
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { phase = .chose(false) }
+                    withAnimation(EcilyMotion.slam) { phase = .chose(false) }
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(1400))
                         onResult(false, 0.0)
@@ -485,7 +485,7 @@ struct MallPullGame: View {
                         dollarsMonthly: 0,
                         dollarsOnce: Double(price)
                     ))
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { phase = .chose(true) }
+                    withAnimation(EcilyMotion.slam) { phase = .chose(true) }
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(1400))
                         onResult(true, 1.0)
@@ -662,7 +662,7 @@ struct ShockAbsorberGame: View {
                         Button {
                             UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                             extraSavings = 100
-                            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { preImpactDone = true }
+                            withAnimation(EcilyMotion.slam) { preImpactDone = true }
                         } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: "shield.fill")
@@ -680,7 +680,7 @@ struct ShockAbsorberGame: View {
                     }
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) { preImpactDone = true }
+                        withAnimation(EcilyMotion.slam) { preImpactDone = true }
                     } label: {
                         Text("Keep going as-is")
                             .font(EcilyDesign.Fonts.display(15, weight: .semibold))
@@ -746,7 +746,7 @@ struct ShockAbsorberGame: View {
                             .opacity(billDropped ? 1 : 0)
                             .scaleEffect(billDropped ? 1 : 0.55)
                             .offset(x: shake)
-                            .animation(.spring(response: 0.38, dampingFraction: 0.68), value: billDropped)
+                            .animation(EcilyMotion.slam, value: billDropped)
 
                         Text(scenario.headline)
                             .font(EcilyDesign.Fonts.display(26, weight: .black))
@@ -754,7 +754,7 @@ struct ShockAbsorberGame: View {
                             .multilineTextAlignment(.center)
                             .opacity(billDropped ? 1 : 0)
                             .offset(y: billDropped ? 0 : -14)
-                            .animation(.spring(response: 0.42, dampingFraction: 0.78).delay(0.06), value: billDropped)
+                            .animation(EcilyMotion.flow.delay(0.06), value: billDropped)
 
                         Text(scenario.detail)
                             .font(EcilyDesign.Fonts.display(14, weight: .medium))
@@ -769,7 +769,7 @@ struct ShockAbsorberGame: View {
                             .foregroundStyle(EcilyDesign.Colors.error)
                             .opacity(billDropped ? 1 : 0)
                             .scaleEffect(billDropped ? 1 : 0.80)
-                            .animation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.10), value: billDropped)
+                            .animation(EcilyMotion.flow.delay(0.10), value: billDropped)
                     }
 
                     if showResult {
@@ -796,7 +796,7 @@ struct ShockAbsorberGame: View {
                                                   : partial ? EcilyDesign.Colors.warning
                                                   : EcilyDesign.Colors.error)
                                             .frame(width: max(6, g.size.width * CGFloat(coverageRatio)), height: 6)
-                                            .animation(.spring(response: 0.75, dampingFraction: 0.88).delay(0.15), value: coverageRatio)
+                                            .animation(EcilyMotion.fill.delay(0.15), value: coverageRatio)
                                     }
                                 }.frame(height: 6)
                             }

@@ -16,7 +16,7 @@ private struct PremiumStateInsightCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     private var fact: String {

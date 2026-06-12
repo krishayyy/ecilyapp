@@ -202,7 +202,7 @@ struct ImmersiveLessonView: View {
                 .foregroundStyle(accent)
                 .opacity(briefingVisible ? 1 : 0)
                 .scaleEffect(briefingVisible ? 1 : 0.75)
-                .animation(.spring(response: 0.45, dampingFraction: 0.78), value: briefingVisible)
+                .animation(EcilyMotion.flow, value: briefingVisible)
                 .padding(.bottom, 28)
 
             // Lesson title — once, large, confident
@@ -213,7 +213,7 @@ struct ImmersiveLessonView: View {
                 .tracking(-0.5)
                 .opacity(briefingVisible ? 1 : 0)
                 .offset(y: briefingVisible ? 0 : 16)
-                .animation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.08), value: briefingVisible)
+                .animation(EcilyMotion.flow.delay(0.08), value: briefingVisible)
                 .padding(.horizontal, 32)
 
             // Mission title — subtle label below
@@ -266,7 +266,7 @@ struct ImmersiveLessonView: View {
             .buttonStyle(PressableButtonStyle())
             .scaleEffect(startVisible ? 1 : 0.88)
             .opacity(startVisible ? 1 : 0)
-            .animation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.35), value: startVisible)
+            .animation(EcilyMotion.flow.delay(0.35), value: startVisible)
             .padding(.bottom, 60)
         }
     }
@@ -305,7 +305,7 @@ struct ImmersiveLessonView: View {
                         Capsule()
                             .fill(i <= currentBeatIndex ? accent : (isDark ? Color.white.opacity(0.18) : Color(hex: "#1A1A1A").opacity(0.15)))
                             .frame(width: i == currentBeatIndex ? 20 : 6, height: 6)
-                            .animation(.spring(response: 0.30), value: currentBeatIndex)
+                            .animation(EcilyMotion.toggle, value: currentBeatIndex)
                     }
                 }
                 .padding(.top, 64)
@@ -443,7 +443,7 @@ struct ImmersiveLessonView: View {
             .padding(.horizontal, 20)
             .offset(y: decisionCardsVisible ? 0 : 120)
             .opacity(decisionCardsVisible ? 1 : 0)
-            .animation(.spring(response: 0.50, dampingFraction: 0.72), value: decisionCardsVisible)
+            .animation(EcilyMotion.heroDrop, value: decisionCardsVisible)
 
             Spacer(minLength: 0)
         }
@@ -524,7 +524,7 @@ struct ImmersiveLessonView: View {
                     }
                     .opacity(consequenceVisible ? 1 : 0)
                     .scaleEffect(consequenceVisible ? 1 : 0.65)
-                    .animation(.spring(response: 0.42, dampingFraction: 0.75), value: consequenceVisible)
+                    .animation(EcilyMotion.flow, value: consequenceVisible)
                     .padding(.bottom, isWin ? 24 : 20)
 
                     // Headline
@@ -535,7 +535,7 @@ struct ImmersiveLessonView: View {
                         .multilineTextAlignment(.center)
                         .opacity(consequenceVisible ? 1 : 0)
                         .offset(y: consequenceVisible ? 0 : 20)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.75).delay(0.10), value: consequenceVisible)
+                        .animation(EcilyMotion.flow.delay(0.10), value: consequenceVisible)
                         .padding(.bottom, 14)
 
                     // Body
@@ -547,7 +547,7 @@ struct ImmersiveLessonView: View {
                         .padding(.horizontal, 32)
                         .opacity(consequenceVisible ? 1 : 0)
                         .offset(y: consequenceVisible ? 0 : 12)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.22), value: consequenceVisible)
+                        .animation(EcilyMotion.flow.delay(0.22), value: consequenceVisible)
                         .padding(.bottom, 20)
 
                     // XP gain
@@ -598,7 +598,7 @@ struct ImmersiveLessonView: View {
                 .font(EcilyDesign.Fonts.sans(64, weight: .regular))
                 .foregroundStyle(EcilyDesign.Colors.gold)
                 .scaleEffect(completeScale)
-                .animation(.spring(response: 0.55, dampingFraction: 0.80), value: completeScale)
+                .animation(EcilyMotion.cinematic, value: completeScale)
 
             Text("MISSION\nCOMPLETE")
                 .font(EcilyDesign.Fonts.sans(44, weight: .black))
@@ -723,7 +723,7 @@ struct ImmersiveLessonView: View {
             withAnimation(EcilyMotion.stagger) {
                 briefingVisible = true
             }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.25)) {
+            withAnimation(EcilyMotion.flow.delay(0.25)) {
                 startVisible = true
             }
         }
@@ -762,7 +762,7 @@ struct ImmersiveLessonView: View {
             haptics.play(beat.haptic)
         }
 
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.75).delay(0.06)) {
+        withAnimation(EcilyMotion.slam.delay(0.06)) {
             beatVisible = true
         }
     }
@@ -789,7 +789,7 @@ struct ImmersiveLessonView: View {
         haptics.play(.collision)
         switch scenario.challenge {
         case .decision(let dec):
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.flow) {
                 phase = .decision
                 vignetteIntensity = 0.5
             }
@@ -801,7 +801,7 @@ struct ImmersiveLessonView: View {
                 }
             }
         default:
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.flow) {
                 phase = .game
                 vignetteIntensity = 0.15
             }
@@ -853,7 +853,7 @@ struct ImmersiveLessonView: View {
             withAnimation { vignetteIntensity = 1.0 }
         }
 
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+        withAnimation(EcilyMotion.flow) {
             phase = .consequence
         }
 
@@ -898,7 +898,7 @@ struct ImmersiveLessonView: View {
             vignetteIntensity = 0.15
         }
 
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.80).delay(0.3)) {
+        withAnimation(EcilyMotion.cinematic.delay(0.3)) {
             completeScale = 1.0
         }
         withAnimation(.easeOut(duration: 0.5).delay(0.2)) {

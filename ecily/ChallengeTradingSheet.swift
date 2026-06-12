@@ -290,7 +290,7 @@ struct ChallengeTradingSheet: View {
             HStack(spacing: 0) {
                 ForEach([TradeSide.buy, .sell], id: \.self) { s in
                     let isActive = side == s
-                    Button { withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { side = s; tradeError = nil }
+                    Button { withAnimation(EcilyMotion.toggle) { side = s; tradeError = nil }
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         Text(s == .buy ? "BUY" : "SELL")

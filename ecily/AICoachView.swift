@@ -19,6 +19,20 @@ struct AICoachView: View {
     @State private var confirmClear = false
     @State private var showSaved = false
     @State private var emptyAppeared = false
+    /// True while the bottom sentinel is on screen — auto-scroll only follows
+    /// new messages when the user is already pinned near the bottom.
+    @State private var isNearBottom = true
+
+    // Deferred work — all cancellable, all cancelled on disappear, so no
+    // ghost haptics or ghost sends fire after the view is gone.
+    @State private var deferredGreet: Task<Void, Never>?
+    @State private var deferredFocusDismiss: Task<Void, Never>?
+    @State private var pendingSendTask: Task<Void, Never>?
+
+    /// Matches UIKit's keyboard drive curve (mass 3 / stiffness 1000 / damping 500)
+    /// so the input bar rides the keyboard 1:1 instead of trailing an easeOut.
+    private static let keyboardSpring = Animation.interpolatingSpring(
+        mass: 3, stiffness: 1000, damping: 500, initialVelocity: 0)
 
     // Bottom padding: sit above keyboard when visible, above tab bar otherwise
     private var bottomPad: CGFloat { keyboardHeight > 0 ? keyboardHeight : 88 }
@@ -127,20 +141,19 @@ struct AICoachView: View {
                 inputBar
             }
             .padding(.bottom, bottomPad)
-            .animation(.easeOut(duration: 0.28), value: bottomPad)
+            .animation(Self.keyboardSpring, value: bottomPad)
         }
         // Track real keyboard frame — needed because MainTabView ignores bottom safe area,
         // which disables SwiftUI's automatic keyboard avoidance.
         .onReceive(NotificationCenter.default.publisher(
             for: UIResponder.keyboardWillChangeFrameNotification)) { notif in
-            guard let endFrame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-                  let duration = notif.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double
+            guard let endFrame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
             else { return }
             let screenHeight = (UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene)?
                 .screen.bounds.height ?? UIScreen.main.bounds.height
             let newHeight = max(0, screenHeight - endFrame.minY)
-            withAnimation(.easeOut(duration: max(duration, 0.22))) {
+            withAnimation(Self.keyboardSpring) {
                 keyboardHeight = newHeight
             }
         }
@@ -148,14 +161,23 @@ struct AICoachView: View {
             if let msg = pendingMessage.wrappedValue, !msg.isEmpty {
                 // Arrived via "Ask Cily about [STOCK]" — skip generic greeting,
                 // fire the stock question directly after a short settle delay.
+                // Cancellable: dismissing before the delay elapses must not
+                // fire the send (and its haptic) into a dead view.
                 pendingMessage.wrappedValue = nil
-                Task {
+                pendingSendTask?.cancel()
+                pendingSendTask = Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 450_000_000)
-                    await MainActor.run { send(msg) }
+                    guard !Task.isCancelled else { return }
+                    send(msg)
                 }
             } else {
                 groq.greet(user: userVM.user)
             }
+        }
+        .onDisappear {
+            pendingSendTask?.cancel()
+            deferredGreet?.cancel()
+            deferredFocusDismiss?.cancel()
         }
         .onChange(of: groq.isTyping) { _, typing in
             cilyExpression = typing ? .thinking : .happy
@@ -174,7 +196,10 @@ struct AICoachView: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 CilyMascotView(size: 38, expression: cilyExpression, animated: false)
-                    .animation(EcilyMotion.slam, value: cilyExpression)
+                    // Expression eases, never snaps — degraded to a crossfade
+                    // under Reduce Motion.
+                    .animation(EcilyMotion.adapted(EcilyMotion.slam, reduceMotion: reduceMotion),
+                               value: cilyExpression)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Cily")
@@ -185,6 +210,7 @@ struct AICoachView: View {
                         Text(groq.isTyping ? "Typing…" : "Here for your money questions")
                             .font(EcilyDesign.Fonts.body(11))
                             .foregroundColor(textSecondary)
+                            .contentTransition(.opacity)
                             .animation(.easeInOut(duration: 0.2), value: groq.isTyping)
                     }
                 }
@@ -229,7 +255,12 @@ struct AICoachView: View {
                         Button("Clear chat", role: .destructive) {
                             withAnimation(.easeOut(duration: 0.22)) { groq.clearChat() }
                             UINotificationFeedbackGenerator().notificationOccurred(.warning)
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            // Cancellable re-greet — same 0.35s beat, but never
+                            // fires into a dismissed view.
+                            deferredGreet?.cancel()
+                            deferredGreet = Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 350_000_000)
+                                guard !Task.isCancelled else { return }
                                 groq.greet(user: userVM.user)
                             }
                         }
@@ -287,29 +318,57 @@ struct AICoachView: View {
                                 .id("typing")
                                 .padding(.horizontal, EcilyDesign.Spacing.md)
                                 .padding(.top, 6)
+                                .transition(reduceMotion
+                                    ? .opacity
+                                    : .opacity.combined(with: .offset(y: 6)))
                         }
-                        Color.clear.frame(height: 8)
+                        // Bottom sentinel — lazy container only mounts it while
+                        // the user is near the bottom, so it doubles as the
+                        // "is the user reading history?" signal.
+                        Color.clear
+                            .frame(height: 8)
+                            .onAppear { isNearBottom = true }
+                            .onDisappear { isNearBottom = false }
                     }
                 }
                 .padding(.bottom, 4)
+                // Value-keyed container animations make bubble/typing transitions
+                // actually play, and springs retarget mid-flight — rapid messages
+                // re-aim one animation instead of queueing stale ones.
+                .animation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
+                           value: groq.messages.count)
+                .animation(EcilyMotion.adapted(EcilyMotion.toggle, reduceMotion: reduceMotion),
+                           value: groq.isTyping)
             }
             // Drag the message list down → keyboard follows your finger (iMessage feel)
             .scrollDismissesKeyboard(.interactively)
+            .onAppear {
+                // Chat resumes at the latest message, not the top of history.
+                // Instant — this is positioning, not motion.
+                if let lastID = groq.messages.last?.id {
+                    proxy.scrollTo(lastID, anchor: .bottom)
+                }
+            }
             .onChange(of: groq.messages.count) { _, _ in
-                withAnimation(EcilyMotion.flow) {
-                    proxy.scrollTo(groq.messages.last?.id, anchor: .bottom)
+                guard let last = groq.messages.last else { return }
+                // Respect an in-progress read: only follow new messages when
+                // pinned near the bottom — unless the user sent it themselves.
+                guard isNearBottom || last.isUser else { return }
+                withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
+                    proxy.scrollTo(last.id, anchor: .bottom)
                 }
             }
             .onChange(of: groq.isTyping) { _, typing in
-                if typing {
+                if typing, isNearBottom {
                     withAnimation(.easeOut(duration: 0.25)) {
                         proxy.scrollTo("typing", anchor: .bottom)
                     }
                 }
             }
             .onChange(of: keyboardHeight) { _, h in
-                // Scroll to latest message when keyboard appears
-                if h > 0, let lastID = groq.messages.last?.id {
+                // Keep the latest message visible when the keyboard rises —
+                // but never yank a user who scrolled up to read.
+                if h > 0, isNearBottom, let lastID = groq.messages.last?.id {
                     withAnimation(.easeOut(duration: 0.22)) {
                         proxy.scrollTo(lastID, anchor: .bottom)
                     }
@@ -469,8 +528,14 @@ struct AICoachView: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         EcilyEvent.coachMessageSent()
         groq.send(text, user: userVM.user)
-        // Defer dismiss so message animation leads, not trails, the keyboard collapse
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { isFocused = false }
+        // Defer dismiss so message animation leads, not trails, the keyboard
+        // collapse — cancellable so it can't poke focus state after dismissal.
+        deferredFocusDismiss?.cancel()
+        deferredFocusDismiss = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            guard !Task.isCancelled else { return }
+            isFocused = false
+        }
     }
 }
 
@@ -486,6 +551,8 @@ private struct OnlineDot: View {
             .fill(isTyping ? EcilyDesign.Colors.warning : EcilyDesign.Colors.success)
             .frame(width: 6, height: 6)
             .scaleEffect(pulsing ? 1.3 : 0.85)
+            // Status color eases between states instead of hard-cutting
+            .animation(EcilyMotion.toggle, value: isTyping)
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
@@ -530,6 +597,7 @@ struct MessageBubble: View {
 
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isDark: Bool { colorScheme == .dark }
     private var aiSurface: Color { isDark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9") }
@@ -561,7 +629,9 @@ struct MessageBubble: View {
             }
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
-        .transition(.asymmetric(
+        // Weight-appropriate entrance: grows from its tail corner with a small
+        // rise. Reduce Motion → pure crossfade, no spatial movement.
+        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(
             insertion: .opacity
                 .combined(with: .scale(scale: 0.94,
                     anchor: message.isUser ? .bottomTrailing : .bottomLeading))
@@ -739,15 +809,26 @@ private struct RoundedCornerRect: Shape {
 struct TypingIndicator: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var offsets: [CGFloat] = [0, 0, 0]
 
     var body: some View {
-        HStack(spacing: 5) {
-            ForEach(0..<3, id: \.self) { i in
-                Circle()
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.28))
-                    .frame(width: 6, height: 6)
-                    .offset(y: offsets[i])
+        // TimelineView-driven asymmetric hop: sin() clipped at zero means each
+        // dot hops, then RESTS at baseline — organic typing rhythm, not a
+        // metronomic autoreversing bounce. The timeline also stops itself when
+        // the indicator leaves the hierarchy (no orphaned repeatForever loops).
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 5) {
+                ForEach(0..<3, id: \.self) { i in
+                    // ~1.1s cycle, dots trail each other by ~0.11s of phase
+                    let phase = (t / 1.1) * 2 * .pi - Double(i) * 0.62
+                    let wave = max(0, sin(phase))
+                    Circle()
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.28))
+                        .frame(width: 6, height: 6)
+                        .opacity(0.55 + 0.45 * wave)
+                        // Reduce Motion: breathe via opacity only, no movement
+                        .offset(y: reduceMotion ? 0 : -4.5 * wave)
+                }
             }
         }
         .padding(.horizontal, 14)
@@ -757,19 +838,6 @@ struct TypingIndicator: View {
                 .fill(colorScheme == .dark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9"))
         )
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear {
-            guard !reduceMotion else { return }
-            // Smooth phase-offset wave — no underdamped bounce, can't desync
-            for i in 0..<3 {
-                withAnimation(
-                    .easeInOut(duration: 0.5)
-                        .repeatForever(autoreverses: true)
-                        .delay(Double(i) * 0.16)
-                ) {
-                    offsets[i] = -4
-                }
-            }
-        }
     }
 }
 

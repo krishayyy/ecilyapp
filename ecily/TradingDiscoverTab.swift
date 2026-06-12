@@ -150,6 +150,10 @@ struct DiscoverTab: View {
                             .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                             .foregroundColor(textSecondary)
                             .tracking(0.8)
+                        Text("Try the ticker symbol — like AAPL for Apple")
+                            .font(EcilyDesign.Fonts.display(12, weight: .regular))
+                            .foregroundColor(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.30))
+                            .multilineTextAlignment(.center)
                     }
                     .padding(.top, 48)
                 } else {
@@ -171,7 +175,7 @@ struct DiscoverTab: View {
             withAnimation(EcilyMotion.snap) {
                 selectedCategory = name
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
         } label: {
             ZStack {
                 if isSel {
@@ -214,6 +218,8 @@ struct DiscoverTab: View {
 // MARK: - Watchlist Tab
 
 struct WatchlistTab: View {
+    /// Hands the empty state a real way forward — switches to the Discover tab.
+    var onGoToDiscover: () -> Void = {}
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
@@ -262,6 +268,25 @@ struct WatchlistTab: View {
                 .font(EcilyDesign.Fonts.display(12, weight: .regular))
                 .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.28))
                 .multilineTextAlignment(.center)
+            // Clear way forward — same standard as the empty-portfolio CTA.
+            Button {
+                Haptics.tap()
+                onGoToDiscover()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                    Text("BROWSE STOCKS")
+                        .font(EcilyDesign.Fonts.display(11, weight: .black))
+                        .tracking(1)
+                }
+                .foregroundColor(Color(hex: "#050508"))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
+                .background(Capsule().fill(EcilyDesign.Colors.wallStreetGreen))
+            }
+            .buttonStyle(PressableButtonStyle())
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 80)

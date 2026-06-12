@@ -160,8 +160,8 @@ struct BudgetBattleView: View {
                     .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .opacity))
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: phase)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: currentScenarioIndex)
+        .animation(EcilyMotion.flow, value: phase)
+        .animation(EcilyMotion.flow, value: currentScenarioIndex)
         .preferredColorScheme(.dark)   // Game is intentionally always-dark, like immersive game UIs
         .onDisappear {
             // Save reward even if user swipes away from the summary screen

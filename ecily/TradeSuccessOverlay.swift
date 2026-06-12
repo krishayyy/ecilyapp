@@ -69,7 +69,7 @@ struct TradeSuccessOverlay: View {
                     Text(isBuy ? "SHARES" : "SHARES SOLD")
                         .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
                     RollingNumber(value: shares,
-                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  font: EcilyDesign.Fonts.mono(22, weight: .bold),
                                   color: textPrimary,
                                   format: { EcilyFormat.trimShares($0) })
                 }
@@ -79,7 +79,7 @@ struct TradeSuccessOverlay: View {
                     Text(isBuy ? "INVESTED" : "PROCEEDS")
                         .font(EcilyDesign.Fonts.display(10, weight: .black)).tracking(1).foregroundColor(textSecondary)
                     RollingNumber(value: amount,
-                                  font: .system(size: 22, weight: .bold, design: .monospaced),
+                                  font: EcilyDesign.Fonts.mono(22, weight: .bold),
                                   color: green,
                                   format: { String(format: "$%.2f", $0) })
                 }

@@ -129,21 +129,21 @@ struct SplashCinematicView: View {
         }
 
         // Glow blooms on landing
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.62)) {
+        withAnimation(EcilyMotion.flow.delay(0.62)) {
             glowOpacity = 1.0
             glowRadius = 55
         }
 
         // Cily celebrates on landing
         choreo.run(after: 0.65) {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.68)) {
+            withAnimation(EcilyMotion.snap) {
                 cilyExpression = .celebrating
             }
         }
 
         // Letters stagger in
         for i in 0..<5 {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.70).delay(0.75 + Double(i) * 0.065)) {
+            withAnimation(EcilyMotion.slam.delay(0.75 + Double(i) * EcilyMotion.staggerStep)) {
                 letterOpacities[i] = 1.0
                 letterOffsets[i] = 0
             }
@@ -156,7 +156,7 @@ struct SplashCinematicView: View {
 
         // Cily settles to happy
         choreo.run(after: 1.35) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+            withAnimation(EcilyMotion.flow) {
                 cilyExpression = .happy
             }
         }

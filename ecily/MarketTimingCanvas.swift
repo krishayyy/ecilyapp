@@ -39,6 +39,8 @@ struct MarketTimingCanvas: View {
     @State private var firedStage2 = false
     @State private var firedAll = false
 
+    @StateObject private var choreo = ChoreoBag()
+
     // MARK: - Math (all derived live from the array)
 
     private var finalPrice: Double { Self.prices[23] }
@@ -104,6 +106,7 @@ struct MarketTimingCanvas: View {
             .animation(motion(EcilyMotion.flow), value: dcaRevealed)
             .animation(motion(EcilyMotion.flow), value: firedAll)
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Instruction
@@ -428,7 +431,7 @@ struct MarketTimingCanvas: View {
         Haptics.success()
         withAnimation(motion(EcilyMotion.flow)) { dcaRevealed = true }
         // Let the comparison land before the next stage's controls slide in.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+        choreo.run(after: 1.6) {
             withAnimation(motion(EcilyMotion.flow)) { stage = 2 }
         }
         context.onStageComplete(1)

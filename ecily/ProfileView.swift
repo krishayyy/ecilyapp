@@ -4,6 +4,14 @@
 
 import SwiftUI
 
+/// Session-scoped memory: ProfileView is presented as a sheet and rebuilt on
+/// every open, so @State alone would replay the entry choreography (fades,
+/// XP ring sweep, progress bars) on each visit. The first presentation per
+/// app session animates; later ones land settled.
+private enum ProfileEntryMemory {
+    static var hasPlayed = false
+}
+
 struct ProfileView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
@@ -17,7 +25,9 @@ struct ProfileView: View {
     @State private var showShop = false
     @State private var isDeletingAccount = false
     @State private var deleteError: String?
-    @State private var appeared = false
+    // Starts true after the first presentation this session — no value change
+    // on appear means none of the `value: appeared` animations re-fire.
+    @State private var appeared = ProfileEntryMemory.hasPlayed
 
     private var user: EcilyUser? { userVM.user }
     private var isDark: Bool { colorScheme == .dark }
@@ -81,7 +91,10 @@ struct ProfileView: View {
                 .padding(.horizontal, EcilyDesign.Spacing.md)
                 .padding(.top, EcilyDesign.Spacing.lg)
             }
-            .onAppear { appeared = true }
+            .onAppear {
+                appeared = true
+                ProfileEntryMemory.hasPlayed = true
+            }
         }
         .confirmationDialog("Sign out?", isPresented: $showSignOutConfirm) {
             Button("Sign Out", role: .destructive) {
@@ -209,9 +222,10 @@ struct ProfileView: View {
                         .stroke(isDark ? Color.white.opacity(0.07) : accent.opacity(0.15), lineWidth: 5)
                         .frame(width: 94, height: 94)
 
-                    // XP ring progress
+                    // XP ring progress — sweeps in on the session's first
+                    // presentation only; later visits land already filled.
                     Circle()
-                        .trim(from: 0, to: xpProgressToNextLevel)
+                        .trim(from: 0, to: (appeared || reduceMotion) ? xpProgressToNextLevel : 0)
                         .stroke(
                             LinearGradient(
                                 colors: [heroAccentColor, heroAccentColor.opacity(0.5)],
@@ -223,6 +237,7 @@ struct ProfileView: View {
                         .frame(width: 94, height: 94)
                         .rotationEffect(.degrees(-90))
                         .animation(.spring(response: 0.8, dampingFraction: 0.7), value: xpProgressToNextLevel)
+                        .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.15), value: appeared)
 
                     CilyMascotView(size: 72, expression: .happy)
                 }
@@ -406,8 +421,11 @@ struct ProfileView: View {
                                         colors: [accent, accent.opacity(0.55)],
                                         startPoint: .leading, endPoint: .trailing
                                     ))
-                                    .frame(width: geo.size.width * pct, height: 8)
+                                    // Sweeps on first appearance this session; live
+                                    // XP changes still animate via `value: pct`.
+                                    .frame(width: geo.size.width * ((appeared || reduceMotion) ? pct : 0), height: 8)
                                     .animation(EcilyMotion.fill, value: pct)
+                                    .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.2), value: appeared)
 
                                 ForEach([0.25, 0.5, 0.75], id: \.self) { fraction in
                                     Rectangle()
@@ -521,7 +539,10 @@ struct ProfileView: View {
             Text(world.name)
                 .font(EcilyDesign.Fonts.body(12, weight: .semibold))
                 .foregroundColor(textPrimary)
-                .lineLimit(1)
+                // Long world names get a second line at accessibility sizes
+                // instead of a destructive 1-line truncation.
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             Text("\(completed)/\(total)")
                 .font(EcilyDesign.Fonts.body(10))
                 .foregroundColor(textSecondary)

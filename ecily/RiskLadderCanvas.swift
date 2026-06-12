@@ -102,6 +102,7 @@ struct RiskLadderCanvas: View {
     @State private var hint: String? = nil
     @State private var stage1Fired = false
     @State private var allFired = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var accent: Color { context.accent }
     private var fg: Color { context.fg }
@@ -146,6 +147,7 @@ struct RiskLadderCanvas: View {
             }
             .animation(EcilyMotion.flow, value: stage)
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     private var header: some View {
@@ -316,7 +318,7 @@ struct RiskLadderCanvas: View {
             stage1Fired = true
             Haptics.success()
             context.onStageComplete(0)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+            choreo.run(after: 1.1) {
                 withAnimation(EcilyMotion.flow) {
                     stage = 1
                     goalIndex = 0
@@ -327,7 +329,7 @@ struct RiskLadderCanvas: View {
             guard !allFired else { return }
             allFired = true
             Haptics.success()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            choreo.run(after: 0.5) {
                 withAnimation(EcilyMotion.flow) { stage = 2 }
                 context.onAllComplete()
             }

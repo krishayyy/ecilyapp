@@ -128,12 +128,11 @@ struct FlashOverlay: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .animation(.easeOut(duration: 0.35), value: isFlashing)
-            .onChange(of: isFlashing) { _, v in
-                if v {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                        isFlashing = false
-                    }
-                }
+            .task(id: isFlashing) {
+                guard isFlashing else { return }
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                guard !Task.isCancelled else { return }
+                isFlashing = false
             }
     }
 }
@@ -178,20 +177,20 @@ struct TensionTimerBar: View {
                 }
             }
             .frame(height: isUrgent ? 7 : 5)
-            .animation(.spring(response: 0.28, dampingFraction: 0.75), value: isUrgent)
+            .animation(EcilyMotion.toggle, value: isUrgent)
 
             Text("\(secondsRemaining)s")
                 .font(EcilyDesign.Fonts.mono(isUrgent ? 15 : 11, weight: .black))
                 .foregroundStyle(barColor)
                 .scaleEffect(digitPulse)
-                .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isUrgent)
+                .animation(EcilyMotion.snap, value: isUrgent)
         }
         .onChange(of: secondsRemaining) { _, val in
             guard val > 0 else { return }
             if val <= 3 {
                 // Digit pop
                 withAnimation(.spring(response: 0.10, dampingFraction: 0.58)) { digitPulse = 1.22 }
-                withAnimation(.spring(response: 0.22, dampingFraction: 0.75).delay(0.10)) { digitPulse = 1.0 }
+                withAnimation(EcilyMotion.tap.delay(0.10)) { digitPulse = 1.0 }
                 // Bar glow flash
                 withAnimation(.easeIn(duration: 0.06)) { barGlowing = true }
                 withAnimation(.easeOut(duration: 0.35).delay(0.06)) { barGlowing = false }
@@ -264,7 +263,7 @@ struct MissionBriefingCard: View {
         .opacity(isVisible ? 1 : 0)
         .scaleEffect(isVisible ? 1 : 0.88)
         .offset(y: isVisible ? 0 : 30)
-        .animation(.spring(response: 0.50, dampingFraction: 0.80), value: isVisible)
+        .animation(EcilyMotion.transition, value: isVisible)
     }
 
     private func missionStat(value: String, icon: String, color: Color) -> some View {
@@ -307,7 +306,7 @@ struct BeatSlamView: View {
                     .foregroundStyle(stat.color.opacity(0.7))
                     .opacity(isActive ? 1 : 0)
                     .offset(y: isActive ? 0 : 10)
-                    .animation(.spring(response: 0.40, dampingFraction: 0.80).delay(0.15), value: isActive)
+                    .animation(EcilyMotion.flow.delay(0.15), value: isActive)
             }
 
             Text(beat.headline)
@@ -317,7 +316,7 @@ struct BeatSlamView: View {
                 .tracking(0.5)
                 .opacity(isActive ? 1 : 0)
                 .offset(y: isActive ? 0 : 20)
-                .animation(.spring(response: 0.45, dampingFraction: 0.75).delay(0.08), value: isActive)
+                .animation(EcilyMotion.flow.delay(0.08), value: isActive)
 
             if let sub = beat.subtext {
                 Text(sub)
@@ -326,7 +325,7 @@ struct BeatSlamView: View {
                     .multilineTextAlignment(.center)
                     .opacity(isActive ? 1 : 0)
                     .offset(y: isActive ? 0 : 8)
-                    .animation(.spring(response: 0.40, dampingFraction: 0.80).delay(0.20), value: isActive)
+                    .animation(EcilyMotion.flow.delay(0.20), value: isActive)
             }
         }
         .padding(.horizontal, 28)
@@ -389,7 +388,7 @@ struct BeatAlertView: View {
             )
             .offset(y: isActive ? 0 : -80)
             .opacity(isActive ? 1 : 0)
-            .animation(.spring(response: 0.42, dampingFraction: 0.68), value: isActive)
+            .animation(EcilyMotion.slam, value: isActive)
         }
         .padding(.horizontal, 24)
     }
@@ -452,7 +451,7 @@ struct BeatSplitView: View {
             )
             .scaleEffect(isActive ? 1 : 0.94)
             .opacity(isActive ? 1 : 0)
-            .animation(.spring(response: 0.40, dampingFraction: 0.75).delay(delay), value: isActive)
+            .animation(EcilyMotion.slam.delay(delay), value: isActive)
     }
 }
 
@@ -483,7 +482,7 @@ struct DecisionCard: View {
                     .frame(width: 58, height: 58)
                     .background(Circle().fill(iconCircle))
                     .scaleEffect(isSelected ? 1.15 : 1.0)
-                    .animation(.spring(response: 0.30, dampingFraction: 0.75), value: isSelected)
+                    .animation(EcilyMotion.toggle, value: isSelected)
 
                 Text(option.label)
                     .font(EcilyDesign.Fonts.sans(18, weight: .black))
@@ -527,7 +526,7 @@ struct XPExplosionLabel: View {
             .shadow(color: EcilyDesign.Colors.gold.opacity(0.20), radius: 4, y: 0)
             .opacity(isVisible ? 1 : 0)
             .offset(y: isVisible ? 0 : 12)
-            .animation(.spring(response: 0.45, dampingFraction: 0.80), value: isVisible)
+            .animation(EcilyMotion.flow, value: isVisible)
     }
 }
 
@@ -535,6 +534,7 @@ struct XPExplosionLabel: View {
 
 struct AnimatedCheckmark: View {
     let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: CGFloat = 0
     @State private var innerScale: CGFloat = 0.5
     @State private var innerOpacity: Double = 0
@@ -550,7 +550,10 @@ struct AnimatedCheckmark: View {
                 .frame(width: 160, height: 160)
                 .scaleEffect(ringPulse ? 1.08 : 1.0)
                 .opacity(outerOpacity)
-                .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: ringPulse)
+                .animation(
+                    reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
+                    value: ringPulse
+                )
 
             // Mid fill ring
             Circle()
@@ -574,20 +577,22 @@ struct AnimatedCheckmark: View {
                 .animation(.easeOut(duration: 0.40).delay(0.18), value: progress)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+            withAnimation(EcilyMotion.slam) {
                 innerScale = 1.0
                 innerOpacity = 1.0
             }
-            withAnimation(.spring(response: 0.46, dampingFraction: 0.70).delay(0.06)) {
+            withAnimation(EcilyMotion.heroDrop.delay(0.06)) {
                 outerScale = 1.0
                 outerOpacity = 1.0
             }
             withAnimation(.easeOut(duration: 0.35).delay(0.12)) {
                 ringPulse = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                progress = 1.0
-            }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            guard !Task.isCancelled else { return }
+            progress = 1.0
         }
     }
 }
@@ -636,7 +641,7 @@ struct AnimatedXMark: View {
         }
         .screenShake(trigger: shaking)
         .onAppear {
-            withAnimation(.spring(response: 0.40, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.slam) {
                 circleScale = 1.0
                 circleOpacity = 1.0
             }

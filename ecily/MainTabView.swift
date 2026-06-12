@@ -67,6 +67,7 @@ struct MainTabView: View {
     @Namespace private var tourNS
     /// Pending question injected into AICoachView when user taps "Ask Cily" on a stock
     @State private var pendingCilyMessage: String?
+    @StateObject private var choreo = ChoreoBag()
 
     #if DEBUG
     /// Dev shortcut: `-debugLesson <id>` as a launch argument opens that
@@ -245,7 +246,7 @@ struct MainTabView: View {
                 tabBarAppeared = true
             }
             if !hasSeenCoachIntro, userVM.user?.isOnboardingComplete == true {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                choreo.run(after: 0.6) {
                     withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
                         selectedTab = .coach
                     }
@@ -253,13 +254,14 @@ struct MainTabView: View {
                     hasSeenCoachIntro = true
                 }
             } else if !hasSeenTour {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                choreo.run(after: 1.0) {
                     withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
                         showTour = true
                     }
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: Tab roots

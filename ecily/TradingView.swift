@@ -49,7 +49,7 @@ struct TradingView: View {
                     switch selectedTab {
                     case .portfolio:
                         PortfolioTab(onGoToDiscover: {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { selectedTab = .discover }
+                            withAnimation(EcilyMotion.toggle) { selectedTab = .discover }
                         })
                             .transition(.asymmetric(
                                 insertion: .opacity.combined(with: .offset(y: 6)),
@@ -62,7 +62,9 @@ struct TradingView: View {
                                 removal: .opacity
                             ))
                     case .watchlist:
-                        WatchlistTab()
+                        WatchlistTab(onGoToDiscover: {
+                            withAnimation(EcilyMotion.toggle) { selectedTab = .discover }
+                        })
                             .transition(.asymmetric(
                                 insertion: .opacity.combined(with: .offset(y: 6)),
                                 removal: .opacity
@@ -76,7 +78,7 @@ struct TradingView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: selectedTab)
+                .animation(EcilyMotion.toggle, value: selectedTab)
             }
         }
         .task { await stockService.fetchPopular() }
@@ -89,10 +91,10 @@ struct TradingView: View {
             ForEach(TradeTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                    withAnimation(EcilyMotion.toggle) {
                         selectedTab = tab
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                 } label: {
                     VStack(spacing: 0) {
                         ZStack(alignment: .topTrailing) {
@@ -103,7 +105,7 @@ struct TradingView: View {
                                         ? EcilyDesign.Colors.wallStreetGreen
                                         : (isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.40))
                                 )
-                                .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isSelected)
+                                .animation(EcilyMotion.toggle, value: isSelected)
 
                             // Pending badge — only on League tab
                             if tab == .league && socialService.pendingCount > 0 {

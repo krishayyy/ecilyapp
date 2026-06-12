@@ -191,12 +191,12 @@ struct HoldingRow: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(String(format: "$%.2f", holding.currentValue))
-                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .contentTransition(.numericText())
                     let up = holding.gainLoss >= 0
                     Text(String(format: "%@$%.2f", up ? "+" : "", holding.gainLoss))
-                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                         .foregroundColor(up ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                 }
@@ -255,11 +255,11 @@ struct StockListRow: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(quote.priceString)
-                        .font(EcilyDesign.Fonts.display(15, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
                         .contentTransition(.numericText())
                     Text(quote.changePercentString)
-                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                         .foregroundColor(quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                 }
@@ -291,7 +291,7 @@ struct StockListRow: View {
             let watched = userVM.user?.watchlist.contains(quote.symbol) ?? false
             Button {
                 Task { await userVM.toggleWatchlist(symbol: quote.symbol) }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             } label: {
                 Label(
                     watched ? "Unwatch" : "Watch",
@@ -331,6 +331,10 @@ struct SearchResultRow: View {
             Task {
                 if let q = try? await stockService.fetchQuote(symbol: result.symbol) {
                     sheetQuote = q
+                } else {
+                    // Quote fetch failed — say so tactilely instead of the
+                    // spinner just vanishing into nothing.
+                    Haptics.error()
                 }
                 isLoading = false
             }

@@ -102,7 +102,7 @@ struct BudgetSetupView: View {
                         removal:   .opacity.combined(with: .offset(x: -24))
                     ))
                 }
-                .animation(.spring(response: 0.45, dampingFraction: 0.82), value: step)
+                .animation(EcilyMotion.flow, value: step)
                 Spacer()
                 bottomBar
             }
@@ -115,7 +115,7 @@ struct BudgetSetupView: View {
             needsPct = store.bucketAllocations[.needs] ?? 0.50
             wantsPct = store.bucketAllocations[.wants] ?? 0.30
             savingsPct = store.bucketAllocations[.savings] ?? 0.20
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { appeared = true }
+            withAnimation(EcilyMotion.transition) { appeared = true }
         }
     }
 
@@ -150,7 +150,7 @@ struct BudgetSetupView: View {
                     Capsule()
                         .fill(isActive ? accent : (isDone ? accent.opacity(0.5) : (isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10))))
                         .frame(width: isActive ? 28 : 8, height: 8)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.78), value: step)
+                        .animation(EcilyMotion.slam, value: step)
                 }
             }
         }
@@ -206,7 +206,7 @@ struct BudgetSetupView: View {
                     ForEach([200, 500, 1000, 2000], id: \.self) { amt in
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.78)) {
+                            withAnimation(EcilyMotion.toggle) {
                                 incomeText = "\(amt)"
                             }
                         } label: {
@@ -280,7 +280,7 @@ struct BudgetSetupView: View {
 
     private func selectPreset(_ preset: BudgetPreset) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+        withAnimation(EcilyMotion.toggle) {
             selectedPreset = preset
             if let allocs = preset.allocs {
                 needsPct = allocs.needs
@@ -509,7 +509,7 @@ struct BudgetSetupView: View {
                         .strokeBorder(bucket.color.opacity(0.20), lineWidth: 1)
                 )
         )
-        .animation(.spring(response: 0.32, dampingFraction: 0.85), value: pct.wrappedValue)
+        .animation(EcilyMotion.toggle, value: pct.wrappedValue)
     }
 
     private var sumValidator: some View {
@@ -581,7 +581,7 @@ struct BudgetSetupView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(!canAdvance)
-        .animation(.spring(response: 0.3, dampingFraction: 0.78), value: canAdvance)
+        .animation(EcilyMotion.toggle, value: canAdvance)
     }
 
     private var primaryLabel: String {

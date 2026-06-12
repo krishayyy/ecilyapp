@@ -34,6 +34,8 @@ struct UtilizationDialCanvas: View {
     @State private var paidEarly: Double = 0
     @State private var payDetent = -1
 
+    @StateObject private var choreo = ChoreoBag()
+
     private var accent: Color { context.accent }
     private var fg: Color { context.fg }
     private var stageTransition: AnyTransition {
@@ -71,6 +73,7 @@ struct UtilizationDialCanvas: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Copy
@@ -147,7 +150,7 @@ struct UtilizationDialCanvas: View {
         withAnimation(EcilyMotion.snap) { stage1Landed = true; spend = min(spend, 100) }
         Haptics.success()
         context.onStageComplete(0)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        choreo.run(after: 1.2) {
             withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.flow) {
                 stage = 1
             }

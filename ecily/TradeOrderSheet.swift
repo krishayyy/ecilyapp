@@ -100,7 +100,7 @@ struct TradeOrderSheet: View {
             .padding(.top, EcilyDesign.Spacing.xl)
             .opacity(sectionAppeared ? 1 : 0)
             .offset(y: sectionAppeared ? 0 : 8)
-            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.04), value: sectionAppeared)
+            .animation(EcilyMotion.stagger.delay(0.04), value: sectionAppeared)
 
             // Section 2 — quick amounts
             Group {
@@ -108,7 +108,7 @@ struct TradeOrderSheet: View {
             }
             .opacity(sectionAppeared ? 1 : 0)
             .offset(y: sectionAppeared ? 0 : 8)
-            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.10), value: sectionAppeared)
+            .animation(EcilyMotion.stagger.delay(0.10), value: sectionAppeared)
 
             // Section 3 — order detail
             VStack(spacing: 8) {
@@ -129,7 +129,7 @@ struct TradeOrderSheet: View {
             .background(tradingCard(isDark))
             .opacity(sectionAppeared ? 1 : 0)
             .offset(y: sectionAppeared ? 0 : 8)
-            .animation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.16), value: sectionAppeared)
+            .animation(EcilyMotion.stagger.delay(0.16), value: sectionAppeared)
 
             if let err = tradeError {
                 Text(err)
@@ -149,12 +149,12 @@ struct TradeOrderSheet: View {
                     let isActive = (mode == "$  DOLLARS") == buyInDollars
                     Button {
                         guard isActive == false else { return }
-                        withAnimation(.spring(response: 0.26, dampingFraction: 0.78)) {
+                        withAnimation(EcilyMotion.toggle) {
                             buyInDollars = (mode == "$  DOLLARS")
                             // clear the other field when switching
                             sharesText = ""; dollarText = ""
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                     } label: {
                         Text(mode)
                             .font(EcilyDesign.Typography.caption(isActive ? .black : .semibold))
@@ -175,10 +175,10 @@ struct TradeOrderSheet: View {
             if buyInDollars {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("$")
-                        .font(EcilyDesign.Fonts.display(32, weight: .black))
+                        .font(EcilyDesign.Fonts.mono(32, weight: .black))
                         .foregroundColor(dollars > 0 ? EcilyDesign.Colors.wallStreetGreen : textSecondary)
                     TextField("0", text: $dollarText)
-                        .font(EcilyDesign.Fonts.display(52, weight: .black))
+                        .font(EcilyDesign.Fonts.mono(52, weight: .black))
                         .foregroundColor(dollars > 0 ? textPrimary : textSecondary)
                         .tint(EcilyDesign.Colors.wallStreetGreen)
                         .keyboardType(.decimalPad)
@@ -187,14 +187,14 @@ struct TradeOrderSheet: View {
                 }
                 if shares > 0 {
                     Text(String(format: "≈ %.4g SHARES", shares))
-                        .font(EcilyDesign.Fonts.display(12, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(12, weight: .bold))
                         .foregroundColor(canConfirm ? textSecondary : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                         .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
                 }
             } else {
                 TextField("0.000", text: $sharesText)
-                    .font(EcilyDesign.Fonts.display(52, weight: .black))
+                    .font(EcilyDesign.Fonts.mono(52, weight: .black))
                     .foregroundColor(shares > 0 ? textPrimary : textSecondary)
                     .tint(EcilyDesign.Colors.wallStreetGreen)
                     .keyboardType(.decimalPad)
@@ -202,7 +202,7 @@ struct TradeOrderSheet: View {
                     .focused($fieldFocused)
                 if shares > 0 {
                     Text(String(format: "TOTAL  $%.2f", totalAmount))
-                        .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                         .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                         .contentTransition(.numericText())
                         .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
@@ -225,7 +225,7 @@ struct TradeOrderSheet: View {
                 .foregroundColor(textSecondary)
                 .tracking(1.2)
             TextField("0.000", text: $sharesText)
-                .font(EcilyDesign.Fonts.display(52, weight: .black))
+                .font(EcilyDesign.Fonts.mono(52, weight: .black))
                 .foregroundColor(shares > 0 ? textPrimary : textSecondary)
                 .tint(EcilyDesign.Colors.error)
                 .keyboardType(.decimalPad)
@@ -233,7 +233,7 @@ struct TradeOrderSheet: View {
                 .focused($fieldFocused)
             if shares > 0 {
                 Text(String(format: "PROCEEDS  $%.2f", totalAmount))
-                    .font(EcilyDesign.Fonts.display(13, weight: .bold))
+                    .font(EcilyDesign.Fonts.mono(13, weight: .bold))
                     .foregroundColor(canConfirm ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
                     .contentTransition(.numericText())
                     .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
@@ -272,7 +272,7 @@ struct TradeOrderSheet: View {
         HStack(spacing: EcilyDesign.Spacing.sm) {
             ForEach([0.25, 0.5, 0.75], id: \.self) { pct in
                 Button {
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                    withAnimation(EcilyMotion.snap) {
                         sharesText = String(format: "%.3f", ownedShares * pct)
                     }
                 } label: {
@@ -289,7 +289,7 @@ struct TradeOrderSheet: View {
                 .buttonStyle(PressableButtonStyle())
             }
             Button {
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                withAnimation(EcilyMotion.snap) {
                     sharesText = String(format: "%.3f", ownedShares)
                 }
             } label: {
@@ -306,7 +306,7 @@ struct TradeOrderSheet: View {
 
     private func quickChip(label: String, action: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { action() }
+            withAnimation(EcilyMotion.snap) { action() }
         } label: {
             Text(label)
                 .font(EcilyDesign.Fonts.display(11, weight: .bold))
@@ -323,7 +323,7 @@ struct TradeOrderSheet: View {
 
     private func maxChip(action: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { action() }
+            withAnimation(EcilyMotion.snap) { action() }
         } label: {
             Text("MAX")
                 .font(EcilyDesign.Fonts.display(11, weight: .black))
@@ -342,7 +342,7 @@ struct TradeOrderSheet: View {
                 .foregroundColor(textSecondary)
             Spacer()
             Text(value)
-                .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                 .foregroundColor(valueColor ?? textPrimary)
                 .contentTransition(.numericText())
         }
@@ -365,7 +365,7 @@ struct TradeOrderSheet: View {
                         .foregroundColor(textPrimary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
-                        Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = false } } label: {
+                        Button { withAnimation(EcilyMotion.toggle) { confirming = false } } label: {
                             Text("BACK")
                                 .font(EcilyDesign.Fonts.display(13, weight: .bold))
                                 .foregroundColor(textSecondary)
@@ -403,7 +403,10 @@ struct TradeOrderSheet: View {
             } else {
                 Button {
                     guard canConfirm else { return }
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { confirming = true }
+                    // Haptic ladder: review = light tap → execute = heavy thud
+                    // → filled = success notification / failed = error notification.
+                    Haptics.tap()
+                    withAnimation(EcilyMotion.toggle) { confirming = true }
                 } label: {
                     Text(isBuy ? "REVIEW ORDER" : "REVIEW SELL ORDER")
                         .font(EcilyDesign.Fonts.display(15, weight: .black))
@@ -428,7 +431,7 @@ struct TradeOrderSheet: View {
         }
         .padding(.horizontal, EcilyDesign.Spacing.md)
         .padding(.vertical, EcilyDesign.Spacing.sm)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: confirming)
+        .animation(EcilyMotion.toggle, value: confirming)
         .background(
             (isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase)
                 .overlay(alignment: .top) {
@@ -451,7 +454,9 @@ struct TradeOrderSheet: View {
     private func execute() {
         isTrading = true
         tradeError = nil
-        Haptics.medium()
+        // Heavy thud — a committed action landed (per the Haptics vocabulary),
+        // clearly weightier than the light review tap one step earlier.
+        Haptics.heavy()
         Task {
             do {
                 // Fetch a live price immediately before executing so the

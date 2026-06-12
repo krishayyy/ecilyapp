@@ -102,7 +102,7 @@ struct PortfolioTab: View {
                 .foregroundColor(textSecondary)
                 .tracking(0.8)
             Text(value)
-                .font(EcilyDesign.Fonts.display(14, weight: .bold))
+                .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundColor(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)

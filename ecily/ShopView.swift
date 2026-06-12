@@ -357,7 +357,8 @@ struct ShopView: View {
             PurchaseConfirmSheet(item: item, balance: coins) {
                 purchase(item)
             }
-            .presentationDetents([.height(360)])
+            // Second detent gives Dynamic Type room to expand past the fixed height.
+            .presentationDetents([.height(360), .medium])
             .presentationCornerRadius(32)
             .presentationBackground(.thinMaterial)
             .presentationDragIndicator(.visible)
@@ -517,7 +518,8 @@ struct ShopView: View {
 
         Task { await userVM.saveUser(u) }
         toast("\(item.name) — yours now. Enjoy.")
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        // Success haptic already fired at the confirm tap in PurchaseConfirmSheet —
+        // a second one here would read as a stutter, not a celebration.
 
         // Auto-open knowledge packs after purchase
         if item.category == .knowledge {
@@ -609,6 +611,9 @@ private struct PurchaseConfirmSheet: View {
             // Primary CTA — Capsule per DESIGN spec, swaps to checkmark on confirm
             Button {
                 guard !confirmed else { return }
+                // Celebration lands at the moment of commitment — haptic fires
+                // with the checkmark morph, not 0.6s later with the toast.
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
                 withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.snap, reduceMotion: reduceMotion)) {
                     confirmed = true
                 }
@@ -689,7 +694,9 @@ private struct ShopItemRow: View {
                     Text(item.name)
                         .font(EcilyDesign.Fonts.body(14, weight: .bold))
                         .foregroundColor(textPrimary)
-                        .lineLimit(1)
+                        // Long pack names ("Real Estate Investing 101") get a
+                        // second line at accessibility sizes instead of clipping.
+                        .lineLimit(2)
                     Text(item.description)
                         .font(EcilyDesign.Fonts.body(11))
                         .foregroundColor(textSecondary)

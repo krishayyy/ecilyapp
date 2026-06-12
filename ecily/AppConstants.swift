@@ -416,17 +416,24 @@ extension View {
 // MARK: - Number Formatting Helpers
 
 struct EcilyFormat {
+    /// Cached: NumberFormatter init is expensive and `currency` runs at 60Hz
+    /// during chart scrubbing. NumberFormatter is not thread-safe, but all
+    /// call sites are main-thread UI formatting, so a shared instance is safe.
+    private static let currencyFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        return formatter
+    }()
+
     static func currency(_ value: Double, compact: Bool = false) -> String {
         if compact && value >= 1_000_000 {
             return String(format: "$%.2fM", value / 1_000_000)
         } else if compact && value >= 1_000 {
             return String(format: "$%.1fK", value / 1_000)
         }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-        return formatter.string(from: NSNumber(value: value)) ?? String(format: "$%.2f", value)
+        return currencyFormatter.string(from: NSNumber(value: value)) ?? String(format: "$%.2f", value)
     }
 
     static func percentage(_ value: Double, decimals: Int = 1) -> String {

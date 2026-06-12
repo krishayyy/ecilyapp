@@ -18,7 +18,7 @@ struct CinematicIntroView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     @State private var titleScale: CGFloat = 0.94
@@ -118,8 +118,8 @@ struct CinematicIntroView: View {
         }
         .onAppear {
             withAnimation(.easeOut(duration: 0.8))                                             { bgOpacity = 1 }
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.76).delay(0.3))          { iconScale = 1; iconOffset = 0; iconOpacity = 1 }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.76).delay(0.6))          { titleScale = 1; titleOpacity = 1 }
+            withAnimation(EcilyMotion.cinematic.delay(0.3))                           { iconScale = 1; iconOffset = 0; iconOpacity = 1 }
+            withAnimation(EcilyMotion.cinematic.delay(0.6))                           { titleScale = 1; titleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(0.9))                         { subtitleOpacity = 1 }
             withAnimation(.easeOut(duration: 0.5).delay(1.2))                         { btnOpacity = 1 }
             // Reduce motion: settles into a static glow instead of pulsing
@@ -163,6 +163,8 @@ struct WorldCinematicBackground: View {
             }
         }
         .onAppear {
+            // Token sweep: no EcilyMotion token within ~15% (slowest is fill 0.8) —
+            // the 1.2s skyline rise is an intentionally slow scene-setting beat. Kept as authored.
             withAnimation(.spring(response: 1.2, dampingFraction: 0.8)) { buildingOffset = 0 }
             // Reduce motion: settles into a static glow instead of pulsing
             withAnimation(
@@ -199,6 +201,9 @@ struct NYCSkylineView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .bottom)
+                // Hundreds of static window rects ride the skyline's entrance
+                // offset — rasterize once so the spring animates a single layer.
+                .drawingGroup()
 
                 StockTickerStrip()
                     .frame(maxWidth: .infinity).frame(height: 24)
@@ -249,9 +254,9 @@ private struct StockTickerStrip: View {
             ForEach(entries, id: \.symbol) { entry in
                 HStack(spacing: 3) {
                     Image(systemName: entry.change >= 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
-                        .font(.system(size: 7, weight: .bold))
+                        .font(EcilyDesign.Fonts.sans(7, weight: .bold))
                     Text("\(entry.symbol) \(entry.change >= 0 ? "+" : "")\(String(format: "%.1f", entry.change))%")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(EcilyDesign.Fonts.mono(10, weight: .bold))
                 }
                 .foregroundColor(entry.change >= 0 ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
             }

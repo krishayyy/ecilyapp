@@ -16,6 +16,7 @@ struct HabitCalculatorGameView: View {
     @State private var quizAnswered = false
     @State private var appeared = false
     @State private var numbersPulsed = false
+    @StateObject private var choreo = ChoreoBag()
 
     init(challenge: HabitCalculatorChallenge, accentColor: Color, onComplete: @escaping (GameResult) -> Void) {
         self.challenge = challenge
@@ -57,8 +58,9 @@ struct HabitCalculatorGameView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.1)) { appeared = true }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Header
@@ -97,7 +99,7 @@ struct HabitCalculatorGameView: View {
                     .font(EcilyDesign.Fonts.mono(22, weight: .black))
                     .foregroundStyle(accentColor)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.25, dampingFraction: 0.80), value: dailySpend)
+                    .animation(EcilyMotion.toggle, value: dailySpend)
             }
 
             Slider(
@@ -154,7 +156,7 @@ struct HabitCalculatorGameView: View {
                 .font(EcilyDesign.Fonts.mono(value >= 10000 ? 16 : 19, weight: .black))
                 .foregroundStyle(color)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.35, dampingFraction: 0.82), value: value)
+                .animation(EcilyMotion.slam, value: value)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -176,7 +178,7 @@ struct HabitCalculatorGameView: View {
     private var seeQuizButton: some View {
         Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { showQuiz = true }
+            withAnimation(EcilyMotion.flow) { showQuiz = true }
         } label: {
             Text("TEST YOUR KNOWLEDGE")
                 .font(EcilyDesign.Fonts.sans(15, weight: .black))
@@ -255,19 +257,19 @@ struct HabitCalculatorGameView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(answered)
-        .animation(.spring(response: 0.30, dampingFraction: 0.82), value: isSelected)
+        .animation(EcilyMotion.toggle, value: isSelected)
     }
 
     // MARK: - Actions
 
     private func answerQuiz(_ option: HabitCalculatorChallenge.QuizOption) {
         UIImpactFeedbackGenerator(style: option.isCorrect ? .heavy : .medium).impactOccurred()
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+        withAnimation(EcilyMotion.slam) {
             selectedOption = option
             quizAnswered = true
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+        choreo.run(after: 1.4) {
             let score = option.isCorrect ? 95 : 60
             onComplete(GameResult(score: score, bestCombo: 0, totalCorrect: option.isCorrect ? 1 : 0, totalItems: 1))
         }

@@ -109,7 +109,8 @@ struct CelebrationOverlay: View {
                     )
                 )
                 .frame(width: 440, height: 440)
-                .scaleEffect(didAppear ? 1.0 : 0.4)
+                // Reduce motion: the glow fades in place — no expanding bloom.
+                .scaleEffect(didAppear ? 1.0 : (reduceMotion ? 1.0 : 0.4))
                 .opacity(didAppear ? 1 : 0)
                 .blur(radius: 10)
                 .allowsHitTesting(false)
@@ -191,7 +192,8 @@ struct CelebrationOverlay: View {
             )
             .shadow(color: kind.accent.opacity(0.25), radius: 30, y: 10)
             // Exit continues the entry's momentum: in from 0.94, out through 1.02.
-            .scaleEffect(didAppear ? 1.0 : (isDismissing ? 1.02 : 0.94))
+            // Reduce motion: pure crossfade — the card holds its place.
+            .scaleEffect(cardScale)
             .opacity(didAppear ? 1 : 0)
         }
         .onAppear {
@@ -202,16 +204,27 @@ struct CelebrationOverlay: View {
             if reduceMotion {
                 iconRotation = 0
             } else {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.70).delay(0.05)) {
+                // 0.5/0.70 literal → heroDrop (0.52/0.68): within tolerance.
+                withAnimation(EcilyMotion.heroDrop.delay(0.05)) {
                     iconRotation = 0
                 }
             }
-            // Motes are a moment, not an ambience — kill the layer once they've faded.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
-                motesAlive = false
-            }
             EcilyFeel.success()
         }
+        // Motes are a moment, not an ambience — kill the layer once they've
+        // faded. `.task` cancels with the view, so the write can never land
+        // after the overlay is dismissed.
+        .task {
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            guard !Task.isCancelled else { return }
+            motesAlive = false
+        }
+    }
+
+    private var cardScale: CGFloat {
+        if didAppear { return 1.0 }
+        if reduceMotion { return 1.0 }
+        return isDismissing ? 1.02 : 0.94
     }
 
     private func dismiss() {
@@ -221,7 +234,11 @@ struct CelebrationOverlay: View {
         withAnimation(reduceMotion ? EcilyDesign.Animation.gentle : EcilyMotion.transition) {
             didAppear = false
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+        // Hand control back once the fade has perceptually settled (~0.3s).
+        // Unstructured on purpose: removal must complete even if SwiftUI
+        // tears the overlay down first — clearing the binding is idempotent.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 300_000_000)
             onDismiss()
         }
     }

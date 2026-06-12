@@ -21,6 +21,7 @@ struct TacticSpotterGameView: View {
     @State private var answerStartTime = Date()
     @State private var totalTimeBonus = 0
     @State private var appeared = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -44,8 +45,9 @@ struct TacticSpotterGameView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.1)) { appeared = true }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Intro
@@ -59,7 +61,7 @@ struct TacticSpotterGameView: View {
                 .foregroundStyle(accentColor)
                 .opacity(appeared ? 1 : 0)
                 .scaleEffect(appeared ? 1 : 0.80)
-                .animation(.spring(response: 0.45, dampingFraction: 0.78).delay(0.1), value: appeared)
+                .animation(EcilyMotion.flow.delay(0.1), value: appeared)
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
@@ -77,7 +79,7 @@ struct TacticSpotterGameView: View {
             .accessibilityAddTraits(.isHeader)
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 10)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.15), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.15), value: appeared)
 
             Text(challenge.intro)
                 .font(EcilyDesign.Fonts.display(15, weight: .medium))
@@ -85,7 +87,7 @@ struct TacticSpotterGameView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.22), value: appeared)
+                .animation(EcilyMotion.flow.delay(0.22), value: appeared)
 
             HStack(spacing: 20) {
                 ForEach(0..<challenge.rounds.count, id: \.self) { i in
@@ -110,7 +112,7 @@ struct TacticSpotterGameView: View {
             .accessibilityLabel("Rounds")
             .accessibilityValue("\(challenge.rounds.count) quick rounds")
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.30), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.30), value: appeared)
 
             Spacer()
 
@@ -136,7 +138,7 @@ struct TacticSpotterGameView: View {
             .accessibilityHint("\(challenge.rounds.count) rounds. Read the message, name the tactic. Answering fast earns bonus points.")
             .accessibilityInputLabels(["Start", "Start game"])
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.38), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.38), value: appeared)
             .padding(.bottom, 60)
         }
         .padding(.horizontal, 28)
@@ -176,7 +178,7 @@ struct TacticSpotterGameView: View {
                               ? (i < correctCount ? Color(hex: "#5EA88A") : Color(hex: "#C46E6E"))
                               : (i == roundIndex ? accentColor.opacity(0.50) : cardBorder))
                         .frame(width: 8, height: 8)
-                        .animation(.spring(response: 0.28), value: roundIndex)
+                        .animation(EcilyMotion.toggle, value: roundIndex)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -217,7 +219,7 @@ struct TacticSpotterGameView: View {
         .accessibilityElement(children: .combine)
         .opacity(messageVisible ? 1 : 0)
         .offset(y: messageVisible ? 0 : 20)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80), value: messageVisible)
+        .animation(EcilyMotion.flow, value: messageVisible)
     }
 
     private func optionsSection(round: TacticSpotterChallenge.Round) -> some View {
@@ -234,7 +236,7 @@ struct TacticSpotterGameView: View {
         }
         .opacity(optionsVisible ? 1 : 0)
         .offset(y: optionsVisible ? 0 : 16)
-        .animation(.spring(response: 0.45, dampingFraction: 0.80), value: optionsVisible)
+        .animation(EcilyMotion.flow, value: optionsVisible)
     }
 
     private func optionButton(label: String, idx: Int, correctIdx: Int) -> some View {
@@ -274,8 +276,8 @@ struct TacticSpotterGameView: View {
                                           : (isSelected ? Color.clear : cardBorder), lineWidth: 1.5)
                     )
             )
-            .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isSelected)
-            .animation(.spring(response: 0.28, dampingFraction: 0.82), value: answered)
+            .animation(EcilyMotion.toggle, value: isSelected)
+            .animation(EcilyMotion.toggle, value: answered)
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(answered)
@@ -304,10 +306,10 @@ struct TacticSpotterGameView: View {
         selectedIndex = nil
         showExplanation = false
 
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.1)) {
+        withAnimation(EcilyMotion.flow.delay(0.1)) {
             messageVisible = true
         }
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.25)) {
+        withAnimation(EcilyMotion.flow.delay(0.25)) {
             optionsVisible = true
         }
 
@@ -330,7 +332,7 @@ struct TacticSpotterGameView: View {
 
         UIImpactFeedbackGenerator(style: idx == correctIdx ? .heavy : .medium).impactOccurred()
 
-        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+        withAnimation(EcilyMotion.toggle) {
             selectedIndex = idx
             roundAnswered = true
         }
@@ -340,7 +342,7 @@ struct TacticSpotterGameView: View {
             totalTimeBonus += speedBonus
         }
 
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.82).delay(0.35)) {
+        withAnimation(EcilyMotion.slam.delay(0.35)) {
             showExplanation = true
         }
 
@@ -354,7 +356,7 @@ struct TacticSpotterGameView: View {
                                  argument: "\(outcome) \(round.explanation)")
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        choreo.run(after: 2.0) {
             advanceRound()
         }
     }
@@ -365,10 +367,10 @@ struct TacticSpotterGameView: View {
         if nextIndex >= challenge.rounds.count {
             finishGame()
         } else {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+            withAnimation(EcilyMotion.slam) {
                 roundIndex = nextIndex
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showRound() }
+            choreo.run(after: 0.3) { showRound() }
         }
     }
 

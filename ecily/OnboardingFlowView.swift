@@ -82,7 +82,10 @@ struct EcilyPrimaryCTA: View {
             .font(EcilyDesign.Fonts.body(17, weight: .semibold))
             .foregroundColor(isEnabled ? textColor : (disabledTextColor ?? fg.opacity(0.30)))
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            // minHeight, not height — the label scales with Dynamic Type and
+            // the capsule must grow with it instead of clipping.
+            .padding(.vertical, 8)
+            .frame(minHeight: 56)
             .background(
                 Capsule()
                     .fill(isEnabled ? accent : (disabledFill ?? fg.opacity(0.08)))
@@ -696,6 +699,12 @@ private struct NameStep: View {
     @FocusState private var focusedField: NameField?
     @State private var appeared = false
     @State private var usernameFilteredHint = false
+    /// Cancellable choreography — leaving the step kills the pending focus
+    /// grab so the keyboard can't pop on whatever screen comes next.
+    @StateObject private var choreo = ChoreoBag()
+    /// Restartable hold for the filtered-characters hint — rapid re-triggers
+    /// restart the clock instead of stacking stale resets.
+    @State private var hintTask: Task<Void, Never>? = nil
     /// Debounced live check against the usernames collection — "@handle looks
     /// good" only renders once availability is confirmed, and a known-taken
     /// handle blocks Continue instead of failing silently at finish().
@@ -781,7 +790,10 @@ private struct NameStep: View {
                             let filtered = new.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "_" }
                             if filtered != new.lowercased() {
                                 usernameFilteredHint = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                hintTask?.cancel()
+                                hintTask = Task { @MainActor in
+                                    try? await Task.sleep(nanoseconds: 1_800_000_000)
+                                    guard !Task.isCancelled else { return }
                                     usernameFilteredHint = false
                                 }
                             }
@@ -849,7 +861,12 @@ private struct NameStep: View {
         .onAppear {
             withAnimation(EcilyMotion.transition.delay(0.05)) { appeared = true }
             let field: NameField = usernameError == nil ? .name : .handle
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusedField = field }
+            // Same 0.3s beat as before — but cancellable if the step is abandoned.
+            choreo.run(after: 0.3) { focusedField = field }
+        }
+        .onDisappear {
+            choreo.cancelAll()
+            hintTask?.cancel()
         }
         // Debounced availability check — restarts (auto-cancelling) on every
         // keystroke via task(id:), so only the settled handle hits Firestore.
@@ -994,6 +1011,12 @@ private struct AgeStep: View {
                     Text("\(age)")
                         .font(EcilyDesign.Fonts.display(72, weight: .black))
                         .foregroundColor(fg)
+                        // Data numeral in a fixed pedestal — scale, never clip,
+                        // when Dynamic Type pushes 72pt past the 140×96 box.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 8)
+                        .frame(maxWidth: 140)
                         .contentTransition(.numericText())
                         .animation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion), value: age)
                 }
@@ -1412,7 +1435,10 @@ private struct InterestsStep: View {
                                 .foregroundColor(fg.opacity(isSelected ? 1 : 0.6))
                         }
                         .padding(.horizontal, 14)
-                        .frame(height: 40)
+                        .padding(.vertical, 6)
+                        // minHeight so chip text scales with Dynamic Type
+                        // instead of clipping inside a fixed 40pt capsule.
+                        .frame(minHeight: 40)
                         .background(
                             Capsule()
                                 .fill(isSelected ? accent.opacity(0.18) : fg.opacity(0.05))

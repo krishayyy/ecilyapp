@@ -807,7 +807,9 @@ struct StoryBeatCardView: View {
                 withAnimation(.linear(duration: 2.4)) { celebrationPhase = 3.0 }
             }
         }
-        withAnimation(EcilyMotion.ambient) { ambientDrift = true }
+        if !reduceMotion {   // ambient drift loop stays parked under Reduce Motion
+            withAnimation(EcilyMotion.ambient) { ambientDrift = true }
+        }
     }
 
     // Mood-driven animated background — transform/opacity only, zero shaders.

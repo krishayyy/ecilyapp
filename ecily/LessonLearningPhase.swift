@@ -47,9 +47,6 @@ struct LearningPhaseView: View {
                 if case .interactivePrompt(_, let label) = currentDynamicSlide {
                     Button(action: {
                         showSimulator = true
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            simulatorOpened = true
-                        }
                     }) {
                         HStack(spacing: 8) {
                             Image(systemName: "play.fill").font(EcilyDesign.Fonts.display(13, weight: .semibold))
@@ -74,7 +71,7 @@ struct LearningPhaseView: View {
                             .foregroundColor(world.accentColor)
                         Spacer()
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                             .foregroundColor(world.accentColor.opacity(0.6))
                     }
                     .padding(.horizontal, 14).padding(.vertical, 12)
@@ -107,13 +104,24 @@ struct LearningPhaseView: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
             }
-            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: simulatorOpened)
-            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reflectionAnswered)
+            .animation(EcilyMotion.flow, value: simulatorOpened)
+            .animation(EcilyMotion.flow, value: reflectionAnswered)
+        }
+        // Mirrors the old asyncAfter(0.5) "simulator counts as opened" marker,
+        // but cancellable: tied to the sheet flag and torn down with the view.
+        .task(id: showSimulator) {
+            guard showSimulator else { return }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard !Task.isCancelled else { return }
+            simulatorOpened = true
         }
         // Swipe-to-advance gesture
         .gesture(
             DragGesture(minimumDistance: 40)
                 .onEnded { val in
+                    // Horizontal intent only — a diagonal scroll flick must never
+                    // double as a slide advance (the swipe should not fight the drag).
+                    guard abs(val.translation.width) > abs(val.translation.height) else { return }
                     let blocked = { if case .interactivePrompt = currentDynamicSlide { return !simulatorOpened }
                                     if case .reflection = currentDynamicSlide { return true }
                                     if case .story(.choice) = currentDynamicSlide { return !reflectionAnswered }
@@ -125,7 +133,7 @@ struct LearningPhaseView: View {
                         onNext()
                     } else if val.translation.width > 40 && currentSlide > 0 {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                        withAnimation(EcilyMotion.flow) {
                             currentSlide -= 1
                         }
                     }
@@ -159,7 +167,7 @@ struct LearningPhaseView: View {
             MythBusterSlideView(world: world, myth: myth, truth: truth)
         case .reflection(let question, let options, let correctIndex, let reaction):
             ReflectionSlideView(world: world, question: question, options: options, correctIndex: correctIndex, reaction: reaction, onAnswered: {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                withAnimation(EcilyMotion.flow) {
                     reflectionAnswered = true
                 }
             }, onWrong: {
@@ -174,7 +182,7 @@ struct LearningPhaseView: View {
             InteractivePromptSlideView(world: world, label: label)
         case .story(let stage):
             StorySlideView(stage: stage, world: world, onChoiceResolved: {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                withAnimation(EcilyMotion.flow) {
                     reflectionAnswered = true
                 }
             })
@@ -193,7 +201,7 @@ struct CilySpeechBubble: View {
     private var isDark: Bool { colorScheme == .dark }
     private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -266,7 +274,7 @@ struct SlideVisualCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
     var body: some View {

@@ -10,6 +10,7 @@ struct RootView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @State private var showSplash = true
+    @State private var splashAppearedAt = Date()
 
     var body: some View {
         ZStack {
@@ -78,8 +79,8 @@ struct RootView: View {
                 }
             }
         }
-        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: authVM.authState)
-        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: userVM.isLoadingUser)
+        .animation(EcilyMotion.transition, value: authVM.authState)
+        .animation(EcilyMotion.transition, value: userVM.isLoadingUser)
         .animation(.easeInOut(duration: 0.45), value: showSplash)
         // ── KEY FIX: load user data whenever Firebase gives us an authenticated UID ──
         // Without this, returning users who are already logged in get stuck on EcilyLoadingView
@@ -91,7 +92,27 @@ struct RootView: View {
             if userVM.user == nil {
                 await userVM.loadUser(uid: uid)
             }
+            // Loading finished — dismiss the splash early (at a ~1.7s floor)
+            // instead of always waiting for its own 2.62s exit timer.
+            await dismissSplashAfterFloor()
         }
+    }
+
+    /// Early splash dismissal once user loading completes. Holds a ~1.7s floor
+    /// so the logo choreography gets a beat to settle (letters land at ~1.03s).
+    /// Slow loads keep current behavior — SplashCinematicView's own exit timer
+    /// (2.62s) still flips `showSplash`, and whichever fires first wins.
+    /// Early removal is safe: the splash's `.onDisappear` cancels its choreography.
+    private func dismissSplashAfterFloor() async {
+        guard showSplash else { return }
+        let floor: TimeInterval = 1.7
+        let remaining = floor - Date().timeIntervalSince(splashAppearedAt)
+        if remaining > 0 {
+            try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+        }
+        guard showSplash else { return }   // splash's own exit timer already won
+        withAnimation(.easeInOut(duration: 0.45)) { showSplash = false }
     }
 }
 
@@ -158,7 +179,7 @@ struct EcilyLoadingView: View {
                                 .scaleEffect(dotsPhase == i ? 1.5 : 0.7)
                                 .opacity(dotsPhase == i ? 1.0 : 0.25)
                                 .animation(
-                                    .spring(response: 0.3, dampingFraction: 0.72),
+                                    EcilyMotion.toggle,
                                     value: dotsPhase
                                 )
                         }

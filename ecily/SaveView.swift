@@ -34,6 +34,7 @@ struct SaveView: View {
     // Animation
     @State private var appeared         = false
     @State private var gaugesAppeared   = false
+    @StateObject private var choreo     = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
 
@@ -95,7 +96,7 @@ struct SaveView: View {
                         emptyState
                             .padding(.top, 48)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.10), value: appeared)
                     }
 
                     Spacer(minLength: 130)
@@ -108,24 +109,25 @@ struct SaveView: View {
                 .padding(.bottom, 100)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : 24)
-                .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.28), value: appeared)
+                .animation(EcilyMotion.flow.delay(0.28), value: appeared)
         }
         .ignoresSafeArea(edges: .bottom)
         .onAppear {
             if !store.hasSetupBudget {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                choreo.run(after: 0.3) {
                     showOnboarding = true
                 }
             }
             withAnimation(EcilyMotion.flow.delay(0.1)) {
                 appeared = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                withAnimation(.spring(response: 0.78, dampingFraction: 0.88)) {
+            choreo.run(after: 0.4) {
+                withAnimation(EcilyMotion.fill) {
                     gaugesAppeared = true
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
         .sheet(isPresented: $showOnboarding) {
             SaveOnboardingView(isPresented: $showOnboarding)
                 .environmentObject(store)
@@ -252,7 +254,7 @@ struct SaveView: View {
                             .minimumScaleFactor(0.6)
                             .layoutPriority(1)
                             .contentTransition(.numericText(countsDown: true))
-                            .animation(.spring(response: 0.40, dampingFraction: 0.80), value: remaining)
+                            .animation(EcilyMotion.flow, value: remaining)
                         Text(isOver ? "over" : "left")
                             .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.72))
@@ -281,7 +283,7 @@ struct SaveView: View {
                         Capsule().fill(Color.white.opacity(0.22))
                         Capsule().fill(Color.white)
                             .frame(width: geo.size.width * min(fraction, 1) * (gaugesAppeared ? 1 : 0))
-                            .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.1), value: gaugesAppeared)
+                            .animation(EcilyMotion.fill.delay(0.1), value: gaugesAppeared)
                     }
                 }
                 .frame(height: 12)
@@ -408,7 +410,7 @@ struct SaveView: View {
                         Capsule().fill(cat.color.opacity(0.16))
                         Capsule().fill(railColor)
                             .frame(width: geo.size.width * min(fraction, 1) * (gaugesAppeared ? 1 : 0))
-                            .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.1 + Double(index) * 0.05), value: gaugesAppeared)
+                            .animation(EcilyMotion.fill.delay(0.1 + Double(index) * 0.05), value: gaugesAppeared)
                     }
                 }
                 .frame(height: 5)
@@ -619,8 +621,8 @@ private struct HeroProgressRail: View {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(color)
                     .frame(width: geo.size.width * (appeared ? fraction : 0))
-                    .animation(.spring(response: 0.78, dampingFraction: 0.88), value: appeared)
-                    .animation(.spring(response: 0.40, dampingFraction: 0.80), value: fraction)
+                    .animation(EcilyMotion.fill, value: appeared)
+                    .animation(EcilyMotion.flow, value: fraction)
             }
         }
     }
@@ -730,12 +732,12 @@ private struct ArcGauge: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.78, dampingFraction: 0.88).delay(delay)) {
+            withAnimation(EcilyMotion.fill.delay(delay)) {
                 animFraction = fraction
             }
         }
         .onChange(of: fraction) { _, newVal in
-            withAnimation(.spring(response: 0.40, dampingFraction: 0.80)) {
+            withAnimation(EcilyMotion.flow) {
                 animFraction = newVal
             }
         }
@@ -794,7 +796,7 @@ private struct TransactionRow: View {
         .contentShape(Rectangle())
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
-        .animation(.spring(response: 0.38, dampingFraction: 0.80).delay(Double(index) * 0.06), value: appeared)
+        .animation(EcilyMotion.slam.delay(Double(index) * 0.06), value: appeared)
     }
 }
 
@@ -923,7 +925,7 @@ struct AddTransactionSheet: View {
     private func categoryChip(_ cat: SpendingCategory) -> some View {
         let isSelected = selectedCategory == cat
         return Button {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+            withAnimation(EcilyMotion.toggle) {
                 selectedCategory = cat
             }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -972,6 +974,7 @@ struct VoiceEntrySheet: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @StateObject private var speech = SpeechRecognizer()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var parsed: (amount: Double, category: SpendingCategory, note: String)? = nil
     @State private var pulseScale: CGFloat = 1.0
 
@@ -1033,8 +1036,8 @@ struct VoiceEntrySheet: View {
                     Spacer()
                 }
                 .padding(.horizontal, 24)
-                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isListening)
-                .animation(.spring(response: 0.38, dampingFraction: 0.80), value: parsed != nil)
+                .animation(EcilyMotion.slam, value: isListening)
+                .animation(EcilyMotion.slam, value: parsed != nil)
             }
             .navigationTitle("Voice Entry")
             .navigationBarTitleDisplayMode(.inline)
@@ -1055,7 +1058,9 @@ struct VoiceEntrySheet: View {
         .presentationDragIndicator(.visible)
         .onChange(of: speech.isListening) { _, listening in
             if listening {
-                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { pulseScale = 1.12 }
+                if !reduceMotion {   // mic ring rests still under Reduce Motion
+                    withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { pulseScale = 1.12 }
+                }
             } else {
                 withAnimation(.easeOut(duration: 0.3)) { pulseScale = 1.0 }
                 parseTranscript()
@@ -1121,7 +1126,7 @@ struct VoiceEntrySheet: View {
 
     private func parseTranscript() {
         guard let p = VoiceEntryParser.parse(speech.transcript) else { return }
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) { parsed = p }
+        withAnimation(EcilyMotion.slam) { parsed = p }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
@@ -1146,6 +1151,7 @@ struct SavingsGoalsSheet: View {
     @State private var selectedGoal: SavingsGoal? = nil
     @State private var savedFlash = false
     @State private var appeared = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var accent: Color { userVM.accentColor }
@@ -1195,7 +1201,7 @@ struct SavingsGoalsSheet: View {
                                 foundMoneyCard(for: g)
                                     .opacity(appeared ? 1 : 0)
                                     .offset(y: appeared ? 0 : 12)
-                                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.10), value: appeared)
+                                    .animation(EcilyMotion.flow.delay(0.10), value: appeared)
                             }
 
                             VStack(alignment: .leading, spacing: 12) {
@@ -1205,7 +1211,7 @@ struct SavingsGoalsSheet: View {
                                         .buttonStyle(PressableButtonStyle())
                                         .opacity(appeared ? 1 : 0)
                                         .offset(y: appeared ? 0 : 12)
-                                        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.14 + Double(idx) * 0.06), value: appeared)
+                                        .animation(EcilyMotion.flow.delay(0.14 + Double(idx) * 0.06), value: appeared)
                                 }
                                 newGoalButton
                             }
@@ -1249,6 +1255,7 @@ struct SavingsGoalsSheet: View {
                 .environmentObject(store)
                 .environmentObject(userVM)
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     private var emptyState: some View {
@@ -1325,7 +1332,7 @@ struct SavingsGoalsSheet: View {
         .buttonStyle(PressableButtonStyle())
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 14)
-        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: appeared)
+        .animation(EcilyMotion.transition, value: appeared)
     }
 
     private func progressRing(_ goal: SavingsGoal) -> some View {
@@ -1338,7 +1345,7 @@ struct SavingsGoalsSheet: View {
                 .stroke(ringColor, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .shadow(color: ringColor.opacity(isDark ? 0.35 : 0.16), radius: 7, y: 0)
-                .animation(.spring(response: 0.9, dampingFraction: 0.9).delay(0.12), value: appeared)
+                .animation(EcilyMotion.fill.delay(0.12), value: appeared)
             VStack(spacing: 1) {
                 Image(systemName: goal.iconName)
                     .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
@@ -1486,11 +1493,11 @@ struct SavingsGoalsSheet: View {
 
     private func quickSave(_ amount: Double, to goal: SavingsGoal) {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+        withAnimation(EcilyMotion.flow) {
             store.contribute(to: goal.id, amount: amount, source: .foundMoney)
             savedFlash = true
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+        choreo.run(after: 1.6) {
             withAnimation { savedFlash = false }
         }
     }
@@ -1568,7 +1575,7 @@ struct SavingsGoalsSheet: View {
                     .trim(from: 0, to: appeared ? max(goal.progress, 0.001) : 0)
                     .stroke(goalColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(.spring(response: 0.8, dampingFraction: 0.9).delay(0.22), value: appeared)
+                    .animation(EcilyMotion.fill.delay(0.22), value: appeared)
                 Image(systemName: goal.iconName)
                     .font(EcilyDesign.Fonts.sans(14, weight: .semibold))
                     .foregroundColor(goalColor)
@@ -1862,7 +1869,7 @@ struct OCRReviewSheet: View {
         let stroke: Color = isSelected ? cat.color.opacity(0.40) : (isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.07))
         let fg: Color = isSelected ? cat.color : (isDark ? Color.white.opacity(0.42) : Color.black.opacity(0.36))
         return Button {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { selectedCategory = cat }
+            withAnimation(EcilyMotion.toggle) { selectedCategory = cat }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             VStack(spacing: 4) {

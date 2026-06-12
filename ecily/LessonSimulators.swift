@@ -103,7 +103,7 @@ struct PaycheckCalculatorView: View {
                                 .font(EcilyDesign.Fonts.display(36))
                                 .foregroundColor(EcilyDesign.Colors.success)
                                 .contentTransition(.numericText())
-                                .animation(.spring(response: 0.4), value: annualNet)
+                                .animation(EcilyMotion.flow, value: annualNet)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -204,7 +204,7 @@ struct CompoundInterestView: View {
                                 .font(EcilyDesign.Fonts.display(36))
                                 .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                                 .contentTransition(.numericText())
-                                .animation(.spring(response: 0.4), value: result.balance)
+                                .animation(EcilyMotion.flow, value: result.balance)
                             // Split bar
                             GeometryReader { geo in
                                 HStack(spacing: 2) {
@@ -364,7 +364,7 @@ struct CreditScoreSimulatorView: View {
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
-                        .animation(.spring(response: 0.5), value: score)
+                        .animation(EcilyMotion.transition, value: score)
                     }
                     SimCard {
                         VStack(spacing: EcilyDesign.Spacing.sm) {
@@ -673,7 +673,7 @@ private struct CreditFactor: View {
             HStack(spacing: 6) {
                 ForEach(0..<options.count, id: \.self) { i in
                     Button {
-                        withAnimation(.spring(response: 0.3)) { selection = i }
+                        withAnimation(EcilyMotion.toggle) { selection = i }
                     } label: {
                         Text(options[i]).font(EcilyDesign.Fonts.body(11))
                             .foregroundColor(selection == i ? EcilyDesign.Colors.darkBase : .white.opacity(0.6))
@@ -695,7 +695,7 @@ private struct StatBadge: View {
             Text(value, format: .currency(code: "USD").precision(.fractionLength(0)))
                 .font(EcilyDesign.Fonts.display(20)).foregroundColor(color)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.4), value: value)
+                .animation(EcilyMotion.flow, value: value)
         }
         .frame(maxWidth: .infinity)
         .padding(EcilyDesign.Spacing.sm)
@@ -734,6 +734,7 @@ struct NeedsWantsActivityView: View {
     @State private var feedbackCorrect: Bool? = nil
     @State private var correctCount = 0
     @State private var finished = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var currentItem: NWItem? { currentIndex < items.count ? items[currentIndex] : nil }
     private var isNeedZone: Bool { dragOffset > 80 }
@@ -746,6 +747,7 @@ struct NeedsWantsActivityView: View {
         }
         // Pin dark — the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
+        .onDisappear { choreo.cancelAll() }
     }
 
     private var gameView: some View {
@@ -760,12 +762,12 @@ struct NeedsWantsActivityView: View {
                 ForEach(0..<items.count, id: \.self) { i in
                     Capsule()
                         .fill(i < currentIndex
-                              ? LinearGradient(colors: [EcilyDesign.Colors.success, Color(hex: "#16A34A")],
+                              ? LinearGradient(colors: [EcilyDesign.Colors.success, Color(hex: "#4C8A70")],
                                                startPoint: .leading, endPoint: .trailing)
                               : LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.1)],
                                                startPoint: .leading, endPoint: .trailing))
                         .frame(height: 5)
-                        .animation(.spring(response: 0.3), value: currentIndex)
+                        .animation(EcilyMotion.toggle, value: currentIndex)
                 }
             }
             .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -814,7 +816,7 @@ struct NeedsWantsActivityView: View {
                                     } else if pred < -140 || dragOffset < -90 {
                                         commit(isNeed: false, item: item)
                                     } else {
-                                        withAnimation(.spring(response: 0.4)) { dragOffset = 0 }
+                                        withAnimation(EcilyMotion.flow) { dragOffset = 0 }
                                     }
                                 }
                         )
@@ -904,7 +906,7 @@ struct NeedsWantsActivityView: View {
             .padding(.horizontal, EcilyDesign.Spacing.md)
 
             Button("Try Again") {
-                withAnimation(.spring(response: 0.4)) {
+                withAnimation(EcilyMotion.flow) {
                     currentIndex = 0; correctCount = 0
                     dragOffset = 0; feedbackCorrect = nil; finished = false
                 }
@@ -929,12 +931,12 @@ struct NeedsWantsActivityView: View {
             dragOffset = isNeed ? 460 : -460
             feedbackCorrect = correct
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-            withAnimation(.spring(response: 0.35)) { currentIndex += 1; dragOffset = 0 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        choreo.run(after: 0.28) {
+            withAnimation(EcilyMotion.slam) { currentIndex += 1; dragOffset = 0 }
+            choreo.run(after: 0.25) {
                 withAnimation { feedbackCorrect = nil }
                 if currentIndex >= items.count {
-                    withAnimation(.spring(response: 0.5)) { finished = true }
+                    withAnimation(EcilyMotion.transition) { finished = true }
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                 }
             }

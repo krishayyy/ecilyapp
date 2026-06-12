@@ -56,7 +56,7 @@ struct BudgetCityTrailView: View {
                         .padding(.bottom, 8)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 8)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.35), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.35), value: appeared)
                 }
 
                 Divider()
@@ -78,11 +78,11 @@ struct BudgetCityTrailView: View {
                         }
                         .padding(.top, 24)
                     }
-                    .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-                            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
-                                proxy.scrollTo(storyStore.currentEpisodeID ?? BudgetStory.episodes[0].id, anchor: .center)
-                            }
+                    .task {
+                        try? await Task.sleep(nanoseconds: 550_000_000)
+                        guard !Task.isCancelled else { return }
+                        withAnimation(EcilyMotion.transition) {
+                            proxy.scrollTo(storyStore.currentEpisodeID ?? BudgetStory.episodes[0].id, anchor: .center)
                         }
                     }
                 }
@@ -127,7 +127,7 @@ struct BudgetCityTrailView: View {
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(lit ? EcilyDesign.Colors.gold : EcilyDesign.Colors.gold.opacity(0.25))
                             .frame(width: 16, height: CGFloat(h))
-                            .animation(.spring(response: 0.55, dampingFraction: 0.82).delay(Double(idx) * 0.04), value: completedCount)
+                            .animation(EcilyMotion.transition.delay(Double(idx) * 0.04), value: completedCount)
                     }
                 }
                 .padding(.horizontal, 8)
@@ -247,7 +247,7 @@ struct BudgetCityTrailView: View {
                     .font(EcilyDesign.Fonts.mono(36, weight: .bold))
                     .foregroundStyle(EcilyDesign.Colors.gold)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.75, dampingFraction: 0.88), value: displayedCash)
+                    .animation(EcilyMotion.fill, value: displayedCash)
                     .scaleEffect(cashFlashing ? 1.10 : 1.0)
                     .animation(.spring(response: 0.30, dampingFraction: 0.62), value: cashFlashing)
 
@@ -277,7 +277,7 @@ struct BudgetCityTrailView: View {
                         .font(EcilyDesign.Fonts.mono(24, weight: .bold))
                         .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.75, dampingFraction: 0.88), value: displayedSavings)
+                        .animation(EcilyMotion.fill, value: displayedSavings)
 
                     Text("emergency fund")
                         .font(EcilyDesign.Fonts.display(10, weight: .medium))
@@ -289,7 +289,7 @@ struct BudgetCityTrailView: View {
         .padding(.horizontal, 24)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.15), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.15), value: appeared)
     }
 
     // MARK: - Episode Section
@@ -355,7 +355,7 @@ struct BudgetCityTrailView: View {
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 8)
                     .animation(
-                        .spring(response: 0.45, dampingFraction: 0.82).delay(Double(idx) * 0.07 + 0.25),
+                        EcilyMotion.flow.delay(Double(idx) * 0.07 + 0.25),
                         value: appeared
                     )
                 }
@@ -450,7 +450,7 @@ struct BudgetCityTrailView: View {
                 .overlay(Capsule().stroke(episode.accentColor.opacity(0.35), lineWidth: 1))
         )
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.5), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.5), value: appeared)
     }
 
     // MARK: - Lesson Cover
@@ -474,7 +474,7 @@ struct BudgetCityTrailView: View {
                         await userVM.markLessonComplete(lessonID: ep.id, worldID: "budget_city", xp: xp, coins: coins)
                         groq.notifyLessonComplete(lessonTitle: ep.title, buildingName: ep.title, won: correct)
                     }
-                    withAnimation(.spring(response: 0.75, dampingFraction: 0.88)) {
+                    withAnimation(EcilyMotion.fill) {
                         displayedCash    = storyStore.cash
                         displayedSavings = storyStore.savings
                     }
@@ -518,10 +518,10 @@ struct BudgetCityTrailView: View {
                 showIntro = true
             }
         }
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.1)) {
+        withAnimation(EcilyMotion.flow.delay(0.1)) {
             appeared = true
         }
-        withAnimation(.spring(response: 0.75, dampingFraction: 0.88).delay(0.3)) {
+        withAnimation(EcilyMotion.fill.delay(0.3)) {
             displayedCash    = storyStore.cash
             displayedSavings = storyStore.savings
         }
@@ -564,7 +564,7 @@ struct BudgetCityTrailView: View {
         }
         .padding(.horizontal, 24)
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.35), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.35), value: appeared)
     }
 
     // MARK: - Season Complete Section
@@ -582,7 +582,7 @@ struct BudgetCityTrailView: View {
             )
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 20)
-            .animation(.spring(response: 0.55, dampingFraction: 0.82).delay(0.3), value: appeared)
+            .animation(EcilyMotion.transition.delay(0.3), value: appeared)
 
             Button {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -615,7 +615,7 @@ struct BudgetCityTrailView: View {
             }
             .buttonStyle(PressableButtonStyle())
             .opacity(appeared ? 1 : 0)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.45), value: appeared)
+            .animation(EcilyMotion.flow.delay(0.45), value: appeared)
         }
     }
 }

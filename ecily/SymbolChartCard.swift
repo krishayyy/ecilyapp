@@ -82,7 +82,7 @@ struct SymbolChartCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(format: "$%.2f", dp.close))
-                        .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(22, weight: .bold))
                         .foregroundColor(textPrimary)
                         .contentTransition(.numericText())
                     Text(formatDate(dp.timestamp))
@@ -123,7 +123,7 @@ struct SymbolChartCard: View {
                 let sel = chartStyle == style
                 Button {
                     withAnimation(EcilyMotion.toggle) { chartStyle = style }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                 } label: {
                     Image(systemName: icon)
                         .font(EcilyDesign.Fonts.sans(12, weight: .semibold))
@@ -201,7 +201,7 @@ struct SymbolChartCard: View {
                         AxisValueLabel {
                             if let v = value.as(Double.self) {
                                 Text(EcilyFormat.currency(v, compact: true))
-                                    .font(EcilyDesign.Fonts.display(9, weight: .medium))
+                                    .font(EcilyDesign.Fonts.mono(9, weight: .medium))
                                     .foregroundColor(textSecondary)
                             }
                         }
@@ -234,7 +234,7 @@ struct SymbolChartCard: View {
                 if let error = chartError {
                     // Failed load — inline error, tap anywhere to retry.
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.tap()
                         triggerLoad()
                     } label: {
                         VStack(spacing: 8) {
@@ -294,7 +294,7 @@ struct SymbolChartCard: View {
                     withAnimation(EcilyMotion.toggle) {
                         selectedRange = range
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     triggerLoad()
                 } label: {
                     ZStack {

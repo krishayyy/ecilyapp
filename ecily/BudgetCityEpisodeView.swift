@@ -75,7 +75,7 @@ struct BudgetCityEpisodeView: View {
                             removal: .opacity))
                 }
             }
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: phase)
+            .animation(EcilyMotion.flow, value: phase)
 
             // Dismiss — always on top
             VStack {
@@ -165,7 +165,7 @@ struct BudgetCityEpisodeView: View {
                 .font(EcilyDesign.Fonts.sans(68, weight: .semibold))
                 .foregroundStyle(accent).symbolRenderingMode(.hierarchical)
                 .opacity(briefVisible ? 1 : 0).scaleEffect(briefVisible ? 1 : 0.82)
-                .animation(.spring(response: 0.45, dampingFraction: 0.80), value: briefVisible)
+                .animation(EcilyMotion.flow, value: briefVisible)
                 .padding(.bottom, 24)
 
             Text("CHAPTER \(episode.chapter)")
@@ -181,7 +181,7 @@ struct BudgetCityEpisodeView: View {
                     .foregroundStyle(tp).multilineTextAlignment(.center)
                     .padding(.horizontal, 28).padding(.top, 10)
                     .opacity(briefVisible ? 1 : 0).offset(y: briefVisible ? 0 : 12)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.09), value: briefVisible)
+                    .animation(EcilyMotion.flow.delay(0.09), value: briefVisible)
 
                 Text(episode.title)
                     .font(EcilyDesign.Fonts.display(14, weight: .semibold))
@@ -195,7 +195,7 @@ struct BudgetCityEpisodeView: View {
                     .foregroundStyle(tp).multilineTextAlignment(.center)
                     .padding(.horizontal, 32).padding(.top, 6)
                     .opacity(briefVisible ? 1 : 0).offset(y: briefVisible ? 0 : 12)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.09), value: briefVisible)
+                    .animation(EcilyMotion.flow.delay(0.09), value: briefVisible)
             }
 
             VStack(spacing: 3) {
@@ -294,7 +294,7 @@ struct BudgetCityEpisodeView: View {
                 Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(EcilyDesign.Fonts.sans(72, weight: .regular)).foregroundStyle(col)
                     .opacity(resultVisible ? 1 : 0).scaleEffect(resultVisible ? 1 : 0.65)
-                    .animation(.spring(response: 0.42, dampingFraction: 0.78), value: resultVisible)
+                    .animation(EcilyMotion.flow, value: resultVisible)
                     .padding(.bottom, 24)
 
                 Text(headline)
@@ -302,7 +302,7 @@ struct BudgetCityEpisodeView: View {
                     .foregroundStyle(ok ? col : tp).tracking(ok ? 0.8 : 0.2)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
                     .opacity(resultVisible ? 1 : 0).offset(y: resultVisible ? 0 : 14)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.10), value: resultVisible)
+                    .animation(EcilyMotion.flow.delay(0.10), value: resultVisible)
 
                 Text(ok ? episode.lessonCorrect : episode.lessonIncorrect)
                     .font(EcilyDesign.Fonts.display(14, weight: .medium))
@@ -310,7 +310,7 @@ struct BudgetCityEpisodeView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36).padding(.top, 12)
                     .opacity(resultVisible ? 1 : 0).offset(y: resultVisible ? 0 : 6)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.18), value: resultVisible)
+                    .animation(EcilyMotion.flow.delay(0.18), value: resultVisible)
 
                 Group {
                     if ok {
@@ -395,7 +395,7 @@ struct BudgetCityEpisodeView: View {
                     .buttonStyle(PressableButtonStyle())
                     .disabled(!ctaReady)
                     .opacity(ctaReady ? (resultVisible ? 1 : 0) : 0.38)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.80), value: ctaReady)
+                    .animation(EcilyMotion.slam, value: ctaReady)
                     .animation(.easeOut(duration: 0.28).delay(0.38), value: resultVisible)
                 }
                 .padding(.bottom, 60)
@@ -430,7 +430,7 @@ struct BudgetCityEpisodeView: View {
             Image(systemName: "trophy.fill")
                 .font(EcilyDesign.Fonts.sans(64, weight: .regular)).foregroundStyle(EcilyDesign.Colors.gold)
                 .opacity(doneVisible ? 1 : 0).scaleEffect(doneVisible ? 1 : 0.78)
-                .animation(.spring(response: 0.52, dampingFraction: 0.76), value: doneVisible)
+                .animation(EcilyMotion.transition, value: doneVisible)
 
             VStack(spacing: 6) {
                 Text("MISSION COMPLETE")
@@ -442,7 +442,7 @@ struct BudgetCityEpisodeView: View {
             }
             .padding(.top, 20)
             .opacity(doneVisible ? 1 : 0).offset(y: doneVisible ? 0 : 14)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.20), value: doneVisible)
+            .animation(EcilyMotion.flow.delay(0.20), value: doneVisible)
 
             // XP + coins earned recap
             HStack(spacing: 16) {
@@ -507,7 +507,7 @@ struct BudgetCityEpisodeView: View {
                 .padding(.horizontal, 28)
                 .padding(.top, 20)
                 .opacity(doneVisible ? 1 : 0)
-                .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.85), value: doneVisible)
+                .animation(EcilyMotion.flow.delay(0.85), value: doneVisible)
             }
 
             Spacer()

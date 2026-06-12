@@ -81,10 +81,10 @@ struct WhyItMattersSlideView: View {
         }
         .onAppear {
             // Choreographed entrance, then the slide settles to static
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { headerIn = true }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.72).delay(0.1)) { iconPulse = true }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.18)) { cardIn = true }
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.42)) { footerIn = true }
+            withAnimation(EcilyMotion.flow) { headerIn = true }
+            withAnimation(EcilyMotion.cinematic.delay(0.1)) { iconPulse = true }
+            withAnimation(EcilyMotion.transition.delay(0.18)) { cardIn = true }
+            withAnimation(EcilyMotion.flow.delay(0.42)) { footerIn = true }
         }
     }
 }
@@ -134,6 +134,8 @@ struct MythBusterSlideView: View {
                         .font(EcilyDesign.Fonts.display(13, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.error)
                         .rotationEffect(.degrees(xWiggle ? -8 : 8))
+                        // Token sweep: no EcilyMotion token within ~15% — intentional
+                        // repeatCount micro-wiggle at the damping floor. Kept as authored.
                         .animation(
                             .spring(response: 0.18, dampingFraction: 0.65)
                                 .repeatCount(3, autoreverses: true),
@@ -157,6 +159,8 @@ struct MythBusterSlideView: View {
             .scaleEffect(mythIn ? 1.0 : 0.92)
             .opacity(mythIn ? 1 : 0)
             .offset(x: mythShake ? -6 : 0)
+            // Token sweep: no EcilyMotion token within ~15% — intentional
+            // repeatCount shake at the damping floor. Kept as authored.
             .animation(
                 .spring(response: 0.12, dampingFraction: 0.65)
                     .repeatCount(4, autoreverses: true),
@@ -206,41 +210,50 @@ struct MythBusterSlideView: View {
         }
         .onAppear {
             // 1. Header
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) { headerIn = true }
+            withAnimation(EcilyMotion.flow) { headerIn = true }
             // 2. Myth card drops in
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.72).delay(0.15)) { mythIn = true }
-            // 3. Myth shakes briefly
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            withAnimation(EcilyMotion.heroDrop.delay(0.15)) { mythIn = true }
+        }
+        // 3–7: timed beats, cancellable — `.task` dies with the view, so haptics
+        // and glow can never fire after the learner swipes away mid-sequence.
+        .task {
+            // 3. Myth shakes briefly (0.55s) — shake/wiggle are spatial movement,
+            //    so they're skipped under reduce motion; the haptic still lands.
+            try? await Task.sleep(nanoseconds: 550_000_000)
+            guard !Task.isCancelled else { return }
+            if !reduceMotion {
                 mythShake.toggle()
                 xWiggle.toggle()
-                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
             }
-            // 4. Strike through the myth
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
-                withAnimation(.easeInOut(duration: 0.35)) { struckThrough = true }
-            }
-            // 5. Truth rises up
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) {
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.65)) { truthIn = true }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            }
-            // 6. Check icon pops
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) { checkPop = true }
-            }
-            // 7. Truth glow peaks once, then decays to static so the words can be read
+            UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+
+            // 4. Strike through the myth (0.95s)
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.35)) { struckThrough = true }
+
+            // 5. Truth rises up (1.15s)
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(EcilyMotion.heroDrop) { truthIn = true }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+
+            // 6. Check icon pops (1.35s)
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(EcilyMotion.slam) { checkPop = true }
+
+            // 7. Truth glow peaks once (1.6s), then decays to static (2.1s)
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard !Task.isCancelled else { return }
             if reduceMotion {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                    truthGlow = true
-                    truthSettled = true
-                }
+                truthGlow = true
+                truthSettled = true
             } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                    withAnimation(.easeOut(duration: 0.35)) { truthGlow = true }
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.1) {
-                    withAnimation(.easeOut(duration: 0.6)) { truthSettled = true }
-                }
+                withAnimation(.easeOut(duration: 0.35)) { truthGlow = true }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.6)) { truthSettled = true }
             }
         }
     }
@@ -336,26 +349,35 @@ struct ActionStepSlideView: View {
         }
         .onAppear {
             // Header drops in
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) { headerIn = true }
-
-            // Bolt zaps once, then sits still
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            withAnimation(EcilyMotion.flow) { headerIn = true }
+            // Subtitle
+            withAnimation(EcilyMotion.flow.delay(0.15)) { subtitleIn = true }
+            // Steps stagger in via EcilyMotion.entry
+            stepsIn = true
+        }
+        // Timed beats, cancellable — no haptic can land after the slide is gone.
+        .task {
+            // Bolt zaps once (0.18s), then sits still.
+            // Token sweep: 0.15/0.65 repeatCount micro-zap has no EcilyMotion
+            // token within ~15% — intentional wiggle, kept as authored.
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            guard !Task.isCancelled else { return }
+            if !reduceMotion {
                 withAnimation(.spring(response: 0.15, dampingFraction: 0.65).repeatCount(3, autoreverses: true)) {
                     boltZap = true
                 }
             }
-            // Subtitle
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.15)) { subtitleIn = true }
 
-            // Steps stagger in via EcilyMotion.entry — one haptic when the first
-            // step lands, one when the last lands (no per-step haptic spam)
-            stepsIn = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35 + Double(max(0, steps.count - 1)) * EcilyMotion.staggerStep) {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            }
+            // One haptic when the first step lands (0.35s)…
+            try? await Task.sleep(nanoseconds: 170_000_000)
+            guard !Task.isCancelled else { return }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+
+            // …one when the last lands (no per-step haptic spam)
+            let lastDelay = Double(max(0, steps.count - 1)) * EcilyMotion.staggerStep
+            try? await Task.sleep(nanoseconds: UInt64(lastDelay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         }
     }
 }

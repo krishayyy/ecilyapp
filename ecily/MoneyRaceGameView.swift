@@ -17,6 +17,7 @@ struct MoneyRaceGameView: View {
     @State private var selectedAccount: MoneyRaceChallenge.Account? = nil
     @State private var quizAnswered = false
     @State private var appeared = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -46,8 +47,9 @@ struct MoneyRaceGameView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.1)) { appeared = true }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Header
@@ -68,7 +70,7 @@ struct MoneyRaceGameView: View {
         .accessibilityAddTraits(.isHeader)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.1), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.1), value: appeared)
     }
 
     private var yearCounter: some View {
@@ -81,13 +83,13 @@ struct MoneyRaceGameView: View {
                 .font(EcilyDesign.Fonts.mono(48, weight: .black))
                 .foregroundStyle(textPrimary)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: currentYear)
+                .animation(EcilyMotion.slam, value: currentYear)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Year")
         .accessibilityValue("\(currentYear) of \(challenge.totalYears)")
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.15), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.15), value: appeared)
     }
 
     // MARK: - Race Track
@@ -100,7 +102,7 @@ struct MoneyRaceGameView: View {
         }
         .padding(.horizontal, 24)
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.2), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.2), value: appeared)
     }
 
     private func accountRow(account: MoneyRaceChallenge.Account, idx: Int) -> some View {
@@ -122,7 +124,7 @@ struct MoneyRaceGameView: View {
                     .font(EcilyDesign.Fonts.mono(18, weight: .black))
                     .foregroundStyle(account.color)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.45, dampingFraction: 0.85), value: currentYear)
+                    .animation(EcilyMotion.flow, value: currentYear)
             }
 
             GeometryReader { geo in
@@ -133,7 +135,7 @@ struct MoneyRaceGameView: View {
                     Capsule()
                         .fill(account.color)
                         .frame(width: geo.size.width * barFraction, height: 10)
-                        .animation(.spring(response: 0.55, dampingFraction: 0.85), value: currentYear)
+                        .animation(EcilyMotion.transition, value: currentYear)
                 }
             }
             .frame(height: 10)
@@ -151,7 +153,7 @@ struct MoneyRaceGameView: View {
         )
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(Double(idx) * 0.07 + 0.22), value: appeared)
+        .animation(EcilyMotion.flow.delay(Double(idx) * 0.07 + 0.22), value: appeared)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(account.name), \(account.sublabel)")
         .accessibilityValue(raceFinished
@@ -184,7 +186,7 @@ struct MoneyRaceGameView: View {
         .accessibilityHint("Watch $\(Int(challenge.startAmount)) grow in each account over \(challenge.totalYears) years. Final balances are read out at the finish line.")
         .accessibilityInputLabels(["Race", "Start the race"])
         .opacity(appeared ? 1 : 0)
-        .animation(.spring(response: 0.42, dampingFraction: 0.80).delay(0.35), value: appeared)
+        .animation(EcilyMotion.flow.delay(0.35), value: appeared)
         .padding(.bottom, 52)
     }
 
@@ -258,17 +260,17 @@ struct MoneyRaceGameView: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
         for year in 1...challenge.totalYears {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(year) * 0.42) {
+            choreo.run(after: Double(year) * 0.42) {
                 withAnimation { currentYear = year }
                 if year <= 3 { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
         }
 
         let totalDelay = Double(challenge.totalYears) * 0.42 + 0.5
-        DispatchQueue.main.asyncAfter(deadline: .now() + totalDelay) {
+        choreo.run(after: totalDelay) {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             raceFinished = true
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80)) {
+            withAnimation(EcilyMotion.flow) {
                 showQuiz = true
             }
             announceRaceResults()
@@ -300,7 +302,7 @@ struct MoneyRaceGameView: View {
                 : "Not quite. The winner was \(correctName)."
         )
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        choreo.run(after: 1.2) {
             let score = account.isCorrect ? 95 : 55
             onComplete(GameResult(score: score, bestCombo: 0, totalCorrect: account.isCorrect ? 1 : 0, totalItems: 1))
         }

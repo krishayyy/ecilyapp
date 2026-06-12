@@ -63,7 +63,7 @@ struct LeagueView: View {
                             ))
                     }
                 }
-                .animation(.spring(response: 0.32, dampingFraction: 0.82), value: selectedTab)
+                .animation(EcilyMotion.toggle, value: selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -135,7 +135,7 @@ struct LeagueView: View {
             ForEach(LeagueTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.76)) {
+                    withAnimation(EcilyMotion.toggle) {
                         selectedTab = tab
                     }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -216,14 +216,14 @@ private struct LeaderboardTab: View {
                         .padding(.top, 20)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 12)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.05), value: appeared)
                 } else {
                     optInCard
                         .padding(.horizontal, 20)
                         .padding(.top, 20)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 12)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.05), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.05), value: appeared)
                 }
 
                 // Podium (top 3)
@@ -256,7 +256,7 @@ private struct LeaderboardTab: View {
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 6)
                         .animation(
-                            .spring(response: 0.4, dampingFraction: 0.82)
+                            EcilyMotion.flow
                                 .delay(0.12 + Double(min(idx, 8)) * 0.04),
                             value: appeared
                         )
@@ -637,14 +637,14 @@ private struct ChallengesTab: View {
                 WeeklyChallengesSection()
                     .padding(.top, 16)
                     .opacity(appeared ? 1 : 0)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.02), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.02), value: appeared)
 
                 // Create button
                 createButton
                     .padding(.horizontal, 20)
                     .padding(.top, 24)
                     .opacity(appeared ? 1 : 0)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.04), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.04), value: appeared)
 
                 // Pending invites
                 if !socialService.pendingChallenges.isEmpty {
@@ -654,7 +654,7 @@ private struct ChallengesTab: View {
                             .padding(.horizontal, 20)
                             .padding(.bottom, 10)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.06 + Double(idx) * 0.04), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.06 + Double(idx) * 0.04), value: appeared)
                     }
                 }
 
@@ -666,7 +666,7 @@ private struct ChallengesTab: View {
                             .padding(.horizontal, 20)
                             .padding(.bottom, 10)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.1 + Double(idx) * 0.04), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.1 + Double(idx) * 0.04), value: appeared)
                             .onTapGesture { selectedChallenge = challenge }
                     }
                 }
@@ -678,7 +678,7 @@ private struct ChallengesTab: View {
                         CompletedChallengeRow(challenge: challenge, isDark: isDark)
                             .padding(.horizontal, 20)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.14 + Double(idx) * 0.04), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.14 + Double(idx) * 0.04), value: appeared)
                     }
                 }
 
@@ -1114,7 +1114,7 @@ private struct FriendsTab: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .opacity(appeared ? 1 : 0)
-                .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.04), value: appeared)
+                .animation(EcilyMotion.flow.delay(0.04), value: appeared)
 
                 // Pending requests
                 if !socialService.pendingRequests.isEmpty {
@@ -1123,7 +1123,7 @@ private struct FriendsTab: View {
                         FriendRequestRow(request: req, isDark: isDark)
                             .padding(.horizontal, 20)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.06 + Double(idx) * 0.04), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.06 + Double(idx) * 0.04), value: appeared)
                     }
                 }
 
@@ -1134,7 +1134,7 @@ private struct FriendsTab: View {
                         FriendRow(friend: friend, isDark: isDark)
                             .padding(.horizontal, 20)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.1 + Double(min(idx, 8)) * 0.04), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.1 + Double(min(idx, 8)) * 0.04), value: appeared)
                     }
                 } else if socialService.pendingRequests.isEmpty {
                     emptyFriends
@@ -1415,7 +1415,7 @@ struct CreateChallengeSheet: View {
                     )
                     .frame(maxWidth: i == step ? .infinity : 20)
                     .frame(height: 3)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.82), value: step)
+                    .animation(EcilyMotion.flow, value: step)
             }
         }
         .padding(.horizontal, 24)
@@ -1477,7 +1477,7 @@ struct CreateChallengeSheet: View {
                 Button {
                     selectedFriend = result
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { step = 1 }
+                    withAnimation(EcilyMotion.slam) { step = 1 }
                 } label: {
                     HStack(spacing: 12) {
                         ZStack {
@@ -1525,7 +1525,7 @@ struct CreateChallengeSheet: View {
                                 Button {
                                     selectedFriend = friend
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { step = 1 }
+                                    withAnimation(EcilyMotion.slam) { step = 1 }
                                 } label: {
                                     VStack(spacing: 6) {
                                         ZStack {
@@ -1583,7 +1583,7 @@ struct CreateChallengeSheet: View {
                     HStack(spacing: 8) {
                         ForEach(amountOptions, id: \.self) { amt in
                             let isSelected = startingAmount == amt
-                            Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { startingAmount = amt }
+                            Button { withAnimation(EcilyMotion.snap) { startingAmount = amt }
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             } label: {
                                 Text("$\(Int(amt))")
@@ -1609,7 +1609,7 @@ struct CreateChallengeSheet: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                         ForEach(durationOptions, id: \.days) { opt in
                             let isSelected = durationDays == opt.days
-                            Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { durationDays = opt.days }
+                            Button { withAnimation(EcilyMotion.snap) { durationDays = opt.days }
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             } label: {
                                 Text(opt.label)
@@ -1648,7 +1648,7 @@ struct CreateChallengeSheet: View {
                 // Next button
                 Button {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { step = 2 }
+                    withAnimation(EcilyMotion.slam) { step = 2 }
                 } label: {
                     Text("REVIEW CHALLENGE →")
                         .font(EcilyDesign.Fonts.display(14, weight: .black))
@@ -1839,7 +1839,7 @@ struct CreateChallengeSheet: View {
         Task {
             let result = await socialService.searchUser(username: searchText)
             await MainActor.run {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { searchResult = result }
+                withAnimation(EcilyMotion.slam) { searchResult = result }
                 isSearching = false
             }
         }
@@ -1968,7 +1968,7 @@ struct AddFriendSheet: View {
         Task {
             let result = await socialService.searchUser(username: searchText)
             await MainActor.run {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { searchResult = result }
+                withAnimation(EcilyMotion.slam) { searchResult = result }
                 isSearching = false
             }
         }
@@ -1984,6 +1984,7 @@ struct ChallengeDetailSheet: View {
     @EnvironmentObject private var stockService: StockService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isRefreshing = false
     @State private var showTrade    = false
 
@@ -2049,7 +2050,12 @@ struct ChallengeDetailSheet: View {
                             Image(systemName: "arrow.clockwise")
                                 .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                                 .rotationEffect(.degrees(isRefreshing ? 360 : 0))
-                                .animation(isRefreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : .default, value: isRefreshing)
+                                .animation(
+                                    isRefreshing && !reduceMotion
+                                        ? .linear(duration: 0.8).repeatForever(autoreverses: false)
+                                        : .default,
+                                    value: isRefreshing
+                                )
                         }
                         .accessibilityLabel("Refresh prices")
                     }
@@ -2387,9 +2393,11 @@ struct JoinLeagueSheet: View {
             if let existing = userVM.user?.username, !existing.isEmpty {
                 username = existing
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                fieldFocused = true
-            }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled else { return }
+            fieldFocused = true
         }
     }
 

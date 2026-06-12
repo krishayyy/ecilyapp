@@ -31,6 +31,8 @@ struct TimeMachineCanvas: View {
     @State private var lateAge: Double = 16
     @State private var ageDetent = -1
 
+    @StateObject private var choreo = ChoreoBag()
+
     // MARK: Constants
     private let principal: Double = 1_000
     private let baseRate: Double = 7
@@ -76,6 +78,7 @@ struct TimeMachineCanvas: View {
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Header & Copy
@@ -456,7 +459,7 @@ struct TimeMachineCanvas: View {
     }
 
     private func advance(to next: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) {
+        choreo.run(after: 1.15) {
             withAnimation(stageAnimation) { stage = next }
         }
     }

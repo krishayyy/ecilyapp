@@ -20,6 +20,10 @@ struct HomeView: View {
     @State private var celebrationKind: CelebrationKind? = nil
     @State private var headerExpression: CilyExpression = .happy
     @State private var headerPulsed = false
+    // Structured replacement for the asyncAfter expression choreography —
+    // cancellable on dismissal, superseded by newer taps via generation.
+    @State private var expressionResetTask: Task<Void, Never>? = nil
+    @State private var expressionGeneration = 0
     @State private var showBudgetTracker = false
     @State private var showQuickAdd = false
     @State private var selectedLesson: Lesson? = nil
@@ -187,9 +191,30 @@ struct HomeView: View {
         }
     }
 
+    /// Settles the mascot back to its natural expression after `seconds`.
+    /// Re-taps supersede the pending reset (each tap earns its full hype
+    /// window); dismissal cancels it and settles silently — no animation
+    /// or haptic can fire after the view is gone.
+    private func settleExpression(after seconds: Double) {
+        expressionGeneration += 1
+        let generation = expressionGeneration
+        expressionResetTask?.cancel()
+        expressionResetTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard generation == expressionGeneration else { return } // superseded by a newer tap
+            if Task.isCancelled {
+                headerExpression = naturalExpression // view dismissed — settle statically
+            } else {
+                withAnimation(EcilyMotion.slam) {
+                    headerExpression = naturalExpression
+                }
+            }
+        }
+    }
+
     private func openNextLesson(in world: World) {
+        Haptics.medium()
         if world.id == "budget_city" {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             showBudgetCity = true
             return
         }
@@ -353,7 +378,9 @@ struct HomeView: View {
             .ignoresSafeArea()
         )
         .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.1)) {
+            // 0.7/0.85 literal → fill (0.80/0.88): within tolerance, and every
+            // consumer of progressAppeared carries its own explicit .animation.
+            withAnimation(EcilyMotion.fill.delay(0.1)) {
                 progressAppeared = true
             }
             // Cily waves hello on first appear
@@ -362,13 +389,12 @@ struct HomeView: View {
                 withAnimation(EcilyMotion.snap.delay(0.3)) {
                     headerExpression = .celebrating
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    withAnimation(EcilyMotion.slam) {
-                        headerExpression = naturalExpression
-                    }
-                }
+                settleExpression(after: 1.5)
             }
             Task { await userVM.updateStreak() }
+        }
+        .onDisappear {
+            expressionResetTask?.cancel()
         }
         .fullScreenCover(item: $selectedLesson) { lesson in
             if let world = lessonWorld {
@@ -433,12 +459,8 @@ struct HomeView: View {
                 withAnimation(EcilyMotion.snap) {
                     headerExpression = .hype
                 }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                    withAnimation(EcilyMotion.slam) {
-                        headerExpression = naturalExpression
-                    }
-                }
+                Haptics.medium()
+                settleExpression(after: 1.4)
             } label: {
                 CilyMascotView(size: 82, expression: headerExpression, outfit: cilyOutfit)
                     .frame(width: 82, height: 82)
@@ -470,7 +492,10 @@ struct HomeView: View {
             Spacer(minLength: 0)
 
             // Profile button — top-right corner
-            Button { showProfile = true } label: {
+            Button {
+                Haptics.medium() // sheet present — EcilyFeel convention
+                showProfile = true
+            } label: {
                 ZStack {
                     Circle()
                         .fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.06))
@@ -574,7 +599,7 @@ struct HomeView: View {
                             .foregroundStyle(world.accentColor.opacity(0.75))
                         Text(world.name)
                             .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            .foregroundStyle(isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
+                            .foregroundStyle(textSecondary)
                         if total > 0 {
                             Text("·")
                                 .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.22))
@@ -599,11 +624,11 @@ struct HomeView: View {
                                     )
                                 )
                                 .frame(
-                                    width: progressAppeared
+                                    width: (progressAppeared || reduceMotion)
                                         ? max(geo.size.width * fraction, fraction > 0 ? 8 : 0) : 0,
                                     height: 6
                                 )
-                                .animation(EcilyMotion.fill, value: progressAppeared)
+                                .animation(reduceMotion ? nil : EcilyMotion.fill, value: progressAppeared)
                         }
                     }
                     .frame(height: 6)
@@ -648,6 +673,11 @@ struct HomeView: View {
                             )
                     )
             )
+            // Clip BEFORE the shadows: clipping after them erased both (the
+            // intended accent/gold glow never rendered). Clipping first also
+            // flattens the card once, so the shadows are computed on a single
+            // opaque composite instead of every internal layer — no scroll cost.
+            .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
             .shadow(
                 color: levelsUp
                     ? EcilyDesign.Colors.gold.opacity(isDark ? 0.22 : 0.14)
@@ -655,7 +685,6 @@ struct HomeView: View {
                 radius: 24, y: 8
             )
             .shadow(color: .black.opacity(isDark ? 0.40 : 0.06), radius: 12, y: 4)
-            .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(
@@ -668,7 +697,7 @@ struct HomeView: View {
                 : "\(completed) of \(total) lessons complete"
         )
         .opacity(progressAppeared ? 1 : 0)
-        .offset(y: progressAppeared ? 0 : 10)
+        .offset(y: (progressAppeared || reduceMotion) ? 0 : 10)
         .animation(EcilyMotion.flow.delay(0.05), value: progressAppeared)
     }
 
@@ -802,7 +831,7 @@ struct HomeView: View {
 
                         worldCard(world: world, isActive: isActive, isCompleted: done, isStarted: started, isLocked: locked)
                             .opacity(progressAppeared ? 1 : 0)
-                            .offset(y: progressAppeared ? 0 : 10)
+                            .offset(y: (progressAppeared || reduceMotion) ? 0 : 10)
                             .animation(
                                 EcilyMotion.stagger
                                     .delay(Double(index) * EcilyMotion.staggerStep + 0.12),
@@ -836,6 +865,7 @@ struct HomeView: View {
                     Haptics.warning()
                     lockedWorldInfo = world
                 } else {
+                    Haptics.medium() // full-screen world portal opens
                     withAnimation(EcilyMotion.transition) {
                         selectedWorld = world
                     }
@@ -939,7 +969,14 @@ struct HomeView: View {
     // MARK: - Portfolio card
 
     private var portfolioCard: some View {
-        Button { selectedTab = .trade } label: {
+        Button {
+            // Same grammar as a tab-bar press (MainTabView): haptic + animated
+            // switch, so the trade tab arrives identically from either entry.
+            Haptics.tap()
+            withAnimation(EcilyMotion.adapted(EcilyMotion.transition, reduceMotion: reduceMotion)) {
+                selectedTab = .trade
+            }
+        } label: {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("PORTFOLIO")
@@ -1010,7 +1047,10 @@ struct HomeView: View {
         // Left zone: tap the text content area → opens BudgetTrackerView.
         // Right zone: tap the plus circle → opens QuickAddSheet.
         HStack(spacing: 0) {
-            Button { showBudgetTracker = true } label: {
+            Button {
+                Haptics.medium() // sheet present
+                showBudgetTracker = true
+            } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("SPENDING")
                         .font(EcilyDesign.Fonts.display(10, weight: .black))
@@ -1050,6 +1090,7 @@ struct HomeView: View {
 
             VStack(alignment: .trailing, spacing: 10) {
                 Button {
+                    Haptics.medium() // sheet present
                     showQuickAdd = true
                 } label: {
                     ZStack {
@@ -1092,6 +1133,12 @@ private struct WorldCardView: View {
     let progressAppeared: Bool
     let isDark: Bool
     let onTap: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Card frame tracks Dynamic Type so scaled text never clips against a
+    // fixed box. Identical to 148×162 at the default size.
+    @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 148
+    @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 162
 
     private var lockReason: String? { Curriculum.lockReason(for: world.id) }
 
@@ -1210,11 +1257,11 @@ private struct WorldCardView: View {
                                     )
                                 )
                                 .frame(
-                                    width: progressAppeared
+                                    width: (progressAppeared || reduceMotion)
                                         ? (isCompleted ? geo.size.width : max(geo.size.width * fraction, 5)) : 0,
                                     height: 4
                                 )
-                                .animation(EcilyMotion.fill.delay(0.15), value: progressAppeared)
+                                .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.15), value: progressAppeared)
                         }
                     }
                     .frame(height: 4)
@@ -1224,7 +1271,7 @@ private struct WorldCardView: View {
                 }
             }
             .padding(16)
-            .frame(width: 148, height: 162)
+            .frame(width: cardWidth, height: cardHeight)
             .background(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(cardFill)

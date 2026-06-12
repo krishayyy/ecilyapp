@@ -18,7 +18,7 @@ struct HookSlideView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
 
     private var words: [String] { hookFact.components(separatedBy: " ") }
 
@@ -70,7 +70,7 @@ struct HookSlideView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.heroDrop.delay(0.1)) { appeared = true }
         }
         .task {
             // Word-by-word reveal after the icon appears.
@@ -247,7 +247,7 @@ struct TakeawaySlideView: View {
             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { appeared = true }
+            withAnimation(EcilyMotion.heroDrop) { appeared = true }
         }
     }
 }
@@ -258,7 +258,7 @@ struct InteractivePromptSlideView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var cardFill: Color      { isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.04) }
 
@@ -295,7 +295,7 @@ struct ReflectionSlideView: View {
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     private var surface: Color       { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
 
     // Shuffled at view init so answer order varies each time
     @State private var shuffledOptions: [(text: String, originalIndex: Int)] = []
@@ -303,6 +303,9 @@ struct ReflectionSlideView: View {
     @State private var selectedIndex: Int? = nil
     @State private var appeared = false
     @State private var reactionVisible = false
+    // Auto-advance after answering — held so it can be cancelled if the
+    // learner leaves the slide before the 1.5s read-the-reaction window ends.
+    @State private var advanceTask: Task<Void, Never>? = nil
 
     /// Per-distractor feedback, index-aligned with `options` (original order).
     /// Nil for AI-personalized/fallback reflections — then `reaction` shows.
@@ -390,7 +393,11 @@ struct ReflectionSlideView: View {
             let shuffled = indexed.shuffled()
             shuffledOptions = shuffled
             shuffledCorrectPos = shuffled.firstIndex(where: { $0.originalIndex == correctIndex }) ?? correctIndex
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.1)) { appeared = true }
+        }
+        .onDisappear {
+            advanceTask?.cancel()
+            advanceTask = nil
         }
     }
 
@@ -402,8 +409,7 @@ struct ReflectionSlideView: View {
 
         Button(action: {
             guard selectedIndex == nil else { return }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(EcilyMotion.toggle) {
                 selectedIndex = i
             }
             if i == shuffledCorrectPos {
@@ -412,10 +418,13 @@ struct ReflectionSlideView: View {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 onWrong?()   // deduct heart
             }
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8).delay(0.3)) {
+            withAnimation(EcilyMotion.flow.delay(0.3)) {
                 reactionVisible = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            advanceTask?.cancel()
+            advanceTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                guard !Task.isCancelled else { return }
                 onAnswered()
             }
         }) {
@@ -458,8 +467,10 @@ struct ReflectionSlideView: View {
                     )
             )
         }
-        .buttonStyle(PressableButtonStyle())
+        // Touch-down haptic: selection acknowledges the finger landing, not lifting —
+        // the success/error verdict haptic then follows on release.
+        .buttonStyle(TouchDownFeedbackButtonStyle(enabled: selectedIndex == nil))
         .disabled(selectedIndex != nil)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: selectedIndex)
+        .animation(EcilyMotion.toggle, value: selectedIndex)
     }
 }

@@ -16,6 +16,7 @@ struct ConfettiView: View {
     /// with white at ~10% frequency. Carnival rainbows read cheap.
     var palette: [Color] = [EcilyDesign.Colors.gold, EcilyDesign.Colors.success, EcilyDesign.Colors.xpBlue]
     @State private var pieces: [ConfettiPiece] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
@@ -38,6 +39,9 @@ struct ConfettiView: View {
             }
         }
         .onAppear {
+            // Reduce motion: no falling particle field — the celebration is
+            // carried by stars, haptics, and color instead of screen-wide motion.
+            guard !reduceMotion else { return }
             pieces = (0..<(burst ? 55 : 80)).map { _ in ConfettiPiece(palette: palette) }
         }
     }
@@ -57,7 +61,9 @@ struct FallingModifier: ViewModifier {
             .offset(x: x, y: y)
             .onAppear {
                 if burst {
-                    withAnimation(.spring(response: 0.55, dampingFraction: 0.62).delay(delay)) {
+                    // heroDrop (0.52/0.68) is within ~15% of the authored 0.55/0.62
+                    // and lifts the damping above the 0.65 design floor.
+                    withAnimation(EcilyMotion.heroDrop.delay(delay)) {
                         x = burstX
                         y = screenHeight * 0.5
                     }

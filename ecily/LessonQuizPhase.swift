@@ -8,6 +8,28 @@
 
 import SwiftUI
 
+// MARK: - Touch-Down Feedback Button Style
+
+/// PressableButtonStyle visuals + a light haptic on touch-DOWN, so answer
+/// surfaces acknowledge the finger landing instead of waiting for lift-off.
+/// `enabled` gates the haptic once the answer is revealed (buttons stay
+/// visually inert without spurious taps).
+struct TouchDownFeedbackButtonStyle: ButtonStyle {
+    var enabled: Bool = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .opacity(configuration.isPressed ? 0.88 : 1.0)
+            .animation(EcilyMotion.tap, value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed && enabled {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+            }
+    }
+}
+
 // MARK: - Quiz Phase
 
 struct QuizPhaseView: View {
@@ -25,7 +47,7 @@ struct QuizPhaseView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     // Shuffled options per question — keyed by currentQuiz index
@@ -37,6 +59,9 @@ struct QuizPhaseView: View {
     @State private var wrongCardIndex: Int? = nil
     @State private var consecutiveCorrect = 0
     @State private var heartPulse = false
+    // Post-answer haptic/visual choreography — held so dismissing the lesson
+    // (or advancing) cancels any haptic still queued to fire.
+    @State private var feedbackTask: Task<Void, Never>? = nil
 
     var question: QuizQuestion { quiz[currentQuiz] }
     var isCorrect: Bool { selectedAnswer == shuffledCorrectIndex }
@@ -101,7 +126,7 @@ struct QuizPhaseView: View {
                         Button(action: onAskCily) {
                             HStack(spacing: 5) {
                                 Image(systemName: "bubble.left.fill")
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                                 Text("Ask Cily for a hint")
                                     .font(EcilyDesign.Fonts.display(13, weight: .semibold))
                             }
@@ -137,63 +162,93 @@ struct QuizPhaseView: View {
             }
         }
         .onAppear { refreshShuffle() }
-        .onChange(of: currentQuiz) { _, _ in refreshShuffle() }
+        .onChange(of: currentQuiz) { _, _ in
+            // Advancing mid-choreography: stop pending beats and clear any
+            // lingering card flags so they can't bleed onto the next question.
+            feedbackTask?.cancel()
+            feedbackTask = nil
+            correctCardIndex = nil
+            wrongCardIndex = nil
+            refreshShuffle()
+        }
+        .onDisappear {
+            feedbackTask?.cancel()
+            feedbackTask = nil
+        }
     }
 
     private func handleAnswer(_ index: Int) {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        // (Selection haptic now fires on touch-down via TouchDownFeedbackButtonStyle.)
         selectedAnswer = index
         withAnimation(EcilyMotion.transition) { isAnswerRevealed = true }
+        feedbackTask?.cancel()
 
         if index == shuffledCorrectIndex {
             correctAnswers += 1
             consecutiveCorrect += 1
 
-            // Progressive haptics — harder the longer the streak
-            let hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle = consecutiveCorrect >= 3 ? .heavy : .medium
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-                UIImpactFeedbackGenerator(style: hapticStyle).impactOccurred()
-                if consecutiveCorrect >= 3 {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                    }
-                }
-            }
-
             correctCardIndex = index
             // Cily springs up then settles
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.68)) { celebrateScale = 1.30 }
-            withAnimation(.spring(response: 0.40, dampingFraction: 0.76).delay(0.22)) { celebrateScale = 1.0 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { correctCardIndex = nil }
+            withAnimation(EcilyMotion.snap) { celebrateScale = 1.30 }
+            withAnimation(EcilyMotion.slam.delay(0.22)) { celebrateScale = 1.0 }
 
             // Full-screen confetti burst
             onCorrectAnswer?()
 
+            // Progressive haptics — harder the longer the streak. Structured +
+            // cancellable: nothing fires if the lesson is dismissed mid-beat.
+            let hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle = consecutiveCorrect >= 3 ? .heavy : .medium
+            let isStreak = consecutiveCorrect >= 3
+            feedbackTask = Task { @MainActor in
+                // t = 0.10 — success verdict
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard !Task.isCancelled else { return }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                UIImpactFeedbackGenerator(style: hapticStyle).impactOccurred()
+                // t = 0.22 — streak double-hit
+                if isStreak {
+                    try? await Task.sleep(nanoseconds: 120_000_000)
+                    guard !Task.isCancelled else { return }
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                }
+                // t = 0.60 — particle flag reset
+                try? await Task.sleep(nanoseconds: isStreak ? 380_000_000 : 500_000_000)
+                guard !Task.isCancelled else { return }
+                correctCardIndex = nil
+            }
+
         } else {
             consecutiveCorrect = 0
             hearts = max(0, hearts - 1)
+            let lastHeart = hearts == 1
 
-            // Double haptic for wrong
+            // Error verdict lands immediately — distinct from the success pattern
             UINotificationFeedbackGenerator().notificationOccurred(.error)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-            }
 
             wrongCardIndex = index
             withAnimation(.easeIn(duration: 0.10)) { showWrong = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                withAnimation(.easeOut(duration: 0.35)) { showWrong = false }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { wrongCardIndex = nil }
 
-            // Urgent pulse when down to last heart
-            if hearts == 1 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    withAnimation(.spring(response: 0.2, dampingFraction: 0.68)) { heartPulse = true }
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.72).delay(0.2)) { heartPulse = false }
+            feedbackTask = Task { @MainActor in
+                // t = 0.10 — weighty thud under the error verdict
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard !Task.isCancelled else { return }
+                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                // t = 0.15 — urgent pulse when down to last heart
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                guard !Task.isCancelled else { return }
+                if lastHeart {
+                    withAnimation(EcilyMotion.tap) { heartPulse = true }
+                    withAnimation(EcilyMotion.toggle.delay(0.2)) { heartPulse = false }
                     UINotificationFeedbackGenerator().notificationOccurred(.warning)
                 }
+                // t = 0.18 — vignette decays
+                try? await Task.sleep(nanoseconds: 30_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.35)) { showWrong = false }
+                // t = 0.55 — shake flag reset
+                try? await Task.sleep(nanoseconds: 370_000_000)
+                guard !Task.isCancelled else { return }
+                wrongCardIndex = nil
             }
         }
     }
@@ -216,12 +271,15 @@ private struct EnhancedAnswerButton: View {
     private var isDark: Bool { colorScheme == .dark }
     private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     @State private var shakeOffset: CGFloat = 0
     @State private var greenGlow: Bool = false
     @State private var particles: [ConfettiParticle] = []
+    // Glow/particle/shake choreography — cancellable so effects die with the card.
+    @State private var effectTask: Task<Void, Never>? = nil
+    @State private var shakeTask: Task<Void, Never>? = nil
 
     private let letters = ["A", "B", "C", "D"]
 
@@ -309,12 +367,14 @@ private struct EnhancedAnswerButton: View {
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(borderColor, lineWidth: 1.5))
                 )
             }
-            .buttonStyle(PressableButtonStyle())
+            // Touch-down haptic: the card acknowledges the finger landing —
+            // the success/error verdict then lands ~100ms after release.
+            .buttonStyle(TouchDownFeedbackButtonStyle(enabled: !isRevealed))
             .scaleEffect(cardScale)
             .offset(x: shakeOffset)
             .opacity(isEliminated ? 0.38 : 1.0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isRevealed)
-            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: selected)
+            .animation(EcilyMotion.toggle, value: isRevealed)
+            .animation(EcilyMotion.toggle, value: selected)
 
             // Confetti particles for correct answer
             ForEach(particles) { p in
@@ -331,33 +391,47 @@ private struct EnhancedAnswerButton: View {
         .onChange(of: shakeCard) { _, shake in
             if shake { triggerShakeEffect() }
         }
+        .onDisappear {
+            effectTask?.cancel()
+            shakeTask?.cancel()
+        }
     }
 
     private func triggerCorrectEffect() {
+        // Token sweep: 0.15/0.70 glow flash has no EcilyMotion token within ~15%
+        // (tap is 0.22) — intentional fast flash, kept as authored.
         withAnimation(.spring(response: 0.15, dampingFraction: 0.70)) { greenGlow = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            withAnimation(.easeOut(duration: 0.25)) { greenGlow = false }
-        }
         // 12 particles, wide spread
         particles = (0..<12).map { _ in ConfettiParticle() }
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+        withAnimation(EcilyMotion.heroDrop) {
             for i in particles.indices {
                 particles[i].y = -CGFloat.random(in: 50...110)
                 particles[i].x = CGFloat.random(in: -55...55)
                 particles[i].opacity = 0
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { particles = [] }
+        effectTask?.cancel()
+        effectTask = Task { @MainActor in
+            // t = 0.5 — glow decays
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { greenGlow = false }
+            // t = 0.8 — particles cleared
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled else { return }
+            particles = []
+        }
     }
 
     private func triggerShakeEffect() {
         let sequence: [CGFloat] = [0, -8, 8, -6, 6, -4, 4, 0]
-        var delay: Double = 0
-        for offset in sequence {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        shakeTask?.cancel()
+        shakeTask = Task { @MainActor in
+            for (i, offset) in sequence.enumerated() {
+                if i > 0 { try? await Task.sleep(nanoseconds: 50_000_000) }
+                guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: 0.05)) { shakeOffset = offset }
             }
-            delay += 0.05
         }
     }
 }

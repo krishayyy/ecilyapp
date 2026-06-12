@@ -75,7 +75,7 @@ struct SaveOnboardingView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(0.1)) {
+            withAnimation(EcilyMotion.flow.delay(0.1)) {
                 appeared = true
             }
         }
@@ -101,7 +101,7 @@ struct SaveOnboardingView: View {
                 Capsule()
                     .fill(i <= step ? EcilyDesign.Colors.wallStreetGreen : (isDark ? Color.white.opacity(0.15) : Color.black.opacity(0.12)))
                     .frame(width: i == step ? 24 : 6, height: 6)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.78), value: step)
+                    .animation(EcilyMotion.slam, value: step)
             }
         }
     }
@@ -174,7 +174,7 @@ struct SaveOnboardingView: View {
             store.setCategoryLimit(cat, limit: val)
         }
         store.markSetupComplete()
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+        withAnimation(EcilyMotion.flow) {
             isPresented = false
         }
     }
@@ -195,7 +195,7 @@ struct SaveOnboardingView: View {
             }
             .opacity(appeared ? 1 : 0)
             .scaleEffect(appeared ? 1 : 0.94)
-            .animation(.spring(response: 0.50, dampingFraction: 0.80), value: appeared)
+            .animation(EcilyMotion.transition, value: appeared)
 
             VStack(spacing: 10) {
                 Text("Let's set up your\nbudget")
@@ -276,7 +276,7 @@ struct SaveOnboardingView: View {
         let subColor: Color  = isDark ? .white.opacity(0.48) : Color(hex: "#1A1A1A").opacity(0.44)
 
         return Button {
-            withAnimation(.spring(response: 0.30, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.toggle) {
                 selectedStage = stage
             }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -357,7 +357,7 @@ struct SaveOnboardingView: View {
         let descColor: Color = isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.46)
 
         return Button {
-            withAnimation(.spring(response: 0.30, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.toggle) {
                 selectedFramework = fw
             }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -480,7 +480,7 @@ struct SaveOnboardingView: View {
             }
         }
         .padding(.horizontal, 24)
-        .animation(.spring(response: 0.35, dampingFraction: 0.80), value: income > 0)
+        .animation(EcilyMotion.slam, value: income > 0)
     }
 
     private var previewAllocation: some View {
@@ -575,7 +575,7 @@ struct SaveOnboardingView: View {
                     .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundStyle(cat.color)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.28, dampingFraction: 0.78), value: limit.wrappedValue)
+                    .animation(EcilyMotion.toggle, value: limit.wrappedValue)
             }
 
             Slider(value: limit, in: 0...maxVal, step: 5)

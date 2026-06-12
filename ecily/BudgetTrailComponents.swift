@@ -204,16 +204,16 @@ struct EpisodeNodeView: View {
         .scaleEffect(appeared ? 1.0 : 0.94)
         .opacity(appeared ? 1 : 0)
         .animation(
-            .spring(response: 0.45, dampingFraction: 0.80).delay(Double(index) * 0.07),
+            EcilyMotion.flow.delay(Double(index) * 0.07),
             value: appeared
         )
-        .onAppear {
-            if state == .current {
-                DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.07 + 0.5) {
-                    glowPulse = true
-                    chevronBounce = true
-                }
-            }
+        .task {
+            guard state == .current else { return }
+            let delay = Double(index) * 0.07 + 0.5
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            glowPulse = true
+            chevronBounce = true
         }
     }
 

@@ -134,7 +134,10 @@ struct CilyMascotView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
             }
-            .animation(EcilyMotion.toggle, value: expression)
+            // Expression swaps ease (crossfade + scale), never snap — degraded
+            // to a plain crossfade under Reduce Motion.
+            .animation(EcilyMotion.adapted(EcilyMotion.toggle, reduceMotion: reduceMotion),
+                       value: expression)
             .offset(y: floatOffset)
             .rotation3DEffect(.degrees(rotateAngle * 0.5), axis: (x: 0, y: 1, z: 0))
 
@@ -541,7 +544,8 @@ struct CilyArmsView: View {
                 )
                 .offset(x: size * 0.48, y: size * 0.05)
         }
-        .animation(EcilyMotion.toggle, value: expression)
+        .animation(EcilyMotion.adapted(EcilyMotion.toggle, reduceMotion: reduceMotion),
+                   value: expression)
         .onAppear { syncWave(expression) }
         .onChange(of: expression) { _, newValue in
             syncWave(newValue)

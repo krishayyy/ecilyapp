@@ -1345,7 +1345,7 @@ struct QuickPracticeView: View {
                             Capsule()
                                 .fill(accentColor)
                                 .frame(width: max(8, geo.size.width * progress))
-                                .animation(.spring(response: 0.5, dampingFraction: 0.85), value: progress)
+                                .animation(EcilyMotion.transition, value: progress)
                         }
                     }
                     .frame(height: 8)
@@ -1366,8 +1366,8 @@ struct QuickPracticeView: View {
 
                 Spacer(minLength: 0)
             }
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: currentIndex)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: finished)
+            .animation(EcilyMotion.flow, value: currentIndex)
+            .animation(EcilyMotion.flow, value: finished)
         }
         .preferredColorScheme(.dark)
     }
@@ -1443,13 +1443,13 @@ struct QuickPracticeView: View {
                 }
                 .buttonStyle(PressableButtonStyle())
                 .disabled(selectedChoice == nil)
-                .animation(.spring(response: 0.3, dampingFraction: 0.78), value: selectedChoice)
+                .animation(EcilyMotion.toggle, value: selectedChoice)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
                 .transition(.opacity)
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: revealed)
+        .animation(EcilyMotion.flow, value: revealed)
     }
 
     private func choiceButton(_ idx: Int) -> some View {
@@ -1511,8 +1511,8 @@ struct QuickPracticeView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(revealed)
-        .animation(.spring(response: 0.3, dampingFraction: 0.78), value: selectedChoice)
-        .animation(.spring(response: 0.4, dampingFraction: 0.78), value: revealed)
+        .animation(EcilyMotion.toggle, value: selectedChoice)
+        .animation(EcilyMotion.slam, value: revealed)
     }
 
     /// Locks in the user's choice and reveals feedback. Triggered by submit button.
@@ -1527,7 +1527,7 @@ struct QuickPracticeView: View {
         if currentIndex < perQuestionCorrect.count {
             perQuestionCorrect[currentIndex] = isCorrect
         }
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) {
+        withAnimation(EcilyMotion.transition) {
             revealed = true
         }
         UINotificationFeedbackGenerator().notificationOccurred(isCorrect ? .success : .warning)
@@ -1644,11 +1644,11 @@ struct QuickPracticeView: View {
     private func advance() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if currentIndex == scenarios.count - 1 {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.78)) {
+            withAnimation(EcilyMotion.cinematic) {
                 finished = true
             }
         } else {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+            withAnimation(EcilyMotion.flow) {
                 currentIndex += 1
                 selectedChoice = nil
                 revealed = false

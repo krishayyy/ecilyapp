@@ -48,13 +48,13 @@ struct LeaguesTab: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
                     .opacity(appeared ? 1 : 0)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.04), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.04), value: appeared)
                 } else {
                     signInPrompt
                         .padding(.horizontal, 20)
                         .padding(.top, 32)
                         .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.04), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.04), value: appeared)
                 }
 
                 // My leagues
@@ -80,7 +80,7 @@ struct LeaguesTab: View {
                             .padding(.horizontal, 20)
                             .padding(.bottom, 10)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.4, dampingFraction: 0.82).delay(0.08 + Double(idx) * 0.05), value: appeared)
+                            .animation(EcilyMotion.flow.delay(0.08 + Double(idx) * 0.05), value: appeared)
                             .onTapGesture {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 selectedLeague = league
@@ -338,7 +338,7 @@ struct LeagueDetailSheet: View {
                         .padding(.bottom, 32)
                         .opacity(appeared ? 1 : 0)
                         .offset(y: appeared ? 0 : 20)
-                        .animation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.25), value: appeared)
+                        .animation(EcilyMotion.flow.delay(0.25), value: appeared)
                     }
                 }
             }
@@ -858,7 +858,7 @@ struct CreateLeagueSheet: View {
     }
 
     private func segButton(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) { action() }
+        Button { withAnimation(EcilyMotion.snap) { action() }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             Text(title)
@@ -998,8 +998,10 @@ struct JoinLeagueCodeSheet: View {
                 }
             }
         }
-        .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focused = true }
+        .task {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled else { return }
+            focused = true
         }
     }
 }

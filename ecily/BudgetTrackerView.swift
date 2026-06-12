@@ -253,7 +253,7 @@ struct BudgetTrackerView: View {
             GoalDetailSheet(goal: goal).environmentObject(store).environmentObject(userVM)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.85).delay(0.05)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.05)) { appeared = true }
         }
     }
 
@@ -294,7 +294,7 @@ struct BudgetTrackerView: View {
                             Capsule()
                                 .fill(fraction > 0.9 ? Color(hex: "#F5A623") : accent)
                                 .frame(width: max(0, geo.size.width * CGFloat(fraction)))
-                                .animation(.spring(response: 0.55, dampingFraction: 0.82), value: fraction)
+                                .animation(EcilyMotion.transition, value: fraction)
                         }
                     }
                     .frame(height: 6)
@@ -598,7 +598,7 @@ struct NewGoalSheet: View {
                                 ForEach(templates, id: \.name) { t in
                                     Button {
                                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                        withAnimation(EcilyMotion.toggle) {
                                             name = t.name
                                             selectedEmoji = t.emoji
                                             targetText = String(Int(t.target))
@@ -633,7 +633,7 @@ struct NewGoalSheet: View {
                                 ForEach(emojis, id: \.self) { e in
                                     Button {
                                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { selectedEmoji = e }
+                                        withAnimation(EcilyMotion.toggle) { selectedEmoji = e }
                                     } label: {
                                         Image(systemName: SavingsGoal.iconName(forLegacyValue: e))
                                             .font(EcilyDesign.Fonts.sans(20, weight: .semibold))
@@ -707,7 +707,7 @@ struct NewGoalSheet: View {
 
                     // Optional deadline
                     VStack(alignment: .leading, spacing: 12) {
-                        Toggle(isOn: $hasDeadline.animation(.spring(response: 0.3, dampingFraction: 0.8))) {
+                        Toggle(isOn: $hasDeadline.animation(EcilyMotion.toggle)) {
                             Text("Set a deadline")
                                 .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                                 .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
@@ -773,6 +773,7 @@ struct GoalDetailSheet: View {
     @State private var milestoneHit: Int? = nil
     @State private var autoAmount: Double = 10
     @State private var autoCadence: SaveCadence = .weekly
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var accent: Color { userVM.accentColor }
@@ -781,7 +782,7 @@ struct GoalDetailSheet: View {
     private func contribute(_ amount: Double) {
         let prevProgress = live.progress
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+        withAnimation(EcilyMotion.slam) {
             store.contribute(to: live.id, amount: amount)
         }
         // Check milestone crossings: 25 / 50 / 75 / 100
@@ -790,10 +791,10 @@ struct GoalDetailSheet: View {
         for m in milestones {
             if prevProgress < m && newProgress >= m {
                 UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+                withAnimation(EcilyMotion.flow) {
                     milestoneHit = Int(m * 100)
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) {
+                choreo.run(after: 3.2) {
                     withAnimation(.easeOut(duration: 0.3)) { milestoneHit = nil }
                 }
                 break
@@ -1097,6 +1098,7 @@ struct GoalDetailSheet: View {
             }
         }
         .presentationDetents([.large])
+        .onDisappear { choreo.cancelAll() }
     }
 
     @ViewBuilder
@@ -1200,11 +1202,11 @@ struct QuickAddSheet: View {
         .background(isDark ? EcilyDesign.Colors.darkCard : Color(hex: "#F8F7F5"))
         .presentationDetents([.height(560)])
         .presentationDragIndicator(.hidden)
-        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: selectedCategory)
-        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: selectedMerchant?.id)
+        .animation(EcilyMotion.slam, value: selectedCategory)
+        .animation(EcilyMotion.slam, value: selectedMerchant?.id)
         .animation(EcilyMotion.flow, value: logged)
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) { appeared = true }
+            withAnimation(EcilyMotion.transition.delay(0.05)) { appeared = true }
         }
     }
 
@@ -1232,7 +1234,7 @@ struct QuickAddSheet: View {
                     ForEach(SpendingCategory.allCases, id: \.self) { cat in
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                            withAnimation(EcilyMotion.toggle) {
                                 selectedCategory = cat
                             }
                         } label: {
@@ -1264,7 +1266,7 @@ struct QuickAddSheet: View {
                     ForEach(merchants) { merchant in
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                            withAnimation(EcilyMotion.toggle) {
                                 selectedMerchant = merchant
                                 showCustom = false
                                 customAmountText = ""
@@ -1285,7 +1287,7 @@ struct QuickAddSheet: View {
                     // Custom merchant tile
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                        withAnimation(EcilyMotion.toggle) {
                             customMerchantName = ""
                             showCustomMerchantEntry = true
                         }
@@ -1326,7 +1328,7 @@ struct QuickAddSheet: View {
             HStack {
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                    withAnimation(EcilyMotion.toggle) {
                         showCustomMerchantEntry = false
                         customMerchantName = ""
                     }
@@ -1415,7 +1417,7 @@ struct QuickAddSheet: View {
             category: selectedCategory,
             defaultAmounts: [5, 10, 20, 50]
         )
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+        withAnimation(EcilyMotion.toggle) {
             selectedMerchant = merchant
             showCustomMerchantEntry = false
             showCustom = false
@@ -1430,7 +1432,7 @@ struct QuickAddSheet: View {
             HStack {
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                    withAnimation(EcilyMotion.toggle) {
                         selectedMerchant = nil; showCustom = false; customAmountText = ""
                     }
                 } label: {
@@ -1518,7 +1520,7 @@ struct QuickAddSheet: View {
                     } else {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) { showCustom = true }
+                            withAnimation(EcilyMotion.toggle) { showCustom = true }
                         } label: {
                             Text("Custom")
                                 .font(EcilyDesign.Fonts.display(15, weight: .semibold))
@@ -1595,7 +1597,7 @@ struct QuickAddSheet: View {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         store.add(SpendingEntry(amount: amount, category: merchant.category, note: merchant.name, date: Date()))
         cilyMessage = cilyReaction(amount: amount, merchant: merchant)
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { logged = true }
+        withAnimation(EcilyMotion.flow) { logged = true }
     }
 
     private func cilyReaction(amount: Double, merchant: Merchant) -> String {
@@ -1710,7 +1712,7 @@ struct GotPaidSheet: View {
                 guard let v = amount, v > 0 else { return }
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 store.setIncome(v)
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { saved = true }
+                withAnimation(EcilyMotion.flow) { saved = true }
             } label: {
                 Text("Update income")
                     .font(EcilyDesign.Typography.body(.bold))

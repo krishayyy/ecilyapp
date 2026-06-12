@@ -253,6 +253,7 @@ struct WeeklyChallengesSection: View {
     @EnvironmentObject private var store: WeeklyChallengesStore
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
 
     private var isDark: Bool { colorScheme == .dark }
@@ -296,6 +297,7 @@ struct WeeklyChallengesSection: View {
         }
         .onAppear {
             store.refreshIfNewWeek()
+            guard !reduceMotion else { return }   // pulse stays at rest
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { pulse = true }
         }
     }
@@ -318,6 +320,7 @@ private struct WeeklyChallengeRow: View {
     let isDark: Bool
     let onClaim: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var ready = false
 
     private var fraction: Double { min(1, Double(progress) / Double(max(1, challenge.target))) }
@@ -338,7 +341,10 @@ private struct WeeklyChallengeRow: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(tint.opacity(ready ? 0.9 : 0.3), lineWidth: 1.5)
                         .frame(width: 46, height: 46)
-                        .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: ready)
+                        .animation(
+                            reduceMotion ? nil : .easeInOut(duration: 1.2).repeatForever(autoreverses: true),
+                            value: ready
+                        )
                 }
             }
 

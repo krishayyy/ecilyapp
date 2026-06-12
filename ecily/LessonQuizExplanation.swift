@@ -43,30 +43,32 @@ struct QuizExplanationPanel: View {
                             .fill(accent.opacity(isDark ? 0.18 : 0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: isCorrect ? "checkmark" : "xmark")
-                            .font(.system(size: 18, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(18, weight: .black))
                             .foregroundColor(accent)
                     }
                     .scaleEffect(appeared ? 1 : 0.72)
+                    // Token sweep: 0.32/0.68 has no EcilyMotion token within ~15%
+                    // (toggle damping is 0.80) — intentional verdict pop, kept as authored.
                     .animation(.spring(response: 0.32, dampingFraction: 0.68).delay(0.04), value: appeared)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(headerText)
-                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .font(EcilyDesign.Fonts.display(22, weight: .black))
                             .foregroundColor(accent)
                             .tracking(0.4)
 
                         if isCorrect {
                             Text("Keep this streak alive")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                 .foregroundColor(accent.opacity(0.65))
                         } else {
                             Text("You'll get it next time")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                 .foregroundColor(accent.opacity(0.65))
                         }
                     }
                     .offset(x: appeared ? 0 : -8)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.78).delay(0.06), value: appeared)
+                    .animation(EcilyMotion.slam.delay(0.06), value: appeared)
 
                     Spacer()
 
@@ -74,9 +76,9 @@ struct QuizExplanationPanel: View {
                     if isCorrect {
                         HStack(spacing: 3) {
                             Image(systemName: "bolt.fill")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(EcilyDesign.Fonts.sans(10, weight: .bold))
                             Text("+XP")
-                                .font(.system(size: 12, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(12, weight: .black))
                         }
                         .foregroundColor(EcilyDesign.Colors.gold)
                         .padding(.horizontal, 10)
@@ -88,6 +90,9 @@ struct QuizExplanationPanel: View {
                         )
                         .scaleEffect(xpVisible ? 1.0 : 0.72)
                         .opacity(xpVisible ? 1 : 0)
+                        // Token sweep: 0.35/0.65 has no EcilyMotion token within ~15%
+                        // (slam damping is 0.75) — intentional XP-pill pop at the
+                        // damping floor, kept as authored.
                         .animation(.spring(response: 0.35, dampingFraction: 0.65).delay(0.18), value: xpVisible)
                     }
                 }
@@ -103,7 +108,7 @@ struct QuizExplanationPanel: View {
 
                 // ── Explanation ──────────────────────────────────────────
                 Text(explanation)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
                     .foregroundColor(isDark ? Color.white.opacity(0.80) : Color(hex: "#1A1A1A").opacity(0.78))
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +117,7 @@ struct QuizExplanationPanel: View {
                     .padding(.bottom, 20)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 6)
-                    .animation(.spring(response: 0.40, dampingFraction: 0.82).delay(0.10), value: appeared)
+                    .animation(EcilyMotion.flow.delay(0.10), value: appeared)
 
                 // ── Actions ──────────────────────────────────────────────
                 HStack(spacing: 12) {
@@ -120,9 +125,9 @@ struct QuizExplanationPanel: View {
                     Button(action: onAskCily) {
                         HStack(spacing: 5) {
                             Image(systemName: "bubble.left.fill")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(EcilyDesign.Fonts.sans(11, weight: .semibold))
                             Text("Ask Cily")
-                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(13, weight: .bold))
                         }
                         .foregroundColor(isDark ? Color.white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.60))
                         .padding(.horizontal, 16)
@@ -142,9 +147,9 @@ struct QuizExplanationPanel: View {
                     Button(action: onNext) {
                         HStack(spacing: 6) {
                             Text(ctaLabel)
-                                .font(.system(size: 16, weight: .black, design: .rounded))
+                                .font(EcilyDesign.Fonts.display(16, weight: .black))
                             Image(systemName: "arrow.right")
-                                .font(.system(size: 13, weight: .bold))
+                                .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                         }
                         .foregroundColor(isDark ? Color(hex: "#050508") : .white)
                         .frame(maxWidth: .infinity)
@@ -178,11 +183,14 @@ struct QuizExplanationPanel: View {
         .ignoresSafeArea(edges: .bottom)
         .onAppear {
             withAnimation { appeared = true }
-            if isCorrect {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
-                    withAnimation { xpVisible = true }
-                }
-            }
+        }
+        // XP pill beat — `.task` is cancelled with the panel, so the pill can't
+        // spring in (or animate state) after the learner has already advanced.
+        .task {
+            guard isCorrect else { return }
+            try? await Task.sleep(nanoseconds: 220_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation { xpVisible = true }
         }
     }
 }

@@ -36,7 +36,7 @@ struct LessonView: View {
     private var cardBg: Color   { isDark ? EcilyDesign.Colors.darkCard    : Color.white }
     private var surface: Color  { isDark ? EcilyDesign.Colors.darkSurface : Color(hex: "#EEECEA") }
     private var border: Color   { isDark ? EcilyDesign.Colors.darkBorder  : EcilyDesign.Colors.lightBorder }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
@@ -164,7 +164,7 @@ struct LessonView: View {
             switch phase {
             case .cinematic:
                 CinematicIntroView(world: world, lesson: lesson) {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    withAnimation(EcilyMotion.flow) {
                         slideDirection = 1
                         phase = .learning
                     }
@@ -229,9 +229,6 @@ struct LessonView: View {
                         notif.notificationOccurred(.success)
                         let impact = UIImpactFeedbackGenerator(style: .heavy)
                         impact.impactOccurred()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                            impact.impactOccurred(intensity: 0.5)
-                        }
                         let accuracy = activeQuiz.isEmpty
                             ? 100
                             : Int(Double(correctAnswers) / Double(activeQuiz.count) * 100)
@@ -246,6 +243,11 @@ struct LessonView: View {
                             SKStoreReviewController.requestReview(in: scene)
                         }
                         dismiss()
+                        // Follow-up "da-dum" haptic lands 0.15s after the first,
+                        // during the dismissal animation — structured (this Task),
+                        // so it can never outlive the app's expectations.
+                        try? await Task.sleep(nanoseconds: 150_000_000)
+                        if !Task.isCancelled { impact.impactOccurred(intensity: 0.5) }
                         }
                     },
                     onRetry: {
@@ -257,7 +259,7 @@ struct LessonView: View {
                         hearts = 3
                         quizEpoch += 1
                         showConfetti = false
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                        withAnimation(EcilyMotion.flow) {
                             slideDirection = -1
                             phase = .quiz
                         }
@@ -279,6 +281,9 @@ struct LessonView: View {
                     )
                     Spacer()
                 }
+                // Slide the HUD away with the content instead of cutting it —
+                // keeps learning → quiz → reward feeling like one space.
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
 
             // Loading pill — shown during cinematic while AI personalizes content
@@ -320,14 +325,16 @@ struct LessonView: View {
                 gameOverOverlay
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: phase)
-        .onChange(of: hearts) { _, newVal in
-            if newVal == 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                    withAnimation(EcilyMotion.cinematic) {
-                        showGameOver = true
-                    }
-                }
+        .animation(EcilyMotion.flow, value: phase)
+        // Cancellable game-over beat: `.task(id:)` restarts on every hearts
+        // change and is torn down with the view, so the overlay can never pop
+        // after the lesson is dismissed mid-grace-period.
+        .task(id: hearts) {
+            guard hearts == 0 else { return }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(EcilyMotion.cinematic) {
+                showGameOver = true
             }
         }
         .sheet(isPresented: $showSimulator) {
@@ -384,7 +391,7 @@ struct LessonView: View {
                     .foregroundColor(textSecondary)
                     .multilineTextAlignment(.center)
                 Button {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    withAnimation(EcilyMotion.flow) {
                         hearts = 3
                         currentQuiz = 0
                         correctAnswers = 0      // Bug: was carrying over from failed run → wrong final accuracy
@@ -428,15 +435,15 @@ struct LessonView: View {
 
     private func advanceLearning() {
         if currentSlide < generatedSlides.count - 1 {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.flow) {
                 slideDirection = 1; currentSlide += 1
             }
         } else if activeQuiz.isEmpty {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.flow) {
                 slideDirection = 1; phase = .reward; showConfetti = true
             }
         } else {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.flow) {
                 slideDirection = 1; phase = .quiz
             }
         }
@@ -444,12 +451,12 @@ struct LessonView: View {
 
     private func advanceQuiz() {
         if currentQuiz < activeQuiz.count - 1 {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.flow) {
                 slideDirection = 1; currentQuiz += 1
                 selectedAnswer = nil; isAnswerRevealed = false
             }
         } else {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            withAnimation(EcilyMotion.flow) {
                 slideDirection = 1; phase = .reward; showConfetti = true
             }
         }

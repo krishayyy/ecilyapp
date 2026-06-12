@@ -249,7 +249,7 @@ private struct GuestAgePickerView: View {
             .opacity(appeared ? 1 : 0)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.82).delay(0.1)) {
+            withAnimation(EcilyMotion.cinematic.delay(0.1)) {
                 appeared = true
             }
         }
@@ -425,7 +425,7 @@ struct GuestPaywallView: View {
         }
         .background(EcilyDesign.Colors.void.ignoresSafeArea())
         .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.82).delay(0.15)) {
+            withAnimation(EcilyMotion.cinematic.delay(0.15)) {
                 appeared = true
             }
         }

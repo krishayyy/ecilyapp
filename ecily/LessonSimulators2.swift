@@ -71,7 +71,7 @@ struct BudgetSliderView: View {
                                     .font(EcilyDesign.Fonts.display(28))
                                     .foregroundColor(isOver ? EcilyDesign.Colors.error : EcilyDesign.Colors.success)
                                     .contentTransition(.numericText())
-                                    .animation(.spring(response: 0.3), value: remaining)
+                                    .animation(EcilyMotion.toggle, value: remaining)
                             }
                         }
                         // Spend bar
@@ -81,7 +81,7 @@ struct BudgetSliderView: View {
                                 RoundedRectangle(cornerRadius: 4)
                                     .fill(isOver ? EcilyDesign.Colors.error : EcilyDesign.Colors.success)
                                     .frame(width: geo.size.width * min(spent / income, 1.0), height: 8)
-                                    .animation(.spring(response: 0.3), value: spent)
+                                    .animation(EcilyMotion.toggle, value: spent)
                             }
                         }.frame(height: 8)
                     }
@@ -107,7 +107,7 @@ struct BudgetSliderView: View {
                                 Text("Grade \(budgetGrade)")
                                     .font(EcilyDesign.Fonts.display(20))
                                     .foregroundColor(gradeColor)
-                                    .animation(.spring(response: 0.3), value: budgetGrade)
+                                    .animation(EcilyMotion.toggle, value: budgetGrade)
                             }
                             RuleBar(label: "Needs ≤ 50%",   target: 50, actual: needsPct,   color: EcilyDesign.Colors.xpBlue)
                             RuleBar(label: "Wants ≤ 30%",   target: 30, actual: wantsPct,   color: Color(hex: "#A78BFA"))
@@ -150,7 +150,7 @@ private struct BudgetSliderRow: View {
                 Text(String(format: "$%.0f", value))
                     .font(EcilyDesign.Fonts.mono(13)).foregroundColor(color)
                     .contentTransition(.numericText())
-                    .animation(.spring(response: 0.2), value: value)
+                    .animation(EcilyMotion.tap, value: value)
             }
             Slider(value: $value, in: range, step: 10).tint(color)
         }
@@ -174,7 +174,7 @@ private struct RuleBar: View {
                 Text(String(format: "%.0f%%", actual))
                     .font(EcilyDesign.Fonts.mono(11))
                     .foregroundColor(met ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
-                    .animation(.spring(response: 0.3), value: actual)
+                    .animation(EcilyMotion.toggle, value: actual)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -182,7 +182,7 @@ private struct RuleBar: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(met ? color : EcilyDesign.Colors.error)
                         .frame(width: geo.size.width * min(actual / 100, 1), height: 6)
-                        .animation(.spring(response: 0.35), value: actual)
+                        .animation(EcilyMotion.slam, value: actual)
                     // Target marker
                     Rectangle()
                         .fill(Color.white.opacity(0.4))
@@ -224,6 +224,7 @@ struct StockTradeSimulatorView: View {
     @State private var flashGreen: Bool = false
     @State private var flashRed: Bool = false
     @State private var newsLine: String = "Markets open. Choose a stock to start trading."
+    @StateObject private var choreo = ChoreoBag()
 
     private let newsFeed = [
         "AI chips flying off shelves — tech stocks up.",
@@ -261,7 +262,7 @@ struct StockTradeSimulatorView: View {
                                 Text("Portfolio").font(EcilyDesign.Fonts.body(11)).foregroundColor(.white.opacity(0.5))
                                 Text(totalValue, format: .currency(code: "USD").precision(.fractionLength(2)))
                                     .font(EcilyDesign.Fonts.display(26)).foregroundColor(.white)
-                                    .contentTransition(.numericText()).animation(.spring(response: 0.35), value: totalValue)
+                                    .contentTransition(.numericText()).animation(EcilyMotion.slam, value: totalValue)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
@@ -269,7 +270,7 @@ struct StockTradeSimulatorView: View {
                                 Text(String(format: "%@$%.2f", pnl >= 0 ? "+" : "", pnl))
                                     .font(EcilyDesign.Fonts.display(20))
                                     .foregroundColor(pnl >= 0 ? EcilyDesign.Colors.success : EcilyDesign.Colors.error)
-                                    .contentTransition(.numericText()).animation(.spring(response: 0.35), value: pnl)
+                                    .contentTransition(.numericText()).animation(EcilyMotion.slam, value: pnl)
                             }
                         }
                         HStack {
@@ -360,7 +361,7 @@ struct StockTradeSimulatorView: View {
                                     cash -= selected.price * Double(shareQty)
                                     stocks[selectedIdx].held += shareQty
                                     withAnimation { flashGreen = true }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { flashGreen = false }
+                                    choreo.run(after: 0.4) { flashGreen = false }
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 } label: {
                                     Text("BUY").font(EcilyDesign.Fonts.body(14, weight: .black))
@@ -374,7 +375,7 @@ struct StockTradeSimulatorView: View {
                                     cash += selected.price * Double(shareQty)
                                     stocks[selectedIdx].held -= shareQty
                                     withAnimation { flashRed = true }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { flashRed = false }
+                                    choreo.run(after: 0.4) { flashRed = false }
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 } label: {
                                     Text("SELL").font(EcilyDesign.Fonts.body(14, weight: .black))
@@ -426,6 +427,7 @@ struct StockTradeSimulatorView: View {
         }
         // Pin dark — the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
+        .onDisappear { choreo.cancelAll() }
     }
 
     private func advanceDay() {
@@ -543,14 +545,14 @@ struct TaxCalculatorView: View {
                                     Text("Take-Home").font(EcilyDesign.Fonts.body(11)).foregroundColor(.white.opacity(0.5))
                                     Text(takeHome, format: .currency(code: "USD").precision(.fractionLength(0)))
                                         .font(EcilyDesign.Fonts.display(28)).foregroundColor(EcilyDesign.Colors.success)
-                                        .contentTransition(.numericText()).animation(.spring(response: 0.35), value: takeHome)
+                                        .contentTransition(.numericText()).animation(EcilyMotion.slam, value: takeHome)
                                 }
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text("Total Tax").font(EcilyDesign.Fonts.body(11)).foregroundColor(.white.opacity(0.5))
                                     Text(totalTax, format: .currency(code: "USD").precision(.fractionLength(0)))
                                         .font(EcilyDesign.Fonts.display(22)).foregroundColor(EcilyDesign.Colors.error)
-                                        .contentTransition(.numericText()).animation(.spring(response: 0.35), value: totalTax)
+                                        .contentTransition(.numericText()).animation(EcilyMotion.slam, value: totalTax)
                                 }
                             }
                             Divider().background(EcilyDesign.Colors.darkBorder)
@@ -580,7 +582,7 @@ struct TaxCalculatorView: View {
                                             RoundedRectangle(cornerRadius: 3)
                                                 .fill(active ? EcilyDesign.Colors.error.opacity(0.6) : Color.white.opacity(0.06))
                                                 .frame(width: geo.size.width * min(inBracket / max(taxableIncome, 1), 1), height: 10)
-                                                .animation(.spring(response: 0.4), value: inBracket)
+                                                .animation(EcilyMotion.flow, value: inBracket)
                                         }.frame(height: 10)
                                         Text("≤$\(Int(to == .infinity ? 999_999 : to).abbreviated())")
                                             .font(EcilyDesign.Fonts.body(10)).foregroundColor(.white.opacity(0.25))
@@ -616,7 +618,7 @@ private struct TaxStat: View {
             Text(label).font(EcilyDesign.Fonts.body(10)).foregroundColor(.white.opacity(0.5))
             Text(String(format: "\(prefix)%.1f\(suffix)", value))
                 .font(EcilyDesign.Fonts.display(16)).foregroundColor(color)
-                .contentTransition(.numericText()).animation(.spring(response: 0.3), value: value)
+                .contentTransition(.numericText()).animation(EcilyMotion.toggle, value: value)
         }.frame(maxWidth: .infinity)
     }
 }
@@ -681,14 +683,14 @@ struct ResumeBuilderView: View {
                                 Text("Resume Score").font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.6))
                                 Spacer()
                                 Text("\(score)%  \(scoreLabel)").font(EcilyDesign.Fonts.mono(13, weight: .bold)).foregroundColor(scoreColor)
-                                    .contentTransition(.numericText()).animation(.spring(response: 0.35), value: score)
+                                    .contentTransition(.numericText()).animation(EcilyMotion.slam, value: score)
                             }
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
                                     RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.07)).frame(height: 8)
                                     RoundedRectangle(cornerRadius: 4).fill(scoreColor)
                                         .frame(width: geo.size.width * CGFloat(score) / 100, height: 8)
-                                        .animation(.spring(response: 0.4), value: score)
+                                        .animation(EcilyMotion.flow, value: score)
                                 }
                             }.frame(height: 8)
                         }
@@ -727,7 +729,7 @@ struct ResumeBuilderView: View {
 
                     // Preview toggle
                     Button {
-                        withAnimation(.spring(response: 0.4)) { showPreview.toggle() }
+                        withAnimation(EcilyMotion.flow) { showPreview.toggle() }
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         HStack(spacing: 8) {
@@ -956,6 +958,7 @@ struct MockInterviewView: View {
     @State private var revealed: Bool = false
     @State private var confidence: [Int: Int] = [:]  // question index → 1-5 rating
     @State private var finished: Bool = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var question: InterviewQuestion { questions[currentIndex] }
     private var avgConfidence: Double {
@@ -970,6 +973,7 @@ struct MockInterviewView: View {
         }
         // Pin dark — the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
+        .onDisappear { choreo.cancelAll() }
     }
 
     private var practiceView: some View {
@@ -987,7 +991,7 @@ struct MockInterviewView: View {
                                   i == currentIndex ? EcilyDesign.Colors.gold :
                                   Color.white.opacity(0.1))
                             .frame(height: 5)
-                            .animation(.spring(response: 0.3), value: currentIndex)
+                            .animation(EcilyMotion.toggle, value: currentIndex)
                     }
                 }
 
@@ -1015,7 +1019,7 @@ struct MockInterviewView: View {
                 // Answer hints
                 if !revealed {
                     Button {
-                        withAnimation(.spring(response: 0.4)) { revealed = true }
+                        withAnimation(EcilyMotion.flow) { revealed = true }
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     } label: {
                         HStack(spacing: 8) {
@@ -1056,7 +1060,7 @@ struct MockInterviewView: View {
                             ForEach(1...5, id: \.self) { n in
                                 Button {
                                     withAnimation { confidence[currentIndex] = n }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { advanceQuestion() }
+                                    choreo.run(after: 0.35) { advanceQuestion() }
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 } label: {
                                     Text("\(n)")
@@ -1110,7 +1114,7 @@ struct MockInterviewView: View {
             }.padding(.horizontal, EcilyDesign.Spacing.md)
 
             Button("Practice Again") {
-                withAnimation(.spring(response: 0.4)) {
+                withAnimation(EcilyMotion.flow) {
                     currentIndex = 0; revealed = false; confidence = [:]; finished = false
                 }
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -1128,10 +1132,10 @@ struct MockInterviewView: View {
     private func advanceQuestion() {
         let next = currentIndex + 1
         if next >= questions.count {
-            withAnimation(.spring(response: 0.5)) { finished = true }
+            withAnimation(EcilyMotion.transition) { finished = true }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } else {
-            withAnimation(.spring(response: 0.35)) { currentIndex = next; revealed = false }
+            withAnimation(EcilyMotion.slam) { currentIndex = next; revealed = false }
         }
     }
 }

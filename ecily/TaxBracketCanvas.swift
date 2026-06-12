@@ -56,6 +56,8 @@ struct TaxBracketCanvas: View {
     @State private var raiseIncome: Double = 50_000
     @State private var raiseDetent = -1
 
+    @StateObject private var choreo = ChoreoBag()
+
     private var accent: Color { context.accent }
     private var fg: Color { context.fg }
     private var stageTransition: AnyTransition {
@@ -93,6 +95,7 @@ struct TaxBracketCanvas: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Copy
@@ -242,7 +245,7 @@ struct TaxBracketCanvas: View {
         withAnimation(EcilyMotion.snap) { stage1Landed = true }
         Haptics.success()
         context.onStageComplete(0)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+        choreo.run(after: 1.3) {
             withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.flow) {
                 stage = 1
             }

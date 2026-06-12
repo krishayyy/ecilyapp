@@ -58,6 +58,8 @@ struct InterestSnowballCanvas: View {
     @State private var snowballResult: SimResult? = nil
     @State private var avalancheResult: SimResult? = nil
 
+    @StateObject private var choreo = ChoreoBag()
+
     private var accent: Color { context.accent }
     private var fg: Color { context.fg }
     private var stageTransition: AnyTransition {
@@ -105,6 +107,7 @@ struct InterestSnowballCanvas: View {
                 }
             }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Copy
@@ -319,7 +322,7 @@ struct InterestSnowballCanvas: View {
         Haptics.success()
         withAnimation(EcilyMotion.fill) { d1 = snapTo.0; d2 = snapTo.1 }
         context.onStageComplete(stageIndex)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        choreo.run(after: 1.2) {
             withAnimation(context.reduceMotion ? .easeOut(duration: 0.25) : EcilyMotion.flow) {
                 stage = next
             }

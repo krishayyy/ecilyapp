@@ -94,6 +94,7 @@ struct ReviewView: View {
     @State private var boxesUp = 0
     @State private var showEnd = false
     @State private var endStage = 0
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -135,6 +136,7 @@ struct ReviewView: View {
             session = ReviewQueue.buildSession(for: user)
             loaded = true
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Chrome
@@ -317,7 +319,7 @@ struct ReviewView: View {
                 EcilyMotion.entry(at: s), reduceMotion: reduceMotion
             ).delay(EcilyMotion.beatDelay(s))) { endStage = s }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Haptics.success() }
+        choreo.run(after: 0.35) { Haptics.success() }
     }
 
     // MARK: - Empty state

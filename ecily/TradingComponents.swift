@@ -207,7 +207,7 @@ struct TradingErrorCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
                 onRetry()
             } label: {
                 HStack(spacing: 5) {

@@ -28,7 +28,7 @@ struct RewardPhaseView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
     private var textTertiary: Color  { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
@@ -169,7 +169,7 @@ struct RewardPhaseView: View {
                         }) {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.counterclockwise")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(15, weight: .bold))
                                 Text("Try Again")
                                     .font(EcilyDesign.Fonts.display(17, weight: .bold))
                             }
@@ -228,7 +228,7 @@ struct RewardPhaseView: View {
         .onAppear {
             // Confetti only celebrates an actual pass.
             if !passed { showConfetti = false }
-            animateIn()
+            animateInImmediate()
             // Only record a completion the learner actually earned.
             if passed {
                 Task {
@@ -241,55 +241,81 @@ struct RewardPhaseView: View {
                 }
             }
         }
+        // Timed reward beats (stars, cards, XP roll-up) run on an absolute clock,
+        // cancellable — exiting mid-celebration kills every queued haptic.
+        .task { await runRewardChoreography() }
     }
 
-    private func animateIn() {
-        // Cily: spring up then settle — no bounce below 0.65
+    /// The t = 0 beats — fire synchronously on appear, exactly as authored.
+    private func animateInImmediate() {
+        // Cily: spring up then settle — no bounce below 0.65.
+        // Token sweep: 0.42/0.68 has no EcilyMotion token within ~15%
+        // (heroDrop response is 0.52) — intentional mascot pop, kept as authored.
         withAnimation(.spring(response: 0.42, dampingFraction: 0.68).delay(0.05)) { cilyScale = 1.12 }
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.76).delay(0.38)) { cilyScale = 1.0 }
+        withAnimation(EcilyMotion.flow.delay(0.38)) { cilyScale = 1.0 }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
         // Title pop
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.68).delay(0.35)) {
+        withAnimation(EcilyMotion.slam.delay(0.35)) {
             titleScale = 1.06; titleOpacity = 1
         }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.78).delay(0.55)) { titleScale = 1.0 }
+        withAnimation(EcilyMotion.toggle.delay(0.55)) { titleScale = 1.0 }
+    }
 
-        // Stars one by one with haptic each
-        for i in 0..<3 {
-            let delay = 0.55 + Double(i) * 0.18
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.70)) { starsVisible[i] = true }
-                UIImpactFeedbackGenerator(style: i == 2 ? .heavy : .light).impactOccurred()
-            }
+    /// Absolute-clock choreography — each beat keeps its exact authored time,
+    /// regardless of how long earlier beats' work takes.
+    @MainActor
+    private func runRewardChoreography() async {
+        let clock = ContinuousClock()
+        let start = clock.now
+        // Sleeps until `t` seconds after choreography start; false once cancelled.
+        func beat(at t: Double) async -> Bool {
+            try? await clock.sleep(until: start.advanced(by: .seconds(t)))
+            return !Task.isCancelled
         }
 
-        // Cards section (message + stat cards + CTA buttons) fades in together
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.80) {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80)) {
-                cardsOpacity = 1
-                cardsOffset = 0
+        let target = lesson.xpReward
+        let xpSteps = 6
+        func xpStep(_ i: Int) {
+            withAnimation(EcilyMotion.fill) {
+                xpCounterValue = Int(Double(target) * Double(i) / Double(xpSteps))
             }
         }
-
-        // Stat cards staggered
-        for i in 0..<3 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85 + Double(i) * 0.12) {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) { cardsVisible[i] = true }
-            }
+        func star(_ i: Int) {
+            withAnimation(EcilyMotion.slam) { starsVisible[i] = true }
+            UIImpactFeedbackGenerator(style: i == 2 ? .heavy : .light).impactOccurred()
+        }
+        func statCard(_ i: Int) {
+            withAnimation(EcilyMotion.transition) { cardsVisible[i] = true }
         }
 
-        // XP count-up starting at 0.9s — coarse steps; .numericText() rolls the digits
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-            let target = lesson.xpReward
-            let steps = 6
-            for i in 1...steps {
-                DispatchQueue.main.asyncAfter(deadline: .now() + Double(i - 1) * 0.15) {
-                    withAnimation(EcilyMotion.fill) {
-                        xpCounterValue = Int(Double(target) * Double(i) / Double(steps))
-                    }
-                }
-            }
+        // Stars one by one with haptic each (0.55 / 0.73 / 0.91), interleaved
+        // with the cards section (0.80), stat cards (0.85 / 0.97 / 1.09), and
+        // the XP count-up (0.90 + 0.15 per step; .numericText() rolls digits).
+        guard await beat(at: 0.55) else { return }
+        star(0)
+        guard await beat(at: 0.73) else { return }
+        star(1)
+        guard await beat(at: 0.80) else { return }
+        withAnimation(EcilyMotion.flow) {
+            cardsOpacity = 1
+            cardsOffset = 0
+        }
+        guard await beat(at: 0.85) else { return }
+        statCard(0)
+        guard await beat(at: 0.90) else { return }
+        xpStep(1)
+        guard await beat(at: 0.91) else { return }
+        star(2)
+        guard await beat(at: 0.97) else { return }
+        statCard(1)
+        guard await beat(at: 1.05) else { return }
+        xpStep(2)
+        guard await beat(at: 1.09) else { return }
+        statCard(2)
+        for i in 3...xpSteps {
+            guard await beat(at: 0.90 + Double(i - 1) * 0.15) else { return }
+            xpStep(i)
         }
     }
 }
@@ -336,7 +362,7 @@ struct RewardStatCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-    private var textPrimary: Color  { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color  { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textTertiary: Color { isDark ? .white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.30) }
 
     var body: some View {
@@ -374,7 +400,7 @@ struct InteractiveTypeSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     private var sheetBg: Color   { isDark ? Color(hex: "#0A0A0F") : EcilyDesign.Colors.lightBase }
-    private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
+    private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? .white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.50) }
 
     var body: some View {

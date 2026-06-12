@@ -52,14 +52,14 @@ struct BudgetCityIntroView: View {
                         .foregroundStyle(EcilyDesign.Colors.gold)
                         .symbolRenderingMode(.hierarchical)
                         .opacity(appeared ? 1 : 0).scaleEffect(appeared ? 1 : 0.88)
-                        .animation(.spring(response: 0.50, dampingFraction: 0.80), value: appeared)
+                        .animation(EcilyMotion.transition, value: appeared)
 
                     VStack(spacing: 12) {
                         Text(s.headline)
                             .font(EcilyDesign.Fonts.display(34, weight: .black)).tracking(-0.5)
                             .foregroundStyle(tp).multilineTextAlignment(.center)
                             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 16)
-                            .animation(.spring(response: 0.48, dampingFraction: 0.82).delay(0.08), value: appeared)
+                            .animation(EcilyMotion.transition.delay(0.08), value: appeared)
 
                         Text(s.body)
                             .font(EcilyDesign.Typography.body(.medium))
@@ -68,7 +68,7 @@ struct BudgetCityIntroView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .lineSpacing(3)
                             .opacity(appeared ? 1 : 0).offset(y: appeared ? 0 : 10)
-                            .animation(.spring(response: 0.48, dampingFraction: 0.82).delay(0.16), value: appeared)
+                            .animation(EcilyMotion.transition.delay(0.16), value: appeared)
                     }
                 }
                 .id(slide)
@@ -85,7 +85,7 @@ struct BudgetCityIntroView: View {
                         Capsule()
                             .fill(i == slide ? EcilyDesign.Colors.gold : EcilyDesign.Colors.gold.opacity(0.25))
                             .frame(width: i == slide ? 22 : 8, height: 8)
-                            .animation(.spring(response: 0.35, dampingFraction: 0.80), value: slide)
+                            .animation(EcilyMotion.slam, value: slide)
                     }
                 }
                 .padding(.bottom, 32)
@@ -102,7 +102,7 @@ struct BudgetCityIntroView: View {
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(180))
                             slide += 1
-                            withAnimation(.spring(response: 0.48, dampingFraction: 0.82)) {
+                            withAnimation(EcilyMotion.transition) {
                                 appeared = true
                             }
                         }

@@ -39,7 +39,7 @@ struct MarketNewsFeed: View {
                         .opacity(hasLoaded ? 1 : 0)
                         .offset(y: hasLoaded ? 0 : 10)
                         .animation(
-                            .spring(response: 0.45, dampingFraction: 0.82)
+                            EcilyMotion.flow
                                 .delay(Double(index) * 0.055),
                             value: hasLoaded
                         )

@@ -570,7 +570,7 @@ struct CashflowGameView: View {
                         let state = CashflowGameState(scenario: scenario)
                         selectedScenario = scenario
                         gameState = state
-                        withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) {
+                        withAnimation(EcilyMotion.transition) {
                             phase = .playing
                         }
                     },
@@ -582,7 +582,7 @@ struct CashflowGameView: View {
                     CashflowPlayView(
                         state: state,
                         onQuit: {
-                            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                            withAnimation(EcilyMotion.flow) {
                                 phase = .picker
                             }
                         },
@@ -676,7 +676,7 @@ private struct ScenarioPickerView: View {
                         ScenarioCard(scenario: scenario, isDark: isDark, onTap: { onPick(scenario) })
                             .opacity(appeared ? 1 : 0)
                             .offset(y: appeared ? 0 : 24)
-                            .animation(.spring(response: 0.55, dampingFraction: 0.82).delay(Double(idx) * 0.08),
+                            .animation(EcilyMotion.transition.delay(Double(idx) * 0.08),
                                        value: appeared)
                     }
                 }
@@ -795,8 +795,8 @@ private struct CashflowPlayView: View {
                 }
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: state.phase)
-        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: state.currentDay)
+        .animation(EcilyMotion.transition, value: state.phase)
+        .animation(EcilyMotion.transition, value: state.currentDay)
         // VoiceOver: the game advances through phases on card swaps, so each
         // transition gets announced — focus doesn't follow the new card on its own.
         .onChange(of: state.phase) { _, newPhase in
@@ -924,13 +924,13 @@ private struct CashflowPlayView: View {
                             }
                         }
                         .id(day)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.78), value: state.currentDay)
+                        .animation(EcilyMotion.transition, value: state.currentDay)
                     }
                 }
                 .padding(.horizontal, 20)
             }
             .onChange(of: state.currentDay) { _, newDay in
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) {
+                withAnimation(EcilyMotion.cinematic) {
                     proxy.scrollTo(newDay, anchor: .center)
                 }
             }
@@ -980,7 +980,7 @@ private struct CashflowPlayView: View {
                 .font(EcilyDesign.Fonts.display(18, weight: .black))
                 .foregroundColor(color)
                 .contentTransition(.numericText())
-                .animation(.spring(response: 0.4, dampingFraction: 0.78), value: value)
+                .animation(EcilyMotion.slam, value: value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
@@ -1011,7 +1011,7 @@ private struct CashflowPlayView: View {
                     RoundedRectangle(cornerRadius: 1.5)
                         .fill(i < state.stress ? stressColor : (isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.08)))
                         .frame(width: 4, height: 14)
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75).delay(Double(i) * 0.02),
+                        .animation(EcilyMotion.toggle.delay(Double(i) * 0.02),
                                    value: state.stress)
                 }
             }
@@ -1078,7 +1078,7 @@ private struct CashflowPlayView: View {
                     ForEach(Array(event.choices.enumerated()), id: \.offset) { _, choice in
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+                            withAnimation(EcilyMotion.transition) {
                                 state.chooseOption(choice)
                             }
                         }) {
@@ -1194,7 +1194,7 @@ private struct CashflowPlayView: View {
 
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+                    withAnimation(EcilyMotion.transition) {
                         state.advance()
                     }
                 }) {
@@ -1275,7 +1275,7 @@ private struct CashflowPlayView: View {
 
             Button(action: {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) {
+                withAnimation(EcilyMotion.transition) {
                     state.advance()
                 }
             }) {

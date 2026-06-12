@@ -24,6 +24,7 @@ struct PortfolioChartCard: View {
     @State private var draggedPoint: ChartPoint?
     @State private var dragRevertTask: Task<Void, Never>?
     @State private var scrubHaptic = UISelectionFeedbackGenerator()
+    @State private var chartError: String?
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
@@ -114,7 +115,7 @@ struct PortfolioChartCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(format: "$%.2f", dp.close))
-                        .font(EcilyDesign.Fonts.display(28, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(28, weight: .bold))
                         .foregroundColor(textPrimary)
                         .contentTransition(.numericText())
                     Text(formatDate(dp.timestamp))
@@ -128,10 +129,10 @@ struct PortfolioChartCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(EcilyFormat.currency(displayValue))
-                        .font(EcilyDesign.Fonts.display(34, weight: .bold))
+                        .font(EcilyDesign.Fonts.mono(34, weight: .bold))
                         .foregroundColor(textPrimary)
                         .contentTransition(.numericText())
-                        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: displayValue)
+                        .animation(EcilyMotion.toggle, value: displayValue)
                     if holdings.isEmpty {
                         Text("BUYING POWER")
                             .font(EcilyDesign.Fonts.display(11, weight: .black)).tracking(1.6)
@@ -141,7 +142,7 @@ struct PortfolioChartCard: View {
                             Image(systemName: isUp ? "arrow.up.right" : "arrow.down.right")
                                 .font(EcilyDesign.Fonts.display(12, weight: .bold))
                             Text(String(format: "%@%.2f%%", isUp ? "+" : "", changePct))
-                                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                                .font(EcilyDesign.Fonts.mono(13, weight: .semibold))
                                 .contentTransition(.numericText())
                             Text(rangeLabel)
                                 .font(EcilyDesign.Fonts.display(11, weight: .medium))
@@ -217,14 +218,47 @@ struct PortfolioChartCard: View {
                 .animation(.easeInOut(duration: 0.25), value: isChartLoading)
                 .animation(.easeInOut(duration: 0.3), value: chartPoints.count)
             } else if !isChartLoading {
-                VStack(spacing: 8) {
-                    Image(systemName: "chart.line.flattrend.xyaxis")
-                        .font(EcilyDesign.Fonts.display(24))
-                        .foregroundColor(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10))
-                    Text("AWAITING DATA")
-                        .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                        .foregroundColor(textSecondary)
-                        .tracking(1.2)
+                if let error = chartError {
+                    // Failed load — inline error, tap anywhere to retry.
+                    // Same standard as SymbolChartCard: never a silent blank chart.
+                    Button {
+                        Haptics.tap()
+                        triggerLoad()
+                    } label: {
+                        VStack(spacing: 8) {
+                            Image(systemName: "wifi.exclamationmark")
+                                .font(EcilyDesign.Fonts.display(24))
+                                .foregroundColor(EcilyDesign.Colors.error.opacity(0.75))
+                            Text(error)
+                                .font(EcilyDesign.Fonts.display(11, weight: .medium))
+                                .foregroundColor(textSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, EcilyDesign.Spacing.lg)
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(EcilyDesign.Fonts.display(9, weight: .bold))
+                                Text("TAP TO RETRY")
+                                    .font(EcilyDesign.Fonts.display(10, weight: .black))
+                                    .tracking(1.2)
+                            }
+                            .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
+                            .padding(.top, 2)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.opacity)
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: "chart.line.flattrend.xyaxis")
+                            .font(EcilyDesign.Fonts.display(24))
+                            .foregroundColor(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.10))
+                        Text("AWAITING DATA")
+                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
+                            .foregroundColor(textSecondary)
+                            .tracking(1.2)
+                    }
                 }
             }
             if isChartLoading {
@@ -248,10 +282,10 @@ struct PortfolioChartCard: View {
                 let isSel = range == selectedRange
                 Button {
                     guard range != selectedRange else { return }
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                    withAnimation(EcilyMotion.toggle) {
                         selectedRange = range
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     triggerLoad()
                 } label: {
                     ZStack {
@@ -289,7 +323,7 @@ struct PortfolioChartCard: View {
         })
         if let nearest = nearest, nearest.id != draggedPoint?.id {
             let previous = draggedPoint
-            withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
+            withAnimation(EcilyMotion.tap) {
                 draggedPoint = nearest
             }
             // Selection feedback — the Taptic Engine rate-limits it into discrete
@@ -329,11 +363,19 @@ struct PortfolioChartCard: View {
             await MainActor.run {
                 withAnimation(.easeInOut(duration: 0.35)) {
                     chartPoints = pts
+                    chartError = nil
                     draggedPoint = nil
                 }
             }
         } catch {
-            await MainActor.run { chartPoints = [] }
+            // Surface the failure inline with tap-to-retry — never a silent blank chart.
+            await MainActor.run {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    chartPoints = []
+                    chartError = (error as? StockError)?.errorDescription
+                        ?? "Couldn't load your chart — check your connection."
+                }
+            }
         }
     }
 

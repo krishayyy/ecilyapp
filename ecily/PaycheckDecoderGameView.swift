@@ -16,6 +16,7 @@ struct PaycheckDecoderGameView: View {
     @State private var showNetReveal = false
     @State private var appeared = false
     @State private var netPulse = false
+    @StateObject private var choreo = ChoreoBag()
 
     private var isDark: Bool { colorScheme == .dark }
     private var textPrimary: Color   { isDark ? .white : Color(hex: "#1A1A1A") }
@@ -50,8 +51,9 @@ struct PaycheckDecoderGameView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.1)) { appeared = true }
         }
+        .onDisappear { choreo.cancelAll() }
     }
 
     // MARK: - Header
@@ -168,7 +170,7 @@ struct PaycheckDecoderGameView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
-                .animation(.spring(response: 0.35, dampingFraction: 0.80), value: isRevealed)
+                .animation(EcilyMotion.slam, value: isRevealed)
 
                 // Explanation (revealed only)
                 if isRevealed, let sel = selectedDeduction, sel.id == ded.id {
@@ -212,7 +214,7 @@ struct PaycheckDecoderGameView: View {
                     .font(EcilyDesign.Fonts.mono(28, weight: .black))
                     .foregroundStyle(EcilyDesign.Colors.wallStreetGreen)
                     .scaleEffect(netPulse ? 1.06 : 1.0)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.70), value: netPulse)
+                    .animation(EcilyMotion.slam, value: netPulse)
                     .transition(.opacity.combined(with: .scale(scale: 0.88)))
             } else {
                 RoundedRectangle(cornerRadius: 6)
@@ -233,7 +235,7 @@ struct PaycheckDecoderGameView: View {
                                       : cardBorder, lineWidth: 1)
                 )
         )
-        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: allRevealed)
+        .animation(EcilyMotion.flow, value: allRevealed)
         .opacity(appeared ? 1 : 0)
         .animation(EcilyMotion.stagger.delay(0.40), value: appeared)
     }
@@ -289,13 +291,13 @@ struct PaycheckDecoderGameView: View {
     private func revealDeduction(_ ded: PaycheckDecoderChallenge.Deduction) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
-        withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+        withAnimation(EcilyMotion.slam) {
             revealedIDs.insert(ded.id)
             selectedDeduction = ded
         }
 
         // Hide explanation after 2.2s
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+        choreo.run(after: 2.2) {
             withAnimation(.easeOut(duration: 0.25)) {
                 if selectedDeduction?.id == ded.id { selectedDeduction = nil }
             }
@@ -303,9 +305,9 @@ struct PaycheckDecoderGameView: View {
 
         if revealedIDs.count == challenge.deductions.count {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            choreo.run(after: 0.4) {
                 netPulse = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { netPulse = false }
+                choreo.run(after: 0.3) { netPulse = false }
             }
         }
     }

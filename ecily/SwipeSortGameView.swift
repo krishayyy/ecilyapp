@@ -64,8 +64,8 @@ struct SwipeSortGameView: View {
                 .padding(.bottom, 48)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.1)) { appeared = true }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.80).delay(0.2)) { headerVisible = true }
+            withAnimation(EcilyMotion.flow.delay(0.1)) { appeared = true }
+            withAnimation(EcilyMotion.flow.delay(0.2)) { headerVisible = true }
         }
         .onDisappear { advanceTask?.cancel() }
     }
@@ -86,7 +86,7 @@ struct SwipeSortGameView: View {
                                   ? accentColor
                                   : (i == currentIndex ? accentColor.opacity(0.50) : (isDark ? Color.white.opacity(0.15) : Color(hex: "#1A1A1A").opacity(0.12))))
                             .frame(width: 6, height: 6)
-                            .animation(.spring(response: 0.28), value: currentIndex)
+                            .animation(EcilyMotion.toggle, value: currentIndex)
                     }
                 }
                 .accessibilityElement(children: .ignore)
@@ -121,7 +121,7 @@ struct SwipeSortGameView: View {
                                                 ? EcilyDesign.Colors.gold.opacity(0.30)
                                                 : cardBorder, lineWidth: 1))
         )
-        .animation(.spring(response: 0.30, dampingFraction: 0.80), value: currentCombo)
+        .animation(EcilyMotion.toggle, value: currentCombo)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Combo")
         .accessibilityValue("\(currentCombo)")
@@ -136,7 +136,7 @@ struct SwipeSortGameView: View {
                 Capsule()
                     .fill(accentColor)
                     .frame(width: geo.size.width * CGFloat(currentIndex) / CGFloat(challenge.items.count), height: 4)
-                    .animation(.spring(response: 0.45, dampingFraction: 0.82), value: currentIndex)
+                    .animation(EcilyMotion.flow, value: currentIndex)
             }
         }
         .frame(height: 4)
@@ -171,7 +171,7 @@ struct SwipeSortGameView: View {
                 allDoneCard
             }
         }
-        .animation(.spring(response: 0.40, dampingFraction: 0.80), value: currentIndex)
+        .animation(EcilyMotion.flow, value: currentIndex)
     }
 
     private func sortCard(item: SwipeSortChallenge.Item) -> some View {
@@ -273,7 +273,7 @@ struct SwipeSortGameView: View {
                 } else if x < -swipeThreshold {
                     commitSwipe(isNeed: false)
                 } else {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.80)) {
+                    withAnimation(EcilyMotion.slam) {
                         dragOffset = .zero
                         cardRotation = 0
                     }
@@ -296,7 +296,7 @@ struct SwipeSortGameView: View {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             currentCombo = 0
             feedbackText = item.explanation
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.78)) { showFeedback = true }
+            withAnimation(EcilyMotion.slam) { showFeedback = true }
         }
 
         // VoiceOver: result + running score in one announcement, regardless of
@@ -310,7 +310,7 @@ struct SwipeSortGameView: View {
             // Reduce Motion: no card fly-off — settle in place and crossfade out.
             withAnimation(.easeOut(duration: 0.18)) { cardScale = 0.94 }
         } else {
-            withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+            withAnimation(EcilyMotion.toggle) {
                 dragOffset = CGSize(width: flyX, height: dragOffset.height * 0.5)
                 cardRotation = isNeed ? 20 : -20
                 cardScale = 0.94
