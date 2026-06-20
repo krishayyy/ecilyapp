@@ -1,5 +1,5 @@
 // LeagueDetailView.swift
-// ecily — Fantasy trading league UI: tab, detail, create, join
+// ecily, Fantasy trading league UI: tab, detail, create, join
 
 import SwiftUI
 import FirebaseFirestore
@@ -563,8 +563,8 @@ struct LeagueDetailSheet: View {
             }
 
             Text(iAmWinning
-                ? String(format: "You're up +%.2f%% — hold the lead", matchup.gap)
-                : String(format: "Down %.2f%% — make your moves", matchup.gap)
+                ? String(format: "You're up +%.2f%%, hold the lead", matchup.gap)
+                : String(format: "Down %.2f%%, make your moves", matchup.gap)
             )
             .font(EcilyDesign.Typography.caption(.semibold))
             .foregroundStyle(iAmWinning ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)

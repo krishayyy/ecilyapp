@@ -1,9 +1,9 @@
 // EcilyMemory.swift
-// ecily — The SOUL layer. Cily remembers your real behavior across the WHOLE app.
+// ecily, The SOUL layer. Cily remembers your real behavior across the WHOLE app.
 //
 // Budget City proved the idea: every choice leaves a mark, and later moments
 // confront you with it, by name. This file generalizes that Echo/Moment pattern
-// app-wide — across lessons, trading, the shop, streaks, and worlds — so Cily
+// app-wide, across lessons, trading, the shop, streaks, and worlds, so Cily
 // can react like a friend who's actually been paying attention.
 //
 // Shared types (EcilyMomentTag, EcilyMoment) live HERE. EcilyEcho.swift builds
@@ -14,7 +14,7 @@ import Combine
 
 // MARK: - App-wide Moment Tag
 // Covers behavior across every world / surface. Add cases here as new
-// surfaces start recording — the Echo engine switches over these.
+// surfaces start recording, the Echo engine switches over these.
 
 enum EcilyMomentTag: String, Codable, CaseIterable {
     // Lessons
@@ -42,7 +42,7 @@ enum EcilyMomentTag: String, Codable, CaseIterable {
     // Milestones
     case firstTimeMilestone    // first lesson, first trade, level up, etc.
 
-    /// Coarse emotional polarity — used by the Echo engine for tone fallbacks.
+    /// Coarse emotional polarity, used by the Echo engine for tone fallbacks.
     var polarity: CilyEcho.Tone {
         switch self {
         case .lessonAced, .worldCompleted, .streakHit, .tradeWin,
@@ -180,12 +180,12 @@ final class EcilyMemory: ObservableObject {
     // MARK: Coach Digest
 
     /// Distills the journal into a compact, token-efficient digest for Cily's
-    /// system prompt — most recent + most significant moments, one human line
+    /// system prompt, most recent + most significant moments, one human line
     /// each, newest first, capped at `maxChars` (~600 chars ≈ 150 tokens).
     /// Returns "" when nothing is recorded yet.
     ///
     /// Privacy: lines contain only in-app activity (lesson titles, world names,
-    /// streaks, paper-trade tickers/amounts) — no PII beyond what the system
+    /// streaks, paper-trade tickers/amounts), no PII beyond what the system
     /// prompt already carries (first name, state).
     func coachDigest(now: Date = Date(), maxChars: Int = 600) -> String {
         guard !moments.isEmpty else { return "" }
@@ -247,7 +247,7 @@ final class EcilyMemory: ObservableObject {
         case .returnedAfterGap:
             return "Returned after a quiet stretch \(when)."
         default:
-            let tail = m.detail.isEmpty ? "" : " — \(m.detail.lowercased())"
+            let tail = m.detail.isEmpty ? "" : ", \(m.detail.lowercased())"
             return "\(m.headline)\(tail), \(when)."
         }
     }
@@ -280,7 +280,7 @@ final class EcilyMemory: ObservableObject {
     }
 }
 
-// MARK: - CilyMemoryRecorder — one-liner facade for call sites
+// MARK: - CilyMemoryRecorder, one-liner facade for call sites
 // Keeps recording call sites tiny and consistent across the app.
 // All convenience funcs are @MainActor (the store is main-actor isolated).
 
@@ -399,7 +399,7 @@ enum CilyMemoryRecorder {
 }
 
 // MARK: - Coach Conversation Log
-// Rolling summary of recent Cily chats — last 5 topics, one line each — so a
+// Rolling summary of recent Cily chats, last 5 topics, one line each, so a
 // returning user gets continuity ("last time we talked Roth IRAs"). Condensed
 // locally, no extra API call. Same UserDefaults/JSON pattern as EcilyMemory.
 
@@ -422,7 +422,7 @@ final class CoachConversationLog: ObservableObject {
     init() { load() }
 
     /// Records one user → Cily exchange. The raw exchange already went to the
-    /// server inside chat history — this stores nothing new, just less of it.
+    /// server inside chat history, this stores nothing new, just less of it.
     func recordExchange(question: String, reply: String, date: Date = Date()) {
         let q = Self.condense(question, max: 50)
         let a = Self.condense(reply, max: 70)
@@ -434,14 +434,14 @@ final class CoachConversationLog: ObservableObject {
         save()
     }
 
-    /// Most recent topic — used by the offline greeting template.
+    /// Most recent topic, used by the offline greeting template.
     var lastTopic: CoachTopic? { topics.last }
 
     /// Prompt-ready digest, newest first, one line per topic. "" if empty.
     func continuityDigest(now: Date = Date()) -> String {
         guard !topics.isEmpty else { return "" }
         return topics.reversed().map { t in
-            "• \(EcilyMemory.relativeDays(from: t.date, to: now)): asked \"\(t.question)\" — you covered: \(t.advice)"
+            "• \(EcilyMemory.relativeDays(from: t.date, to: now)): asked \"\(t.question)\", you covered: \(t.advice)"
         }.joined(separator: "\n")
     }
 

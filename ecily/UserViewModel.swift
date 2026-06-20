@@ -6,7 +6,13 @@ import FirebaseAuth
 
 @MainActor
 class UserViewModel: ObservableObject {
-    @Published var user: EcilyUser?
+    @Published var user: EcilyUser? {
+        // Mirror a tiny, privacy-safe slice (first name, state, age band, goals)
+        // to UserDefaults so the hands-free "Ask Cily" voice intent can personalize
+        // answers on a background launch, when the full profile isn't loaded.
+        // Cleared automatically on sign-out (user == nil). See CilyVoiceIntent.swift.
+        didSet { CilyVoiceProfile.update(from: user) }
+    }
     @Published var isProfileComplete = false
     @Published var isLoadingUser = true
     @Published var colorScheme: ColorScheme? = .dark
@@ -100,7 +106,7 @@ class UserViewModel: ObservableObject {
     }
 
     func loadUser(uid: String) async {
-        // Never read a shared users/guest doc — guests are local-only.
+        // Never read a shared users/guest doc, guests are local-only.
         guard uid != UserViewModel.guestSentinelUID else {
             isLoadingUser = false
             return
@@ -110,14 +116,14 @@ class UserViewModel: ObservableObject {
         do {
             let doc = try await db.collection("users").document(uid).getDocument()
             if doc.exists {
-                // Existing user — a decode failure here must surface as
+                // Existing user, a decode failure here must surface as
                 // `loadFailed`, never fall through to the setup flow.
                 let loaded = try doc.data(as: EcilyUser.self)
                 self.user = loaded
                 self.isProfileComplete = loaded.isOnboardingComplete
                 self.colorScheme = loaded.colorScheme == .dark ? .dark : .light
             }
-            // No document = genuinely new user — leave `user` nil so RootView
+            // No document = genuinely new user, leave `user` nil so RootView
             // routes to ProfileSetupView.
         } catch {
             AppConstants.logError(error, context: "loadUser")
@@ -136,13 +142,13 @@ class UserViewModel: ObservableObject {
     }
 
     /// Live availability probe for the onboarding name step's debounced check.
-    /// A fetch failure (e.g. offline) reads as available — `updateOnboarding`
+    /// A fetch failure (e.g. offline) reads as available, `updateOnboarding`
     /// re-checks at submit, which remains the authoritative gate.
     func isUsernameAvailable(_ username: String) async -> Bool {
         await !isUsernameTaken(username)
     }
 
-    // Full-document write — used for first-time creation and onboarding, where
+    // Full-document write, used for first-time creation and onboarding, where
     // most fields change at once. Routed through the same serialized queue so it
     // can't interleave with field-level updates. Skips Firestore for guests.
     // Uses merge so a stale/empty in-memory user can never wipe server-side
@@ -166,7 +172,7 @@ class UserViewModel: ObservableObject {
                 self?.saveError = "Failed to save progress. Check your connection."
             }
             guard let self else { return }
-            // Keep the public usernames/{handle} index in sync — it's what
+            // Keep the public usernames/{handle} index in sync, it's what
             // friend search and the friends list read now that users/{uid}
             // is owner-only. Field set must match the rules exactly.
             if !user.username.isEmpty {
@@ -178,7 +184,7 @@ class UserViewModel: ObservableObject {
                     "streak": user.streak
                 ])
             }
-            // Handle changed — drop the old index doc (rules only allow the
+            // Handle changed, drop the old index doc (rules only allow the
             // owner to delete, so a stale/foreign handle just no-ops).
             if previousUsername != user.username, !previousUsername.isEmpty {
                 try? await self.db.collection("usernames").document(previousUsername).delete()
@@ -193,7 +199,7 @@ class UserViewModel: ObservableObject {
 
     // MARK: - Atomic Portfolio Trades (delegated to PortfolioService)
     //
-    // The single-player money-moving mutations live in PortfolioService —
+    // The single-player money-moving mutations live in PortfolioService, 
     // Firestore transactions + pure trade math (PortfolioTradeMath). The
     // public API here is unchanged: views keep calling portfolioBuy/Sell
     // and this view model publishes the updated portfolio.
@@ -205,7 +211,7 @@ class UserViewModel: ObservableObject {
         if let p = try await portfolioService.executeBuy(uid: uid, symbol: symbol, shares: shares, price: price) {
             self.user?.portfolio = p
         }
-        // No tradeWin/tradeLoss moment on a buy — there is no realized P&L until
+        // No tradeWin/tradeLoss moment on a buy, there is no realized P&L until
         // the position is closed (see portfolioSell).
     }
 
@@ -214,12 +220,12 @@ class UserViewModel: ObservableObject {
         guard let result = try await portfolioService.executeSell(uid: uid, symbol: symbol, shares: shares, price: price) else { return }
         self.user?.portfolio = result.portfolio
 
-        // Record the closed-trade moment (side-effect only — never blocks the
+        // Record the closed-trade moment (side-effect only, never blocks the
         // Firestore write, which already succeeded above).
         CilyMemoryRecorder.tradeClosed(symbol: symbol, pnl: result.realizedPnL)
     }
 
-    // Writes only the portfolio field — safe to call concurrently with
+    // Writes only the portfolio field, safe to call concurrently with
     // other user-document writes (XP, streak, lesson progress).
     func savePortfolioOnly(_ portfolio: Portfolio) async {
         self.user?.portfolio = portfolio
@@ -227,7 +233,7 @@ class UserViewModel: ObservableObject {
         await portfolioService.savePortfolio(uid: uid, portfolio)
     }
 
-    /// Returns false if the chosen handle is taken — the onboarding flow shows the
+    /// Returns false if the chosen handle is taken, the onboarding flow shows the
     /// error inline, since saveError's toast only renders in MainTabView (unmounted here).
     @discardableResult
     func updateOnboarding(age: Int, state: USState, situation: MoneySituation, goals: [FinancialGoal], style: ExplanationStyle, scheme: AppColorScheme, birthday: Date? = nil, username: String = "") async -> Bool {
@@ -251,7 +257,7 @@ class UserViewModel: ObservableObject {
         }
         updated.isOnboardingComplete = true
         await saveUser(updated)
-        // Profile changed — bust cached AI content so lessons regenerate for new situation/goals/style
+        // Profile changed, bust cached AI content so lessons regenerate for new situation/goals/style
         await PersonalizationEngine.shared.clearCache(uid: updated.uid)
         return true
     }
@@ -307,9 +313,9 @@ class UserViewModel: ObservableObject {
         }
     }
 
-    /// Advances the daily streak on `u` — increments on a consecutive day
+    /// Advances the daily streak on `u`, increments on a consecutive day
     /// (granting streak coins), auto-burns a streak freeze on a missed day,
-    /// otherwise resets to 1 — and stamps `lastActiveDate` with `now`.
+    /// otherwise resets to 1, and stamps `lastActiveDate` with `now`.
     /// Shared by `markLessonComplete` and `updateStreak` so the rules can't drift.
     private func advanceStreak(_ u: inout EcilyUser, now: Date) {
         if let last = u.lastActiveDate {
@@ -395,7 +401,7 @@ class UserViewModel: ObservableObject {
             streakJustLost: prevStreak > 1 && newStreak == 1
         )
 
-        // MARK: Memory recording (side-effect only — runs after the write).
+        // MARK: Memory recording (side-effect only, runs after the write).
         if didCompleteNewLesson {
             let worldName = self.worldName(for: worldID)
             let lessonTitle = self.lessonTitle(lessonID: lessonID, worldID: worldID) ?? "this lesson"
@@ -416,7 +422,7 @@ class UserViewModel: ObservableObject {
     }
 
     func updateStreak() async {
-        // Feed the adaptive scheduler — reminders land ~30 min before the
+        // Feed the adaptive scheduler, reminders land ~30 min before the
         // user's median open time (this runs on every Home appearance).
         NotificationManager.shared.recordAppOpen()
 

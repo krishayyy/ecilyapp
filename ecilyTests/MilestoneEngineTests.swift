@@ -6,7 +6,7 @@
 //  wins), the trophy shelf unlock thresholds (streak trophies key off
 //  max(streak, bestStreak)), and locked-trophy progress reporting.
 //
-//  All inputs are plain EcilyUser values built in-memory — no Firestore.
+//  All inputs are plain EcilyUser values built in-memory, no Firestore.
 //
 
 import Testing
@@ -77,7 +77,7 @@ struct MilestoneDerivedCountTests {
     }
 }
 
-// MARK: - next(for:) — the single Home target
+// MARK: - next(for:), the single Home target
 
 struct NextMilestoneTests {
 
@@ -144,11 +144,11 @@ struct NextMilestoneTests {
             completedLessons: world.lessons.map(\.id), masteryLevel: .master, totalXP: 0)
         let m = try #require(MilestoneEngine.next(for: u))
         #expect(m.id != "world-\(world.id)",
-                "A 100%-done world is not a 'next' target — it would read as a wall")
+                "A 100%-done world is not a 'next' target, it would read as a wall")
     }
 
     @Test func untouchedWorldsNeverAppearAsTargets() throws {
-        // Worlds with zero progress are excluded — only STARTED worlds compete.
+        // Worlds with zero progress are excluded, only STARTED worlds compete.
         var u = makeUser()
         u.streak = 6   // make the streak the obvious winner
         let m = try #require(MilestoneEngine.next(for: u))

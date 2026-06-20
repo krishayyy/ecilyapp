@@ -1,5 +1,5 @@
 // HabitCalculatorGameView.swift
-// ecily — Episode 5: The Latte Effect.
+// ecily, Episode 5: The Latte Effect.
 // Drag the slider. Watch the numbers explode. Then guess which habit costs most.
 
 import SwiftUI
@@ -108,7 +108,7 @@ struct HabitCalculatorGameView: View {
                 step: 1
             )
             .tint(accentColor)
-            .onChange(of: dailySpend) { _ in
+            .onChange(of: dailySpend) {
                 Haptics.tap()
             }
 

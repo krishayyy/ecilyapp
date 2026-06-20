@@ -1,5 +1,5 @@
 // BudgetStory.swift
-// ecily — The continuous story thread running through Budget City.
+// ecily, The continuous story thread running through Budget City.
 // One balance. One protagonist. Seven episodes. Choices compound.
 
 import SwiftUI
@@ -68,9 +68,9 @@ struct BudgetEpisode: Identifiable {
     let chapter: Int
     let title: String        // e.g. "The Apartment"
     let lessonName: String   // the one true financial truth
-    // One sentence shown after a correct outcome — reinforces the principle.
+    // One sentence shown after a correct outcome, reinforces the principle.
     let lessonCorrect: String
-    // One sentence shown after an incorrect outcome — explains the concept without lecturing.
+    // One sentence shown after an incorrect outcome, explains the concept without lecturing.
     let lessonIncorrect: String
     let icon: String
     let accentColor: Color
@@ -78,10 +78,10 @@ struct BudgetEpisode: Identifiable {
     let isFinale: Bool
 
     // Some moments can't be re-rolled. An emergency you weren't ready for
-    // is a lesson, not a retry — you live with it and move on.
+    // is a lesson, not a retry, you live with it and move on.
     var allowsRetry: Bool = true
 
-    // Rewards — scale with chapter so later episodes feel bigger
+    // Rewards, scale with chapter so later episodes feel bigger
     let xpReward: Int
     let coinReward: Int
 
@@ -106,7 +106,7 @@ enum BudgetStory {
             title: "The Apartment",
             lessonName: "Needs before wants",
             lessonCorrect: "Covering rent, utilities, and food before anything else is how you keep the lights on every single month.",
-            lessonIncorrect: "Wants feel urgent but they're not. Rent is due whether you feel like paying it or not — needs always come first.",
+            lessonIncorrect: "Wants feel urgent but they're not. Rent is due whether you feel like paying it or not, needs always come first.",
             icon: "house.fill",
             accentColor: EcilyDesign.Colors.gold,
             cliffhanger: "You have $150 left. Rent's paid. But can you eat?",
@@ -122,7 +122,7 @@ enum BudgetStory {
             title: "First Paycheck",
             lessonName: "Pay yourself first",
             lessonCorrect: "Moving money to savings before you spend it means you always make progress, no matter how little is left over.",
-            lessonIncorrect: "Spending what's left after bills means savings never happen. Paying yourself first — even $10 — breaks the cycle.",
+            lessonIncorrect: "Spending what's left after bills means savings never happen. Paying yourself first, even $10, breaks the cycle.",
             icon: "building.columns.fill",
             accentColor: EcilyDesign.Colors.wallStreetGreen,
             cliffhanger: "Fridge stocked. $100 saved. A job offer just dropped.",
@@ -138,10 +138,10 @@ enum BudgetStory {
             title: "The Grocery Run",
             lessonName: "Make it last",
             lessonCorrect: "Buying only what you need and staying under budget means your money works the whole week, not just until Wednesday.",
-            lessonIncorrect: "Going over budget on one run means something else doesn't get paid — the math is unforgiving.",
+            lessonIncorrect: "Going over budget on one run means something else doesn't get paid, the math is unforgiving.",
             icon: "cart.fill",
             accentColor: Color(hex: "#7BC47B"),
-            cliffhanger: "$40 bought a full week. Friday paycheck hits soon — know what you actually keep.",
+            cliffhanger: "$40 bought a full week. Friday paycheck hits soon, know what you actually keep.",
             isFinale: false,
             xpReward: 70, coinReward: 14,
             cashCorrect: -40, cashWrong: -120,
@@ -153,7 +153,7 @@ enum BudgetStory {
             chapter: 4,
             title: "The Job Offer",
             lessonName: "Gross isn't what you get",
-            lessonCorrect: "Federal taxes, FICA, and sometimes state taxes are taken before you ever see the money — knowing this prevents a nasty surprise.",
+            lessonCorrect: "Federal taxes, FICA, and sometimes state taxes are taken before you ever see the money, knowing this prevents a nasty surprise.",
             lessonIncorrect: "The number on the job offer is not what hits your account. Taxes are deducted automatically whether you plan for them or not.",
             icon: "briefcase.fill",
             accentColor: EcilyDesign.Colors.xpBlue,
@@ -169,8 +169,8 @@ enum BudgetStory {
             chapter: 5,
             title: "The Subscription Drain",
             lessonName: "Subscriptions stack silently",
-            lessonCorrect: "Cutting recurring charges is the fastest way to free up cash — most people have no idea how much they're paying monthly.",
-            lessonIncorrect: "Subscriptions charge you whether you use them or not. They're designed to be forgotten — audit them regularly.",
+            lessonCorrect: "Cutting recurring charges is the fastest way to free up cash, most people have no idea how much they're paying monthly.",
+            lessonIncorrect: "Subscriptions charge you whether you use them or not. They're designed to be forgotten, audit them regularly.",
             icon: "app.badge.fill",
             accentColor: Color(hex: "#C49A6E"),
             cliffhanger: "You cut $140/month. That's $1,680/year. The mall is still calling.",
@@ -186,7 +186,7 @@ enum BudgetStory {
             title: "The Mall",
             lessonName: "Every dollar has a cost",
             lessonCorrect: "Walking away is the hardest financial skill to learn. Every dollar you don't spend today is worth more than two you earn tomorrow.",
-            lessonIncorrect: "Opportunity cost is real: that $200 isn't just gone — it's also the $394 it would've been in 10 years if you'd invested it instead.",
+            lessonIncorrect: "Opportunity cost is real: that $200 isn't just gone, it's also the $394 it would've been in 10 years if you'd invested it instead.",
             icon: "bag.fill",
             accentColor: Color(hex: "#C47BC4"),
             cliffhanger: "That $200 is now $100 in savings. Something's about to go wrong.",
@@ -201,7 +201,7 @@ enum BudgetStory {
             chapter: 7,
             title: "The ER",
             lessonName: "Emergency fund saves everything",
-            lessonCorrect: "An emergency fund isn't just savings — it's a firewall between a bad day and a financial crisis. You built one. It worked.",
+            lessonCorrect: "An emergency fund isn't just savings, it's a firewall between a bad day and a financial crisis. You built one. It worked.",
             lessonIncorrect: "Without a buffer, any unexpected bill goes directly onto a credit card at 20–30% interest. The emergency costs twice what it should.",
             icon: "cross.fill",
             accentColor: EcilyDesign.Colors.error,
@@ -284,7 +284,7 @@ final class BudgetStoryStore: ObservableObject {
 
     // MARK: - Mutations
 
-    // quality: 0.0–1.0 — how well the player performed.
+    // quality: 0.0–1.0, how well the player performed.
     // 1.0 = perfect → full correct economics.
     // 0.75 = passing but sloppy → 75% of the way between wrong and correct.
     // This makes earlier choices compound meaningfully into later episodes.

@@ -1,5 +1,5 @@
 // TacticSpotterGameView.swift
-// ecily — Episode 6: The Impulse Trap.
+// ecily, Episode 6: The Impulse Trap.
 // Read the message. Name the tactic. Go fast. S rank = manipulation-proof.
 
 import SwiftUI
@@ -285,7 +285,7 @@ struct TacticSpotterGameView: View {
         // verdict once the round locks so re-reading an option tells you
         // how it landed.
         .accessibilityValue(answered
-                            ? (isCorrect ? "Correct answer" : (isSelected ? "Your pick — not it" : ""))
+                            ? (isCorrect ? "Correct answer" : (isSelected ? "Your pick, not it" : ""))
                             : "")
         .accessibilityHint(answered ? "" : "Locks in your answer")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -313,7 +313,7 @@ struct TacticSpotterGameView: View {
             optionsVisible = true
         }
 
-        // VoiceOver: rounds advance on a timer, so announce the new message —
+        // VoiceOver: rounds advance on a timer, so announce the new message, 
         // focus doesn't move on its own. Round 1 is skipped because the
         // freshly-presented screen is already read naturally.
         if roundIndex > 0, let round = currentRound {

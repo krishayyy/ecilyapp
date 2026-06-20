@@ -69,7 +69,7 @@ final class WeeklyChallengesStore: ObservableObject {
 
     init() {
         refreshIfNewWeek()
-        // Listen for spending logs from SpendingStore (decoupled — no direct dependency)
+        // Listen for spending logs from SpendingStore (decoupled, no direct dependency)
         NotificationCenter.default.addObserver(
             forName: .ecilySpendingLogged,
             object: nil,
@@ -91,7 +91,7 @@ final class WeeklyChallengesStore: ObservableObject {
         return String(format: "%04d-W%02d", comps.yearForWeekOfYear ?? 0, comps.weekOfYear ?? 0)
     }
 
-    /// Seconds until the next Monday 00:00 local — used to render the "resets in" hint.
+    /// Seconds until the next Monday 00:00 local, used to render the "resets in" hint.
     static func secondsUntilNextMonday(from date: Date = Date()) -> TimeInterval {
         var cal = Calendar.current
         cal.firstWeekday = 2
@@ -402,7 +402,7 @@ private struct WeeklyChallengeRow: View {
 
             Spacer(minLength: 8)
 
-            // Claim button — only shown when complete + unclaimed
+            // Claim button, only shown when complete + unclaimed
             if isComplete && !isClaimed {
                 Button(action: onClaim) {
                     Text("CLAIM")

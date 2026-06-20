@@ -1,5 +1,5 @@
 // PaycheckDecoderGameView.swift
-// ecily — Episode 4: Where Your Money Goes.
+// ecily, Episode 4: Where Your Money Goes.
 // Tap each deduction to reveal what it is and why it exists.
 // Budget from NET. Only ever NET.
 

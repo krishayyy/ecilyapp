@@ -31,7 +31,7 @@ struct RootView: View {
                         .zIndex(1)
 
                 case .unauthenticated:
-                    OnboardingFlowView()
+                    OpalOnboardingView()
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.96)),
                             removal: .opacity
@@ -45,7 +45,7 @@ struct RootView: View {
                             .zIndex(2)
 
                     } else if userVM.loadFailed {
-                        // Fetch/decode failed for an existing user — never fall
+                        // Fetch/decode failed for an existing user, never fall
                         // through to ProfileSetupView, where a full-document
                         // save could wipe real progress.
                         EcilyLoadFailedView {
@@ -92,7 +92,7 @@ struct RootView: View {
             if userVM.user == nil {
                 await userVM.loadUser(uid: uid)
             }
-            // Loading finished — dismiss the splash early (at a ~1.7s floor)
+            // Loading finished, dismiss the splash early (at a ~1.7s floor)
             // instead of always waiting for its own 2.62s exit timer.
             await dismissSplashAfterFloor()
         }
@@ -100,7 +100,7 @@ struct RootView: View {
 
     /// Early splash dismissal once user loading completes. Holds a ~1.7s floor
     /// so the logo choreography gets a beat to settle (letters land at ~1.03s).
-    /// Slow loads keep current behavior — SplashCinematicView's own exit timer
+    /// Slow loads keep current behavior, SplashCinematicView's own exit timer
     /// (2.62s) still flips `showSplash`, and whichever fires first wins.
     /// Early removal is safe: the splash's `.onDisappear` cancels its choreography.
     private func dismissSplashAfterFloor() async {
@@ -193,7 +193,7 @@ struct EcilyLoadingView: View {
     }
 
     private func animateIn() {
-        // Mascot settles in — continuity from the splash's 118→96 hand-off.
+        // Mascot settles in, continuity from the splash's 118→96 hand-off.
         withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
             mascotScale = 1.0
             mascotOpacity = 1.0
@@ -202,7 +202,7 @@ struct EcilyLoadingView: View {
             ringScale = 1.0
             ringOpacity = 1.0
         }
-        // Breathing ring — continuous repeatForever motion, skipped entirely
+        // Breathing ring, continuous repeatForever motion, skipped entirely
         // under Reduce Motion (EcilyMotion accessibility pattern).
         if !reduceMotion {
             withAnimation(.easeInOut(duration: 1.4).delay(0.4).repeatForever(autoreverses: true)) {
@@ -217,9 +217,9 @@ struct EcilyLoadingView: View {
     }
 
     /// Cancellable dot pulse loop tied to the view lifetime via `.task {}`.
-    /// (Discrete state steps, not continuous movement — kept under Reduce Motion.)
+    /// (Discrete state steps, not continuous movement, kept under Reduce Motion.)
     /// SwiftUI cancels the Task when the view disappears, so the loop stops
-    /// firing automatically — replacing the old unbounded recursive
+    /// firing automatically, replacing the old unbounded recursive
     /// DispatchQueue.main.asyncAfter chain that kept running after teardown.
     private func runDotLoop() async {
         // Initial delay matching the original 0.7s before the first pulse.
@@ -250,7 +250,7 @@ struct EcilyLoadFailedView: View {
         ZStack {
             EcilyDesign.Colors.void.ignoresSafeArea()
 
-            // Atmospheric gradient — failure states get personality too.
+            // Atmospheric gradient, failure states get personality too.
             LinearGradient(
                 colors: [
                     EcilyDesign.Colors.gold.opacity(0.45),
@@ -275,7 +275,7 @@ struct EcilyLoadFailedView: View {
                         .font(EcilyDesign.Typography.headline())
                         .foregroundColor(EcilyDesign.Colors.textPrimary)
 
-                    Text("Check your connection and try again — everything you've earned is safe.")
+                    Text("Check your connection and try again, everything you've earned is safe.")
                         .font(EcilyDesign.Typography.body())
                         .foregroundColor(EcilyDesign.Colors.textSecondary)
                         .multilineTextAlignment(.center)

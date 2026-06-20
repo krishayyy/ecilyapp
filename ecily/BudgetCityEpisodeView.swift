@@ -1,5 +1,5 @@
 // BudgetCityEpisodeView.swift
-// ecily — Cinematic episode host for all 7 Budget City games.
+// ecily, Cinematic episode host for all 7 Budget City games.
 // Briefing → Game → Consequence → Complete. Every game lives here.
 
 import SwiftUI
@@ -77,7 +77,7 @@ struct BudgetCityEpisodeView: View {
             }
             .animation(EcilyMotion.flow, value: phase)
 
-            // Dismiss — always on top
+            // Dismiss, always on top
             VStack {
                 HStack {
                     Button {
@@ -99,7 +99,7 @@ struct BudgetCityEpisodeView: View {
                     .padding(.leading, 20).padding(.top, 60)
                     Spacer()
 
-                    // Reward reminder pill — visible during gameplay
+                    // Reward reminder pill, visible during gameplay
                     if phase == .game {
                         HStack(spacing: 10) {
                             HStack(spacing: 4) {
@@ -129,7 +129,7 @@ struct BudgetCityEpisodeView: View {
                 Spacer()
             }
             .confirmationDialog("Leave this episode?", isPresented: $showExitConfirm, titleVisibility: .visible) {
-                Button("Leave — lose progress", role: .destructive) { dismiss() }
+                Button("Leave, lose progress", role: .destructive) { dismiss() }
                 Button("Keep playing", role: .cancel) {}
             } message: {
                 Text("Your progress in this episode won't be saved.")
@@ -175,7 +175,7 @@ struct BudgetCityEpisodeView: View {
                 .animation(.easeOut(duration: 0.28).delay(0.07), value: briefVisible)
 
             if let hook = personalizedContent?.opening {
-                // Personalized hook IS the headline — front and center
+                // Personalized hook IS the headline, front and center
                 Text(hook)
                     .font(EcilyDesign.Fonts.display(26, weight: .black))
                     .foregroundStyle(tp).multilineTextAlignment(.center)
@@ -327,7 +327,7 @@ struct BudgetCityEpisodeView: View {
                 .opacity(resultVisible ? 1 : 0)
                 .animation(.easeOut(duration: 0.28).delay(0.26), value: resultVisible)
 
-                // Cash consequence — shows what this choice costs/earns
+                // Cash consequence, shows what this choice costs/earns
                 if expectedCashDelta != 0 {
                     let deltaColor: Color = expectedCashDelta > 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
                     let deltaSign = expectedCashDelta > 0 ? "+" : ""
@@ -355,7 +355,7 @@ struct BudgetCityEpisodeView: View {
                     .animation(EcilyMotion.flow.delay(0.38), value: resultVisible)
                 }
 
-                // The reckoning — the ER calls back the choices that led here, by name.
+                // The reckoning, the ER calls back the choices that led here, by name.
                 if episode.id == "bc_hospital" {
                     let derivedBill = resolvedBillAmount > 0
                         ? resolvedBillAmount
@@ -374,7 +374,7 @@ struct BudgetCityEpisodeView: View {
                 let ctaReady = ok || ctaUnlocked
                 VStack(spacing: 10) {
                     if !ok && !ctaUnlocked {
-                        Text("Read the lesson — unlocks in \(ctaCountdown)s")
+                        Text("Read the lesson, unlocks in \(ctaCountdown)s")
                             .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                             .foregroundStyle(ts.opacity(0.55))
                             .transition(.opacity)
@@ -474,7 +474,7 @@ struct BudgetCityEpisodeView: View {
             .opacity(doneVisible ? 1 : 0)
             .animation(EcilyMotion.flow.delay(0.40), value: doneVisible)
 
-            // Cliffhanger — appears last, gives it room to land
+            // Cliffhanger, appears last, gives it room to land
             if let cliff = personalizedContent?.cliffhanger {
                 Text(cliff)
                     .font(EcilyDesign.Fonts.display(15, weight: .medium))
@@ -484,7 +484,7 @@ struct BudgetCityEpisodeView: View {
                     .animation(.easeOut(duration: 0.35).delay(0.65), value: doneVisible)
             }
 
-            // Real-world transfer prompt — bridges the game to actual behavior
+            // Real-world transfer prompt, bridges the game to actual behavior
             if let prompt = realWorldPrompt(for: episode) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "arrow.turn.down.right")
@@ -544,7 +544,7 @@ struct BudgetCityEpisodeView: View {
     }
 
     private var expectedSavingsDelta: Double {
-        // Games report quality 0...1, but clamp defensively — an out-of-range
+        // Games report quality 0...1, but clamp defensively, an out-of-range
         // value would extrapolate the interpolation past the designed deltas.
         let q = min(1.0, max(0.0, resolvedQuality))
         if resolvedOk {
@@ -564,7 +564,7 @@ struct BudgetCityEpisodeView: View {
         phase = .consequence(ok)
     }
 
-    // Games that don't emit a rich draft still leave a mark — synthesize one
+    // Games that don't emit a rich draft still leave a mark, synthesize one
     // from the episode identity so later chapters can call it back.
     private func synthesizedMoment(ok: Bool, quality: Double) -> BudgetMomentDraft {
         switch episode.id {
@@ -599,7 +599,7 @@ struct BudgetCityEpisodeView: View {
     private func realWorldPrompt(for ep: BudgetEpisode) -> String? {
         switch ep.id {
         case "bc_apartment":  return "Now: list your own needs vs. wants this week. What's one want you could cut?"
-        case "bc_bank":       return "Now: set up a $10 automatic transfer to savings — even $10/week is $520/year."
+        case "bc_bank":       return "Now: set up a $10 automatic transfer to savings, even $10/week is $520/year."
         case "bc_grocery":    return "Now: plan 3 meals before your next grocery run. It cuts impulse spending 40%."
         case "bc_jobcenter":  return "Now: find your last paystub. Is your net what you expected? Check every deduction."
         case "bc_coffeeshop": return "Now: open your bank app and count how many recurring charges hit last month."

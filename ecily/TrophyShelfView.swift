@@ -2,11 +2,11 @@
 //  TrophyShelfView.swift
 //  ecily
 //
-//  Itemized achievements for ProfileView. A "shelf" should read like one —
+//  Itemized achievements for ProfileView. A "shelf" should read like one, 
 //  earned trophies sit out front as a proud horizontal row of glowing
 //  medallions (the things you'd actually show off), while everything still
 //  locked drops into a quiet "next to unlock" list, sorted closest-first so
-//  there's always one clear thing to chase. Deliberately NOT a uniform grid —
+//  there's always one clear thing to chase. Deliberately NOT a uniform grid, 
 //  the two zones carry different visual weight on purpose.
 //
 
@@ -24,7 +24,7 @@ struct TrophyShelfView: View {
 
     private var trophies: [Trophy] { MilestoneEngine.trophies(for: user) }
     private var earned: [Trophy] { trophies.filter(\.isUnlocked) }
-    /// Locked, sorted closest-to-done first — the top of the list is always the
+    /// Locked, sorted closest-to-done first, the top of the list is always the
     /// next realistic win, never a random faraway one.
     private var locked: [Trophy] {
         trophies.filter { !$0.isUnlocked }.sorted { $0.progress > $1.progress }
@@ -34,7 +34,7 @@ struct TrophyShelfView: View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
             header
 
-            // Earned shelf — the showpiece. Horizontal so it reads as a row of
+            // Earned shelf, the showpiece. Horizontal so it reads as a row of
             // medals on a mantel, not another boxed grid section.
             if earned.isEmpty {
                 firstTrophyInvite
@@ -49,7 +49,7 @@ struct TrophyShelfView: View {
                 .scrollClipDisabled()
             }
 
-            // Chase list — quiet, progress-led, closest first.
+            // Chase list, quiet, progress-led, closest first.
             if !locked.isEmpty {
                 VStack(spacing: EcilyDesign.Spacing.sm) {
                     Text(earned.isEmpty ? "START EARNING" : "NEXT TO UNLOCK")
@@ -109,7 +109,7 @@ struct TrophyShelfView: View {
         .accessibilityLabel("\(trophy.title), earned")
     }
 
-    /// Empty earned-shelf state — inviting, never a blank gap (Duolingo bar).
+    /// Empty earned-shelf state, inviting, never a blank gap (Duolingo bar).
     private var firstTrophyInvite: some View {
         HStack(spacing: EcilyDesign.Spacing.md) {
             ZStack {
@@ -174,7 +174,7 @@ struct TrophyShelfView: View {
                         .layoutPriority(-1)
                 }
 
-                // Progress toward the requirement — the whole point of the chase list.
+                // Progress toward the requirement, the whole point of the chase list.
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule()

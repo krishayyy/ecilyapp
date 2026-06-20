@@ -5,8 +5,8 @@
 //  Story episodes for Crypto Zone. Keys must match Lesson.id values in World.swift.
 //
 //  SEASON ARC: Tyler from third period starts shilling a hype coin ("ROCKETZ")
-//  in the group chat. Each episode arms the crew with one concept — the ledger,
-//  the two giants, the stock difference, volatility, the NFT bubble — until the
+//  in the group chat. Each episode arms the crew with one concept: the ledger,
+//  the two giants, the stock difference, volatility, the NFT bubble, right up to the
 //  coin finally launches in the finale and rug-pulls. The crew walks away clean
 //  BECAUSE they understood. The learning IS the plot armor.
 //
@@ -25,9 +25,9 @@ enum CryptoZoneStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — cz_01 "What Is Blockchain?"
+    // EPISODE 1 - cz_01 "What Is Blockchain?"
     // Tyler shills ROCKETZ in the chat. Nobody can explain what a blockchain
-    // actually is — and that's exactly what the scam is counting on.
+    // actually is, and that's exactly what the scam is counting on.
     // ─────────────────────────────────────────────────────────────────────
     private static let theLedger = StoryEpisode(
         lessonID: "cz_01",
@@ -40,7 +40,7 @@ enum CryptoZoneStories {
                 text: StoryText(
                     "Tuesday. 10:42 PM.\nThe group chat lights up with a rocket emoji.",
                     variants: [
-                        .money(.noIncomeYet):    "Tuesday. 10:42 PM.\nThe group chat lights up — Tyler from third period found a 'coin.'",
+                        .money(.noIncomeYet):    "Tuesday. 10:42 PM.\nThe group chat lights up. Tyler from third period found a 'coin.'",
                         .money(.allowanceGifts): "Tuesday. 10:42 PM.\nYou've got birthday money saved. The group chat just found out.",
                         .money(.partTimeJob):    "Tuesday. 10:42 PM.\nYour shift money's in the bank. The group chat has plans for it."
                     ]
@@ -80,7 +80,7 @@ enum CryptoZoneStories {
             StoryBeat(
                 speaker: .jordan,
                 text: StoryText(
-                    "I bought a coin in college because a guy was loud about it.\nCouldn't tell you what it did. Neither could he.\nThat's how I learned what a ledger was — the hard way.",
+                    "I bought a coin in college because a guy was loud about it.\nCouldn't tell you what it did. Neither could he.\nThat's how I learned what a ledger was, the hard way.",
                     variants: [
                         .age(.youngTeen): "I once bought a coin because a loud guy said to.\nI couldn't explain it. Neither could he.\nLoud is not the same as right."
                     ]
@@ -176,7 +176,7 @@ enum CryptoZoneStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — cz_02 "Bitcoin vs Ethereum"
+    // EPISODE 2 - cz_02 "Bitcoin vs Ethereum"
     // Maya's deep in research mode and about to fall for unit bias:
     // "cheaper per coin = better deal." Dev and Jordan untangle the giants.
     // ─────────────────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ enum CryptoZoneStories {
                     "Wednesday. Lunch table.\nMaya has been 'doing research' for eleven hours.",
                     variants: [
                         .money(.allowanceGifts): "Wednesday. Lunch table.\nMaya has 'research' open. Your saved-up gift money has a target on it.",
-                        .money(.partTimeJob):    "Wednesday. Lunch table.\nMaya has 'research' open — and she wants you to co-invest your paycheck."
+                        .money(.partTimeJob):    "Wednesday. Lunch table.\nMaya has 'research' open, and she wants you to co-invest your paycheck."
                     ]
                 ),
                 mood: .calm,
@@ -224,8 +224,8 @@ enum CryptoZoneStories {
                 text: StoryText(
                     "I once bought a coin because it cost a fraction of a cent.\n'So much room to grow,' I said.\nThere were quadrillions of them. It grew nowhere.",
                     variants: [
-                        .age(.youngTeen): "I once bought a coin because it was super cheap.\nCheap price doesn't mean good deal —\nthere were billions and billions of them.",
-                        .age(.olderTeen): "I once bought a sub-cent coin for the 'upside.'\nSupply was in the quadrillions — market cap math\nsaid it was already bigger than it deserved."
+                        .age(.youngTeen): "I once bought a coin because it was super cheap.\nCheap price doesn't mean good deal.\nThere were billions and billions of them.",
+                        .age(.olderTeen): "I once bought a sub-cent coin for the 'upside.'\nSupply was in the quadrillions. Market cap math\nsaid it was already bigger than it deserved."
                     ]
                 ),
                 mood: .tension,
@@ -260,7 +260,7 @@ enum CryptoZoneStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That trap has a name — unit bias.\nNow that you can see it,\nit never gets to fool you again.",
+                        text: "That trap has a name: unit bias.\nNow that you can see it,\nit never gets to fool you again.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -292,7 +292,7 @@ enum CryptoZoneStories {
                 text: StoryText(
                     "You just leveled past most adults, {name}.\nBitcoin: scarce, simple, a vault.\nEthereum: programmable, busy, a city.",
                     variants: [
-                        .money(.noIncomeYet):    "You just leveled past most adults, {name} —\nbefore your first dollar is even on the line.\nA vault and a city. Different jobs, both giants.",
+                        .money(.noIncomeYet):    "You just leveled past most adults, {name}.\nBefore your first dollar is even on the line.\nA vault and a city. Different jobs, both giants.",
                         .money(.partTimeJob):    "You just leveled past people with paychecks twice yours, {name}.\nBitcoin: scarce, simple, a vault.\nEthereum: programmable, busy, a city."
                     ]
                 ),
@@ -313,7 +313,7 @@ enum CryptoZoneStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — cz_03 "Crypto vs Stocks"
+    // EPISODE 3 - cz_03 "Crypto vs Stocks"
     // Dev's showdown: a slice of a real company vs a bet on belief.
     // Maya wants to skip "boomer stocks" entirely.
     // ─────────────────────────────────────────────────────────────────────
@@ -328,7 +328,7 @@ enum CryptoZoneStories {
                 text: StoryText(
                     "Thursday. Dev's kitchen table.\nTwo charts. One question. Snacks, as promised.",
                     variants: [
-                        .money(.noIncomeYet):    "Thursday. Dev's kitchen table.\nTwo charts, one question — and Maya's allowance on the line.",
+                        .money(.noIncomeYet):    "Thursday. Dev's kitchen table.\nTwo charts, one question, and Maya's allowance on the line.",
                         .money(.partTimeJob):    "Thursday. Dev's kitchen table.\nTwo charts, one question, and your next paycheck watching."
                     ]
                 ),
@@ -352,7 +352,7 @@ enum CryptoZoneStories {
                 cily: .thinking,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "-75%", label: "Bitcoin in 2022 — stocks fell 30% that year")
+                stat: StoryStat(value: "-75%", label: "Bitcoin in 2022. Stocks fell 30% that year")
             )
         ],
         rising: [
@@ -362,7 +362,7 @@ enum CryptoZoneStories {
                     "A stock is a slice of a company that sells real things.\nEarnings catch the fall when belief wobbles.\nA coin is worth what the crowd believes. That's the whole floor.",
                     variants: [
                         .age(.youngTeen): "A stock is a piece of a real company\nthat makes real money selling real things.\nA coin is worth what people believe. That's it.",
-                        .age(.olderTeen): "Stocks have earnings, dividends, book value —\na floor you can calculate.\nCrypto's floor is belief. Belief doesn't do math."
+                        .age(.olderTeen): "Stocks have earnings, dividends, book value.\nA floor you can actually calculate.\nCrypto's floor is belief. Belief doesn't do math."
                     ]
                 ),
                 mood: .calm,
@@ -380,7 +380,7 @@ enum CryptoZoneStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Neither is 'good' or 'evil.'\nThey're different animals — one has a heartbeat\nof earnings, one runs on pure belief.",
+                text: "Neither is 'good' or 'evil.'\nThey're different animals. One has a heartbeat\nof earnings, one runs on pure belief.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -410,7 +410,7 @@ enum CryptoZoneStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Nothing was stolen — that's just what all-belief\nportfolios do. Foundation first, rocket on top.\nNow it's a lesson instead of a habit.",
+                        text: "Nothing was stolen. That's just what all-belief\nportfolios do. Foundation first, rocket on top.\nNow it's a lesson instead of a habit.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -463,7 +463,7 @@ enum CryptoZoneStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — cz_04 "Volatility & Risk"
+    // EPISODE 4 - cz_04 "Volatility & Risk"
     // The overnight crash hits. Jordan's been-there story lands, Dev drops
     // the drawdown math, and "buy the dip" meets "money you can lose."
     // ─────────────────────────────────────────────────────────────────────
@@ -478,15 +478,15 @@ enum CryptoZoneStories {
                 text: StoryText(
                     "6:12 AM. Your phone won't stop buzzing.\nEvery chart is red. Every group chat is screaming.",
                     variants: [
-                        .money(.noIncomeYet):    "6:12 AM. Your phone won't stop buzzing.\nEvery chart is red — and Tyler bought in YESTERDAY.",
-                        .money(.partTimeJob):    "6:12 AM. Your phone won't stop buzzing.\nEvery chart is red. You think about your savings and exhale — it's safe."
+                        .money(.noIncomeYet):    "6:12 AM. Your phone won't stop buzzing.\nEvery chart is red, and Tyler bought in YESTERDAY.",
+                        .money(.partTimeJob):    "6:12 AM. Your phone won't stop buzzing.\nEvery chart is red. You think about your savings and exhale. It's safe."
                     ]
                 ),
                 mood: .dread,
                 cily: .worried,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "-18%", label: "overnight — while everyone slept")
+                stat: StoryStat(value: "-18%", label: "overnight, while everyone slept")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -526,7 +526,7 @@ enum CryptoZoneStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "This is the one rule that survives every crash:\nonly money you could lose completely —\nand never money you'll need in the next five years.",
+                text: "This is the one rule that survives every crash:\nonly money you could lose completely,\nand never money you'll need in the next five years.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -549,7 +549,7 @@ enum CryptoZoneStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Plot twist: the dip dips again.\nNow the savings are down 30% — and the phone screen\njust cracked. Repair money is trapped in a red chart.",
+                        text: "Plot twist: the dip dips again.\nNow the savings are down 30%, and the phone screen\njust cracked. Repair money is trapped in a red chart.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -558,7 +558,7 @@ enum CryptoZoneStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's why the rule isn't 'never buy' —\nit's 'never with money you NEED.'\nNeeding it back is how dips force you to sell low.",
+                        text: "That's why the rule isn't 'never buy.'\nIt's 'never with money you NEED.'\nNeeding it back is how dips force you to sell low.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -574,7 +574,7 @@ enum CryptoZoneStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "And THAT'S position sizing.\nThe crash didn't get smaller —\nyou just made sure it couldn't reach anything that matters.",
+                        text: "And THAT'S position sizing.\nThe crash didn't get smaller.\nYou just made sure it couldn't reach anything that matters.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -588,10 +588,10 @@ enum CryptoZoneStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Look at you, {name} — the market dropped 18%\nand your heart rate didn't.\nThat calm is what 'risk you can afford' feels like.",
+                    "Look at you, {name}. The market dropped 18%\nand your heart rate didn't.\nThat calm is what 'risk you can afford' feels like.",
                     variants: [
-                        .money(.noIncomeYet):    "Look at you, {name} — you just watched a crash\nlike a scientist, not a victim.\nWhen your money arrives, the calm comes with it.",
-                        .money(.partTimeJob):    "Look at you, {name} — the market dropped 18%\nand your paycheck plans didn't move an inch.\nThat calm is what 'risk you can afford' feels like."
+                        .money(.noIncomeYet):    "Look at you, {name}. You just watched a crash\nlike a scientist, not a victim.\nWhen your money arrives, the calm comes with it.",
+                        .money(.partTimeJob):    "Look at you, {name}. The market dropped 18%\nand your paycheck plans didn't move an inch.\nThat calm is what 'risk you can afford' feels like."
                     ]
                 ),
                 mood: .triumph,
@@ -611,8 +611,8 @@ enum CryptoZoneStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — cz_05 "NFTs — What Went Wrong"
-    // The influencer drop, the countdown timer, and the Greater Fool —
+    // EPISODE 5 - cz_05 "NFTs, What Went Wrong"
+    // The influencer drop, the countdown timer, and the Greater Fool.
     // Maya nearly becomes someone's exit liquidity.
     // ─────────────────────────────────────────────────────────────────────
     private static let hundredKJpeg = StoryEpisode(
@@ -660,7 +660,7 @@ enum CryptoZoneStories {
                     "NFTs had no earnings. No rent. No interest.\nThe only plan was selling to someone MORE excited.\nThat plan has a name: the Greater Fool.",
                     variants: [
                         .age(.youngTeen): "Those ape pictures made no money on their own.\nThe only plan was finding someone MORE excited to buy.\nWhen excitement ran out, so did the buyers.",
-                        .age(.olderTeen): "No cash flows, no utility for most holders —\nvalue depended entirely on the next buyer.\nTextbook Greater Fool Theory, with wash trading on top."
+                        .age(.olderTeen): "No cash flows, no utility for most holders.\nValue depended entirely on the next buyer.\nTextbook Greater Fool Theory, with wash trading on top."
                     ]
                 ),
                 mood: .tension,
@@ -689,7 +689,7 @@ enum CryptoZoneStories {
             prompt: StoryText(
                 "The countdown hits five minutes. Maya: 'it's only $40 and it could be the next big one.' The buy button is glowing. What do you say?",
                 variants: [
-                    .money(.partTimeJob): "The countdown hits five minutes. $40 — two hours of your shift. Maya's already in line. What do you do?"
+                    .money(.partTimeJob): "The countdown hits five minutes. $40, which is two hours of your shift. Maya's already in line. What do you do?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -709,7 +709,7 @@ enum CryptoZoneStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "You just bought a seat as someone's exit liquidity —\nthe person hype needs so insiders can leave.\nExpensive seat. Permanent lesson. Worth it once.",
+                        text: "You just bought a seat as someone's exit liquidity:\nthe person hype needs so insiders can leave.\nExpensive seat. Permanent lesson. Worth it once.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -739,10 +739,10 @@ enum CryptoZoneStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Hype is not value, {name} — you just proved\nyou know the difference under a countdown timer.\nThat's harder than any quiz.",
+                    "Hype is not value, {name}. You just proved\nyou know the difference under a countdown timer.\nThat's harder than any quiz.",
                     variants: [
-                        .money(.noIncomeYet):    "Hype is not value, {name} — and you spotted it\nwith zero dollars at risk. That instinct\nwill be worth real money someday soon.",
-                        .money(.allowanceGifts): "Hype is not value, {name} — and your saved-up\nmoney is still yours because you knew it.\nThat's harder than any quiz."
+                        .money(.noIncomeYet):    "Hype is not value, {name}, and you spotted it\nwith zero dollars at risk. That instinct\nwill be worth real money someday soon.",
+                        .money(.allowanceGifts): "Hype is not value, {name}, and your saved-up\nmoney is still yours because you knew it.\nThat's harder than any quiz."
                     ]
                 ),
                 mood: .triumph,
@@ -762,7 +762,7 @@ enum CryptoZoneStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — cz_06 "Crypto Strategy" — SEASON FINALE
+    // EPISODE 6 - cz_06 "Crypto Strategy" - SEASON FINALE
     // ROCKETZ launches and rug-pulls. The crew walks away clean because
     // five episodes of understanding became one calm decision.
     // ─────────────────────────────────────────────────────────────────────
@@ -779,14 +779,14 @@ enum CryptoZoneStories {
                     "Saturday. 12:00 PM. ROCKETZ goes live.\nTyler went all in. The chat splits down the middle.",
                     variants: [
                         .money(.noIncomeYet):    "Saturday. 12:00 PM. ROCKETZ goes live.\nTyler went all in. Half the chat follows him. You don't.",
-                        .money(.partTimeJob):    "Saturday. 12:00 PM. ROCKETZ goes live.\nTyler went all in — and he's asking for YOUR savings next."
+                        .money(.partTimeJob):    "Saturday. 12:00 PM. ROCKETZ goes live.\nTyler went all in, and he's asking for YOUR savings next."
                     ]
                 ),
                 mood: .tension,
                 cily: .worried,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "+340%", label: "ROCKETZ, first 40 minutes — looking real")
+                stat: StoryStat(value: "+340%", label: "ROCKETZ, first 40 minutes, looking real")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -801,10 +801,10 @@ enum CryptoZoneStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Deep breath. Here's the real strategy:\nunder 18, exchanges won't even open you an account —\nso your move is learning, and you're five episodes deep.",
+                    "Deep breath. Here's the real strategy:\nunder 18, exchanges won't even open you an account,\nso your move is learning, and you're five episodes deep.",
                     variants: [
-                        .age(.olderTeen): "Deep breath. The real strategy at 18+:\nsmall slice — 5% of a portfolio max — long-term hold,\nthe giants over hype coins. Never a Tyler special.",
-                        .moneyAge(.partTimeJob, .olderTeen): "Deep breath. If you ever do this for real:\n5% of your portfolio max, long-term hold, BTC or ETH —\nnot a coin Tyler found forty minutes ago."
+                        .age(.olderTeen): "Deep breath. The real strategy at 18+:\nsmall slice, 5% of a portfolio max, long-term hold,\nthe giants over hype coins. Never a Tyler special.",
+                        .moneyAge(.partTimeJob, .olderTeen): "Deep breath. If you ever do this for real:\n5% of your portfolio max, long-term hold, BTC or ETH.\nNot a coin Tyler found forty minutes ago."
                     ]
                 ),
                 mood: .calm,
@@ -814,7 +814,7 @@ enum CryptoZoneStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Safety rules I learned the expensive way:\n2FA on everything. NEVER share a seed phrase.\nAnd 'guaranteed returns' is always — always — a scam.",
+                text: "Safety rules I learned the expensive way:\n2FA on everything. NEVER share a seed phrase.\nAnd 'guaranteed returns' is always, always, a scam.",
                 mood: .tension,
                 cily: .thinking,
                 haptic: .tick,
@@ -845,7 +845,7 @@ enum CryptoZoneStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "4:51 PM. ROCKETZ's creators sell everything and vanish.\nThe chart goes vertical — straight down.\nTyler's 'account' has no record you ever existed.",
+                        text: "4:51 PM. ROCKETZ's creators sell everything and vanish.\nThe chart goes vertical, straight down.\nTyler's 'account' has no record you ever existed.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -854,7 +854,7 @@ enum CryptoZoneStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's a rug pull — and you saw every warning sign\nfrom episodes one through five. No shame:\nnow the pattern lives in you, not in your wallet.",
+                        text: "That's a rug pull, and you saw every warning sign\nfrom episodes one through five. No shame:\nnow the pattern lives in you, not in your wallet.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -870,7 +870,7 @@ enum CryptoZoneStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "4:51 PM. ROCKETZ's creators vanish with the money.\nYour pretend $100? Pretend-gone — for free.\nTyler's very real paycheck didn't get that deal.",
+                        text: "4:51 PM. ROCKETZ's creators vanish with the money.\nYour pretend $100? Pretend-gone, for free.\nTyler's very real paycheck didn't get that deal.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -884,10 +884,10 @@ enum CryptoZoneStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Season over, {name} — and look what saved you.\nNot luck. The ledger question. The earnings question.\nPosition sizing. Hype radar. YOU did that.",
+                    "Season over, {name}, and look what saved you.\nNot luck. The ledger question. The earnings question.\nPosition sizing. Hype radar. YOU did that.",
                     variants: [
-                        .money(.noIncomeYet):    "Season over, {name} — and you beat it before\nyour first dollar even showed up. When money comes,\nthe knowledge will already be waiting.",
-                        .money(.partTimeJob):    "Season over, {name} — your savings survived a whole\nhype cycle untouched. Not luck: the ledger question,\nposition sizing, hype radar. YOU did that."
+                        .money(.noIncomeYet):    "Season over, {name}, and you beat it before\nyour first dollar even showed up. When money comes,\nthe knowledge will already be waiting.",
+                        .money(.partTimeJob):    "Season over, {name}. Your savings survived a whole\nhype cycle untouched. Not luck: the ledger question,\nposition sizing, hype radar. YOU did that."
                     ]
                 ),
                 mood: .triumph,
@@ -907,7 +907,7 @@ enum CryptoZoneStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Crypto Zone: cleared. But money has more worlds —\nand the next one is already unlocking.\nThe crew will be there. Will you?",
+            text: "Crypto Zone: cleared. But money has more worlds,\nand the next one is already unlocking.\nThe crew will be there. Will you?",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,

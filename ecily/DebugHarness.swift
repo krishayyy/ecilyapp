@@ -92,7 +92,7 @@ enum DebugHarness {
 
     /// Deterministic mock user. Built on the "guest" sentinel uid, so
     /// UserViewModel skips Firestore persistence entirely (and no Firebase
-    /// auth user exists in harness runs) — views render purely from this data.
+    /// auth user exists in harness runs), views render purely from this data.
     @MainActor
     static func makeMockUser() -> EcilyUser {
         var user = EcilyUser.guestUser(ageGroup: .midTeen)
@@ -141,7 +141,7 @@ enum DebugHarness {
 
 // MARK: - Harness Root
 
-/// Replaces RootView entirely in harness runs — no splash, no auth gate, no
+/// Replaces RootView entirely in harness runs, no splash, no auth gate, no
 /// cold-launch side effects (notification permission prompt is never fired).
 struct DebugHarnessRootView: View {
     var body: some View {
@@ -150,7 +150,7 @@ struct DebugHarnessRootView: View {
             // .large is the system default, so unforced runs are unchanged.
             .dynamicTypeSize(DebugHarness.forcedTypeSize ?? .large)
             .onAppear {
-                // Autoplay only drives canvases — screens stay untouched so
+                // Autoplay only drives canvases, screens stay untouched so
                 // navigation isn't randomly triggered mid-screenshot.
                 guard DebugHarness.autoplayEnabled,
                       case .canvas = DebugHarness.mode else { return }
@@ -183,6 +183,10 @@ struct DebugScreenHost: View {
 
     var body: some View {
         switch name.lowercased() {
+        // The FULL app, all 5 tabs, populated with the seeded fixture and fully
+        // navigable. Use `-open-screen main` to see the real tabbed experience
+        // (Home / Worlds / Trade / Cily / Stash) instead of one screen in isolation.
+        case "main", "app", "tabs": MainTabView()
         case "home":              HomeView(selectedTab: $homeTab)
         case "worlds":            WorldsView()
         case "trading", "trade":  TradingView()
@@ -190,6 +194,16 @@ struct DebugScreenHost: View {
         case "profile":           ProfileView()
         case "shop":              ShopView()
         case "save", "stash":     SaveView()
+        case "tree", "grove":     LearningTreeMapView(onDismiss: {})
+        case "worldtree", "map":  WorldTreeMapView(onSelect: { _ in }, onDismiss: {})
+        case "prologue", "seed", "onboarding":
+            SeedOnboardingView(
+                debugStartBeat: Int(DebugHarness.value(after: "-onb-beat") ?? "0") ?? 0,
+                onComplete: { _, _ in })
+        case "onbflow", "onbsteps", "grow":
+            OnboardingFlowHarness(step: Int(DebugHarness.value(after: "-onb-step") ?? "1") ?? 1)
+        case "opal", "convo":
+            OpalOnboardingView(debugStartBeat: Int(DebugHarness.value(after: "-beat") ?? "0") ?? 0)
         default:                  fallback
         }
     }
@@ -206,6 +220,17 @@ struct DebugScreenHost: View {
         } else {
             DebugHarnessMessage(text: "Unknown screen \"\(name)\"")
         }
+    }
+
+    // Lands directly on the step flow (the growing-world background), bypassing the
+    // plant prologue so the growth keyframes per step can be inspected/screenshotted.
+    private struct OnboardingFlowHarness: View {
+        let step: Int
+        init(step: Int) {
+            UserDefaults.standard.set(true, forKey: "ecily_seen_prologue")
+            self.step = step
+        }
+        var body: some View { OnboardingFlowView(initialStep: step) }
     }
 
     static func findLesson(_ id: String) -> (World, Lesson)? {
@@ -241,20 +266,20 @@ struct DebugHarnessMessage: View {
 /// assistive technology would: `accessibilityIncrement()` on adjustable
 /// elements (sliders, dials, drag handles) and the canvases' named custom
 /// actions (e.g. "Commit my estimate and reveal the real curve"). Production
-/// canvas code is untouched — this exercises their existing public state.
+/// canvas code is untouched, this exercises their existing public state.
 @MainActor
 final class AutoplayDriver {
     static let shared = AutoplayDriver()
     private var timer: Timer?
 
-    /// Increments fired per adjustable element per beat — enough to sweep a
+    /// Increments fired per adjustable element per beat, enough to sweep a
     /// slider min → mid → max across a few beats without teleporting it.
     private let incrementsPerBeat = 5
 
     func start(interval: TimeInterval = 1.5) {
         guard timer == nil else { return }
-        let t = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.beat() }
+        let t = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
+            Task { @MainActor [weak self] in self?.beat() }
         }
         timer = t
         RunLoop.main.add(t, forMode: .common)
@@ -295,7 +320,7 @@ final class AutoplayDriver {
     }
 
     /// Collects accessibility elements from both the static `accessibilityElements`
-    /// array, the dynamic element-count protocol, and plain subview recursion —
+    /// array, the dynamic element-count protocol, and plain subview recursion, 
     /// SwiftUI surfaces its elements through different paths per container.
     private func collect(_ node: NSObject, into elements: inout [NSObject],
                          visited: inout Set<ObjectIdentifier>, depth: Int) {

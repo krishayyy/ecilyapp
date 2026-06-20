@@ -3,21 +3,21 @@
 //  ecily
 //
 //  Pure planning logic for the adaptive notification system. Decides WHAT
-//  fires WHEN — NotificationManager owns the UNUserNotificationCenter calls.
+//  fires WHEN, NotificationManager owns the UNUserNotificationCenter calls.
 //
 //  Copy rotation: every message type carries 4-5 variants and the variant is
 //  picked by day-of-year, so the message on day N+1 never repeats day N.
 //
 //  Escalation ladder (relative to the last app open, all at the user's
 //  adaptive reminder time):
-//    +1d  day-of streak message — tiered by streak length; overridden by
+//    +1d  day-of streak message, tiered by streak length; overridden by
 //         milestone proximity ("2 days from a 30-day streak") or, if the
 //         streak was just lost, streak-repair framing
-//    +2d  streak slipped — comeback framing (fires only if they went quiet)
+//    +2d  streak slipped, comeback framing (fires only if they went quiet)
 //    +3d  gentle comeback
 //    +5d  re-engagement (reviews piling up)
 //    +7d  last call
-//    weekly (Saturday) league nudge — promotion framing when the cached
+//    weekly (Saturday) league nudge, promotion framing when the cached
 //         snapshot shows striking distance, generic otherwise
 //
 
@@ -98,7 +98,7 @@ enum NotificationPlanner {
             return (comps, day)
         }
 
-        // Day +1 — the day-of streak message.
+        // Day +1, the day-of streak message.
         if let slot = fire(daysAhead: 1) {
             let copy: (title: String, body: String)
             if streakJustLost {
@@ -111,7 +111,7 @@ enum NotificationPlanner {
             items.append(.init(id: "ecily.daily.1", title: copy.title, body: copy.body, dateComponents: slot.comps))
         }
 
-        // Quiet-user ladder — each step only ever fires if the user stayed away
+        // Quiet-user ladder, each step only ever fires if the user stayed away
         // (every app open rebuilds this schedule from scratch).
         let ladder: [(offset: Int, copies: [(String, String)])] = [
             (2, slippedCopy()),
@@ -129,7 +129,7 @@ enum NotificationPlanner {
             ))
         }
 
-        // Weekly league nudge — next Saturday at the adaptive reminder time.
+        // Weekly league nudge, next Saturday at the adaptive reminder time.
         if let league {
             var match = DateComponents()
             match.weekday = 7
@@ -147,7 +147,7 @@ enum NotificationPlanner {
 
     // MARK: - Variant rotation
 
-    /// Day-of-year keyed pick — consecutive days walk consecutive indices, so
+    /// Day-of-year keyed pick, consecutive days walk consecutive indices, so
     /// the same slot never shows the same copy two days running.
     static func variant<T>(_ options: [T], on date: Date, calendar: Calendar = .current) -> T {
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 0
@@ -210,7 +210,7 @@ enum NotificationPlanner {
         [
             ("Streak repair starts now", "Yesterday's gone. Day 1 of the comeback is today."),
             ("Round two", "Every legendary streak has a restart story. Write yours."),
-            ("The comeback episode", "Lost streaks rebuild fast — day 1 takes two minutes."),
+            ("The comeback episode", "Lost streaks rebuild fast, day 1 takes two minutes."),
             ("Fresh start, same goal", "Your money brain didn't reset. Pick the streak back up.")
         ]
     }
@@ -220,7 +220,7 @@ enum NotificationPlanner {
     static func slippedCopy() -> [(String, String)] {
         [
             ("Your streak slipped", "It happens. The comeback starts with one quick lesson."),
-            ("Streak down — not out", "Two days quiet. The rebuild starts whenever you do."),
+            ("Streak down, not out", "Two days quiet. The rebuild starts whenever you do."),
             ("Plot twist", "The streak broke. The knowledge didn't. Come restart."),
             ("Day 1 again?", "Restarting is undefeated. One lesson gets you back.")
         ]
@@ -237,7 +237,7 @@ enum NotificationPlanner {
 
     static func reEngageCopy() -> [(String, String)] {
         [
-            ("Five days. Cily noticed.", "Money skills fade fast — a 2-minute review fixes that."),
+            ("Five days. Cily noticed.", "Money skills fade fast, a 2-minute review fixes that."),
             ("Your reviews are piling up", "Five days of questions are waiting. Knock them out."),
             ("Miss you, honestly", "Five days out. Come flex that money brain."),
             ("Small step, big save", "One lesson today restarts everything.")
@@ -260,7 +260,7 @@ enum NotificationPlanner {
         switch league.rank {
         case 1:
             return [
-                ("#1 in \(name)", "Top of the table. Stay sharp — the gap resets weekly."),
+                ("#1 in \(name)", "Top of the table. Stay sharp, the gap resets weekly."),
                 ("Defend the crown", "You lead \(name). One lazy week changes that."),
                 ("League leader", "Still #1 in \(name). Keep it boring for everyone else."),
                 ("View from the top", "#1 of \(league.memberCount) in \(name). Hold the line this week.")
@@ -277,7 +277,7 @@ enum NotificationPlanner {
                 ("League check-in", "\(name) kept moving this week. See where you stand."),
                 ("Your league misses you", "Fresh week in \(name). Time to climb."),
                 ("New week, new matchup", "\(name) resets the race weekly. Go look."),
-                ("Scoreboard's live", "See who's up in \(name) — and pass them.")
+                ("Scoreboard's live", "See who's up in \(name), and pass them.")
             ]
         }
     }

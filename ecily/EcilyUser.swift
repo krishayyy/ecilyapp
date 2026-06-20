@@ -55,14 +55,14 @@ struct EcilyUser: Codable, Identifiable {
     var colorScheme: AppColorScheme
     var accentTheme: AccentTheme
 
-    // Birthday (optional — captured during onboarding for accurate age)
+    // Birthday (optional, captured during onboarding for accurate age)
     var birthday: Date?
 
     // Progress
     var xp: Int
     var level: Int
     var streak: Int
-    /// Highest streak ever reached — optional so pre-existing Firestore docs
+    /// Highest streak ever reached, optional so pre-existing Firestore docs
     /// decode unchanged. Trophy shelf reads max(streak, bestStreak ?? 0).
     var bestStreak: Int?
     var lastActiveDate: Date?
@@ -93,7 +93,7 @@ struct EcilyUser: Codable, Identifiable {
     // Role
     var role: UserRole
     var classroomCode: String?    // for students who joined a teacher's class
-    var ownClassroomCode: String? // for teachers — their generated code
+    var ownClassroomCode: String? // for teachers, their generated code
 
     // Onboarding
     var isOnboardingComplete: Bool
@@ -110,7 +110,7 @@ struct EcilyUser: Codable, Identifiable {
     var lessonSummaries: [String: String]   // lessonID → "2-bullet summary of key learnings"
     var learningArc: String?                // AI narrative updated after each lesson
 
-    // Daily Review — Leitner spaced repetition, keyed by quiz-question ID.
+    // Daily Review, Leitner spaced repetition, keyed by quiz-question ID.
     // Seeded lazily by ReviewView (completed-lesson questions without state
     // are treated as box 1, due now) and advanced via recordReview.
     var reviewState: [String: ReviewItemState] = [:]
@@ -411,7 +411,7 @@ enum AgeGroup: String, Codable, CaseIterable {
         case .midTeen:
             return "Casual but informative. Use examples like first jobs, saving for a car, or phone upgrades."
         case .olderTeen:
-            return "More mature. Reference real adult decisions — taxes, first apartment, investing seriously."
+            return "More mature. Reference real adult decisions, taxes, first apartment, investing seriously."
         }
     }
 }
@@ -467,11 +467,11 @@ enum AccentTheme: String, Codable, CaseIterable {
 
     var color: Color {
         switch self {
-        case .periwinkle: return Color(hex: "#C8A882")  // Champagne — warm gold
-        case .rose:       return Color(hex: "#C49090")  // Blush — dusty rose
-        case .sky:        return Color(hex: "#7B9EC8")  // Frost — dusty blue
-        case .lavender:   return Color(hex: "#7DAA8A")  // Sage — muted green
-        case .slate:      return Color(hex: "#8A9BB0")  // Stone — cool slate
+        case .periwinkle: return Color(hex: "#C8A882")  // Champagne, warm gold
+        case .rose:       return Color(hex: "#C49090")  // Blush, dusty rose
+        case .sky:        return Color(hex: "#7B9EC8")  // Frost, dusty blue
+        case .lavender:   return Color(hex: "#7DAA8A")  // Sage, muted green
+        case .slate:      return Color(hex: "#8A9BB0")  // Stone, cool slate
         }
     }
 
@@ -535,7 +535,7 @@ struct Portfolio: Codable {
         self.balance = try c.decode(Double.self, forKey: .balance)
         self.holdings = try c.decode([Holding].self, forKey: .holdings)
         self.isPermanent = try c.decode(Bool.self, forKey: .isPermanent)
-        // Older docs predate snapshots — synthesized Decodable would fail the
+        // Older docs predate snapshots, synthesized Decodable would fail the
         // ENTIRE user decode on the missing key, so default it here.
         self.snapshots = try c.decodeIfPresent([PortfolioSnapshot].self, forKey: .snapshots) ?? []
     }

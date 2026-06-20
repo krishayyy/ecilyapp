@@ -2,7 +2,7 @@
 //  StockDetailSheetSections.swift
 //  ecily
 //
-//  Section cards for StockDetailSheet — progressive disclosure, information,
+//  Section cards for StockDetailSheet, progressive disclosure, information,
 //  about, risk meter, Ask Cily, and the legacy stats/position/trade-bar cards.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -10,7 +10,7 @@ import SwiftUI
 
 extension StockDetailSheet {
 
-    // MARK: Progressive disclosure — "More on {company}"
+    // MARK: Progressive disclosure, "More on {company}"
 
     @ViewBuilder
     var moreDisclosure: some View {
@@ -66,7 +66,7 @@ extension StockDetailSheet {
                     .font(EcilyDesign.Fonts.mono(15, weight: .bold))
                     .foregroundColor(riskColor(risk))
             }
-            // Quiet two-layer bar — one tier color, no gauge clichés. The
+            // Quiet two-layer bar, one tier color, no gauge clichés. The
             // percentage above carries the precise value.
             RiskBar(risk: risk, color: riskColor(risk))
             HStack(spacing: 0) {
@@ -92,7 +92,7 @@ extension StockDetailSheet {
     }
 
     private func riskFraction(for symbol: String) -> Double {
-        // Educational volatility estimate by sector — not investment advice.
+        // Educational volatility estimate by sector, not investment advice.
         let sector = stockSectors[symbol]?.lowercased() ?? ""
         switch sector {
         case let s where s.contains("crypto"):                    return 0.92
@@ -175,7 +175,7 @@ extension StockDetailSheet {
             .frame(height: 1)
     }
 
-    // MARK: About card — logo, sector chip, teen description
+    // MARK: About card, logo, sector chip, teen description
 
     var aboutCard: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -187,7 +187,7 @@ extension StockDetailSheet {
                         .foregroundColor(textPrimary)
                         .lineLimit(2)
                     if let sector = stockSectors[quote.symbol] {
-                        // Sentence case — allcaps+tracking is reserved for section labels.
+                        // Sentence case, allcaps+tracking is reserved for section labels.
                         Text(sector)
                             .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                             .foregroundColor(EcilyDesign.Colors.xpBlue)
@@ -213,7 +213,7 @@ extension StockDetailSheet {
         .padding(.top, EcilyDesign.Spacing.md)
     }
 
-    // MARK: Key stats strip — prev close, today's change, day %
+    // MARK: Key stats strip, prev close, today's change, day %
 
     var statsCard: some View {
         let divider = isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.08)
@@ -299,7 +299,7 @@ extension StockDetailSheet {
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: Ask Cily card — premium, fully wired via MainTabView observer
+    // MARK: Ask Cily card, premium, fully wired via MainTabView observer
 
     var askCilyCard: some View {
         Button {
@@ -320,7 +320,7 @@ extension StockDetailSheet {
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    // CTA — sentence case, no tracking.
+                    // CTA, sentence case, no tracking.
                     Text("Ask Cily about \(quote.symbol.replacingOccurrences(of: ".", with: "-"))")
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.xpBlue)
@@ -348,7 +348,7 @@ extension StockDetailSheet {
         .padding(.top, EcilyDesign.Spacing.lg)
     }
 
-    // MARK: Trade bar — press-scale buttons
+    // MARK: Trade bar, press-scale buttons
 
     var tradeBar: some View {
         HStack(spacing: 12) {

@@ -34,7 +34,7 @@ private let kRiveStateMachine  = "CilyStateMachine"
 /// Boolean / trigger input names per expression.
 /// The state machine should have one boolean input named "Expression" set via
 /// the integer constant below, OR individual trigger inputs listed here.
-/// Either convention works — choose one with the designer and keep it consistent.
+/// Either convention works, choose one with the designer and keep it consistent.
 ///
 /// Recommended convention: a single Integer input "ExpressionIndex" whose
 /// values map to CilyExpression cases as defined in kRiveExpressionIndex.
@@ -42,7 +42,7 @@ private let kRiveInputExpression   = "ExpressionIndex"   // Integer input
 private let kRiveInputOutfit       = "OutfitIndex"        // Integer input
 private let kRiveInputBlink        = "Blink"              // Trigger input (optional)
 
-/// Integer values for ExpressionIndex — must match the Rive state machine's
+/// Integer values for ExpressionIndex, must match the Rive state machine's
 /// integer comparison conditions exactly.
 private enum RiveExpressionIndex {
     static let happy       = 0
@@ -121,7 +121,7 @@ private struct RiveCilyViewLive: View {
     // RiveViewModel owns the Rive file + state machine lifetime.
     // StateObject is correct here: this view owns the VM.
     // NOTE: verify `RiveViewModel(fileName:stateMachineName:)` signature
-    //       against the installed RiveRuntime version — the parameter labels
+    //       against the installed RiveRuntime version, the parameter labels
     //       have been stable since rive-ios 5.x but confirm before shipping.
     @StateObject private var rvm = RiveViewModel(
         fileName: "Cily",                   // "Cily.riv" added to bundle (no extension)
@@ -153,7 +153,7 @@ private struct RiveCilyViewLive: View {
         case .sleeping:    index = RiveExpressionIndex.sleeping
         case .worried:     index = RiveExpressionIndex.worried
         }
-        // setInput(_:value:) — verify label form against RiveRuntime docs.
+        // setInput(_:value:), verify label form against RiveRuntime docs.
         // Alternatives seen in the SDK: setInput(_:value:) for Bool/Double,
         // triggerInput(_:) for triggers.  Integer inputs use Double overload.
         rvm.setInput(kRiveInputExpression, value: Double(index))

@@ -1,5 +1,5 @@
 // SocialService+League.swift
-// ecily — Fantasy trading league Firestore operations
+// ecily, Fantasy trading league Firestore operations
 
 import Foundation
 import FirebaseFirestore
@@ -272,7 +272,7 @@ extension SocialService {
             scored.append(ScoredMatchup(id: matchup.id, r1: r1, r2: r2, winnerUID: winner))
         }
 
-        // 3. Commit ALL writes in a single batch — all succeed or all fail
+        // 3. Commit ALL writes in a single batch, all succeed or all fail
         let batch = db.batch()
         let nextWeek = expectedWeek + 1
         let leagueCol = db.collection(TradingLeague.collection).document(lid)
@@ -331,7 +331,7 @@ extension SocialService {
             }
         }
 
-        // Single atomic commit — if this fails, nothing was written
+        // Single atomic commit, if this fails, nothing was written
         try await batch.commit()
         // Lock was cleared inside the batch, so defer's updateData is a harmless no-op
     }

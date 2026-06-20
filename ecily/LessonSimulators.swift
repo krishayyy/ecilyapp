@@ -1,5 +1,5 @@
 // LessonSimulators.swift
-// ecily — Premium interactive financial lesson simulators
+// ecily, Premium interactive financial lesson simulators
 
 import SwiftUI
 import Charts
@@ -23,7 +23,7 @@ struct SimulatorLauncher: View {
 // MARK: - Simulator 1: Paycheck Calculator
 
 struct PaycheckCalculatorView: View {
-    /// True when hosted inside a lesson beat — the beat owns the title/close
+    /// True when hosted inside a lesson beat, the beat owns the title/close
     /// chrome, so the simulator's own header (and its dismiss) is hidden.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
@@ -35,7 +35,7 @@ struct PaycheckCalculatorView: View {
 
     private let ficaRate: Double = 0.0765
     private let facts = [
-        "Your employer matches your FICA contribution — they pay another 7.65% on top.",
+        "Your employer matches your FICA contribution, they pay another 7.65% on top.",
         "Federal withholding is an estimate; you settle up when you file taxes each April.",
         "Pre-tax benefits like a 401(k) reduce your taxable income before taxes are applied."
     ]
@@ -125,7 +125,7 @@ struct PaycheckCalculatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Canvas is always-dark, so pin the scheme — adaptive chrome (SimCard,
+        // Canvas is always-dark, so pin the scheme, adaptive chrome (SimCard,
         // SimSlider, SimulatorHeader) then agrees with it in light mode too.
         .environment(\.colorScheme, .dark)
     }
@@ -134,7 +134,7 @@ struct PaycheckCalculatorView: View {
 // MARK: - Simulator 2: Compound Interest
 
 struct CompoundInterestView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var principal: Double = 1000
@@ -287,7 +287,7 @@ struct CompoundInterestView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
     }
 }
@@ -295,7 +295,7 @@ struct CompoundInterestView: View {
 // MARK: - Simulator 3: Credit Score
 
 struct CreditScoreSimulatorView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var paymentHistory: Int = 0       // 0=ontime, 1=sometimes, 2=often
@@ -389,7 +389,7 @@ struct CreditScoreSimulatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
     }
 }
@@ -397,7 +397,7 @@ struct CreditScoreSimulatorView: View {
 // MARK: - Simulator 4: Loan Amortization
 
 struct LoanAmortizationView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
     @State private var loanAmount: Double = 25000
@@ -501,7 +501,7 @@ struct LoanAmortizationView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
     }
 }
@@ -707,7 +707,7 @@ private struct StatBadge: View {
 // MARK: - Needs vs Wants Swipe Activity
 
 struct NeedsWantsActivityView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
@@ -718,11 +718,11 @@ struct NeedsWantsActivityView: View {
 
     private let items: [NWItem] = [
         NWItem(id: 0, label: "Monthly Rent",   icon: "house.fill", isNeed: true,  hint: "Shelter is a basic need."),
-        NWItem(id: 1, label: "Netflix",        icon: "play.tv.fill", isNeed: false, hint: "Entertainment is a want — free options exist."),
+        NWItem(id: 1, label: "Netflix",        icon: "play.tv.fill", isNeed: false, hint: "Entertainment is a want, free options exist."),
         NWItem(id: 2, label: "Groceries",      icon: "cart.fill", isNeed: true,  hint: "Food is essential."),
         NWItem(id: 3, label: "Air Jordans",    icon: "figure.walk", isNeed: false, hint: "Shoes are a need; designer ones are a want."),
         NWItem(id: 4, label: "Electricity",    icon: "bolt.fill", isNeed: true,  hint: "Utilities keep you alive and connected."),
-        NWItem(id: 5, label: "Spotify",        icon: "music.note", isNeed: false, hint: "Music streaming is a want — free options exist."),
+        NWItem(id: 5, label: "Spotify",        icon: "music.note", isNeed: false, hint: "Music streaming is a want, free options exist."),
         NWItem(id: 6, label: "Medicine",       icon: "cross.case.fill", isNeed: true,  hint: "Healthcare is a core need."),
         NWItem(id: 7, label: "New iPhone",     icon: "iphone", isNeed: false, hint: "A working phone may be a need; the latest model is a want."),
         NWItem(id: 8, label: "Water Bill",     icon: "drop.fill", isNeed: true,  hint: "Clean water is non-negotiable."),
@@ -745,7 +745,7 @@ struct NeedsWantsActivityView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()   // Simulators are intentionally always-dark immersive surfaces
             if finished { finishedView } else { gameView }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
         .onDisappear { choreo.cancelAll() }
     }
@@ -886,7 +886,7 @@ struct NeedsWantsActivityView: View {
                 .font(EcilyDesign.Fonts.display(52, weight: .semibold))
                 .foregroundColor(correctCount >= 9 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
                 .symbolRenderingMode(.hierarchical)
-            Text(correctCount >= 9 ? "You know a need when you see one." : correctCount >= 7 ? "Solid instincts — a few gray areas got you." : "The line's blurrier than it looks — run it back.")
+            Text(correctCount >= 9 ? "You know a need when you see one." : correctCount >= 7 ? "Solid instincts, a few gray areas got you." : "The line's blurrier than it looks, run it back.")
                 .font(EcilyDesign.Fonts.display(26, weight: .bold)).foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -897,7 +897,7 @@ struct NeedsWantsActivityView: View {
                 VStack(spacing: 6) {
                     Text("KEY RULE").font(EcilyDesign.Fonts.body(10, weight: .black))
                         .foregroundColor(EcilyDesign.Colors.gold).tracking(2)
-                    Text("Needs keep you alive and functional. Wants improve your quality of life. Budget for needs first — then use what's left for wants.")
+                    Text("Needs keep you alive and functional. Wants improve your quality of life. Budget for needs first, then use what's left for wants.")
                         .font(EcilyDesign.Fonts.body(13))
                         .foregroundColor(.white.opacity(0.8))
                         .multilineTextAlignment(.center).lineSpacing(3)

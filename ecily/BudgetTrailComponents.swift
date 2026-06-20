@@ -1,5 +1,5 @@
 // BudgetTrailComponents.swift
-// ecily — Episode nodes, connectors, shimmer, and Cily coach bubble for the Budget City trail.
+// ecily, Episode nodes, connectors, shimmer, and Cily coach bubble for the Budget City trail.
 
 import SwiftUI
 
@@ -147,7 +147,7 @@ struct EpisodeNodeView: View {
 
     var body: some View {
         ZStack {
-            // Outer glow ring — current only
+            // Outer glow ring, current only
             if state == .current {
                 Circle()
                     .fill(episode.accentColor.opacity(glowPulse ? 0.22 : 0.06))
@@ -387,7 +387,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 
 @MainActor
 func renderCardToImage(_ card: SeasonCompleteCard) -> UIImage? {
-    // ImageRenderer runs headless — it never populates @Environment(\.colorScheme),
+    // ImageRenderer runs headless, it never populates @Environment(\.colorScheme),
     // so the card would always render in light mode. Pin it to dark explicitly,
     // which is what the share card is designed for.
     let renderer = ImageRenderer(content: card.frame(width: 360).environment(\.colorScheme, .dark))

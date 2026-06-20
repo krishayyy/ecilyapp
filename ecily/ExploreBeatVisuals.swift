@@ -111,7 +111,7 @@ private struct CurveScrubCanvas: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Readout — the number IS the headline
+            // Readout, the number IS the headline
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(spec.format(currentValue))
                     .font(EcilyDesign.Fonts.mono(40, weight: .bold))
@@ -224,7 +224,7 @@ private struct CurveScrubCanvas: View {
         }
     }
 
-    /// Haptic detent every tenth of the domain — the scrub feels notched.
+    /// Haptic detent every tenth of the domain, the scrub feels notched.
     private func tickDetent(t: Double) {
         let detent = Int(t * 10)
         if detent != lastDetent {
@@ -266,7 +266,7 @@ private struct AllocationCanvas: View {
         }
         .onAppear {
             guard values.isEmpty else { return }
-            // Start deliberately wrong — even thirds — so there's a puzzle.
+            // Start deliberately wrong, even thirds, so there's a puzzle.
             let even = 100.0 / Double(spec.segments.count)
             values = Array(repeating: even, count: spec.segments.count)
             lastTick = Array(repeating: 0, count: spec.segments.count)
@@ -320,7 +320,7 @@ private struct AllocationCanvas: View {
         .animation(EcilyMotion.tap, value: onTarget)
     }
 
-    /// Pin the dragged row, scale the rest to absorb the remainder — the pie
+    /// Pin the dragged row, scale the rest to absorb the remainder, the pie
     /// constraint (sum = 100) stays true without fighting the finger.
     private func set(index: Int, to newValue: Double) {
         guard values.indices.contains(index) else { return }

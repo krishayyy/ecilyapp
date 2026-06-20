@@ -2,7 +2,7 @@
 //  PlaylistViews.swift
 //  ecily
 //
-//  Spotify-inspired stock playlists — curate, name, share.
+//  Spotify-inspired stock playlists, curate, name, share.
 //  Design: album-cover grid card, colored gradient headers, spring-first motion.
 
 import SwiftUI
@@ -104,7 +104,7 @@ struct PlaylistsSection: View {
                         .font(EcilyDesign.Typography.label(.black))
                         .foregroundColor(isDark ? Color.white.opacity(0.85) : EcilyDesign.Colors.surface1)
                         .tracking(0.2)
-                    Text("Group your stocks like albums — share or keep it private")
+                    Text("Group your stocks like albums, share or keep it private")
                         .font(EcilyDesign.Typography.caption(.regular))
                         .foregroundColor(isDark ? Color.white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45))
                         .lineLimit(2)
@@ -341,7 +341,7 @@ struct PlaylistDetailSheet: View {
                                 ShareLink(
                                     item: "Check out my \(playlist.name) playlist on Ecily!",
                                     subject: Text(playlist.name),
-                                    message: Text("I'm trading \(playlist.symbols.joined(separator: ", ")) — \(playlist.tagline)")
+                                    message: Text("I'm trading \(playlist.symbols.joined(separator: ", ")), \(playlist.tagline)")
                                 ) {
                                     Label("Share Playlist", systemImage: "square.and.arrow.up")
                                 }

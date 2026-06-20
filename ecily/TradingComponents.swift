@@ -2,7 +2,7 @@
 //  TradingComponents.swift
 //  ecily
 //
-//  Shared visual primitives for the trading surfaces — card chrome, press
+//  Shared visual primitives for the trading surfaces, card chrome, press
 //  styles, skeletons, loading indicators, and inline error states.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -13,10 +13,10 @@ let kTabBarInset: CGFloat = 100
 
 // MARK: - Trading Palette (single source for the terminal near-blacks)
 
-/// The documented terminal surfaces — every near-black in the trading cluster
+/// The documented terminal surfaces, every near-black in the trading cluster
 /// resolves to one of these three. No ad-hoc hexes.
 enum TradingPalette {
-    /// Deepest background — screens, sheets, and text on accent fills.
+    /// Deepest background, screens, sheets, and text on accent fills.
     static let void = Color(hex: "#080808")
     /// Terminal card / raised surface (DESIGN.md terminal card).
     static let surface = Color(hex: "#1A1A26")
@@ -38,7 +38,7 @@ func tradingCard(_ isDark: Bool) -> some View {
 
 // MARK: - Flat Row Chrome (list rows sit on the base background)
 
-/// Flat list-row treatment — no card fill/border/shadow per row. Rows sit
+/// Flat list-row treatment, no card fill/border/shadow per row. Rows sit
 /// directly on the base background, separated by a hairline divider inset to
 /// the text column. The terminal card is reserved for true groupings (chart
 /// card, stat strip, info panels).
@@ -47,7 +47,7 @@ private struct FlatRowChrome: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Uniform row height — keeps skeletons, quote rows (44pt star),
+            // Uniform row height, keeps skeletons, quote rows (44pt star),
             // and plain rows on the same rhythm so swaps never shift the list.
             .frame(minHeight: 44)
             .padding(.vertical, 14)
@@ -67,10 +67,10 @@ extension View {
     }
 }
 
-// MARK: - Card Press Style (real button semantics — slide-off cancels)
+// MARK: - Card Press Style (real button semantics, slide-off cancels)
 
 /// Press feedback via ButtonStyle.isPressed: correct UIKit touch-cancel and
-/// scroll discrimination for free — a card never sticks pressed while the
+/// scroll discrimination for free, a card never sticks pressed while the
 /// list scrolls, and sliding a finger off cancels the action.
 struct CardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -82,7 +82,7 @@ struct CardPressStyle: ButtonStyle {
 
 // MARK: - Stock Row Skeleton (loading placeholder, matches StockListRow geometry)
 
-/// Row-shaped skeleton so loading lists keep their layout — quotes crossfade
+/// Row-shaped skeleton so loading lists keep their layout, quotes crossfade
 /// in place instead of popping into an empty void.
 struct StockRowSkeleton: View {
     let index: Int
@@ -128,7 +128,7 @@ struct StockRowSkeleton: View {
     }
 }
 
-// MARK: - Live Price Dot (chart endpoint — halo breathes, core stays static)
+// MARK: - Live Price Dot (chart endpoint, halo breathes, core stays static)
 
 struct LivePriceDot: View {
     let color: Color
@@ -138,7 +138,7 @@ struct LivePriceDot: View {
 
     var body: some View {
         ZStack {
-            // Only the halo layer animates — the 'live data' breath.
+            // Only the halo layer animates, the 'live data' breath.
             Circle()
                 .fill(color.opacity(pulse ? 0.10 : 0.30))
                 .frame(width: 26, height: 26)
@@ -165,7 +165,7 @@ struct LivePriceDot: View {
 
 // MARK: - Chart Loading Bar (quiet indeterminate pulse, replaces the spinner)
 
-/// Appears only after 600ms — fast loads never show chrome. Sits bottom-center,
+/// Appears only after 600ms, fast loads never show chrome. Sits bottom-center,
 /// on-axis with the data, instead of a spinner over the live chart.
 struct ChartLoadingBar: View {
     let color: Color
@@ -223,7 +223,7 @@ struct RiskBar: View {
 
 // MARK: - Inline Error Card (Discover / Portfolio load failures)
 
-/// Quiet, on-brand failure state with a retry action — failures must never
+/// Quiet, on-brand failure state with a retry action, failures must never
 /// render as a silently empty screen.
 struct TradingErrorCard: View {
     let message: String

@@ -1,11 +1,11 @@
 // PortfolioService.swift
-// ecily — Firestore ops + trade math for the single-player paper portfolio.
+// ecily, Firestore ops + trade math for the single-player paper portfolio.
 //
 // Extracted from UserViewModel (portfolioBuy / portfolioSell / savePortfolioOnly)
 // so the money-moving mutations live behind one seam. The trade math itself is
 // pure (PortfolioTradeMath) and unit-testable without Firestore; the service
 // wraps it in the same atomic runTransaction pattern the view model used:
-// read the live user document, mutate ONLY the portfolio field, write it back —
+// read the live user document, mutate ONLY the portfolio field, write it back, 
 // so no concurrent XP grant, lesson completion, or streak update can be
 // silently overwritten.
 
@@ -15,11 +15,11 @@ import FirebaseFirestore
 // MARK: - Pure Trade Math (the Firestore-free seam)
 
 /// Average-cost paper-trading math, exactly as the Firestore transactions
-/// apply it. Pure value-in/value-out — no I/O, no side effects — so the
+/// apply it. Pure value-in/value-out, no I/O, no side effects, so the
 /// cost/proceeds, weighted-average basis, and guard rules are unit-testable.
 enum PortfolioTradeMath {
 
-    /// Shares-owned guard slack on a sell — "sell ALL" survives float drift.
+    /// Shares-owned guard slack on a sell, "sell ALL" survives float drift.
     static let sellShareEpsilon = 0.00001
     /// Positions below this share count after a sell are removed as dust.
     static let dustShareThreshold = 0.0001
@@ -96,7 +96,7 @@ final class PortfolioService {
 
     /// Executes a buy inside a Firestore transaction. Returns the updated
     /// portfolio on a committed write, or nil when the transaction no-oped
-    /// (encode failure) — matching the prior UserViewModel behavior exactly.
+    /// (encode failure), matching the prior UserViewModel behavior exactly.
     func executeBuy(uid: String, symbol: String, shares: Double, price: Double) async throws -> Portfolio? {
         let userRef = db.collection("users").document(uid)
 
@@ -170,7 +170,7 @@ final class PortfolioService {
         return result
     }
 
-    /// Writes only the portfolio field — safe to call concurrently with
+    /// Writes only the portfolio field, safe to call concurrently with
     /// other user-document writes (XP, streak, lesson progress).
     func savePortfolio(uid: String, _ portfolio: Portfolio) async {
         do {

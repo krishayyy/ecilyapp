@@ -2,7 +2,7 @@
 //  SaveView.swift
 //  ecily
 //
-//  Premium budget tab — abundance framing, gauge cards, capture bar.
+//  Premium budget tab, abundance framing, gauge cards, capture bar.
 //  One-ups Copilot on design. Psychology-backed. All on-device.
 //
 
@@ -301,7 +301,7 @@ struct SaveView: View {
                 }
             }
 
-            // The centerpiece — a chunky spend rail in the hero ink color
+            // The centerpiece, a chunky spend rail in the hero ink color
             VStack(alignment: .leading, spacing: 9) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -510,11 +510,11 @@ struct SaveView: View {
 
     // MARK: - Capture Bar
     // Hierarchy: Screenshot, Receipt, Voice are premium AI-powered capture methods (equal visual weight, larger).
-    // Manual is the text fallback — smaller, ghost-styled, at the end.
+    // Manual is the text fallback, smaller, ghost-styled, at the end.
 
     private var captureBar: some View {
         HStack(spacing: 8) {
-            // Screenshot — highest-value feature (OCR Apple Pay)
+            // Screenshot, highest-value feature (OCR Apple Pay)
             PhotosPicker(selection: $screenshotItem, matching: .screenshots) {
                 premiumCaptureLabel(icon: "camera.viewfinder", label: "Screenshot", color: EcilyDesign.Colors.xpBlue)
             }
@@ -534,7 +534,7 @@ struct SaveView: View {
                 showReceiptSheet = true
             }
 
-            // Voice — premium, full haptic
+            // Voice, premium, full haptic
             Button {
                 Haptics.medium()
                 showVoiceEntry = true
@@ -548,7 +548,7 @@ struct SaveView: View {
                 .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.08))
                 .frame(width: 1, height: 32)
 
-            // Manual — fallback, ghost style
+            // Manual, fallback, ghost style
             Button {
                 showAddSheet = true
             } label: {
@@ -812,7 +812,7 @@ private struct TransactionRow: View {
 
             Spacer()
 
-            // Amount — always negative (spending)
+            // Amount, always negative (spending)
             Text("-\(EcilyFormat.currency(entry.amount))")
                 .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                 .foregroundStyle(textPrimary)
@@ -1189,7 +1189,7 @@ struct SavingsGoalsSheet: View {
     private var totalSaved: Double { store.savingsGoals.reduce(0) { $0 + $1.savedAmount } }
     private var totalTarget: Double { store.savingsGoals.reduce(0) { $0 + $1.targetAmount } }
 
-    /// The single goal we celebrate at the top — closest to done, else the first.
+    /// The single goal we celebrate at the top, closest to done, else the first.
     private var leadGoal: SavingsGoal? { closestGoal ?? store.savingsGoals.first }
     private var otherGoals: [SavingsGoal] { sortedGoals.filter { $0.id != leadGoal?.id } }
 
@@ -1296,7 +1296,7 @@ struct SavingsGoalsSheet: View {
                 Text("No goals yet")
                     .font(EcilyDesign.Fonts.display(22, weight: .bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                Text("Set a goal — AirPods, a concert, a car — and watch your savings climb.")
+                Text("Set a goal, AirPods, a concert, a car, and watch your savings climb.")
                     .font(EcilyDesign.Fonts.body(14))
                     .foregroundStyle(isDark ? .white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45))
                     .multilineTextAlignment(.center)
@@ -1316,7 +1316,7 @@ struct SavingsGoalsSheet: View {
         .padding(40)
     }
 
-    // Atmospheric accent gradient — ties the surface to the user's theme.
+    // Atmospheric accent gradient, ties the surface to the user's theme.
     private var atmosphere: some View {
         LinearGradient(
             colors: isDark
@@ -1425,7 +1425,7 @@ struct SavingsGoalsSheet: View {
                 Text("Imagine it earning 4%")
                     .font(EcilyDesign.Typography.label(.bold))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                Text("In a 4% high-yield account, this would grow to \(EcilyFormat.currency(projectedYear)) in a year — +\(EcilyFormat.currency(projectedGain)) for doing nothing.")
+                Text("In a 4% high-yield account, this would grow to \(EcilyFormat.currency(projectedYear)) in a year, +\(EcilyFormat.currency(projectedGain)) for doing nothing.")
                     .font(EcilyDesign.Typography.caption(.medium))
                     .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1478,7 +1478,7 @@ struct SavingsGoalsSheet: View {
         .buttonStyle(PressableButtonStyle())
     }
 
-    // "Found money" — connects spending headroom to saving in one tap.
+    // "Found money", connects spending headroom to saving in one tap.
     private func foundMoneyCard(for goal: SavingsGoal) -> some View {
         let amount = suggestedSave(for: goal)
         return VStack(alignment: .leading, spacing: 12) {
@@ -1597,7 +1597,7 @@ struct SavingsGoalsSheet: View {
     private func goalRow(_ goal: SavingsGoal) -> some View {
         let goalColor = goal.isComplete ? EcilyDesign.Colors.success : accent
         return HStack(spacing: 14) {
-            // Mini progress ring — echoes the hero, smaller.
+            // Mini progress ring, echoes the hero, smaller.
             ZStack {
                 Circle().stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06), lineWidth: 4)
                 Circle()
@@ -1801,7 +1801,7 @@ struct OCRReviewSheet: View {
     private var reviewForm: some View {
         ScrollView {
             VStack(spacing: 18) {
-                // Privacy reassurance — OCR is on-device; the photo is never stored.
+                // Privacy reassurance, OCR is on-device; the photo is never stored.
                 HStack(spacing: 8) {
                     Image(systemName: "lock.shield.fill")
                         .font(EcilyDesign.Fonts.sans(13, weight: .semibold))
@@ -1860,7 +1860,7 @@ struct OCRReviewSheet: View {
                         )
                 }
 
-                // Category picker — compact 3-column grid
+                // Category picker, compact 3-column grid
                 VStack(alignment: .leading, spacing: 8) {
                     Text("CATEGORY")
                         .font(EcilyDesign.Fonts.display(10, weight: .black))
@@ -1996,7 +1996,7 @@ struct OCRReviewSheet: View {
         } ?? ""
         let merchant = redactPII(merchantRaw)
 
-        // Category guessing runs on the text in memory only — it is never stored.
+        // Category guessing runs on the text in memory only, it is never stored.
         let category = guessCategory(from: merchant + " " + text)
 
         return (amount, merchant, category)

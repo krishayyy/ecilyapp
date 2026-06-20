@@ -2,7 +2,7 @@
 //  CreditControlBoardCanvas.swift
 //  ecily
 //
-//  Lesson cc_02 "Credit Score" — CONTROL BOARD. Three inputs (utilization,
+//  Lesson cc_02 "Credit Score", CONTROL BOARD. Three inputs (utilization,
 //  payment history, account age) drive one big score gauge across three
 //  stages: crack the 30% cliff, miss a payment, rebuild past 700.
 //
@@ -81,9 +81,9 @@ struct CreditControlBoardCanvas: View {
         "The miss stays. Cut utilization under 10% and grow the account age until the score is back at 700+."
     ]
     private let insights = [
-        "Past 30% of your limit the score slides fast — even if you pay in full. Utilization is measured the day the statement closes.",
-        "One missed payment outweighs months of perfect behavior — payment history is 35% of the score and it bruises for years.",
-        "You can't erase a miss — you outgrow it. Low utilization plus time beats any \u{201C}credit repair\u{201D} trick."
+        "Past 30% of your limit the score slides fast, even if you pay in full. Utilization is measured the day the statement closes.",
+        "One missed payment outweighs months of perfect behavior, payment history is 35% of the score and it bruises for years.",
+        "You can't erase a miss, you outgrow it. Low utilization plus time beats any \u{201C}credit repair\u{201D} trick."
     ]
 
     private var revealTransition: AnyTransition {
@@ -465,7 +465,7 @@ private struct BoardSlider: View {
 
 // MARK: - Score Trail
 
-/// A small sparkline of the score over every move — the −95 miss reads as a
+/// A small sparkline of the score over every move, the −95 miss reads as a
 /// cliff, the rebuild as a slow climb. Area pooled with CurveAreaFill.
 private struct ScoreTrail: View {
     let trail: [Double]

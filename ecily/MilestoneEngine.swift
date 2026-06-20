@@ -6,7 +6,7 @@
 //   - Milestone: the single next target shown on Home (never a wall)
 //   - Trophy: the itemized achievement shelf shown on Profile
 //
-//  Everything derives from existing EcilyUser fields — streak/bestStreak,
+//  Everything derives from existing EcilyUser fields, streak/bestStreak,
 //  completedLessons, worldProgress, reviewState, portfolio.snapshots.
 
 import SwiftUI
@@ -40,7 +40,7 @@ enum MilestoneEngine {
 
     // MARK: Derived counts (cheap, from existing fields)
 
-    /// Best streak ever — falls back to current streak for pre-field docs.
+    /// Best streak ever, falls back to current streak for pre-field docs.
     static func bestStreak(for user: EcilyUser) -> Int {
         max(user.streak, user.bestStreak ?? 0)
     }
@@ -58,14 +58,14 @@ enum MilestoneEngine {
         user.reviewState.values.filter { $0.lastSeen != nil }.count
     }
 
-    /// Trades made — every buy/sell records a portfolio snapshot.
+    /// Trades made, every buy/sell records a portfolio snapshot.
     static func tradesMade(for user: EcilyUser) -> Int {
         user.portfolio.snapshots.count
     }
 
     // MARK: - Next milestone (Home strip)
 
-    /// Exactly one next target — the candidate closest to completion wins,
+    /// Exactly one next target, the candidate closest to completion wins,
     /// so the strip always feels within reach. Nil only when everything
     /// trackable is exhausted (hide gracefully).
     static func next(for user: EcilyUser) -> Milestone? {
@@ -96,7 +96,7 @@ enum MilestoneEngine {
             ))
         }
 
-        // World completion — the started world closest to done
+        // World completion, the started world closest to done
         let inProgress: [(World, Int)] = Curriculum.worlds.compactMap { w in
             guard !w.lessons.isEmpty else { return nil }
             let done = user.worldProgress[w.id]?.completedLessons.count ?? 0
@@ -147,7 +147,7 @@ enum MilestoneEngine {
         }
 
         return [
-            // Streak ladder — 7 / 30 / 100
+            // Streak ladder, 7 / 30 / 100
             trophy(id: "streak-7",   icon: "flame.fill", title: "Week of Fire",
                    value: best, target: 7,   unit: "days", tint: EcilyDesign.Colors.streakFire),
             trophy(id: "streak-30",  icon: "flame.fill", title: "Monthly Burn",
@@ -155,7 +155,7 @@ enum MilestoneEngine {
             trophy(id: "streak-100", icon: "flame.fill", title: "Hundred Club",
                    value: best, target: 100, unit: "days", tint: EcilyDesign.Colors.streakFire),
 
-            // Lessons ladder — 10 / 25 / 50
+            // Lessons ladder, 10 / 25 / 50
             trophy(id: "lessons-10", icon: "checkmark.seal.fill", title: "Ten Deep",
                    value: lessons, target: 10, unit: "lessons", tint: EcilyDesign.Colors.wallStreetGreen),
             trophy(id: "lessons-25", icon: "checkmark.seal.fill", title: "Quarter Stack",
@@ -163,19 +163,19 @@ enum MilestoneEngine {
             trophy(id: "lessons-50", icon: "checkmark.seal.fill", title: "Fifty Strong",
                    value: lessons, target: 50, unit: "lessons", tint: EcilyDesign.Colors.wallStreetGreen),
 
-            // Worlds — first and full tour
+            // Worlds, first and full tour
             trophy(id: "world-1",   icon: "globe.americas.fill", title: "World Down",
                    value: worlds, target: 1, unit: "worlds", tint: EcilyDesign.Colors.xpBlue),
             trophy(id: "world-all", icon: "globe.americas.fill", title: "World Tour",
                    value: worlds, target: totalWorlds, unit: "worlds", tint: EcilyDesign.Colors.xpBlue),
 
-            // Spaced review — 25 / 100 questions answered
+            // Spaced review, 25 / 100 questions answered
             trophy(id: "review-25",  icon: "arrow.triangle.2.circlepath", title: "Sharp Memory",
                    value: reviews, target: 25,  unit: "reviews", tint: EcilyDesign.Colors.periwinkle),
             trophy(id: "review-100", icon: "arrow.triangle.2.circlepath", title: "Steel Trap",
                    value: reviews, target: 100, unit: "reviews", tint: EcilyDesign.Colors.periwinkle),
 
-            // Trading — 1 / 25 trades
+            // Trading, 1 / 25 trades
             trophy(id: "trade-1",  icon: "chart.line.uptrend.xyaxis", title: "First Trade",
                    value: trades, target: 1,  unit: "trades", tint: EcilyDesign.Colors.gold),
             trophy(id: "trade-25", icon: "chart.line.uptrend.xyaxis", title: "Floor Trader",

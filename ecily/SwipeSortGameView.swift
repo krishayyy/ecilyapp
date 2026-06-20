@@ -1,5 +1,5 @@
 // SwipeSortGameView.swift
-// ecily — Episode 1: Needs vs Wants.
+// ecily, Episode 1: Needs vs Wants.
 // Swipe right to keep it (NEED). Swipe left to toss it (WANT).
 // Ten items. Zero mercy for wrong answers.
 
@@ -24,7 +24,7 @@ struct SwipeSortGameView: View {
     @State private var cardScale: CGFloat = 1.0
     @State private var appeared = false
     @State private var headerVisible = false
-    // In-flight guard — a card can only be graded once per swipe, no matter how
+    // In-flight guard, a card can only be graded once per swipe, no matter how
     // fast the gesture and accessibility actions stack up.
     @State private var isCommitting = false
     @State private var advanceTask: Task<Void, Never>? = nil
@@ -307,7 +307,7 @@ struct SwipeSortGameView: View {
         announce("\(outcome) \(correctCount) of \(currentIndex + 1) correct so far.")
 
         if reduceMotion {
-            // Reduce Motion: no card fly-off — settle in place and crossfade out.
+            // Reduce Motion: no card fly-off, settle in place and crossfade out.
             withAnimation(.easeOut(duration: 0.18)) { cardScale = 0.94 }
         } else {
             withAnimation(EcilyMotion.toggle) {
@@ -317,7 +317,7 @@ struct SwipeSortGameView: View {
             }
         }
 
-        // Single cancellable advance — cancelled on disappear so a stale timer
+        // Single cancellable advance, cancelled on disappear so a stale timer
         // can never grade twice, skip a card, or fire onComplete more than once.
         advanceTask?.cancel()
         advanceTask = Task { @MainActor in
@@ -348,7 +348,7 @@ struct SwipeSortGameView: View {
 
     // MARK: - Tap Sorting (universal alternative to swiping)
 
-    // Always-visible buttons — same commit handler as the swipe gesture and the
+    // Always-visible buttons, same commit handler as the swipe gesture and the
     // VoiceOver custom actions. Primary path for Switch Control, Voice Control,
     // and anyone who'd rather tap than swipe.
     private var sortButtons: some View {

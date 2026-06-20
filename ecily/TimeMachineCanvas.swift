@@ -2,10 +2,10 @@
 //  TimeMachineCanvas.swift
 //  ecily
 //
-//  ws_04 "Compound Interest" — TIME MACHINE.
+//  ws_04 "Compound Interest", TIME MACHINE.
 //  Three stages: scrub time, bend the curve, the cost of waiting.
 //  The learner discovers that time beats contribution. All values are
-//  computed live with pow() — nothing is a lookup table.
+//  computed live with pow(), nothing is a lookup table.
 //
 
 import SwiftUI
@@ -19,15 +19,15 @@ struct TimeMachineCanvas: View {
     @State private var stage2Landed = false
     @State private var stage3Landed = false
 
-    // MARK: Stage 1 — scrub time
+    // MARK: Stage 1, scrub time
     @State private var scrubYears: Double = 0
     @State private var scrubDetent = -1
 
-    // MARK: Stage 2 — bend the curve
+    // MARK: Stage 2, bend the curve
     @State private var rate: Double = 4.0
     @State private var rateDetent = -1
 
-    // MARK: Stage 3 — cost of waiting
+    // MARK: Stage 3, cost of waiting
     @State private var lateAge: Double = 16
     @State private var ageDetent = -1
 
@@ -117,9 +117,9 @@ struct TimeMachineCanvas: View {
 
     private var latestInsight: String? {
         switch insightIndex {
-        case 3: "Waiting 10 years cost $14,500 — and you never invested a cent more. Time is the only ingredient you can't buy back."
+        case 3: "Waiting 10 years cost $14,500, and you never invested a cent more. Time is the only ingredient you can't buy back."
         case 2: "One percentage point is the difference between a vacation and a down payment. Fees that eat 1% eat exactly this."
-        case 1: "Doubling once took 10 years. Doubling AGAIN took 10 more — growth feeds on itself."
+        case 1: "Doubling once took 10 years. Doubling AGAIN took 10 more, growth feeds on itself."
         default: nil
         }
     }
@@ -467,7 +467,7 @@ struct TimeMachineCanvas: View {
 
 // MARK: - Animatable Growth Curve
 
-/// The compound curve as an animatable Shape — `growthRate` interpolates so
+/// The compound curve as an animatable Shape, `growthRate` interpolates so
 /// the whole curve bends live under EcilyMotion.flow when the rate slider moves.
 private struct GrowthCurveShape: Shape {
     var growthRate: Double

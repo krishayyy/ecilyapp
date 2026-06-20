@@ -1,5 +1,5 @@
 // SocialService.swift
-// ecily — All Firestore ops for social: friends, challenges, leaderboard
+// ecily, All Firestore ops for social: friends, challenges, leaderboard
 
 import Foundation
 import Combine
@@ -33,14 +33,14 @@ class SocialService: ObservableObject {
     var leagueListener: ListenerRegistration?
     private var bootstrappedUID: String?
 
-    // Merged challenge buckets — mutated only on main thread
+    // Merged challenge buckets, mutated only on main thread
     private var challengesAsCreator:  [StockChallenge] = []
     private var challengesAsOpponent: [StockChallenge] = []
 
     // MARK: - Bootstrap
 
     func bootstrap(uid: String) {
-        guard uid != bootstrappedUID else { return }   // idempotent — safe to call twice
+        guard uid != bootstrappedUID else { return }   // idempotent, safe to call twice
         bootstrappedUID = uid
         teardown()                                     // clean up any prior listeners
         attachChallengeListener(uid: uid)
@@ -79,8 +79,8 @@ class SocialService: ObservableObject {
                 let d = doc.data()
                 let entry = LeaderboardEntry(
                     id: doc.documentID,
-                    displayName: d["displayName"] as? String ?? "—",
-                    username: d["username"] as? String ?? "—",
+                    displayName: d["displayName"] as? String ?? ", ",
+                    username: d["username"] as? String ?? ", ",
                     returnPct: d["returnPct"] as? Double ?? 0,
                     streak: d["streak"] as? Int ?? 0,
                     level: d["level"] as? Int ?? 1,
@@ -123,7 +123,7 @@ class SocialService: ObservableObject {
         let lower = username.lowercased().trimmingCharacters(in: .whitespaces)
         guard !lower.isEmpty else { return nil }
         do {
-            // users/{uid} is owner-only now — search the public usernames index
+            // users/{uid} is owner-only now, search the public usernames index
             // instead (doc ID is the handle).
             let doc = try await db.collection("usernames").document(lower).getDocument()
             guard doc.exists, let d = doc.data(),
@@ -167,7 +167,7 @@ class SocialService: ObservableObject {
             .updateData(["friendIDs": FieldValue.arrayRemove([currentUID])])
     }
 
-    // MARK: - Block & Report (Apple guideline 1.2 — teen UGC safety)
+    // MARK: - Block & Report (Apple guideline 1.2, teen UGC safety)
 
     func blockUser(currentUID: String, blockedUID: String) async throws {
         try await db.collection("users").document(currentUID)
@@ -177,7 +177,7 @@ class SocialService: ObservableObject {
     }
 
     func reportUser(reporterUID: String, reportedUID: String, reportedUsername: String, reason: String, context: String) async throws {
-        // Rules cap reason ≤ 100 / context ≤ 500 chars — truncate client-side
+        // Rules cap reason ≤ 100 / context ≤ 500 chars, truncate client-side
         // so a long string can't turn into a silent permission failure.
         let data: [String: Any] = [
             "reporterUID": reporterUID,
@@ -200,7 +200,7 @@ class SocialService: ObservableObject {
                 Array(visibleIDs[$0..<min($0 + 30, visibleIDs.count)])
             }
             for chunk in chunks {
-                // users/{uid} is owner-only now — read the public usernames
+                // users/{uid} is owner-only now, read the public usernames
                 // index, then merge each friend's leaderboard return (if any).
                 let snap = try await db.collection("usernames")
                     .whereField("uid", in: chunk)
@@ -357,8 +357,8 @@ class SocialService: ObservableObject {
         guard let uid = d["uid"] as? String else { return nil }
         return FriendProfile(
             id: uid,
-            displayName: d["displayName"] as? String ?? "—",
-            username: d["username"] as? String ?? "—",
+            displayName: d["displayName"] as? String ?? ", ",
+            username: d["username"] as? String ?? ", ",
             level: d["level"] as? Int ?? 1,
             streak: d["streak"] as? Int ?? 0,
             portfolioReturnPct: returnPct,

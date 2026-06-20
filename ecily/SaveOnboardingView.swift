@@ -15,18 +15,18 @@ struct SaveOnboardingView: View {
     @State private var step: Int = 0
     @State private var appeared = false
 
-    // Step 1 — life stage
+    // Step 1, life stage
     @State private var selectedStage: LifeStage = .school
 
-    // Step 2 — framework
+    // Step 2, framework
     @State private var selectedFramework: BudgetFramework = .rule503020
     @State private var frameworkCardAppeared = false
 
-    // Step 3 — income
+    // Step 3, income
     @State private var incomeText: String = ""
     @FocusState private var incomeFocused: Bool
 
-    // Step 4 — category limits (sliders)
+    // Step 4, category limits (sliders)
     @State private var draftLimits: [SpendingCategory: Double] = [:]
     @State private var limitsAppeared = false
 
@@ -146,11 +146,11 @@ struct SaveOnboardingView: View {
             return
         }
         if step == 2 {
-            // Entering income step — compute draft limits
+            // Entering income step, compute draft limits
             recalcDraftLimits()
         }
         if step == 3 {
-            // After income entered — apply to drafts
+            // After income entered, apply to drafts
             recalcDraftLimits()
         }
         withAnimation(EcilyMotion.flow) {
@@ -183,7 +183,7 @@ struct SaveOnboardingView: View {
 
     private var introStep: some View {
         VStack(spacing: 24) {
-            // Cily mascot stand-in — animated leaf
+            // Cily mascot stand-in, animated leaf
             ZStack {
                 Circle()
                     .fill(EcilyDesign.Colors.wallStreetGreen.opacity(isDark ? 0.18 : 0.12))
@@ -442,7 +442,7 @@ struct SaveOnboardingView: View {
                 Text("How much do you\nbring in monthly?")
                     .font(EcilyDesign.Fonts.display(26, weight: .black))
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                Text("Allowance, job, side hustle — all of it.")
+                Text("Allowance, job, side hustle, all of it.")
                     .font(EcilyDesign.Fonts.body(14))
                     .foregroundColor(isDark ? .white.opacity(0.52) : Color(hex: "#1A1A1A").opacity(0.48))
             }

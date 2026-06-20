@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Cinematic intro + world background layers (NYC skyline, ticker, crypto grid).
-//  Extracted from LessonView.swift (pure relocation — no behavior change).
+//  Extracted from LessonView.swift (pure relocation, no behavior change).
 //
 
 import SwiftUI
@@ -163,7 +163,7 @@ struct WorldCinematicBackground: View {
             }
         }
         .onAppear {
-            // Token sweep: no EcilyMotion token within ~15% (slowest is fill 0.8) —
+            // Token sweep: no EcilyMotion token within ~15% (slowest is fill 0.8), 
             // the 1.2s skyline rise is an intentionally slow scene-setting beat. Kept as authored.
             withAnimation(.spring(response: 1.2, dampingFraction: 0.8)) { buildingOffset = 0 }
             // Reduce motion: settles into a static glow instead of pulsing
@@ -202,7 +202,7 @@ struct NYCSkylineView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .bottom)
                 // Hundreds of static window rects ride the skyline's entrance
-                // offset — rasterize once so the spring animates a single layer.
+                // offset, rasterize once so the spring animates a single layer.
                 .drawingGroup()
 
                 StockTickerStrip()
@@ -216,7 +216,7 @@ struct NYCSkylineView: View {
     }
 }
 
-/// Looping marquee stock ticker — SF Symbol triangles, gainers in success,
+/// Looping marquee stock ticker, SF Symbol triangles, gainers in success,
 /// losers in error. Holds still under reduce motion.
 private struct StockTickerStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -353,7 +353,7 @@ struct GenericWorldBG: View {
                     )
             }
         }
-        // Reduce motion: circles stay at rest — no breathing scale loop
+        // Reduce motion: circles stay at rest, no breathing scale loop
         .onAppear { if !reduceMotion { pulse = true } }
     }
 }

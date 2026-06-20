@@ -42,7 +42,7 @@ enum AppTab: Int, CaseIterable {
         case .worlds: return EcilyDesign.Colors.xpBlue
         case .trade:  return EcilyDesign.Colors.wallStreetGreen
         case .coach:  return EcilyDesign.Colors.periwinkle
-        // Warm peach (#D4956A) — distinct from .trade's sage so every tab keeps
+        // Warm peach (#D4956A), distinct from .trade's sage so every tab keeps
         // its own accent identity. (budgetTeal is an alias of the home gold.)
         case .save:   return EcilyDesign.Colors.jobOrange
         }
@@ -68,7 +68,7 @@ struct MainTabView: View {
     @State private var tourStep = 0
     /// Designed pre-permission moment for notifications (NotificationPrimer.swift).
     /// Presented after the first lesson completion lands back on the main UI,
-    /// or at a later session start with >= 1 lesson done — never on cold launch.
+    /// or at a later session start with >= 1 lesson done, never on cold launch.
     @State private var showNotificationPrimer = false
     /// Pending question injected into AICoachView when user taps "Ask Cily" on a stock
     @State private var pendingCilyMessage: String?
@@ -76,17 +76,17 @@ struct MainTabView: View {
 
     #if DEBUG
     /// Dev shortcut: `-debugLesson <id>` as a launch argument opens that
-    /// lesson's player directly — used for canvas QA without UI driving.
+    /// lesson's player directly, used for canvas QA without UI driving.
     @State private var debugLessonRoute: DebugLessonRoute?
     #endif
 
     private let tourMessages = [
         "Bite-sized money lessons start here",
         "Ask Cily anything about money",
-        "Trade with paper money — zero real risk"
+        "Trade with paper money, zero real risk"
     ]
 
-    /// Tab each tour step describes — drives the spotlight glow and step accent.
+    /// Tab each tour step describes, drives the spotlight glow and step accent.
     private let tourTabs: [AppTab] = [.home, .coach, .trade]
 
     private var tourAccent: Color {
@@ -97,7 +97,7 @@ struct MainTabView: View {
         ZStack(alignment: .bottom) {
             ZStack {
                 // Lazy mount: a tab joins the hierarchy on first visit and is
-                // never removed — hidden tabs just go transparent + untouchable.
+                // never removed, hidden tabs just go transparent + untouchable.
                 // The entrance transition therefore plays once per tab.
                 ForEach(AppTab.allCases, id: \.self) { tab in
                     if visitedTabs.contains(tab) || selectedTab == tab {
@@ -123,14 +123,14 @@ struct MainTabView: View {
             .opacity(tabBarAppeared ? 1 : 0)
             .zIndex(showTour ? 96 : 1)
 
-            // Toast stack — material-backed banners inside the top safe area.
+            // Toast stack, material-backed banners inside the top safe area.
             VStack(spacing: 8) {
                 if !networkMonitor.isConnected {
                     EcilyToast(icon: "wifi.slash", message: "No internet connection")
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
-                // Save-failure toast — surfaces silent persistence errors,
+                // Save-failure toast, surfaces silent persistence errors,
                 // tap to dismiss, auto-dismisses after a few seconds.
                 if let saveError = userVM.saveError {
                     Button {
@@ -166,7 +166,7 @@ struct MainTabView: View {
             )
 
             if showTour {
-                // Light scrim — just enough to focus the spotlighted tab; any
+                // Light scrim, just enough to focus the spotlighted tab; any
                 // tap anywhere advances the tour.
                 Color.black.opacity(colorScheme == .dark ? 0.30 : 0.15)
                     .ignoresSafeArea()
@@ -209,7 +209,7 @@ struct MainTabView: View {
             }
         }
         #endif
-        // "Ask Cily about stock" — fired from StockDetailSheet, received here
+        // "Ask Cily about stock", fired from StockDetailSheet, received here
         .onReceive(NotificationCenter.default.publisher(
             for: Notification.Name("AskCilyAboutStock"))) { notif in
             let symbol = notif.userInfo?["symbol"] as? String ?? ""
@@ -229,7 +229,7 @@ struct MainTabView: View {
                 selectedTab = .coach
             }
         }
-        // "Do this today" deep links — fired from a lesson's takeaway steps
+        // "Do this today" deep links, fired from a lesson's takeaway steps
         // (InteractiveLessonView), received here after the lesson dismisses.
         // budgetTracker lands on Home, where the budget tracker card lives.
         .onReceive(NotificationCenter.default.publisher(
@@ -277,7 +277,7 @@ struct MainTabView: View {
         // either the user's FIRST lesson completion landing them back on the
         // main UI (0 -> 1 mid-session), or the user record resolving on a later
         // session start with lesson history (0 -> N on load). The lesson view
-        // itself is never touched — this observes state from the tab level.
+        // itself is never touched, this observes state from the tab level.
         .onChange(of: userVM.user?.completedLessons.count ?? 0) { oldCount, newCount in
             if oldCount == 0 && newCount >= 1 {
                 maybeShowNotificationPrimer(lessonsDone: newCount)
@@ -341,7 +341,7 @@ struct MainTabView: View {
     /// Single capsule caption anchored above the spotlighted tab. The tab bar's
     /// spotlight glow (FloatingTabBar.spotlightTab) marks the target; the
     /// capsule and its caret slide between tab slots as the tour advances.
-    /// Taps anywhere on the scrim advance — the caption itself never blocks.
+    /// Taps anywhere on the scrim advance, the caption itself never blocks.
     private var tourCaption: some View {
         let tab = tourTabs[min(tourStep, tourTabs.count - 1)]
         let slot = CGFloat(AppTab.allCases.firstIndex(of: tab) ?? 0)
@@ -389,7 +389,7 @@ struct MainTabView: View {
 
 // MARK: - Toast
 
-/// Material-backed status banner — error tint over ultraThinMaterial with a
+/// Material-backed status banner, error tint over ultraThinMaterial with a
 /// hairline and soft elevation, per the global chrome toast recipe.
 private struct EcilyToast: View {
     let icon: String
@@ -425,92 +425,99 @@ private struct FloatingTabBar: View {
     /// During the first-run tour, softly glows the tab the current step describes.
     var spotlightTab: AppTab?
     @Environment(\.colorScheme) private var colorScheme
-    @Namespace private var tabNS
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var isDark: Bool { colorScheme == .dark }
 
-    /// Declared chrome metrics — referenced by overlays that anchor above the bar.
-    static let barHeight: CGFloat = 76
+    /// Declared chrome metrics, referenced by overlays that anchor above the bar.
+    static let barHeight: CGFloat = 68
     static let bottomPadding: CGFloat = 12
     static let totalHeight: CGFloat = barHeight + bottomPadding
 
-    /// The dock silhouette — shared by the glass effect, stroke, and clip so the
-    /// Liquid Glass refraction lines up exactly with the rendered edge.
-    private var barShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-    }
-
-    private var accentStroke: LinearGradient {
-        isDark
-            ? LinearGradient(
-                colors: [Color.white.opacity(0.12), Color.white.opacity(0.04), selectedTab.accentColor.opacity(0.30)],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-              )
-            : LinearGradient(
-                colors: [Color.black.opacity(0.06), Color.black.opacity(0.03), selectedTab.accentColor.opacity(0.20)],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-              )
-    }
-
-    /// Apple Liquid Glass (iOS 26+) — real-time refraction, specular highlights,
-    /// and the accent tint of the active tab pulled into the material. Falls back
-    /// to the layered-material treatment on iOS 17–25.
-    @ViewBuilder
-    private var barBackground: some View {
-        if #available(iOS 26.0, *) {
-            barShape
-                .fill(.clear)
-                .glassEffect(
-                    .regular
-                        .tint(selectedTab.accentColor.opacity(isDark ? 0.16 : 0.10))
-                        .interactive(),
-                    in: barShape
-                )
-                .overlay(barShape.stroke(accentStroke, lineWidth: 1))
-                .shadow(color: selectedTab.accentColor.opacity(isDark ? 0.20 : 0.12), radius: 20, y: 5)
-                .animation(EcilyMotion.toggle, value: selectedTab)
-        } else {
-            barShape
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    barShape.fill(isDark
-                        ? EcilyDesign.Colors.darkSurface.opacity(0.88)
-                        : Color(hex: "#EEECEA").opacity(0.92)
-                    )
-                )
-                .overlay(barShape.stroke(accentStroke, lineWidth: 1))
-                .shadow(
-                    color: isDark ? .black.opacity(0.5) : .black.opacity(0.10),
-                    radius: isDark ? 24 : 16, y: isDark ? 6 : 4
-                )
-                .shadow(color: selectedTab.accentColor.opacity(isDark ? 0.18 : 0.10), radius: 18, y: 4)
-                // Accent stroke + under-glow glide with the indicator instead of snapping.
-                .animation(EcilyMotion.toggle, value: selectedTab)
-        }
-    }
+    /// Lens slide, answers the tap immediately, ahead of the slower page
+    /// transition, so the dock always feels like the fastest thing on screen.
+    private static let lensSpring = SwiftUI.Animation
+        .spring(response: 0.35, dampingFraction: 0.80)
 
     var body: some View {
-        ZStack {
-            barBackground
+        dockChrome
+            .frame(height: Self.barHeight)
+            .padding(.horizontal, 20)
+            .padding(.bottom, Self.bottomPadding)
+    }
 
-            HStack(spacing: 0) {
-                ForEach(AppTab.allCases, id: \.self) { tab in
-                    TabBarItem(tab: tab, selectedTab: $selectedTab, namespace: tabNS)
-                        .background(
-                            Circle()
-                                .fill(tab.accentColor)
-                                .blur(radius: 14)
-                                .opacity(spotlightTab == tab ? 0.15 : 0)
-                                .animation(EcilyMotion.toggle, value: spotlightTab)
+    /// Liquid Glass (iOS 26+): one untinted `.regular.interactive()` capsule and
+    /// nothing else, no stroke, no tint, no shadow. The system material renders
+    /// its own refraction rim and elevation; anything painted on top breaks the
+    /// illusion. iOS 17–25 falls back to a translucent specular-rim treatment.
+    @ViewBuilder
+    private var dockChrome: some View {
+        if #available(iOS 26.0, *) {
+            items
+                .glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            items
+                .background(
+                    ZStack {
+                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(isDark
+                            ? Color.white.opacity(0.04)
+                            : Color.white.opacity(0.34))
+                        // Top-lit hairline, the specular rim that sells the glass.
+                        Capsule().strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(isDark ? 0.20 : 0.60),
+                                    Color.white.opacity(isDark ? 0.03 : 0.08)
+                                ],
+                                startPoint: .top, endPoint: .bottom
+                            ),
+                            lineWidth: 0.75
                         )
-                }
-            }
-            .padding(.horizontal, 8)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+                    }
+                    .shadow(color: .black.opacity(isDark ? 0.35 : 0.10), radius: 18, y: 8)
+                )
         }
-        .frame(height: Self.barHeight)
-        .padding(.horizontal, 20)
-        .padding(.bottom, Self.bottomPadding)
+    }
+
+    private var items: some View {
+        GeometryReader { geo in
+            let inset: CGFloat = 8 // mirrored by tourCaption's slot math
+            let slotWidth = (geo.size.width - inset * 2) / CGFloat(AppTab.allCases.count)
+            let index = CGFloat(AppTab.allCases.firstIndex(of: selectedTab) ?? 0)
+
+            ZStack(alignment: .leading) {
+                // Selection lens, a full-height accent capsule gliding between
+                // slots inside the glass, on its own spring.
+                Capsule()
+                    .fill(selectedTab.accentColor.opacity(isDark ? 0.18 : 0.14))
+                    .overlay(
+                        Capsule().strokeBorder(
+                            selectedTab.accentColor.opacity(isDark ? 0.28 : 0.22),
+                            lineWidth: 0.5
+                        )
+                    )
+                    .frame(width: slotWidth - 8, height: geo.size.height - 16)
+                    .offset(x: inset + slotWidth * index + 4)
+                    .animation(
+                        reduceMotion ? .none : Self.lensSpring,
+                        value: selectedTab
+                    )
+
+                HStack(spacing: 0) {
+                    ForEach(AppTab.allCases, id: \.self) { tab in
+                        TabBarItem(tab: tab, selectedTab: $selectedTab)
+                            .background(
+                                Circle()
+                                    .fill(tab.accentColor)
+                                    .blur(radius: 14)
+                                    .opacity(spotlightTab == tab ? 0.15 : 0)
+                                    .animation(EcilyMotion.toggle, value: spotlightTab)
+                            )
+                    }
+                }
+                .padding(.horizontal, inset)
+            }
+        }
     }
 }
 
@@ -519,13 +526,12 @@ private struct FloatingTabBar: View {
 struct TabBarItem: View {
     let tab: AppTab
     @Binding var selectedTab: AppTab
-    let namespace: Namespace.ID
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isSelected: Bool { selectedTab == tab }
     private var isDark: Bool { colorScheme == .dark }
-    private var inactiveColor: Color { isDark ? .white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.45) }
+    private var inactiveColor: Color { isDark ? .white.opacity(0.40) : Color(hex: "#1A1A1A").opacity(0.45) }
 
     var body: some View {
         Button {
@@ -535,31 +541,26 @@ struct TabBarItem: View {
             }
             EcilyFeel.tap()
         } label: {
-            VStack(spacing: 4) {
-                ZStack {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(tab.accentColor.opacity(0.15))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(tab.accentColor.opacity(0.25), lineWidth: 0.5)
-                            )
-                            .frame(width: 46, height: 30)
-                            .matchedGeometryEffect(id: "tabIndicator", in: namespace)
-                    }
-                    Image(systemName: tab.icon)
-                        .font(EcilyDesign.Fonts.display(18, weight: isSelected ? .semibold : .regular))
-                        .foregroundColor(isSelected ? tab.accentColor : inactiveColor)
-                        .animation(EcilyMotion.toggle, value: isSelected)
-                }
-                .frame(width: 46, height: 30)
+            VStack(spacing: 3) {
+                Image(systemName: tab.icon)
+                    .font(EcilyDesign.Fonts.display(19, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(isSelected ? tab.accentColor : inactiveColor)
+                    // Discrete settle on selection, the system tab-bar tap feel.
+                    // A frozen value under Reduce Motion means it never fires.
+                    .symbolEffect(
+                        .bounce.down.byLayer,
+                        options: .nonRepeating,
+                        value: reduceMotion ? true : isSelected
+                    )
+                    .frame(height: 24)
 
                 Text(tab.label)
-                    .font(EcilyDesign.Fonts.display(10, weight: isSelected ? .semibold : .regular))
+                    .font(EcilyDesign.Fonts.display(10, weight: isSelected ? .semibold : .medium))
                     .foregroundColor(isSelected ? tab.accentColor : inactiveColor)
-                    .animation(EcilyMotion.toggle, value: isSelected)
             }
-            .frame(maxWidth: .infinity)
+            .animation(EcilyMotion.toggle, value: isSelected)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(tab.label)

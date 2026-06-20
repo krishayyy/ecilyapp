@@ -1,5 +1,5 @@
 // BudgetCityTrailView.swift
-// ecily — The premium Budget City learning trail.
+// ecily, The premium Budget City learning trail.
 // Personalized to each teen. Every choice moves the balance. Seven episodes. One season.
 
 import SwiftUI
@@ -28,7 +28,7 @@ struct BudgetCityTrailView: View {
     private var textSecondary: Color { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
 
     /// Status-bar clearance for the full-bleed header. The cover presentation
-    /// ignores safe areas, so derive the inset from the key window — correct on
+    /// ignores safe areas, so derive the inset from the key window, correct on
     /// Dynamic Island, notch, and home-button devices alike.
     private var topInset: CGFloat {
         UIApplication.shared.connectedScenes
@@ -46,7 +46,7 @@ struct BudgetCityTrailView: View {
                     .padding(.top, 4)
                     .padding(.bottom, 8)
 
-                // "Previously on your money…" — surfaces when the player has a story to reflect on
+                // "Previously on your money…", surfaces when the player has a story to reflect on
                 if storyStore.completedEpisodes.count > 0,
                    let currentID = storyStore.currentEpisodeID,
                    let currentEp = BudgetStory.episodes.first(where: { $0.id == currentID }),
@@ -118,7 +118,7 @@ struct BudgetCityTrailView: View {
                 startPoint: .topLeading,
                 endPoint: UnitPoint(x: 0.9, y: 0.6)
             )
-            // City skyline — buildings light up as episodes complete
+            // City skyline, buildings light up as episodes complete
             VStack(spacing: 0) {
                 Spacer()
                 let completedCount = storyStore.completedEpisodes.count
@@ -267,7 +267,7 @@ struct BudgetCityTrailView: View {
 
             Spacer()
 
-            // Savings block — only shown once savings are active (Ch. 2+)
+            // Savings block, only shown once savings are active (Ch. 2+)
             if displayedSavings > 0 {
                 VStack(alignment: .trailing, spacing: 3) {
                     Text("SAVINGS")
@@ -304,7 +304,7 @@ struct BudgetCityTrailView: View {
         let isRight    = episode.chapter % 2 == 1
 
         VStack(spacing: 0) {
-            // District label — city world-building
+            // District label, city world-building
             HStack {
                 if !isRight { Spacer(minLength: 40) }
                 Text(districtName(for: episode.chapter))
@@ -468,7 +468,7 @@ struct BudgetCityTrailView: View {
                 savings: storyStore.savings,
                 memory: memory,
                 onComplete: { xp, coins, correct, quality in
-                    // Apply economics only now — after the final correct result (or final wrong on no-retry).
+                    // Apply economics only now, after the final correct result (or final wrong on no-retry).
                     // This prevents the completedEpisodes guard from blocking the correct delta
                     // when a teen gets a wrong answer first and then retries successfully.
                     storyStore.applyOutcome(episodeID: ep.id, correct: correct, quality: quality)
@@ -487,7 +487,7 @@ struct BudgetCityTrailView: View {
                     }
                 },
                 onDecision: { _, _ in
-                    // Prefetch next episode's personalized content — no state mutation here.
+                    // Prefetch next episode's personalized content, no state mutation here.
                     if let next = nextEpisode(after: ep) {
                         Task { await groq.generatePersonalizedEpisode(next, user: userVM.user,
                                                                       cash: storyStore.cash,

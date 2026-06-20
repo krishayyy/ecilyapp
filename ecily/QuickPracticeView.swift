@@ -2,7 +2,7 @@
 //  QuickPracticeView.swift
 //  ecily
 //
-//  Universal interactive practice for any lesson — 3 mini scenarios with
+//  Universal interactive practice for any lesson, 3 mini scenarios with
 //  immediate feedback. Used as a fallback when a lesson doesn't have a
 //  custom simulator (BudgetSlider, StockTrade, etc).
 //
@@ -33,19 +33,19 @@ enum QuickPracticeBank {
         "bc_01": [
             PracticeScenario(
                 setup: "You're paid in 'school points' instead of dollars. They only work at your school's cafeteria. The points are…",
-                choices: ["A currency", "Not real money — they're useless", "Only useful if everyone agreed they have value"],
+                choices: ["A currency", "Not real money, they're useless", "Only useful if everyone agreed they have value"],
                 correctIndex: 2,
-                feedback: "Money only works because we all agree it does. Anything we agree has value can be money — even Pokémon cards."
+                feedback: "Money only works because we all agree it does. Anything we agree has value can be money, even Pokémon cards."
             ),
             PracticeScenario(
                 setup: "Your friend wants to trade their controller for your shoes. Without money, what's the problem?",
-                choices: ["You both have to want exactly what the other has", "Trading is illegal", "Nothing — bartering is great"],
+                choices: ["You both have to want exactly what the other has", "Trading is illegal", "Nothing, bartering is great"],
                 correctIndex: 0,
                 feedback: "This is the 'double coincidence of wants' problem. Money solves it because everyone accepts it for anything."
             ),
             PracticeScenario(
                 setup: "Inflation is 3% per year. A $100 item next year will cost…",
-                choices: ["$97", "$100 — money doesn't change", "$103"],
+                choices: ["$97", "$100, money doesn't change", "$103"],
                 correctIndex: 2,
                 feedback: "Inflation means prices rise. Your money loses purchasing power if it just sits there. That's why investing matters."
             ),
@@ -53,7 +53,7 @@ enum QuickPracticeBank {
         "bc_02": [
             PracticeScenario(
                 setup: "You have $50. You're hungry. You want new sneakers. The smartest first move is…",
-                choices: ["Buy sneakers — food can wait", "Get food first — that's the need", "Save the $50 and skip both"],
+                choices: ["Buy sneakers, food can wait", "Get food first, that's the need", "Save the $50 and skip both"],
                 correctIndex: 1,
                 feedback: "Needs come before wants, always. The order matters more than the amount."
             ),
@@ -65,9 +65,9 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Phone plan: $30 basic vs $80 with unlimited data. The $50 difference is…",
-                choices: ["A need — I use my phone a lot", "A want — I could survive on the basic plan", "Depends on if I have wifi at home"],
+                choices: ["A need, I use my phone a lot", "A want, I could survive on the basic plan", "Depends on if I have wifi at home"],
                 correctIndex: 1,
-                feedback: "The upgrade is a want. Real needs are the BASE — anything beyond is preference."
+                feedback: "The upgrade is a want. Real needs are the BASE, anything beyond is preference."
             ),
         ],
         "bc_03": [
@@ -81,7 +81,7 @@ enum QuickPracticeBank {
                 setup: "You earn $1,000/month. How much should go to savings (using 50/30/20)?",
                 choices: ["$100", "$200", "$500"],
                 correctIndex: 1,
-                feedback: "20% × $1,000 = $200/month. That's $2,400/year — a real emergency fund within a year."
+                feedback: "20% × $1,000 = $200/month. That's $2,400/year, a real emergency fund within a year."
             ),
             PracticeScenario(
                 setup: "Your savings rate matters more than your income. Why?",
@@ -99,13 +99,13 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Your phone breaks. Emergency fund or credit card?",
-                choices: ["Emergency fund — that's its job", "Credit card — keep cash safe", "Neither — borrow from a friend"],
+                choices: ["Emergency fund, that's its job", "Credit card, keep cash safe", "Neither, borrow from a friend"],
                 correctIndex: 0,
                 feedback: "An emergency fund means a broken phone is annoying, not a financial crisis. Credit cards turn $500 into $1,500 with interest."
             ),
             PracticeScenario(
                 setup: "Where should your emergency fund live?",
-                choices: ["In stocks — to grow", "In a HYSA — safe and accessible", "In checking — easy to grab"],
+                choices: ["In stocks, to grow", "In a HYSA, safe and accessible", "In checking, easy to grab"],
                 correctIndex: 1,
                 feedback: "HYSA = around 4% interest (rates move with the Fed), liquid, FDIC insured. Stocks can drop 30% right when you need the money. Checking earns nothing."
             ),
@@ -119,23 +119,23 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "HYSA at 4% vs checking at 0.01% on $10,000 for 10 years (just interest, no compounding)…",
-                choices: ["$40 vs $10 — tiny difference", "$4,000 vs $10 — life-changing", "About the same"],
+                choices: ["$40 vs $10, tiny difference", "$4,000 vs $10, life-changing", "About the same"],
                 correctIndex: 1,
                 feedback: "4% × $10k × 10 = $4,000 (and more with compounding). 0.01% × $10k × 10 = $10. Your bank choice is a big deal."
             ),
             PracticeScenario(
                 setup: "Best place to keep money you need next month?",
-                choices: ["HYSA — earn interest while waiting", "Stocks — get growth", "Crypto — high yield"],
+                choices: ["HYSA, earn interest while waiting", "Stocks, get growth", "Crypto, high yield"],
                 correctIndex: 0,
-                feedback: "Money you need soon goes in cash equivalents. HYSAs are perfect — interest, no risk, instantly accessible."
+                feedback: "Money you need soon goes in cash equivalents. HYSAs are perfect, interest, no risk, instantly accessible."
             ),
         ],
         "bc_06": [
             PracticeScenario(
                 setup: "You spend $200 on something today. Invested at 10% for 40 years instead, that $200 becomes…",
-                choices: ["$2,000", "$9,000", "$200 — it's just $200"],
+                choices: ["$2,000", "$9,000", "$200, it's just $200"],
                 correctIndex: 1,
-                feedback: "$200 at 10% × 40 years = ~$9,050. THAT'S opportunity cost — what your $200 could have become."
+                feedback: "$200 at 10% × 40 years = ~$9,050. THAT'S opportunity cost, what your $200 could have become."
             ),
             PracticeScenario(
                 setup: "$5 daily coffee for a year is…",
@@ -153,7 +153,7 @@ enum QuickPracticeBank {
         "bc_07": [
             PracticeScenario(
                 setup: "A DM offers 'guaranteed 50% returns in 24 hours.' You should…",
-                choices: ["Check if it's legit first", "Block immediately — scam", "Try with a small amount"],
+                choices: ["Check if it's legit first", "Block immediately, scam", "Try with a small amount"],
                 correctIndex: 1,
                 feedback: "Guaranteed + huge returns + urgency = always a scam. No real investment promises returns. Block, report, move on."
             ),
@@ -165,7 +165,7 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Someone you don't know asks you to send crypto for 'extra returns.' Smart move?",
-                choices: ["Try a small amount", "Send it — crypto is irreversible if it works", "Don't — irreversible transactions are why scammers love crypto"],
+                choices: ["Try a small amount", "Send it, crypto is irreversible if it works", "Don't, irreversible transactions are why scammers love crypto"],
                 correctIndex: 2,
                 feedback: "Crypto transactions can't be reversed. That's a feature for legitimate use AND a weapon for scammers. Stranger + crypto = run."
             ),
@@ -177,7 +177,7 @@ enum QuickPracticeBank {
                 setup: "You buy 1 share of Apple. What do you actually own?",
                 choices: ["A loan to Apple", "A tiny fraction of the company", "Apple products"],
                 correctIndex: 1,
-                feedback: "Stocks = ownership. Bonds = lending. You own a slice of Apple — including its profits, products, and future."
+                feedback: "Stocks = ownership. Bonds = lending. You own a slice of Apple, including its profits, products, and future."
             ),
             PracticeScenario(
                 setup: "$100 in Apple stock in 2004 would be worth roughly… today",
@@ -215,12 +215,12 @@ enum QuickPracticeBank {
         "ws_04": [
             PracticeScenario(
                 setup: "$100 invested at 10% for 50 years becomes…",
-                choices: ["$600 — 10% × 50 = 500%", "$5,000", "Over $11,000"],
+                choices: ["$600, 10% × 50 = 500%", "$5,000", "Over $11,000"],
                 correctIndex: 2,
-                feedback: "$11,739. Compound interest — earning interest on your interest — accelerates over time. The longer you wait, the more you miss."
+                feedback: "$11,739. Compound interest, earning interest on your interest, accelerates over time. The longer you wait, the more you miss."
             ),
             PracticeScenario(
-                setup: "Starting at 18 vs 28 with $200/month at 10% — at age 65, the difference is roughly…",
+                setup: "Starting at 18 vs 28 with $200/month at 10%, at age 65, the difference is roughly…",
                 choices: ["$50,000", "$300,000", "Over $600,000"],
                 correctIndex: 2,
                 feedback: "Starting 10 years earlier = more than double the final amount. Time matters more than money invested."
@@ -237,7 +237,7 @@ enum QuickPracticeBank {
                 setup: "Employer offers 100% 401k match up to 6% of salary. You contribute 3%. What just happened?",
                 choices: ["You got the full match", "You left half the free money", "You can't get any match unless 6%"],
                 correctIndex: 1,
-                feedback: "100% match means they double what you put in — up to 6%. Contributing 3% gets you 3% match. You missed 3% extra."
+                feedback: "100% match means they double what you put in, up to 6%. Contributing 3% gets you 3% match. You missed 3% extra."
             ),
             PracticeScenario(
                 setup: "Your $50k salary employer offers 100% match up to 6%. The free money on the table if you fully match is…",
@@ -247,7 +247,7 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "401k match is a guaranteed…",
-                choices: ["10% return", "50% return", "100% return — instant double"],
+                choices: ["10% return", "50% return", "100% return, instant double"],
                 correctIndex: 2,
                 feedback: "Match = instant 100% return on every matched dollar. NO other investment matches this. Always take the full match."
             ),
@@ -265,7 +265,7 @@ enum QuickPracticeBank {
                 setup: "Box 1 on a W-2 shows…",
                 choices: ["Your total earnings before tax", "Your take-home pay", "Your hourly rate"],
                 correctIndex: 0,
-                feedback: "Box 1 = gross wages for federal tax purposes. NOT what you take home — that's after taxes come out."
+                feedback: "Box 1 = gross wages for federal tax purposes. NOT what you take home, that's after taxes come out."
             ),
             PracticeScenario(
                 setup: "If Box 1 = $30k and your tax bill is $2k but Box 2 = $3,500, you'll…",
@@ -277,7 +277,7 @@ enum QuickPracticeBank {
         "tt_05": [
             PracticeScenario(
                 setup: "You're 17, made $4,000 at a summer job. Should you file taxes?",
-                choices: ["No — teens don't file", "Yes — you probably get a refund", "Only if you owe"],
+                choices: ["No, teens don't file", "Yes, you probably get a refund", "Only if you owe"],
                 correctIndex: 1,
                 feedback: "Most teens get money BACK when they file. Filing is how you claim your refund. Skipping = leaving money with the IRS."
             ),
@@ -324,14 +324,14 @@ enum QuickPracticeBank {
                 feedback: "Payment history is 35% of your score. One late payment can drop you 100 points. Autopay everything."
             ),
             PracticeScenario(
-                setup: "Credit utilization (balance ÷ limit) — where should you ideally keep it?",
+                setup: "Credit utilization (balance ÷ limit), where should you ideally keep it?",
                 choices: ["Under 10% of the limit", "Right at 30%", "Anywhere under 80%"],
                 correctIndex: 0,
                 feedback: "30% is a ceiling, not a target. Under 30% keeps you out of trouble, but under 10% is where the best scores live. Maxing out cards tanks your score even if you pay on time."
             ),
             PracticeScenario(
                 setup: "Checking your OWN credit score…",
-                choices: ["Drops it by 5 points", "Has zero effect — it's a soft pull", "Costs $5"],
+                choices: ["Drops it by 5 points", "Has zero effect, it's a soft pull", "Costs $5"],
                 correctIndex: 1,
                 feedback: "Soft pull = no impact. Check yours monthly for free at Credit Karma. Hard pulls (loan applications) are what affect you slightly."
             ),
@@ -345,9 +345,9 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "If you pay your credit card in full every month, interest charged is…",
-                choices: ["The minimum 18%", "Zero — full payment skips interest", "Half the APR"],
+                choices: ["The minimum 18%", "Zero, full payment skips interest", "Half the APR"],
                 correctIndex: 1,
-                feedback: "Paying in full = $0 interest. The grace period is real. The credit card industry hates this fact — that's why they push minimums."
+                feedback: "Paying in full = $0 interest. The grace period is real. The credit card industry hates this fact, that's why they push minimums."
             ),
             PracticeScenario(
                 setup: "Set up autopay for the…",
@@ -361,13 +361,13 @@ enum QuickPracticeBank {
         "fj_01": [
             PracticeScenario(
                 setup: "You're hired at $15/hour, 40 hours/week. Your take-home will be roughly…",
-                choices: ["$600/week — the full amount", "$450-500/week after taxes", "$300/week"],
+                choices: ["$600/week, the full amount", "$450-500/week after taxes", "$300/week"],
                 correctIndex: 1,
                 feedback: "Federal, state, and FICA taxes typically eat 20-30% of your check. Always budget on NET pay, not gross."
             ),
             PracticeScenario(
                 setup: "Your gross is $2,000/month. Take-home is $1,500. You budget based on…",
-                choices: ["$2,000 — what you earned", "$1,500 — what you actually receive", "Split the difference"],
+                choices: ["$2,000, what you earned", "$1,500, what you actually receive", "Split the difference"],
                 correctIndex: 1,
                 feedback: "Always net. People who budget on gross run out of money the second week of every month."
             ),
@@ -381,7 +381,7 @@ enum QuickPracticeBank {
         "fj_02": [
             PracticeScenario(
                 setup: "They offer $15/hr. Your research shows $17-19 for the role. You should…",
-                choices: ["Accept gratefully — first job", "Counter with $18 + a reason", "Refuse and walk away"],
+                choices: ["Accept gratefully, first job", "Counter with $18 + a reason", "Refuse and walk away"],
                 correctIndex: 1,
                 feedback: "Counter with a number + reason. Worst case: they say no, you accept the $15. Best case: $2-4/hour more for the same work."
             ),
@@ -395,7 +395,7 @@ enum QuickPracticeBank {
                 setup: "Best line for negotiating?",
                 choices: ["'I really need more money'", "'Based on the market and my skills, I was hoping for $X'", "'My friend makes more'"],
                 correctIndex: 1,
-                feedback: "Anchor in research and your value. Personal need is not the employer's problem — your value to them IS."
+                feedback: "Anchor in research and your value. Personal need is not the employer's problem, your value to them IS."
             ),
         ],
 
@@ -411,13 +411,13 @@ enum QuickPracticeBank {
                 setup: "Surveys put the average American's impulse spending around $200/month. Over a year, that's…",
                 choices: ["$600", "$2,400", "$240"],
                 correctIndex: 1,
-                feedback: "$200 × 12 = $2,400 a year on stuff you never planned to buy. That's where the savings hide — not in skipping coffee, but in not buying random stuff."
+                feedback: "$200 × 12 = $2,400 a year on stuff you never planned to buy. That's where the savings hide, not in skipping coffee, but in not buying random stuff."
             ),
             PracticeScenario(
                 setup: "The brain trick that makes you buy on impulse is…",
                 choices: ["You're hungry", "Dopamine spike from anticipation", "You actually need it"],
                 correctIndex: 1,
-                feedback: "Anticipation = dopamine. Buying = dopamine drop. Knowing this lets you wait — the urge fades fast once you do."
+                feedback: "Anticipation = dopamine. Buying = dopamine drop. Knowing this lets you wait, the urge fades fast once you do."
             ),
         ],
         "mm_05": [
@@ -425,11 +425,11 @@ enum QuickPracticeBank {
                 setup: "The most effective way to save is to…",
                 choices: ["Try harder every month", "Automate it BEFORE you see the money", "Save whatever's left at month end"],
                 correctIndex: 1,
-                feedback: "'Pay yourself first' via automation. Money you don't see, you don't spend. Willpower always runs out — automation doesn't."
+                feedback: "'Pay yourself first' via automation. Money you don't see, you don't spend. Willpower always runs out, automation doesn't."
             ),
             PracticeScenario(
                 setup: "Set up automatic transfer for…",
-                choices: ["$1 — barely matters", "Any amount you won't miss, even $20", "At least $500 to make a difference"],
+                choices: ["$1, barely matters", "Any amount you won't miss, even $20", "At least $500 to make a difference"],
                 correctIndex: 1,
                 feedback: "Starting amount doesn't matter. The HABIT does. Start with $20. Increase $5 every month. In a year you're saving $80/mo automatically."
             ),
@@ -471,7 +471,7 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "You're hungry. Eating at home for $5 vs DoorDash for $25. The $20 difference is…",
-                choices: ["A need — food is food", "A want — paying for convenience", "Necessary if you're really hungry"],
+                choices: ["A need, food is food", "A want, paying for convenience", "Necessary if you're really hungry"],
                 correctIndex: 1,
                 feedback: "Eating = need. Delivery = want. The $20 is the upgrade. Multiplied across a week, that's $140 in pure wants."
             ),
@@ -479,7 +479,7 @@ enum QuickPracticeBank {
                 setup: "Identifying needs vs wants helps you…",
                 choices: ["Stop spending entirely", "Spend with intention instead of reaction", "Always pick the cheapest option"],
                 correctIndex: 1,
-                feedback: "It's not about cutting fun — it's about CHOOSING. Knowing wants helps you say yes on purpose, no on purpose."
+                feedback: "It's not about cutting fun, it's about CHOOSING. Knowing wants helps you say yes on purpose, no on purpose."
             ),
         ],
         "dm_03": [
@@ -507,19 +507,19 @@ enum QuickPracticeBank {
         "cz_01": [
             PracticeScenario(
                 setup: "Someone says crypto is 'guaranteed to go up.' Your response should be…",
-                choices: ["Buy as much as possible", "Walk away — that's a red flag", "Ask how much they invested"],
+                choices: ["Buy as much as possible", "Walk away, that's a red flag", "Ask how much they invested"],
                 correctIndex: 1,
-                feedback: "Nothing in markets is guaranteed. People who say that are either lying or about to lose money. Real assets carry real risk — accept that or don't invest."
+                feedback: "Nothing in markets is guaranteed. People who say that are either lying or about to lose money. Real assets carry real risk, accept that or don't invest."
             ),
             PracticeScenario(
                 setup: "Bitcoin's price dropped 75% in 2022 and has been highly volatile since. That means…",
                 choices: ["It's not a real investment", "It's an asset with high risk and high potential", "It's always going up long-term"],
                 correctIndex: 1,
-                feedback: "Crypto is volatile by nature. Some make money, some lose everything. Treat it like a high-risk slice — never the foundation."
+                feedback: "Crypto is volatile by nature. Some make money, some lose everything. Treat it like a high-risk slice, never the foundation."
             ),
             PracticeScenario(
                 setup: "How much of your savings should be in crypto?",
-                choices: ["100% — go big", "Whatever you can afford to lose entirely (often 1-5%)", "Half — split the risk"],
+                choices: ["100%, go big", "Whatever you can afford to lose entirely (often 1-5%)", "Half, split the risk"],
                 correctIndex: 1,
                 feedback: "Rule of thumb: only put money in crypto that you could light on fire and still be okay. For most people that's a small slice, not the bulk of their savings."
             ),
@@ -529,17 +529,17 @@ enum QuickPracticeBank {
                 setup: "A 'cold wallet' is…",
                 choices: ["A wallet kept in the freezer", "Hardware that stores your crypto keys offline", "An expired exchange account"],
                 correctIndex: 1,
-                feedback: "Cold wallets (Ledger, Trezor) keep your keys off the internet — so hackers can't reach them. If crypto is on an exchange, the exchange holds the keys, not you."
+                feedback: "Cold wallets (Ledger, Trezor) keep your keys off the internet, so hackers can't reach them. If crypto is on an exchange, the exchange holds the keys, not you."
             ),
             PracticeScenario(
                 setup: "FTX collapsed and millions lost crypto held there. The lesson is…",
-                choices: ["Avoid all crypto", "'Not your keys, not your coins' — exchanges can fail", "Only use one exchange"],
+                choices: ["Avoid all crypto", "'Not your keys, not your coins', exchanges can fail", "Only use one exchange"],
                 correctIndex: 1,
                 feedback: "When crypto sits on an exchange, that company controls it. If they go bankrupt or get hacked, your money can vanish. Self-custody is safer for amounts you want to keep."
             ),
             PracticeScenario(
                 setup: "Someone DMs you a 'free' NFT mint link. You should…",
-                choices: ["Click it — free is free", "Ignore it — these drain wallets", "Connect and see what happens"],
+                choices: ["Click it, free is free", "Ignore it, these drain wallets", "Connect and see what happens"],
                 correctIndex: 1,
                 feedback: "Crypto scams hide in 'free' offers. Connecting your wallet to a malicious site can drain it instantly. Anything unsolicited = ignore."
             ),
@@ -547,7 +547,7 @@ enum QuickPracticeBank {
         "cz_03": [
             PracticeScenario(
                 setup: "A friend says they're 'leveraged 10x' on a crypto trade. That means…",
-                choices: ["They earn 10x more", "They can lose everything 10x faster", "Both — leverage cuts both ways"],
+                choices: ["They earn 10x more", "They can lose everything 10x faster", "Both, leverage cuts both ways"],
                 correctIndex: 2,
                 feedback: "Leverage multiplies BOTH gains and losses. A 10% drop with 10x leverage = your money is gone. Most retail traders who use leverage lose."
             ),
@@ -555,7 +555,7 @@ enum QuickPracticeBank {
                 setup: "DeFi yield farms promising 200%+ APY usually…",
                 choices: ["Are great opportunities", "Are unsustainable and often collapse", "Need to be acted on fast"],
                 correctIndex: 1,
-                feedback: "If something promises 200% returns, ask what's actually generating that yield. Most can't sustain it — the early people get paid by the late people. Then it collapses."
+                feedback: "If something promises 200% returns, ask what's actually generating that yield. Most can't sustain it, the early people get paid by the late people. Then it collapses."
             ),
             PracticeScenario(
                 setup: "The safest way to invest in crypto for a beginner is…",
@@ -569,11 +569,11 @@ enum QuickPracticeBank {
                 setup: "You bought $500 of crypto. It's now worth $2,000. You should…",
                 choices: ["Sell all of it", "Sell the original $500, let the gains ride", "Hold and hope"],
                 correctIndex: 1,
-                feedback: "Pulling your principal out means you can't lose money — the rest is 'house money'. This is how careful investors play volatile assets."
+                feedback: "Pulling your principal out means you can't lose money, the rest is 'house money'. This is how careful investors play volatile assets."
             ),
             PracticeScenario(
                 setup: "When you sell crypto for a profit, you usually owe…",
-                choices: ["Nothing — it's not real money", "Capital gains tax", "Only sales tax"],
+                choices: ["Nothing, it's not real money", "Capital gains tax", "Only sales tax"],
                 correctIndex: 1,
                 feedback: "The IRS treats crypto like property. Sell at a profit, you owe capital gains tax. Many young investors get blindsided by this in April."
             ),
@@ -587,7 +587,7 @@ enum QuickPracticeBank {
         "cz_05": [
             PracticeScenario(
                 setup: "An influencer with 2M followers is pumping a new coin hard. You should…",
-                choices: ["Buy — they have inside info", "Be very skeptical — they're often paid promoters", "Wait for confirmation"],
+                choices: ["Buy, they have inside info", "Be very skeptical, they're often paid promoters", "Wait for confirmation"],
                 correctIndex: 1,
                 feedback: "Many crypto influencers are paid to shill coins. By the time you hear about it on social media, insiders already bought low. You're the exit liquidity."
             ),
@@ -595,13 +595,13 @@ enum QuickPracticeBank {
                 setup: "A 'rug pull' is when…",
                 choices: ["The price drops naturally", "Creators take the money and disappear", "You forget your password"],
                 correctIndex: 1,
-                feedback: "Rug pulls are coordinated scams — developers hype a coin, collect investments, then drain the pool. Common in meme coins and DeFi."
+                feedback: "Rug pulls are coordinated scams, developers hype a coin, collect investments, then drain the pool. Common in meme coins and DeFi."
             ),
             PracticeScenario(
                 setup: "Before buying any crypto, you should be able to answer…",
                 choices: ["How fast can I get rich?", "What does this actually do?", "Who's promoting it on TikTok?"],
                 correctIndex: 1,
-                feedback: "If you can't explain in one sentence what a crypto project does, don't buy it. That's the simplest filter there is — and almost no scam survives it."
+                feedback: "If you can't explain in one sentence what a crypto project does, don't buy it. That's the simplest filter there is, and almost no scam survives it."
             ),
         ],
         "cz_06": [
@@ -609,7 +609,7 @@ enum QuickPracticeBank {
                 setup: "NFTs are basically…",
                 choices: ["Magic art that always goes up", "Receipts proving ownership of a digital file", "A type of crypto coin"],
                 correctIndex: 1,
-                feedback: "NFTs are receipts on a blockchain. The art lives elsewhere. The receipt has value only if buyers agree it does — and most lost 90%+ from peak."
+                feedback: "NFTs are receipts on a blockchain. The art lives elsewhere. The receipt has value only if buyers agree it does, and most lost 90%+ from peak."
             ),
             PracticeScenario(
                 setup: "The 2021 NFT boom (Bored Apes, etc.) ended with most NFTs losing…",
@@ -628,22 +628,22 @@ enum QuickPracticeBank {
         // MARK: Real Estate
         "re_01": [
             PracticeScenario(
-                setup: "The biggest cost of owning a home isn't the price — it's…",
+                setup: "The biggest cost of owning a home isn't the price, it's…",
                 choices: ["Interest over 30 years", "Insurance", "HOA fees"],
                 correctIndex: 0,
                 feedback: "A $300k home at 7% for 30 years costs ~$419k in interest alone. The 'price' is less than half the total. Most people don't see this until they sign."
             ),
             PracticeScenario(
-                setup: "Renting vs buying — renting is better when…",
+                setup: "Renting vs buying, renting is better when…",
                 choices: ["Never, always buy", "You'll move within 5 years or can't afford 20% down", "Only if you're under 25"],
                 correctIndex: 1,
                 feedback: "Buying has huge upfront costs (down payment, closing fees, repairs). If you'll move soon or don't have the down payment saved, renting is mathematically smarter."
             ),
             PracticeScenario(
                 setup: "Most first-time buyers underestimate ongoing costs. Rule of thumb: budget how much for maintenance?",
-                choices: ["Nothing — it's all part of the mortgage", "1-3% of home value per year", "Whatever's left over"],
+                choices: ["Nothing, it's all part of the mortgage", "1-3% of home value per year", "Whatever's left over"],
                 correctIndex: 1,
-                feedback: "Roof, HVAC, plumbing, appliances — they all fail eventually. Budgeting 1-3% of home value per year for maintenance is realistic. Most don't and get blindsided."
+                feedback: "Roof, HVAC, plumbing, appliances, they all fail eventually. Budgeting 1-3% of home value per year for maintenance is realistic. Most don't and get blindsided."
             ),
         ],
         "re_02": [
@@ -651,17 +651,17 @@ enum QuickPracticeBank {
                 setup: "On a $300k home, a 20% down payment is…",
                 choices: ["$30,000", "$60,000", "$100,000"],
                 correctIndex: 1,
-                feedback: "$60k upfront just to buy. Plus closing costs (~3% = $9k). Plus an emergency fund. The 'starter home' requires real savings — that's why it takes years."
+                feedback: "$60k upfront just to buy. Plus closing costs (~3% = $9k). Plus an emergency fund. The 'starter home' requires real savings, that's why it takes years."
             ),
             PracticeScenario(
                 setup: "FHA loans let you put down only 3.5%. The catch is…",
-                choices: ["No catch — free money", "You pay mortgage insurance for years", "It's only for veterans"],
+                choices: ["No catch, free money", "You pay mortgage insurance for years", "It's only for veterans"],
                 correctIndex: 1,
-                feedback: "Lower down payment means you pay PMI (private mortgage insurance) until you hit 20% equity. That's $100-300/month extra forever — until you refinance or pay down."
+                feedback: "Lower down payment means you pay PMI (private mortgage insurance) until you hit 20% equity. That's $100-300/month extra forever, until you refinance or pay down."
             ),
             PracticeScenario(
                 setup: "A 15-year mortgage vs 30-year on the same home means…",
-                choices: ["15-year is always worse — higher monthly", "15-year has higher monthly but saves $200k+ in interest", "They're basically the same"],
+                choices: ["15-year is always worse, higher monthly", "15-year has higher monthly but saves $200k+ in interest", "They're basically the same"],
                 correctIndex: 1,
                 feedback: "30-year: lower monthly, way more total interest. 15-year: higher monthly, but you own it sooner and pay massively less. Tradeoff between cash flow and total cost."
             ),
@@ -711,7 +711,7 @@ enum QuickPracticeBank {
                 setup: "Property values appreciate ~3-5% per year historically. So a $300k home is worth roughly what in 30 years?",
                 choices: ["$330k", "$700k-1.3M", "$3M"],
                 correctIndex: 1,
-                feedback: "At 4% annual appreciation, $300k → ~$970k in 30 years. That's why real estate builds wealth — but the catch is you live IN your investment, so you can't easily access it."
+                feedback: "At 4% annual appreciation, $300k → ~$970k in 30 years. That's why real estate builds wealth, but the catch is you live IN your investment, so you can't easily access it."
             ),
             PracticeScenario(
                 setup: "Equity is…",
@@ -721,7 +721,7 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Refinancing makes sense when…",
-                choices: ["Always — get the best rate", "Rates drop 1%+ and you'll stay long enough to recoup costs", "Never — it costs money"],
+                choices: ["Always, get the best rate", "Rates drop 1%+ and you'll stay long enough to recoup costs", "Never, it costs money"],
                 correctIndex: 1,
                 feedback: "Refis cost $3-6k in fees. They only pay off if you'll stay long enough for the lower payment to make back the cost. Run the math, don't just chase rates."
             ),
@@ -729,21 +729,21 @@ enum QuickPracticeBank {
         "re_06": [
             PracticeScenario(
                 setup: "Property taxes vary wildly by state. On a $300k home, annual tax can range from…",
-                choices: ["~$1,000 (low) to ~$10,000+ (high)", "$500 to $3,000", "It's federal — same everywhere"],
+                choices: ["~$1,000 (low) to ~$10,000+ (high)", "$500 to $3,000", "It's federal, same everywhere"],
                 correctIndex: 0,
                 feedback: "New Jersey, Illinois, and Texas have 2-3% property tax. Hawaii, Alabama, Colorado are under 1%. On a $300k home that's a $5k+/year difference."
             ),
             PracticeScenario(
                 setup: "Closing costs on a home purchase are typically…",
-                choices: ["Nothing — included in mortgage", "2-5% of the price", "Just $500"],
+                choices: ["Nothing, included in mortgage", "2-5% of the price", "Just $500"],
                 correctIndex: 1,
-                feedback: "Closing fees, title insurance, lender fees, appraisal — add up to 2-5% of the home price. On $300k that's $6-15k. Most first-time buyers forget to save for this."
+                feedback: "Closing fees, title insurance, lender fees, appraisal, add up to 2-5% of the home price. On $300k that's $6-15k. Most first-time buyers forget to save for this."
             ),
             PracticeScenario(
                 setup: "Homeowners insurance protects you from…",
                 choices: ["Falling home values", "Fire, theft, certain disasters", "Job loss"],
                 correctIndex: 1,
-                feedback: "Insurance covers the building and your stuff against named perils — usually NOT floods, earthquakes, or 'acts of God'. Read what's excluded BEFORE you sign."
+                feedback: "Insurance covers the building and your stuff against named perils, usually NOT floods, earthquakes, or 'acts of God'. Read what's excluded BEFORE you sign."
             ),
         ],
 
@@ -765,13 +765,13 @@ enum QuickPracticeBank {
                 setup: "Your SSN should be given to…",
                 choices: ["Anyone who asks", "Only employers, banks, tax preparers, government", "Never anyone"],
                 correctIndex: 1,
-                feedback: "Real institutions need it. Random callers, websites, and 'reps' don't. When in doubt, ask why they need it — legit ones will answer clearly."
+                feedback: "Real institutions need it. Random callers, websites, and 'reps' don't. When in doubt, ask why they need it, legit ones will answer clearly."
             ),
         ],
         "ab_02": [
             PracticeScenario(
                 setup: "The minimum you need at a doctor's appointment as an adult is…",
-                choices: ["Nothing — they'll figure it out", "Insurance card + ID + payment method for copay", "Just your phone"],
+                choices: ["Nothing, they'll figure it out", "Insurance card + ID + payment method for copay", "Just your phone"],
                 correctIndex: 1,
                 feedback: "Insurance card proves coverage. ID proves who you are. Copay is your share (often $20-50). Showing up without any of these = rescheduled appointment."
             ),
@@ -785,7 +785,7 @@ enum QuickPracticeBank {
                 setup: "Cheapest legit way to get healthcare without an employer is…",
                 choices: ["Skip it and hope", "ACA marketplace (healthcare.gov)", "Pay cash at the ER"],
                 correctIndex: 1,
-                feedback: "Healthcare.gov has plans subsidized by income — for many young adults that's often under a few hundred dollars a month, and the site shows your real price. Way better than gambling on never getting sick."
+                feedback: "Healthcare.gov has plans subsidized by income, for many young adults that's often under a few hundred dollars a month, and the site shows your real price. Way better than gambling on never getting sick."
             ),
         ],
         "ab_03": [
@@ -819,7 +819,7 @@ enum QuickPracticeBank {
                 setup: "DMV trips for licenses, registration, IDs work best when you…",
                 choices: ["Show up unannounced", "Book an appointment online and bring every required document", "Hope for the best"],
                 correctIndex: 1,
-                feedback: "DMV without an appointment can mean 2-4 hour waits. Required docs vary by state — check before going. Wrong document = wasted day."
+                feedback: "DMV without an appointment can mean 2-4 hour waits. Required docs vary by state, check before going. Wrong document = wasted day."
             ),
             PracticeScenario(
                 setup: "Voter registration in most states requires…",
@@ -855,7 +855,7 @@ enum QuickPracticeBank {
                 setup: "Insurance exists because…",
                 choices: ["The government requires it", "Bad things happen and you can't always pay alone", "It's a way to invest"],
                 correctIndex: 1,
-                feedback: "Insurance is risk-pooling — many people pay small amounts so the unlucky few don't get wiped out. It's not investment, it's protection."
+                feedback: "Insurance is risk-pooling, many people pay small amounts so the unlucky few don't get wiped out. It's not investment, it's protection."
             ),
             PracticeScenario(
                 setup: "The deductible is…",
@@ -877,10 +877,10 @@ enum QuickPracticeBank {
                 setup: "Liability insurance protects you when…",
                 choices: ["Something happens to YOU", "You're responsible for harm to someone else", "You miss a payment"],
                 correctIndex: 1,
-                feedback: "Liability = covers others. If you crash into someone's car, your liability covers their damage. Most state minimums are dangerously low — get more than required."
+                feedback: "Liability = covers others. If you crash into someone's car, your liability covers their damage. Most state minimums are dangerously low, get more than required."
             ),
             PracticeScenario(
-                setup: "Comprehensive vs collision auto coverage — comprehensive covers…",
+                setup: "Comprehensive vs collision auto coverage, comprehensive covers…",
                 choices: ["Crashes", "Theft, weather, animals, vandalism", "Your fault accidents"],
                 correctIndex: 1,
                 feedback: "Collision = crashes (your fault or otherwise). Comprehensive = everything else (theft, hail, deer hit). On older cars, sometimes comp/collision isn't worth the premium."
@@ -889,19 +889,19 @@ enum QuickPracticeBank {
                 setup: "Auto insurance gets cheaper around age…",
                 choices: ["18", "25", "35"],
                 correctIndex: 1,
-                feedback: "Statistically, drivers under 25 cause more crashes. Insurance companies know this. Rates drop noticeably at 25 — sometimes 20-30%."
+                feedback: "Statistically, drivers under 25 cause more crashes. Insurance companies know this. Rates drop noticeably at 25, sometimes 20-30%."
             ),
         ],
         "ir_02": [
             PracticeScenario(
-                setup: "Health insurance premium vs deductible — high-deductible plans usually have…",
+                setup: "Health insurance premium vs deductible, high-deductible plans usually have…",
                 choices: ["Higher monthly cost", "Lower monthly cost, bigger out-of-pocket when sick", "Same cost"],
                 correctIndex: 1,
                 feedback: "HDHP = bet you'll stay healthy. Cheaper monthly but if you get hit by a bus, you pay $5-10k first. Good for healthy young adults, bad for people with conditions."
             ),
             PracticeScenario(
                 setup: "An HSA (Health Savings Account) is best because…",
-                choices: ["It's required", "Triple tax advantage — contributions, growth, AND withdrawals tax-free for medical", "It's like a checking account"],
+                choices: ["It's required", "Triple tax advantage, contributions, growth, AND withdrawals tax-free for medical", "It's like a checking account"],
                 correctIndex: 1,
                 feedback: "HSA = the most powerful tax-advantaged account in America. Only available with HDHP. Many young adults max it and use it as a retirement account."
             ),
@@ -917,24 +917,24 @@ enum QuickPracticeBank {
                 setup: "Renters insurance for a $1,500/month apartment costs about…",
                 choices: ["$200/month", "$15/month", "$100/month"],
                 correctIndex: 1,
-                feedback: "Renters insurance is shockingly cheap — $10-20/month for $20-30k in coverage. The cheapest financial protection you can buy."
+                feedback: "Renters insurance is shockingly cheap, $10-20/month for $20-30k in coverage. The cheapest financial protection you can buy."
             ),
             PracticeScenario(
                 setup: "If your apartment floods and your laptop is destroyed, without renters insurance you…",
-                choices: ["The landlord pays", "Pay out of pocket — landlord's insurance covers the building, not your stuff", "Get reimbursed by the state"],
+                choices: ["The landlord pays", "Pay out of pocket, landlord's insurance covers the building, not your stuff", "Get reimbursed by the state"],
                 correctIndex: 1,
                 feedback: "Landlord's policy covers walls/floors. YOUR stuff (laptop, clothes, electronics, furniture) is on you. People learn this expensive lesson constantly."
             ),
             PracticeScenario(
                 setup: "Renters insurance ALSO covers you for…",
-                choices: ["Nothing else", "Liability — if your dog bites someone or your sink floods a neighbor", "Just theft"],
+                choices: ["Nothing else", "Liability, if your dog bites someone or your sink floods a neighbor", "Just theft"],
                 correctIndex: 1,
                 feedback: "Most renters policies include $100k of liability. If you accidentally cause damage or injury, this protects you from a lawsuit. Huge value for $15/month."
             ),
         ],
         "ir_05": [
             PracticeScenario(
-                setup: "Term life insurance vs whole life — term is usually…",
+                setup: "Term life insurance vs whole life, term is usually…",
                 choices: ["Much more expensive", "Way cheaper, just pure coverage with no investment", "The same"],
                 correctIndex: 1,
                 feedback: "20-year term for a healthy 25-year-old: ~$15/month for $500k. Whole life: $300-500/month. Whole life is mostly a sales product. Most people only need term."
@@ -947,9 +947,9 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "If you DO get life insurance, the best time is…",
-                choices: ["After you have a kid or take on a mortgage", "As a teen — premiums are lowest", "Never"],
+                choices: ["After you have a kid or take on a mortgage", "As a teen, premiums are lowest", "Never"],
                 correctIndex: 0,
-                feedback: "Buy when you actually need it — major debt, kids, family depending on you. Buying early 'because it's cheap' just gives insurance companies more years of premiums."
+                feedback: "Buy when you actually need it, major debt, kids, family depending on you. Buying early 'because it's cheap' just gives insurance companies more years of premiums."
             ),
         ],
         "ir_06": [
@@ -977,21 +977,21 @@ enum QuickPracticeBank {
         "fj_03": [
             PracticeScenario(
                 setup: "Your boss asks you to work off the clock 'just this once.' You should…",
-                choices: ["Do it — be a team player", "No — that's wage theft and illegal", "Negotiate for less time"],
+                choices: ["Do it, be a team player", "No, that's wage theft and illegal", "Negotiate for less time"],
                 correctIndex: 1,
-                feedback: "Working off the clock is illegal. It's wage theft. 'Just this once' becomes the norm fast. The FLSA protects you — you can report violations anonymously."
+                feedback: "Working off the clock is illegal. It's wage theft. 'Just this once' becomes the norm fast. The FLSA protects you, you can report violations anonymously."
             ),
             PracticeScenario(
                 setup: "Federal minimum wage is $7.25/hr, but many states have higher minimums. You should check…",
-                choices: ["Federal only", "Your state's minimum — it might be higher", "Doesn't matter"],
+                choices: ["Federal only", "Your state's minimum, it might be higher", "Doesn't matter"],
                 correctIndex: 1,
                 feedback: "CA is $16+, WA is $16+, NY is $15+. Many states beat federal. If you're being paid less than your state's minimum, that's illegal."
             ),
             PracticeScenario(
                 setup: "If you're under 18 and asked to work more than school-day limits, you should…",
-                choices: ["Do whatever boss says", "Know the law — federal/state limit your hours", "Quit"],
+                choices: ["Do whatever boss says", "Know the law, federal/state limit your hours", "Quit"],
                 correctIndex: 1,
-                feedback: "Federal law limits under-16 to 3hrs/school day, 18hrs/school week. Many states have stricter rules. Employers can be fined for breaking these — you have rights."
+                feedback: "Federal law limits under-16 to 3hrs/school day, 18hrs/school week. Many states have stricter rules. Employers can be fined for breaking these, you have rights."
             ),
         ],
         "fj_04": [
@@ -999,11 +999,11 @@ enum QuickPracticeBank {
                 setup: "A workplace creates a hostile environment if…",
                 choices: ["Boss is annoying", "Pattern of harassment, discrimination, or unsafe conditions", "Schedule changes weekly"],
                 correctIndex: 1,
-                feedback: "Hostile work environment has a legal definition — repeated discrimination based on race, gender, religion, etc. You can report to HR, then EEOC. Document everything."
+                feedback: "Hostile work environment has a legal definition, repeated discrimination based on race, gender, religion, etc. You can report to HR, then EEOC. Document everything."
             ),
             PracticeScenario(
                 setup: "If your boss retaliates because you reported a problem, that's…",
-                choices: ["Legal", "Illegal — retaliation is itself a violation", "Just business"],
+                choices: ["Legal", "Illegal, retaliation is itself a violation", "Just business"],
                 correctIndex: 1,
                 feedback: "Retaliation for reporting harassment, safety violations, wage theft, etc. is illegal under federal law. If you can prove retaliation, the case usually gets stronger."
             ),
@@ -1019,7 +1019,7 @@ enum QuickPracticeBank {
                 setup: "An I-9 form is for…",
                 choices: ["Withholding tax", "Proving you're legally allowed to work in the US", "Health insurance"],
                 correctIndex: 1,
-                feedback: "I-9 verifies work authorization. You'll need ID (passport OR driver's license + Social Security card). Required at every new job — keep your documents accessible."
+                feedback: "I-9 verifies work authorization. You'll need ID (passport OR driver's license + Social Security card). Required at every new job, keep your documents accessible."
             ),
             PracticeScenario(
                 setup: "Your W-4 affects…",
@@ -1037,13 +1037,13 @@ enum QuickPracticeBank {
         "fj_06": [
             PracticeScenario(
                 setup: "Your job offers a 401(k) match of 100% up to 5%. If you contribute 0%, you're…",
-                choices: ["Smart — keeping your money", "Leaving free money on the table", "Just getting started"],
+                choices: ["Smart, keeping your money", "Leaving free money on the table", "Just getting started"],
                 correctIndex: 1,
                 feedback: "100% match up to 5% = free money. On $40k salary, that's $2,000/year FREE. Skipping the match is like working for 5% less and not noticing."
             ),
             PracticeScenario(
                 setup: "Best move when starting your first 'real' job with benefits is…",
-                choices: ["Ignore benefits — focus on the work", "Spend time understanding 401(k), health, and PTO policies week one", "Wait a year before enrolling"],
+                choices: ["Ignore benefits, focus on the work", "Spend time understanding 401(k), health, and PTO policies week one", "Wait a year before enrolling"],
                 correctIndex: 1,
                 feedback: "Benefits = real money. A good 401(k) match, HSA, and health plan can be worth $10k+/year. Don't leave that on the table because you didn't read the packet."
             ),
@@ -1057,7 +1057,7 @@ enum QuickPracticeBank {
         "fj_07": [
             PracticeScenario(
                 setup: "A side hustle bringing in $300/month is…",
-                choices: ["Not worth the time", "Real money — invested at 10% from age 18-30, becomes $60k+", "Just spending money"],
+                choices: ["Not worth the time", "Real money, invested at 10% from age 18-30, becomes $60k+", "Just spending money"],
                 correctIndex: 1,
                 feedback: "Small side income compounds. $300/month invested at 10% for 12 years grows to roughly $77,000. Tiny side income, invested, becomes life-changing money."
             ),
@@ -1081,7 +1081,7 @@ enum QuickPracticeBank {
                 setup: "The fastest way to build credit history as a teen is…",
                 choices: ["Open 5 cards at once", "Become an authorized user on a trusted adult's account OR get a secured card", "Wait until 25"],
                 correctIndex: 1,
-                feedback: "Authorized user = inherit the account's history. Secured card = small deposit (often $200), use small, pay full. Both start credit history without risk — and the secured card path works for anyone."
+                feedback: "Authorized user = inherit the account's history. Secured card = small deposit (often $200), use small, pay full. Both start credit history without risk, and the secured card path works for anyone."
             ),
             PracticeScenario(
                 setup: "A 'secured' credit card requires…",
@@ -1091,14 +1091,14 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Why does it take time to build good credit?",
-                choices: ["Banks are slow", "Length of credit history is 15% of your score — time IS the asset", "You need to apply more"],
+                choices: ["Banks are slow", "Length of credit history is 15% of your score, time IS the asset", "You need to apply more"],
                 correctIndex: 1,
                 feedback: "Age of credit is a real factor. 5 years of on-time payments scores way better than 1 year, even with same balances. Start early and stay consistent."
             ),
         ],
         "cc_04": [
             PracticeScenario(
-                setup: "Hard pull vs soft pull — applying for a credit card triggers…",
+                setup: "Hard pull vs soft pull, applying for a credit card triggers…",
                 choices: ["Soft pull only", "Hard pull (small temporary score drop)", "No pull"],
                 correctIndex: 1,
                 feedback: "Hard pulls drop your score ~5-10 points for ~6 months. Multiple in a short period (rate shopping) often count as one. Soft pulls (checking your own score, pre-approvals) don't affect you."
@@ -1118,7 +1118,7 @@ enum QuickPracticeBank {
         ],
         "cc_06": [
             PracticeScenario(
-                setup: "Avalanche vs snowball — avalanche pays off…",
+                setup: "Avalanche vs snowball, avalanche pays off…",
                 choices: ["Smallest debts first", "Highest-interest debts first (best math)", "Random debts"],
                 correctIndex: 1,
                 feedback: "Avalanche = highest APR first. Saves the most money mathematically. Snowball = smallest balance first. Slower mathematically, but psychologically motivating. Both work."
@@ -1131,9 +1131,9 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Best move when you can't afford your minimum payment is…",
-                choices: ["Ignore the bill", "Call the card company — they often have hardship programs", "Take out another card"],
+                choices: ["Ignore the bill", "Call the card company, they often have hardship programs", "Take out another card"],
                 correctIndex: 1,
-                feedback: "Card companies hate write-offs. They'll often lower your APR, waive late fees, or restructure your debt — but only if you call. Avoidance makes it way worse."
+                feedback: "Card companies hate write-offs. They'll often lower your APR, waive late fees, or restructure your debt, but only if you call. Avoidance makes it way worse."
             ),
         ],
         "cc_07": [
@@ -1163,19 +1163,19 @@ enum QuickPracticeBank {
                 setup: "The 'scarcity mindset' makes you…",
                 choices: ["Save more", "Make worse short-term decisions when money is tight", "Earn more"],
                 correctIndex: 1,
-                feedback: "Research: when people are short on money, they focus narrowly on the now — and make worse long-term decisions. Awareness of this helps you fight it."
+                feedback: "Research: when people are short on money, they focus narrowly on the now, and make worse long-term decisions. Awareness of this helps you fight it."
             ),
             PracticeScenario(
-                setup: "An 'abundance mindset' isn't about being rich — it's about…",
+                setup: "An 'abundance mindset' isn't about being rich, it's about…",
                 choices: ["Spending more freely", "Believing you can earn more / make different choices over time", "Buying what you want now"],
                 correctIndex: 1,
-                feedback: "Abundance = the belief that effort + time can change your situation. It's not naive optimism — it's the opposite of 'I'm stuck forever' thinking that traps people."
+                feedback: "Abundance = the belief that effort + time can change your situation. It's not naive optimism, it's the opposite of 'I'm stuck forever' thinking that traps people."
             ),
             PracticeScenario(
                 setup: "Money beliefs often come from…",
-                choices: ["The internet", "What you saw growing up — modeled by family", "Random chance"],
+                choices: ["The internet", "What you saw growing up, modeled by family", "Random chance"],
                 correctIndex: 1,
-                feedback: "Your relationship with money is mostly inherited. Awareness of this is step one — you can choose different beliefs than the ones you grew up with."
+                feedback: "Your relationship with money is mostly inherited. Awareness of this is step one, you can choose different beliefs than the ones you grew up with."
             ),
         ],
         "mm_03": [
@@ -1187,21 +1187,21 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "Smart way to handle a raise is to…",
-                choices: ["Spend it all — you earned it", "Bank 50%+ before lifestyle adjusts to the new income", "Save 100%"],
+                choices: ["Spend it all, you earned it", "Bank 50%+ before lifestyle adjusts to the new income", "Save 100%"],
                 correctIndex: 1,
-                feedback: "Within weeks, the new income feels normal — that's lifestyle inflation. Auto-direct half of any raise to savings BEFORE you see it. You won't miss what you don't see."
+                feedback: "Within weeks, the new income feels normal, that's lifestyle inflation. Auto-direct half of any raise to savings BEFORE you see it. You won't miss what you don't see."
             ),
             PracticeScenario(
                 setup: "People who avoid lifestyle inflation typically…",
                 choices: ["Live miserably", "Reach financial independence earlier than higher earners", "Get fired"],
                 correctIndex: 1,
-                feedback: "Saving 30% of $50k beats earning $80k and saving 10%. The math is brutal — savings rate matters more than income for almost everyone."
+                feedback: "Saving 30% of $50k beats earning $80k and saving 10%. The math is brutal, savings rate matters more than income for almost everyone."
             ),
         ],
         "mm_04": [
             PracticeScenario(
                 setup: "Setting a financial goal works better when…",
-                choices: ["It's vague — 'save more'", "It's specific with a number and deadline", "You don't tell anyone"],
+                choices: ["It's vague, 'save more'", "It's specific with a number and deadline", "You don't tell anyone"],
                 correctIndex: 1,
                 feedback: "'Save more' = nothing happens. 'Save $1,500 for an emergency fund by next December' = a plan. Specific + deadline + visible. That's how goals turn into reality."
             ),
@@ -1209,7 +1209,7 @@ enum QuickPracticeBank {
                 setup: "The first financial goal almost everyone should hit is…",
                 choices: ["Investing in stocks", "$1,000 starter emergency fund", "Paying off credit cards"],
                 correctIndex: 1,
-                feedback: "$1k emergency fund first — it stops minor surprises from becoming credit card debt. THEN tackle debt. THEN build to 3-6 months expenses. Sequence matters."
+                feedback: "$1k emergency fund first, it stops minor surprises from becoming credit card debt. THEN tackle debt. THEN build to 3-6 months expenses. Sequence matters."
             ),
             PracticeScenario(
                 setup: "Tracking your progress weekly is…",
@@ -1240,16 +1240,16 @@ enum QuickPracticeBank {
         ],
         "mm_10": [
             PracticeScenario(
-                setup: "A creator with 2M followers says a coin will '100x by summer' — and their bio has a referral link to the exchange. What are you actually watching?",
-                choices: ["A hot tip from someone successful", "Marketing — they get paid when you sign up, whether or not the coin moves", "Insider information"],
+                setup: "A creator with 2M followers says a coin will '100x by summer', and their bio has a referral link to the exchange. What are you actually watching?",
+                choices: ["A hot tip from someone successful", "Marketing, they get paid when you sign up, whether or not the coin moves", "Insider information"],
                 correctIndex: 1,
                 feedback: "Follow the incentive: a referral link pays them for YOUR deposit, not for being right. A prediction plus a payout link is an ad wearing advice's clothes."
             ),
             PracticeScenario(
                 setup: "You want to verify a tax rule you saw in a video. The most reliable source is…",
-                choices: ["The video's comment section", "IRS.gov — the primary source", "A second video by a bigger creator"],
+                choices: ["The video's comment section", "IRS.gov, the primary source", "A second video by a bigger creator"],
                 correctIndex: 1,
-                feedback: "Always trace advice to a primary source — for taxes, that's IRS.gov. A bigger following doesn't mean better facts; it means better marketing."
+                feedback: "Always trace advice to a primary source, for taxes, that's IRS.gov. A bigger following doesn't mean better facts; it means better marketing."
             ),
             PracticeScenario(
                 setup: "Before trusting an online 'financial advisor,' the 60-second credibility check is…",
@@ -1267,15 +1267,15 @@ enum QuickPracticeBank {
             ),
             PracticeScenario(
                 setup: "If you can't decide between two options, the smart move is to…",
-                choices: ["Buy both", "Don't buy either — uncertainty is a 'no'", "Get the more expensive one"],
+                choices: ["Buy both", "Don't buy either, uncertainty is a 'no'", "Get the more expensive one"],
                 correctIndex: 1,
                 feedback: "'Hell yes or no' applies to spending too. If you're not excited, you're not going to use it enough to justify the cost. Default to no when uncertain."
             ),
             PracticeScenario(
                 setup: "The hardest spending category to track is usually…",
-                choices: ["Rent", "Small daily purchases — coffee, snacks, apps", "Insurance"],
+                choices: ["Rent", "Small daily purchases, coffee, snacks, apps", "Insurance"],
                 correctIndex: 1,
-                feedback: "Big bills get attention. The 'small stuff' is where leaks happen — $7/day in random purchases = $2,555/year you didn't budget for."
+                feedback: "Big bills get attention. The 'small stuff' is where leaks happen, $7/day in random purchases = $2,555/year you didn't budget for."
             ),
         ],
     ]
@@ -1298,7 +1298,7 @@ enum QuickPracticeBank {
             setup: "The biggest predictor of financial success is…",
             choices: ["Starting income", "Consistent small actions over time", "Inheriting money"],
             correctIndex: 1,
-            feedback: "Consistency beats intensity. Small habits compound — that's true for both money and the skills that grow it."
+            feedback: "Consistency beats intensity. Small habits compound, that's true for both money and the skills that grow it."
         ),
     ]
 }
@@ -1323,7 +1323,7 @@ struct QuickPracticeView: View {
     private var scenario: PracticeScenario { scenarios[currentIndex] }
     private var progress: Double { Double(currentIndex + (revealed ? 1 : 0)) / Double(scenarios.count) }
 
-    // Adaptive surfaces — follows the BudgetCityGames pattern (tp/ts + adaptive fills).
+    // Adaptive surfaces, follows the BudgetCityGames pattern (tp/ts + adaptive fills).
     private var isDark: Bool      { colorScheme == .dark }
     private var tp: Color         { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var ts: Color         { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
@@ -1434,7 +1434,7 @@ struct QuickPracticeView: View {
                 .padding(.bottom, 32)
                 .transition(.opacity.combined(with: .offset(y: 16)))
             } else {
-                // Submit button — locks in answer, prevents accidental taps from auto-revealing
+                // Submit button, locks in answer, prevents accidental taps from auto-revealing
                 Button { submitChoice() } label: {
                     Text("Submit Answer")
                         .font(EcilyDesign.Fonts.display(17, weight: .bold))
@@ -1606,7 +1606,7 @@ struct QuickPracticeView: View {
                     .foregroundColor(ts)
             }
 
-            // Score bar — shows which specific questions were right vs wrong (not count-based)
+            // Score bar, shows which specific questions were right vs wrong (not count-based)
             HStack(spacing: 6) {
                 ForEach(0..<scenarios.count, id: \.self) { idx in
                     let result = idx < perQuestionCorrect.count ? perQuestionCorrect[idx] : nil
@@ -1623,7 +1623,7 @@ struct QuickPracticeView: View {
                  ? "You nailed every scenario. This stuff is sticking."
                  : pct >= 0.66
                     ? "Solid practice. The misses are where the real learning happens."
-                    : "Don't sweat the score — scrolling back through is how it locks in.")
+                    : "Don't sweat the score, scrolling back through is how it locks in.")
                 .font(EcilyDesign.Fonts.display(14, weight: .medium))
                 .foregroundColor(ts)
                 .multilineTextAlignment(.center)

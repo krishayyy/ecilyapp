@@ -2,7 +2,7 @@
 //  EcilySound.swift
 //  ecily
 //
-//  Fully synthesized UI sound kit — no audio assets. Every effect is
+//  Fully synthesized UI sound kit, no audio assets. Every effect is
 //  rendered once into a PCM buffer at warmup (additive sine/triangle
 //  voices with a marimba-ish 2.76x inharmonic partial), then played
 //  through a small pool of AVAudioPlayerNodes so rapid sounds (coinTick)
@@ -10,12 +10,12 @@
 //
 //  CANONICAL SETTINGS KEY: "ecily.soundEnabled" (UserDefaults, Bool,
 //  default TRUE when unset). The Profile settings toggle must read/write
-//  exactly this key — e.g. @AppStorage("ecily.soundEnabled") var soundEnabled = true.
+//  exactly this key, e.g. @AppStorage("ecily.soundEnabled") var soundEnabled = true.
 //
 //  Audio session is .ambient: respects the silent switch and mixes with
 //  (never interrupts) the user's music/podcasts. Activated lazily on the
 //  first play. If anything in the audio stack fails, the kit degrades to
-//  a silent no-op — sound is garnish, never a crash vector.
+//  a silent no-op, sound is garnish, never a crash vector.
 //
 //  Pitch grammar: C major pentatonic (C E G A D), per the feel spec.
 //
@@ -23,18 +23,20 @@
 import AVFoundation
 import Foundation
 
-// MARK: - Public API (contract — fixed, other agents code against this)
+// MARK: - Public API (contract, fixed, other agents code against this)
 
 enum EcilySoundEffect: CaseIterable {
     case tap          // soft, barely-there tick (UI confirm)
     case correct      // warm major-third blip, ~120ms
-    case incorrect    // soft low thud — respectful, never a buzzer
+    case incorrect    // soft low thud, respectful, never a buzzer
     case star1, star2, star3   // ascending pentatonic chime steps (reward stars)
     case lessonComplete        // short warm resolved triad arpeggio ~400ms
     case perfectLesson         // lessonComplete + a sparkle layer ~600ms
     case coinTick     // tiny glassy tick for counter roll-ups (can fire 10x/sec)
     case streak       // rising two-note motif with slight shimmer
     case whoosh       // filtered noise swell ~200ms for transitions
+    case plant        // grounded woody "tuck into soil" thunk, seed planted (onboarding)
+    case water        // soft rising pour with a high shimmer, growth/nourish (onboarding)
 }
 
 enum EcilySound {
@@ -57,11 +59,22 @@ enum EcilySound {
 // MARK: - Engine
 
 /// Owns the AVAudioEngine, the pre-rendered buffers, and a round-robin
-/// pool of player nodes. Everything heavy happens once, on first play.
+/// pool of player nodes.
+///
+/// EVERY AVAudio* call runs on `audioQueue`, never the main thread. Audio
+/// session activation, engine startup, and the first `mainMixerNode` access
+/// each do a synchronous RPC to the audio server that can block for seconds
+/// (or abort) when the server is slow. Doing that on the main thread during
+/// launch/onboarding stalls the launch watchdog (→ SIGKILL on device) or
+/// trips the Simulator's flaky audio HAL (→ an uncatchable abort/SIGABRT).
+/// Off the main thread it can never take the app down, worst case is silence.
 private final class EcilySoundEngine {
     static let shared = EcilySoundEngine()
 
-    private let lock = NSLock()
+    /// Serial queue that owns all mutable state below, it *is* the lock.
+    /// Every property here is touched only from a block on this queue.
+    private let audioQueue = DispatchQueue(label: "com.krishay.ecily.sound", qos: .userInitiated)
+
     private var didConfigure = false
     private var failed = false
     private var engine: AVAudioEngine?
@@ -74,34 +87,52 @@ private final class EcilySoundEngine {
 
     private init() {}
 
+    /// Main-thread-callable and non-blocking: hops straight to the audio
+    /// queue so the caller (usually the main thread, mid-animation) never
+    /// waits on CoreAudio. First call lazily builds the engine on the queue.
     func play(_ effect: EcilySoundEffect) {
-        lock.lock()
+        audioQueue.async { [weak self] in
+            self?.playOnQueue(effect)
+        }
+    }
+
+    // MARK: audioQueue-only
+
+    private func playOnQueue(_ effect: EcilySoundEffect) {
         configureIfNeeded()
         guard !failed,
               let engine,
               let buffer = buffers[effect],
-              !players.isEmpty else {
-            lock.unlock()
-            return
-        }
+              !players.isEmpty else { return }
+
         if !engine.isRunning {
-            try? engine.start()
-            guard engine.isRunning else { lock.unlock(); return }
+            do { try engine.start() }
+            catch { failed = true; return }
+            guard engine.isRunning else { return }
         }
+
         let node = players[nextPlayer]
         nextPlayer = (nextPlayer + 1) % players.count
-        lock.unlock()
 
-        // Zero allocation by us past this point — buffer is pre-rendered.
+        // Zero allocation by us past this point, buffer is pre-rendered.
         node.scheduleBuffer(buffer, at: nil, options: .interrupts)
         if !node.isPlaying { node.play() }
     }
 
-    /// One-time lazy setup: session, engine graph, buffer renders.
-    /// Caller must hold `lock`.
+    /// One-time lazy setup: session, engine graph, buffer renders. Runs on
+    /// `audioQueue`. Degrades to a permanent silent no-op on any failure.
     private func configureIfNeeded() {
         guard !didConfigure else { return }
         didConfigure = true
+
+#if targetEnvironment(simulator)
+        // The Simulator's audio HAL routinely times out the AURemoteIO setup
+        // RPC and calls abort(), a process-wide crash we cannot guard with
+        // try/catch. Sound is garnish, so we stay silent on the Simulator;
+        // real devices run the engine below. (Remove this branch if you want
+        // to test sim audio and accept the occasional flaky abort.)
+        failed = true
+#else
         do {
             // .ambient: silent-switch aware, mixes with background audio.
             let session = AVAudioSession.sharedInstance()
@@ -142,17 +173,18 @@ private final class EcilySoundEngine {
         } catch {
             failed = true
         }
+#endif
     }
 }
 
 // MARK: - Synthesis
 
-/// Offline additive synth. Each effect is a handful of `Voice`s — sine or
-/// triangle partials with fast attack and exponential decay — summed into
+/// Offline additive synth. Each effect is a handful of `Voice`s, sine or
+/// triangle partials with fast attack and exponential decay, summed into
 /// one mono buffer and normalized to a whisper (-18 dBFS peak).
 private enum EcilySynth {
     static let sampleRate: Double = 44_100
-    /// -18 dBFS master peak — UI sounds whisper.
+    /// -18 dBFS master peak, UI sounds whisper.
     static let masterPeak: Double = 0.125
 
     // C major pentatonic grammar (C E G A D).
@@ -201,7 +233,7 @@ private enum EcilySynth {
     static func voices(for effect: EcilySoundEffect) -> [Voice] {
         switch effect {
         case .tap:
-            // Barely-there tick — one short high partial, very low gain.
+            // Barely-there tick, one short high partial, very low gain.
             return [
                 Voice(freq: d7, amp: 0.30, attack: 0.002, decay: 0.010),
                 Voice(freq: d7 * 2.76, amp: 0.05, attack: 0.002, decay: 0.005),
@@ -242,6 +274,21 @@ private enum EcilySynth {
             return marimba(d5, amp: 0.75, decay: 0.09) + top
         case .whoosh:
             return []   // rendered by the noise path
+        case .plant:
+            // Seed tucked into soil, a low, woody G3 marimba thunk with a short
+            // earthy decay, plus a faint high contact tick. Grounded, not bright.
+            return marimba(g3, amp: 0.92, decay: 0.13)
+                 + [Voice(freq: c5, amp: 0.16, delay: 0.02, attack: 0.003, decay: 0.05)]
+        case .water:
+            // Soft rising pour, C5 → G5, the upper note shimmering with a wide,
+            // wet vibrato, finished by a single high triangle plink. Nourishing.
+            var top = marimba(g5, amp: 0.70, delay: 0.12, decay: 0.16)
+            for i in top.indices where !top[i].triangle {
+                top[i].vibratoHz = 4.5
+                top[i].vibratoDepth = 4.0
+            }
+            return marimba(c5, amp: 0.60, decay: 0.10) + top
+                 + [Voice(freq: e6, amp: 0.10, delay: 0.22, attack: 0.002, decay: 0.05, triangle: true)]
         }
     }
 
@@ -253,7 +300,7 @@ private enum EcilySynth {
         + marimba(c6, amp: 0.85, delay: 0.18, decay: 0.150)
     }
 
-    /// High pentatonic plinks layered late over the arpeggio — the "perfect" dust.
+    /// High pentatonic plinks layered late over the arpeggio, the "perfect" dust.
     static func sparkle() -> [Voice] {
         [
             Voice(freq: a6, amp: 0.16, delay: 0.26, attack: 0.002, decay: 0.040, triangle: true),

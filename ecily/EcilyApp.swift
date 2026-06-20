@@ -14,7 +14,7 @@ import FirebaseCrashlytics
 struct EcilyApp: App {
     // CRITICAL: These must be constructed AFTER FirebaseApp.configure() runs.
     // SwiftUI normally inits @StateObject default values BEFORE init() runs,
-    // which would crash because AuthViewModel.init() calls Auth.auth() — and
+    // which would crash because AuthViewModel.init() calls Auth.auth(), and
     // Auth.auth() requires FirebaseApp.configure() to have already run.
     // We work around this by declaring them without defaults, then wiring them
     // up inside init() AFTER FirebaseApp.configure().
@@ -29,7 +29,7 @@ struct EcilyApp: App {
     @StateObject private var playlistService:  PlaylistService
 
     init() {
-        // 1) Configure Firebase FIRST — every service below depends on this.
+        // 1) Configure Firebase FIRST, every service below depends on this.
         FirebaseApp.configure()
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
 
@@ -49,7 +49,7 @@ struct EcilyApp: App {
         _spendingStore    = StateObject(wrappedValue: SpendingStore())
         _weeklyStore      = StateObject(wrappedValue: WeeklyChallengesStore())
         _playlistService  = StateObject(wrappedValue: PlaylistService())
-        // NOTE: the notification permission prompt is NEVER fired on cold launch —
+        // NOTE: the notification permission prompt is NEVER fired on cold launch, 
         // it would land on top of the choreographed splash. The system prompt is
         // triggered only from the designed pre-permission sheet
         // (NotificationPrimer.swift), presented from MainTabView after the user's
@@ -98,7 +98,7 @@ struct EcilyApp: App {
                 }
                 .task {
                     // Cold launch side-effects: badge clear + social bootstrap.
-                    // Notification permission is intentionally NOT requested here —
+                    // Notification permission is intentionally NOT requested here, 
                     // see NotificationPrimer.swift for the designed ask moment.
                     NotificationManager.shared.clearBadge()
                     // userVM.user is nil on cold launch until Firestore resolves.

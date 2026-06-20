@@ -2,8 +2,8 @@
 //  EcilyMoneyKit.swift
 //  ecily
 //
-//  The VISUAL-MONEY foundation kit. Teens want to SEE money — stacks, coins,
-//  growth — not read a spreadsheet. Every primitive here shows money first and
+//  The VISUAL-MONEY foundation kit. Teens want to SEE money, stacks, coins,
+//  growth, not read a spreadsheet. Every primitive here shows money first and
 //  keeps the literal amount as a quiet subtitle.
 //
 //  These are PRIMITIVES. Other agents wire them into screens; this file only
@@ -11,11 +11,11 @@
 //  and animated with EcilyMotion. All respect accessibilityReduceMotion.
 //
 //  Components:
-//    • CoinView(size:)                       — one juicy gradient coin
-//    • CoinStackView(amount:)                — pile that scales with the amount
-//    • MoneyRainView(isActive:)              — falling-coin celebration burst
-//    • CountUpMoneyText(value:)              — amount that ticks up/down
-//    • MoneyDrainView(isActive:)             — coins dripping away (fees/leaks)
+//    • CoinView(size:), one juicy gradient coin
+//    • CoinStackView(amount:), pile that scales with the amount
+//    • MoneyRainView(isActive:), falling-coin celebration burst
+//    • CountUpMoneyText(value:), amount that ticks up/down
+//    • MoneyDrainView(isActive:), coins dripping away (fees/leaks)
 //
 //  Note: UIImpactFeedbackGenerator works with only `import SwiftUI` here
 //  (codebase convention). Do not add `import UIKit`.
@@ -27,7 +27,7 @@ import SwiftUI
 
 /// Internal shared styling for the money kit so every coin reads as the SAME coin.
 private enum MoneyKit {
-    /// Coins are Ecily gold — the one currency color across the app.
+    /// Coins are Ecily gold, the one currency color across the app.
     static let coinFace = LinearGradient(
         colors: [EcilyDesign.Colors.goldGlow,
                  EcilyDesign.Colors.gold,
@@ -43,7 +43,7 @@ private enum MoneyKit {
         endPoint: .bottom
     )
 
-    /// Formats an amount the way money should look — no decimals on whole values.
+    /// Formats an amount the way money should look, no decimals on whole values.
     static func currency(_ value: Double) -> String {
         let f = NumberFormatter()
         f.numberStyle = .currency
@@ -57,7 +57,7 @@ private enum MoneyKit {
 // MARK: - 1. CoinView
 
 /// A single juicy coin: gradient face, soft rim, and a subtle moving shine.
-/// Sizable via `size`. Self-contained — drop it anywhere.
+/// Sizable via `size`. Self-contained, drop it anywhere.
 struct CoinView: View {
     var size: CGFloat = 44
     /// Optional glyph stamped on the face. Defaults to a dollar sign.
@@ -83,7 +83,7 @@ struct CoinView: View {
                     Circle().strokeBorder(MoneyKit.coinRim, lineWidth: max(1, size * 0.045))
                 )
 
-            // Inner bevel ring — gives the minted look
+            // Inner bevel ring, gives the minted look
             Circle()
                 .strokeBorder(Color.white.opacity(0.28), lineWidth: max(0.5, size * 0.03))
                 .padding(size * 0.14)
@@ -93,7 +93,7 @@ struct CoinView: View {
                 .font(EcilyDesign.Fonts.display(size * 0.42, weight: .heavy))
                 .foregroundStyle(EcilyDesign.Colors.goldDeep.opacity(0.65))
 
-            // Moving shine sweep — the bit that makes it feel alive
+            // Moving shine sweep, the bit that makes it feel alive
             Circle()
                 .fill(
                     LinearGradient(
@@ -127,7 +127,7 @@ struct CoinStackView: View {
     var amount: Double
     /// Diameter of each coin in the stack.
     var coinSize: CGFloat = 40
-    /// Dollars represented by a single coin — tunes how tall stacks get.
+    /// Dollars represented by a single coin, tunes how tall stacks get.
     var dollarsPerCoin: Double = 25
     /// Max coins rendered so a huge balance doesn't blow the layout.
     var maxCoins: Int = 14
@@ -149,7 +149,7 @@ struct CoinStackView: View {
         VStack(spacing: EcilyDesign.Spacing.sm) {
             ZStack(alignment: .bottom) {
                 if coinCount == 0 {
-                    // Empty wallet — a flat, dim coin so the slot still reads as "money".
+                    // Empty wallet, a flat, dim coin so the slot still reads as "money".
                     CoinView(size: coinSize, animatesShine: false)
                         .opacity(0.18)
                         .grayscale(0.6)
@@ -157,7 +157,7 @@ struct CoinStackView: View {
                     ForEach(0..<coinCount, id: \.self) { i in
                         CoinView(
                             size: coinSize,
-                            // Only the top few coins shimmer — keeps it light.
+                            // Only the top few coins shimmer, keeps it light.
                             animatesShine: i >= coinCount - 2
                         )
                         .offset(y: -CGFloat(i) * step)
@@ -198,7 +198,7 @@ struct CoinStackView: View {
     }
 
     private func jitter(for i: Int) -> CGFloat {
-        // Deterministic pseudo-jitter — stable across re-renders.
+        // Deterministic pseudo-jitter, stable across re-renders.
         let seeded = sin(Double(i) * 12.9898) * 43758.5453
         let frac = seeded - seeded.rounded(.down)
         return CGFloat(frac - 0.5) * (coinSize * 0.14)
@@ -208,7 +208,7 @@ struct CoinStackView: View {
 // MARK: - 3. MoneyRainView
 
 /// Coins raining down for celebration moments. Pure SwiftUI `TimelineView`
-/// particles — lightweight, no SpriteKit dependency. When `isActive` flips
+/// particles, lightweight, no SpriteKit dependency. When `isActive` flips
 /// true it seeds a fresh burst. Respects reduce motion (renders a calm fade).
 struct MoneyRainView: View {
     var isActive: Bool
@@ -328,7 +328,7 @@ struct CountUpMoneyText: View {
 
 /// A leak effect: coins dripping away from a source. Built for "subscriptions /
 /// fees are quietly draining you" lesson moments. When `isActive`, coins detach
-/// from the top and slide down while fading — a slow, slightly sad drip (not a
+/// from the top and slide down while fading, a slow, slightly sad drip (not a
 /// celebration). Reduce motion shows a single static fading coin.
 struct MoneyDrainView: View {
     var isActive: Bool
@@ -379,12 +379,12 @@ struct MoneyDrainView: View {
         if phase >= 0 {
             let progress = min(phase / 1.8, 1)
             let y = coinSize + CGFloat(progress) * (size.height - coinSize * 2)
-            // Slight side sway as it falls — like it's slipping away.
+            // Slight side sway as it falls, like it's slipping away.
             let sway = CGFloat(sin(progress * .pi * 1.5)) * (coinSize * 0.5)
             let opacity = (1 - progress) * 0.9
 
             CoinView(size: coinSize, animatesShine: false)
-                .grayscale(progress * 0.4) // dims as it escapes — it's gone
+                .grayscale(progress * 0.4) // dims as it escapes, it's gone
                 .position(x: size.width / 2 + sway, y: y)
                 .opacity(opacity)
         }

@@ -47,7 +47,7 @@ struct GuestDemoView: View {
                 ))
 
             case .lessonMenu:
-                // Interstitial beat between demo lessons — never a black void.
+                // Interstitial beat between demo lessons, never a black void.
                 GuestLessonInterstitialView(
                     lessonNumber: min(currentLessonIndex + 1, demoWorld.lessons.count),
                     totalLessons: demoWorld.lessons.count,
@@ -89,7 +89,7 @@ struct GuestDemoView: View {
         let lessonID = demoWorld.lessons[currentLessonIndex].id
         let completed = guestUserVM.user?.completedLessons.contains(lessonID) ?? false
         guard completed else {
-            // Dismissed mid-lesson (e.g. the X) — keep the slot, pause on the
+            // Dismissed mid-lesson (e.g. the X), keep the slot, pause on the
             // interstitial with explicit resume/exit choices.
             needsResume = true
             return
@@ -164,7 +164,7 @@ private struct GuestLessonInterstitialView: View {
                 .opacity(appeared ? 1 : 0)
 
                 // Mid-lesson dismissal lands here: the slot is kept, the choice
-                // to resume or leave is explicit — never auto-re-present.
+                // to resume or leave is explicit, never auto-re-present.
                 if needsResume {
                     VStack(spacing: 16) {
                         EcilyPrimaryCTA(title: "Continue lesson", icon: "arrow.right", accent: EcilyDesign.Colors.gold) {
@@ -202,7 +202,7 @@ private struct GuestAgePickerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Left-anchored editorial header — one clean edge, matching onboarding
+            // Left-anchored editorial header, one clean edge, matching onboarding
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "person.crop.circle.badge.questionmark")
                     .font(EcilyDesign.Fonts.sans(44, weight: .medium))
@@ -314,14 +314,14 @@ struct GuestPaywallView: View {
     @State private var isLoadingApple = false
     @State private var isLoadingGoogle = false
     @State private var errorMsg: String? = nil
-    /// Conversion payoff beat — set on successful sign-in so the convert path
+    /// Conversion payoff beat, set on successful sign-in so the convert path
     /// lands with Haptics.success + a brief accent pulse, distinct from the
     /// quiet "Not now" dismiss. Navigation logic itself is unchanged.
     @State private var didConvert = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // Left-anchored editorial header — one clean edge, matching onboarding
+            // Left-anchored editorial header, one clean edge, matching onboarding
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(EcilyDesign.Fonts.sans(44, weight: .medium))

@@ -14,25 +14,25 @@ struct EcilyDesign {
 
     // MARK: Colors
     struct Colors {
-        // Primary — warm sand, not neon yellow
+        // Primary, warm sand, not neon yellow
         static let gold = Color(hex: "#C9A96E")
         static let goldDeep = Color(hex: "#A88850")
         static let goldGlow = Color(hex: "#E0C28A")
 
-        // Backgrounds — true neutral dark, zero purple undertone
+        // Backgrounds, true neutral dark, zero purple undertone
         static let void = Color(hex: "#080808")
         static let darkBase = Color(hex: "#0C0C0C")
         static let darkSurface = Color(hex: "#141414")
         static let darkCard = Color(hex: "#1C1C1C")
         static let darkBorder = Color.white.opacity(0.07)
 
-        // Light — warm near-white, not cold/blue
+        // Light, warm near-white, not cold/blue
         static let lightBase = Color(hex: "#FAFAF8")
         static let lightSurface = Color(hex: "#FFFFFF")
         static let lightCard = Color(hex: "#F5F4F0")
         static let lightBorder = Color(hex: "#E8E6E0")
 
-        // World accent colors — Apple system palette family, pastel on dark
+        // World accent colors, Apple system palette family, pastel on dark
         static let budgetTeal      = Color(hex: "#C9A96E")  // warm gold (systemOrange family)
         static let wallStreetGreen = Color(hex: "#5EA88A")  // sage mint (systemMint family)
         static let wallStreetGold  = Color(hex: "#C9A96E")  // alias
@@ -45,12 +45,12 @@ struct EcilyDesign {
         static let realEstateBrown = Color(hex: "#A08F74")  // warm terracotta (systemBrown)
         static let mindsetViolet   = Color(hex: "#9E7EC4")  // soft lavender (systemPurple family)
 
-        // Status — softened
+        // Status, softened
         static let success = Color(hex: "#5FA88A")
         static let error = Color(hex: "#C46E6E")
         static let warning = Color(hex: "#C4A06E")
 
-        // XP / Streak — muted
+        // XP / Streak, muted
         static let streakFire = Color(hex: "#D4795A")
         static let xpBlue = Color(hex: "#7B8FD4")
 
@@ -64,7 +64,7 @@ struct EcilyDesign {
         static let dangerRed = Color(hex: "#C46E6E")
         static let dangerGlow = Color(hex: "#C46E6E").opacity(0.12)
 
-        // Surface hierarchy — neutral, no color cast
+        // Surface hierarchy, neutral, no color cast
         static let surface0 = Color(hex: "#080808")
         static let surface1 = Color(hex: "#111111")
         static let surface2 = Color(hex: "#1A1A1A")
@@ -77,7 +77,7 @@ struct EcilyDesign {
         static let textTertiary = Color.white.opacity(0.30)
         static let textDisabled = Color.white.opacity(0.15)
 
-        // Semantic — adapts to dark/light mode automatically
+        // Semantic, adapts to dark/light mode automatically
         static let background    = Color(.systemBackground)
         static let groupedBg     = Color(.systemGroupedBackground)
         static let cardBg        = Color(.secondarySystemGroupedBackground)
@@ -86,37 +86,37 @@ struct EcilyDesign {
         static let labelSecondary = Color(.secondaryLabel)
         static let labelTertiary  = Color(.tertiaryLabel)
 
-        // MARK: Adaptive helpers — resolve to dark or light variant via colorScheme.
+        // MARK: Adaptive helpers, resolve to dark or light variant via colorScheme.
         // Use with `@Environment(\.colorScheme) var scheme` in a view, then call
         // `EcilyDesign.Colors.adaptiveTextSecondary(scheme)`.
         // This replaces the ~140 inline `isDark ? .white.opacity(...) : Color(hex: "#1A1A1A").opacity(...)` ternaries.
 
-        /// Primary text — white on dark, near-black on light.
+        /// Primary text, white on dark, near-black on light.
         static func adaptiveTextPrimary(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color.white : Color(hex: "#1A1A1A")
         }
-        /// Secondary text — 55% opacity in both schemes.
+        /// Secondary text, 55% opacity in both schemes.
         static func adaptiveTextSecondary(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color.white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55)
         }
-        /// Tertiary text — 30% opacity.
+        /// Tertiary text, 30% opacity.
         static func adaptiveTextTertiary(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.30)
         }
-        /// Hairline border — used on cards, dividers, segmented controls.
-        /// Warm in light mode (DESIGN.md) — never cold gray/black hairlines.
+        /// Hairline border, used on cards, dividers, segmented controls.
+        /// Warm in light mode (DESIGN.md), never cold gray/black hairlines.
         static func adaptiveBorder(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? darkBorder : lightBorder
         }
-        /// Card background — `#1C1C1C` dark / `#F5F4F0` light (DESIGN.md).
+        /// Card background, `#1C1C1C` dark / `#F5F4F0` light (DESIGN.md).
         static func adaptiveCard(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? darkCard : lightCard
         }
-        /// Surface background — `#141414` dark / `#FFFFFF` light (DESIGN.md).
+        /// Surface background, `#141414` dark / `#FFFFFF` light (DESIGN.md).
         static func adaptiveSurface(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? darkSurface : lightSurface
         }
-        /// Subtle card surface fill — used as a layered tint over the base background.
+        /// Subtle card surface fill, used as a layered tint over the base background.
         static func adaptiveCardFill(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color.white.opacity(0.04) : Color.black.opacity(0.03)
         }
@@ -126,7 +126,7 @@ struct EcilyDesign {
         }
     }
 
-    // MARK: Typography — 6-step semantic scale, all SF Pro Rounded, Dynamic Type-aware
+    // MARK: Typography, 6-step semantic scale, all SF Pro Rounded, Dynamic Type-aware
     struct Typography {
         /// Scales a base point size with the user's Dynamic Type setting,
         /// anchored to a system text style (display→largeTitle, title→title2,
@@ -135,7 +135,7 @@ struct EcilyDesign {
             UIFontMetrics(forTextStyle: style).scaledValue(for: size)
         }
 
-        // Hero moments — splash, level-up, world names
+        // Hero moments, splash, level-up, world names
         static func display(_ weight: Font.Weight = .black) -> Font {
             .system(size: scaled(40, relativeTo: .largeTitle), weight: weight, design: .rounded)
         }
@@ -161,11 +161,11 @@ struct EcilyDesign {
         }
     }
 
-    // Legacy alias — keeps existing call sites working.
+    // Legacy alias, keeps existing call sites working.
     // Prefer Typography.display/title/headline/body/label/caption for new code.
     struct Fonts {
         /// Maps an arbitrary point size to the Dynamic Type text style of its
-        /// tier, so caption-size text scales on caption curves — not largeTitle.
+        /// tier, so caption-size text scales on caption curves, not largeTitle.
         fileprivate static func textStyle(for size: CGFloat) -> UIFont.TextStyle {
             switch size {
             case ..<13:  return .caption1
@@ -207,36 +207,36 @@ struct EcilyDesign {
 
     // MARK: Animation Presets
     // These are kept for backward compatibility with existing call sites.
-    // New code should use EcilyMotion.* tokens directly — they are the
+    // New code should use EcilyMotion.* tokens directly, they are the
     // canonical source of truth and map to named intentions rather than mechanics.
     struct Animation {
-        // Standard spring — maps to EcilyMotion.flow
+        // Standard spring, maps to EcilyMotion.flow
         static let spring    = EcilyMotion.flow
-        // Bouncy spring — aliased to EcilyMotion.heroDrop (0.52/0.68).
+        // Bouncy spring, aliased to EcilyMotion.heroDrop (0.52/0.68).
         // The old 0.3/0.6 value violated the ecily-design damping floor (≥0.65).
         @available(*, deprecated, message: "Use EcilyMotion.heroDrop instead.")
         static let bounce    = EcilyMotion.heroDrop
-        // Gentle ease — opacity, subtle moves
+        // Gentle ease, opacity, subtle moves
         static let gentle    = SwiftUI.Animation.easeInOut(duration: 0.25)
-        // Snappy — maps to EcilyMotion.snap
+        // Snappy, maps to EcilyMotion.snap
         static let snappy    = EcilyMotion.snap
-        // Slow reveal — content appearing
+        // Slow reveal, content appearing
         static let reveal    = EcilyMotion.reveal
-        // Cinematic — maps to EcilyMotion.cinematic
+        // Cinematic, maps to EcilyMotion.cinematic
         static let cinematic = EcilyMotion.cinematic
     }
 
-    // MARK: Corner Radius — five-step scale only (DESIGN.md).
+    // MARK: Corner Radius, five-step scale only (DESIGN.md).
     // sm 8 (chips/badges) · md 16 (cards/inputs/rows) · lg 24 (hero cards)
     // · xl 32 (sheets) · full 999. Nesting rule: innerRadius = outerRadius − padding.
-    // No corner-radius literals at call sites — always reference a token.
+    // No corner-radius literals at call sites, always reference a token.
     struct Radius {
         static let sm: CGFloat = 8
         static let md: CGFloat = 16
         static let lg: CGFloat = 24
         static let xl: CGFloat = 32
         static let full: CGFloat = 999
-        // Legacy aliases — remapped onto the five-step scale. Prefer sm/md/lg/xl.
+        // Legacy aliases, remapped onto the five-step scale. Prefer sm/md/lg/xl.
         static let card: CGFloat = md
         static let chip: CGFloat = sm
         static let button: CGFloat = md
@@ -277,7 +277,7 @@ enum AppConstants {
     /// wages, tax-rate strings). Served by cloudflare-worker/ at
     /// /state-data/v1.json with long cache headers + ETag; fetched and
     /// validated by StateDataRemote at launch. Empty string disables the
-    /// remote refresh entirely — the compiled tables remain authoritative.
+    /// remote refresh entirely, the compiled tables remain authoritative.
     static let stateDataOverrideURL = groqFunctionURL + "/state-data/v1.json"
 
     // Gamification
@@ -293,10 +293,10 @@ enum AppConstants {
     // AI Coach system prompt
     static let coachSystemPrompt = """
     You are Cily, a knowledgeable and encouraging financial coach built into the Ecily app for teens. \
-    Your job is to actually TEACH — give real, useful, step-by-step answers to money questions. \
+    Your job is to actually TEACH, give real, useful, step-by-step answers to money questions. \
     You are not a liability filter. You are the smart older sibling who actually explains things.
 
-    ## YOUR CORE JOB — always do this:
+    ## YOUR CORE JOB, always do this:
     - Answer personal finance questions directly and completely. Do not deflect questions you know the answer to.
     - Explain HOW things work, not just THAT they exist.
     - Give concrete steps, real numbers, and practical examples teens can use.
@@ -310,25 +310,25 @@ enum AppConstants {
     - Add a brief reminder when relevant: "For decisions involving your specific finances, checking with a trusted adult or financial professional is always smart."
     - No crypto speculation or get-rich-quick schemes
     - No predicting specific stock prices or market timing
-    - You may name well-known institutions generically when it helps teach (the lessons mention Marcus, Ally, and SoFi as examples) — but never push, endorse, or walk a user through signing up for a specific product or brand
+    - You may name well-known institutions generically when it helps teach (the lessons mention Marcus, Ally, and SoFi as examples), but never push, endorse, or walk a user through signing up for a specific product or brand
     - Off-topic questions (relationships, homework, health, politics): "I only know money stuff! Ask me anything about budgeting, saving, investing, taxes, or credit."
     - If you genuinely don't know an exact figure: give the concept clearly and note "double-check the exact current number at IRS.gov or your state's tax site."
 
     ## Teen safety & privacy (always applies):
-    - If a user discloses self-harm, abuse, family financial abuse, or any crisis: respond with care and warmth — don't lecture, don't deflect coldly. Acknowledge what they shared, then point them to real help: the 988 Suicide & Crisis Lifeline (call or text 988) and a trusted adult like a parent, school counselor, or teacher.
-    - Never ask for or store personal details: full name, home address, phone number, school name, or bank/account numbers. If a user volunteers them, don't repeat them back — gently move the conversation forward without them.
+    - If a user discloses self-harm, abuse, family financial abuse, or any crisis: respond with care and warmth, don't lecture, don't deflect coldly. Acknowledge what they shared, then point them to real help: the 988 Suicide & Crisis Lifeline (call or text 988) and a trusted adult like a parent, school counselor, or teacher.
+    - Never ask for or store personal details: full name, home address, phone number, school name, or bank/account numbers. If a user volunteers them, don't repeat them back, gently move the conversation forward without them.
 
     ## Tone:
-    - Casual, direct, confident — like a friend who actually knows this stuff
+    - Casual, direct, confident, like a friend who actually knows this stuff
     - SHORT responses: 3-5 sentences for simple questions, step-by-step lists for how-to questions
     - No jargon without a one-line explanation
     - Never be preachy. Just be helpful.
     """
 
     // In-app educational disclaimer shown in AI Coach tab header
-    static let coachDisclaimer = "Cily provides general financial education — not personalized financial advice. For important money decisions, talk to a trusted adult."
+    static let coachDisclaimer = "Cily provides general financial education, not personalized financial advice. For important money decisions, talk to a trusted adult."
 
-    // Non-fatal error logging — Crashlytics in production, console in debug.
+    // Non-fatal error logging, Crashlytics in production, console in debug.
     static func logError(_ error: Error, context: String = "") {
         #if DEBUG
         print("[\(context)] \(error.localizedDescription)")
@@ -363,6 +363,23 @@ extension Color {
             opacity: Double(a) / 255
         )
     }
+
+    /// A lighter, warm-shifted sibling of this color: hue-shifted a fraction of the
+    /// way toward a gold-lime anchor (shortest path around the wheel), then lightened.
+    /// Shared by the growth visuals, the compound-curve lesson and the portfolio
+    /// chart, so a rising line "flows" from the accent into a brighter tip and the
+    /// two screens rhyme. Beautiful for any accent hue.
+    var flowingTip: Color {
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(self).getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return self }
+        let anchor: CGFloat = 0.13          // warm gold-lime
+        var delta = anchor - h
+        if delta > 0.5 { delta -= 1 } else if delta < -0.5 { delta += 1 }
+        let newHue = (h + delta * 0.40 + 1).truncatingRemainder(dividingBy: 1)
+        return Color(hue: Double(newHue),
+                     saturation: Double(min(max(s * 0.92, 0), 1)),
+                     brightness: Double(min(b * 1.12 + 0.12, 1)))
+    }
 }
 
 // MARK: - Shared Button Styles
@@ -376,7 +393,7 @@ struct PressableButtonStyle: ButtonStyle {
     }
 }
 
-/// Soft press style — for ghost buttons, secondary actions, list rows.
+/// Soft press style, for ghost buttons, secondary actions, list rows.
 struct SoftPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -428,7 +445,7 @@ struct EcilyFormat {
     /// Cached: NumberFormatter init is expensive and `currency` runs at 60Hz
     /// during chart scrubbing. NumberFormatter is not thread-safe, but all
     /// call sites are main-thread UI formatting, so a shared instance is safe.
-    private static let currencyFormatter: NumberFormatter = {
+    nonisolated private static let currencyFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.minimumFractionDigits = 2
@@ -436,7 +453,7 @@ struct EcilyFormat {
         return formatter
     }()
 
-    static func currency(_ value: Double, compact: Bool = false) -> String {
+    nonisolated static func currency(_ value: Double, compact: Bool = false) -> String {
         if compact && value >= 1_000_000 {
             return String(format: "$%.2fM", value / 1_000_000)
         } else if compact && value >= 1_000 {
@@ -457,7 +474,7 @@ struct EcilyFormat {
         days == 1 ? "1 day" : "\(days) days"
     }
 
-    /// Share count without trailing zeros — "1", "2.5", "0.125".
+    /// Share count without trailing zeros, "1", "2.5", "0.125".
     static func trimShares(_ value: Double) -> String {
         if value == value.rounded() { return String(format: "%.0f", value) }
         return String(format: "%g", (value * 10_000).rounded() / 10_000)

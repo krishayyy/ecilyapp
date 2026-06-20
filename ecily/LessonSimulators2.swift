@@ -1,5 +1,5 @@
 // LessonSimulators2.swift
-// ecily — Budget, Stock, Tax, Resume, and Interview simulators
+// ecily, Budget, Stock, Tax, Resume, and Interview simulators
 
 import SwiftUI
 import Charts
@@ -7,7 +7,7 @@ import Charts
 // MARK: - Budget Slider Simulator
 
 struct BudgetSliderView: View {
-    /// True when hosted inside a lesson beat — the beat owns the title/close
+    /// True when hosted inside a lesson beat, the beat owns the title/close
     /// chrome, so the simulator's own header (and its dismiss) is hidden.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
@@ -130,7 +130,7 @@ struct BudgetSliderView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Canvas is always-dark, so pin the scheme — adaptive chrome (SimCard,
+        // Canvas is always-dark, so pin the scheme, adaptive chrome (SimCard,
         // SimSlider, SimulatorHeader) then agrees with it in light mode too.
         .environment(\.colorScheme, .dark)
     }
@@ -197,7 +197,7 @@ private struct RuleBar: View {
 // MARK: - Stock Trade Simulator
 
 struct StockTradeSimulatorView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
@@ -227,14 +227,14 @@ struct StockTradeSimulatorView: View {
     @StateObject private var choreo = ChoreoBag()
 
     private let newsFeed = [
-        "AI chips flying off shelves — tech stocks up.",
+        "AI chips flying off shelves, tech stocks up.",
         "Supply chain concerns hit auto sector.",
         "Strong jobs report boosts market sentiment.",
-        "Inflation data higher than expected — sell off begins.",
-        "Fed holds rates steady — stocks rally.",
+        "Inflation data higher than expected, sell off begins.",
+        "Fed holds rates steady, stocks rally.",
         "Earnings beat for consumer tech. Buyers rush in.",
         "Geopolitical tensions weigh on global markets.",
-        "Clean energy bill passed — green stocks surge.",
+        "Clean energy bill passed, green stocks surge.",
     ]
 
     private var portfolioValue: Double {
@@ -416,7 +416,7 @@ struct StockTradeSimulatorView: View {
                             Image(systemName: "pin.fill")
                                 .font(.title3)
                                 .foregroundColor(EcilyDesign.Colors.periwinkle)
-                            Text("Real stock prices move based on company news, earnings reports, and market sentiment. Practice here builds intuition — always research before buying real stocks.")
+                            Text("Real stock prices move based on company news, earnings reports, and market sentiment. Practice here builds intuition, always research before buying real stocks.")
                                 .font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -425,7 +425,7 @@ struct StockTradeSimulatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
         .onDisappear { choreo.cancelAll() }
     }
@@ -446,7 +446,7 @@ struct StockTradeSimulatorView: View {
 // MARK: - Tax Calculator Simulator
 
 struct TaxCalculatorView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
@@ -455,12 +455,12 @@ struct TaxCalculatorView: View {
     @State private var selectedStatus: Int = 0  // 0=single, 1=married
     @State private var isW2: Bool = true
 
-    private let standardDeductions: [Double] = [16_100, 32_200]  // 2026 single / married — update annually
+    private let standardDeductions: [Double] = [16_100, 32_200]  // 2026 single / married, update annually
     private var taxableIncome: Double {
         max(0, grossIncome - (useStandardDeduction ? standardDeductions[selectedStatus] : 0))
     }
 
-    // 2026 federal brackets (single / married) — update annually.
+    // 2026 federal brackets (single / married), update annually.
     // Single bracket tops for 10/12/22% mirror FinancialFacts in World.swift.
     private let brackets: [[(Double, Double, Double)]] = [
         // Single: (from, to, rate)
@@ -606,7 +606,7 @@ struct TaxCalculatorView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
     }
 }
@@ -634,7 +634,7 @@ private extension Int {
 // MARK: - Resume Builder Simulator
 
 struct ResumeBuilderView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
@@ -697,7 +697,7 @@ struct ResumeBuilderView: View {
                     }
 
                     // Section: Contact
-                    ResumeSectionCard(title: "Contact Info", hint: "Recruiters need to reach you fast — keep it clean.") {
+                    ResumeSectionCard(title: "Contact Info", hint: "Recruiters need to reach you fast, keep it clean.") {
                         ResumeField(label: "Full Name", text: $fullName, placeholder: "Jordan Rivera")
                         ResumeField(label: "Email", text: $email, placeholder: "jordan@email.com")
                         ResumeField(label: "Phone", text: $phone, placeholder: "(555) 867-5309")
@@ -748,7 +748,7 @@ struct ResumeBuilderView: View {
                 .padding(EcilyDesign.Spacing.md)
             }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
     }
 
@@ -849,7 +849,7 @@ private struct ResumeTextArea: View {
 // MARK: - Mock Interview Simulator
 
 struct MockInterviewView: View {
-    /// True when hosted inside a lesson beat — hides the duplicate header chrome.
+    /// True when hosted inside a lesson beat, hides the duplicate header chrome.
     var isEmbedded: Bool = false
     @Environment(\.dismiss) var dismiss
 
@@ -917,7 +917,7 @@ struct MockInterviewView: View {
             question: "What is your greatest weakness?",
             framework: "Real → Action → Progress",
             exampleBullets: [
-                "Be honest — don't say 'I'm a perfectionist'",
+                "Be honest, don't say 'I'm a perfectionist'",
                 "Show what you're actively doing to improve it",
                 "End on a growth note, not a flaw note"
             ]
@@ -927,7 +927,7 @@ struct MockInterviewView: View {
             question: "What would you do if a customer was rude to you?",
             framework: "Stay Calm → Empathize → Solve",
             exampleBullets: [
-                "Stay professional — never match their energy",
+                "Stay professional, never match their energy",
                 "Acknowledge their frustration without agreeing",
                 "Focus on solving the problem, not winning the argument"
             ]
@@ -939,7 +939,7 @@ struct MockInterviewView: View {
             exampleBullets: [
                 "Show ambition but stay realistic",
                 "Tie your goals to skills this job helps build",
-                "Don't say 'your job' — say what you want to be able to DO"
+                "Don't say 'your job', say what you want to be able to DO"
             ]
         ),
         InterviewQuestion(
@@ -949,7 +949,7 @@ struct MockInterviewView: View {
             exampleBullets: [
                 "\"What does a typical day look like in this role?\"",
                 "\"What does success look like in the first 90 days?\"",
-                "Never say no — not asking shows low interest"
+                "Never say no, not asking shows low interest"
             ]
         ),
     ]
@@ -971,7 +971,7 @@ struct MockInterviewView: View {
             EcilyDesign.Colors.darkBase.ignoresSafeArea()
             if finished { finishedView } else { practiceView }
         }
-        // Pin dark — the canvas never adapts, so the chrome shouldn't either.
+        // Pin dark, the canvas never adapts, so the chrome shouldn't either.
         .environment(\.colorScheme, .dark)
         .onDisappear { choreo.cancelAll() }
     }
@@ -1091,7 +1091,7 @@ struct MockInterviewView: View {
                 .font(EcilyDesign.Fonts.display(52, weight: .semibold))
                 .foregroundColor(avgConfidence >= 4 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
                 .symbolRenderingMode(.hierarchical)
-            Text(avgConfidence >= 4 ? "You'd walk in ready." : avgConfidence >= 3 ? "You're getting there — drill the weak spots." : "Confidence is reps. Run the questions again.")
+            Text(avgConfidence >= 4 ? "You'd walk in ready." : avgConfidence >= 3 ? "You're getting there, drill the weak spots." : "Confidence is reps. Run the questions again.")
                 .font(EcilyDesign.Fonts.display(26, weight: .bold)).foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, EcilyDesign.Spacing.md)
@@ -1103,7 +1103,7 @@ struct MockInterviewView: View {
                     Text("WEAK SPOTS").font(EcilyDesign.Fonts.body(10, weight: .black)).foregroundColor(EcilyDesign.Colors.error).tracking(2)
                     let weak = confidence.filter { $0.value <= 2 }.sorted { $0.key < $1.key }
                     if weak.isEmpty {
-                        Text("None — solid across the board!").font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.7))
+                        Text("None, solid across the board!").font(EcilyDesign.Fonts.body(13)).foregroundColor(.white.opacity(0.7))
                     } else {
                         ForEach(weak, id: \.key) { idx, _ in
                             Text("• \(questions[idx].question)").font(EcilyDesign.Fonts.body(12)).foregroundColor(.white.opacity(0.75))

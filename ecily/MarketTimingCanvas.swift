@@ -2,7 +2,7 @@
 //  MarketTimingCanvas.swift
 //  ecily
 //
-//  ws_08 "Time in the Market vs Timing" — BEAT THE MARKET.
+//  ws_08 "Time in the Market vs Timing", BEAT THE MARKET.
 //  Three stages on one scripted 24-month chart: place 3 lump buys,
 //  meet DCA honestly, then erase the 3 best months and watch.
 //
@@ -123,9 +123,9 @@ struct MarketTimingCanvas: View {
 
     private var instruction: String {
         switch stage {
-        case 0:  return "You have $1,200. Tap the chart to drop 3 buys of $400 each — tap a marker again to move it."
+        case 0:  return "You have $1,200. Tap the chart to drop 3 buys of $400 each, tap a marker again to move it."
         case 1:  return "Now meet a robot that bought $100 every month for the first year. No chart-watching, no feelings."
-        default: return "One last test — erase the 3 best months from a buy-and-hold and watch what happens."
+        default: return "One last test, erase the 3 best months from a buy-and-hold and watch what happens."
         }
     }
 
@@ -277,7 +277,7 @@ struct MarketTimingCanvas: View {
             case 0:
                 ValuePill(label: "CASH LEFT", value: dollars(1200 - Double(buyMonths.count) * 400),
                           color: context.accent, fg: context.fg)
-                ValuePill(label: "AT MONTH 24", value: buyMonths.isEmpty ? "—" : dollars(lumpValue),
+                ValuePill(label: "AT MONTH 24", value: buyMonths.isEmpty ? ", " : dollars(lumpValue),
                           color: context.fg.opacity(0.8), fg: context.fg, isActive: buyMonths.count == 3)
             case 1:
                 ValuePill(label: "YOUR 3 BUYS", value: dollars(lumpValue), color: context.accent,
@@ -387,7 +387,7 @@ struct MarketTimingCanvas: View {
     // MARK: - Insights
 
     private var insightOne: String {
-        "Your three picks turned $1,200 into \(dollars(lumpValue)). Hold that number — a robot with zero hindsight is about to show its hand."
+        "Your three picks turned $1,200 into \(dollars(lumpValue)). Hold that number, a robot with zero hindsight is about to show its hand."
     }
 
     private var insightTwo: String {
@@ -399,7 +399,7 @@ struct MarketTimingCanvas: View {
     }
 
     private var insightThree: String {
-        "Skip just 3 months and \(dollars(buyHoldValue)) becomes \(dollars(missValue)). The best days cluster right next to the worst ones. Sell during the panic and you miss the snapback — that's how market timers lose to the market."
+        "Skip just 3 months and \(dollars(buyHoldValue)) becomes \(dollars(missValue)). The best days cluster right next to the worst ones. Sell during the panic and you miss the snapback, that's how market timers lose to the market."
     }
 
     // MARK: - Actions
@@ -412,7 +412,7 @@ struct MarketTimingCanvas: View {
             buyMonths.append(m)
             Haptics.medium()
         } else {
-            Haptics.warning()        // all three placed — remove one first
+            Haptics.warning()        // all three placed, remove one first
         }
     }
 

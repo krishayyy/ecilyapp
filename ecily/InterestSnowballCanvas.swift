@@ -2,12 +2,12 @@
 //  InterestSnowballCanvas.swift
 //  ecily
 //
-//  cc_08 "Getting Out of Debt" — KILL THE DEBT.
+//  cc_08 "Getting Out of Debt", KILL THE DEBT.
 //  Three debts, $300 a month, and a drag bar that splits the extra $150.
 //  Payoff timelines and total interest recompute live from a real month-by-
 //  month amortization sim on every drag. The learner runs all three classic
-//  strategies by hand — spread it thin, snowball the smallest, avalanche the
-//  highest rate — and the numbers teach the trade-off.
+//  strategies by hand, spread it thin, snowball the smallest, avalanche the
+//  highest rate, and the numbers teach the trade-off.
 //
 
 import SwiftUI
@@ -125,9 +125,9 @@ struct InterestSnowballCanvas: View {
         case 0:
             "Three debts, $150 of minimums, $150 extra to aim. First: spread the extra evenly across all three and read the damage."
         case 1:
-            "Now try the SNOWBALL: drag almost all the extra onto the smallest debt — the $500 store card — and watch how fast you get your first win."
+            "Now try the SNOWBALL: drag almost all the extra onto the smallest debt, the $500 store card, and watch how fast you get your first win."
         default:
-            "Last: the AVALANCHE. Aim the extra at the highest rate — the 26.99% credit card — and watch what happens to total interest."
+            "Last: the AVALANCHE. Aim the extra at the highest rate, the 26.99% credit card, and watch what happens to total interest."
         }
     }
 
@@ -142,12 +142,12 @@ struct InterestSnowballCanvas: View {
         switch insightIndex {
         case 3:
             if let s = snowballResult, let a = avalancheResult {
-                return "Avalanche pays \(money(max(s.totalInterest - a.totalInterest, 0))) less interest than snowball — math favors the highest rate. But snowball's first win came in month \(s.firstPayoffMonth). The best plan is the one you'll actually stick with."
+                return "Avalanche pays \(money(max(s.totalInterest - a.totalInterest, 0))) less interest than snowball, math favors the highest rate. But snowball's first win came in month \(s.firstPayoffMonth). The best plan is the one you'll actually stick with."
             }
             return nil
         case 2:
             if let s = snowballResult {
-                return "First debt dead in month \(s.firstPayoffMonth) — that's the snowball's superpower: a fast win, then its whole payment rolls onto the next debt. Momentum you can feel."
+                return "First debt dead in month \(s.firstPayoffMonth), that's the snowball's superpower: a fast win, then its whole payment rolls onto the next debt. Momentum you can feel."
             }
             return nil
         case 1:

@@ -12,7 +12,6 @@ struct WorldsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedWorld: World? = nil
     @State private var appeared = false
-    @State private var showBudgetCity = false
     @State private var lockedWorldInfo: World? = nil
 
     private var accent: Color { userVM.accentColor }
@@ -22,21 +21,9 @@ struct WorldsView: View {
 
     var body: some View {
         ZStack {
-            // Atmospheric background
-            ZStack {
-                isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
-                LinearGradient(
-                    colors: [
-                        accent.opacity(isDark ? 0.50 : 0.26),
-                        accent.opacity(isDark ? 0.16 : 0.06),
-                        accent.opacity(isDark ? 0.04 : 0.0),
-                        .clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: UnitPoint(x: 0.85, y: 0.72)
-                )
-            }
-            .ignoresSafeArea()
+            // Shared "lit room" backdrop, same engine as Home, so every hub
+            // reads as one continuous space. Self-bases and ignores safe areas.
+            EcilyAtmosphere(accent: accent, isDark: isDark)
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -52,12 +39,12 @@ struct WorldsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28)
-                    // ScrollView already respects the top safe area — a fixed 16pt
+                    // ScrollView already respects the top safe area, a fixed 16pt
                     // offset stays consistent across Dynamic Island / notch / SE.
                     .padding(.top, 16)
                     .padding(.bottom, 24)
 
-                    // Lead with momentum — surface where to jump back in before the grid
+                    // Lead with momentum, surface where to jump back in before the grid
                     if let resume = continueWorld {
                         ContinueWorldCard(
                             world: resume,
@@ -67,13 +54,8 @@ struct WorldsView: View {
                             textPrimary: textPrimary,
                             textSecondary: textSecondary
                         ) {
-                            if resume.id == "budget_city" {
-                                Haptics.medium()
-                                showBudgetCity = true
-                            } else {
-                                withAnimation(EcilyMotion.transition) {
-                                    selectedWorld = resume
-                                }
+                            withAnimation(EcilyMotion.transition) {
+                                selectedWorld = resume
                             }
                         }
                         .padding(.horizontal, 20)
@@ -107,12 +89,9 @@ struct WorldsView: View {
                                 isLocked: locked
                             ) {
                                 if locked {
-                                    // Locked worlds stay tappable — the tap explains the lock.
+                                    // Locked worlds stay tappable, the tap explains the lock.
                                     Haptics.warning()
                                     lockedWorldInfo = world
-                                } else if world.id == "budget_city" {
-                                    Haptics.medium()
-                                    showBudgetCity = true
                                 } else {
                                     withAnimation(EcilyMotion.transition) {
                                         selectedWorld = world
@@ -132,7 +111,7 @@ struct WorldsView: View {
                 }
             }
 
-            // Cinematic world portal — same ZStack hierarchy for full transition control
+            // Cinematic world portal, same ZStack hierarchy for full transition control
             if let world = selectedWorld {
                 WorldDetailView(
                     world: world,
@@ -153,11 +132,6 @@ struct WorldsView: View {
             }
         }
         .onAppear { appeared = true }
-        .fullScreenCover(isPresented: $showBudgetCity) {
-            BudgetCityTrailView()
-                .environmentObject(userVM)
-                .environmentObject(groq)
-        }
         .sheet(item: $lockedWorldInfo) { world in
             WorldLockSheet(world: world)
         }
@@ -169,7 +143,7 @@ struct WorldsView: View {
         return Double(completed) / Double(max(1, world.lessons.count))
     }
 
-    /// Prerequisite gating — `isWorldUnlocked` already honors the grandfather
+    /// Prerequisite gating, `isWorldUnlocked` already honors the grandfather
     /// clause for worlds the learner has started.
     private func isWorldLocked(_ world: World) -> Bool {
         !Curriculum.isWorldUnlocked(world, completedLessonIDs: userVM.user?.completedLessons ?? [])
@@ -185,7 +159,7 @@ struct WorldsView: View {
         Curriculum.worlds.filter { let v = worldProgress($0); return v > 0 && v < 1.0 }.count
     }
 
-    /// Live datum, not a slogan — the subtitle reports real state.
+    /// Live datum, not a slogan, the subtitle reports real state.
     private var headerSubtitle: String {
         inProgressWorldCount > 0
             ? "\(inProgressWorldCount) of \(Curriculum.worlds.count) worlds in progress"
@@ -193,14 +167,14 @@ struct WorldsView: View {
     }
 
     /// Where to jump back in: the furthest-along world that isn't mastered yet,
-    /// falling back to the first *unlocked* world for a fresh start — the hero
+    /// falling back to the first *unlocked* world for a fresh start, the hero
     /// card never features a world the learner can't enter.
     private var continueWorld: World? {
         let inFlight = Curriculum.worlds
             .filter { p in let v = worldProgress(p); return v > 0 && v < 1.0 }
             .max(by: { worldProgress($0) < worldProgress($1) })
         if let inFlight { return inFlight }
-        // Nothing in progress — point at the first unlocked world that isn't mastered.
+        // Nothing in progress, point at the first unlocked world that isn't mastered.
         return Curriculum.worlds.first(where: { worldProgress($0) < 1.0 && !isWorldLocked($0) })
             ?? Curriculum.worlds.first
     }
@@ -221,7 +195,7 @@ struct ContinueWorldCard: View {
 
     @State private var progressAnimated: Double = 0
 
-    // Round, don't truncate — 3/7 complete is 0.428…, and Int() would show "2/7".
+    // Round, don't truncate, 3/7 complete is 0.428…, and Int() would show "2/7".
     private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
 
     private var eyebrow: String { isFresh ? "Start here" : "Pick up where you left off" }
@@ -234,12 +208,12 @@ struct ContinueWorldCard: View {
         if left == 1 {
             return "One lesson left. Don't leave it hanging."
         }
-        return "\(left) lessons left. You've got momentum — use it."
+        return "\(left) lessons left. You've got momentum, use it."
     }
 
     // Home's featured-card grammar at reduced height: accent wash over a solid
     // base, ghost icon backdrop, allcaps eyebrow, solid progress fill. The row
-    // itself is the affordance — no play pill, no arrow.
+    // itself is the affordance, no play pill, no arrow.
     var body: some View {
         Button(action: {
             Haptics.medium()
@@ -371,22 +345,22 @@ struct WorldCard: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progressAnimated: Double = 0
-    /// Increments on locked-card taps — drives the shake-lite refusal gesture.
+    /// Increments on locked-card taps, drives the shake-lite refusal gesture.
     @State private var shakeTick = 0
 
-    // Round, don't truncate — 3/7 complete is 0.428…, and Int() would show "2/7".
+    // Round, don't truncate, 3/7 complete is 0.428…, and Int() would show "2/7".
     private var completedCount: Int { Int((progress * Double(world.lessons.count)).rounded()) }
     private var isMastered: Bool { progress >= 1.0 }
     private var hasProgress: Bool { progress > 0 }
     private var lockReason: String? { Curriculum.lockReason(for: world.id) }
 
-    /// Three visually distinct tiers — the list never reads as eight
+    /// Three visually distinct tiers, the list never reads as eight
     /// identical rows.
     private enum Tier { case inProgress, mastered, quiet }
     private var tier: Tier {
         if isMastered { return .mastered }
         if hasProgress && !isLocked { return .inProgress }
-        return .quiet // locked or unstarted — plain quiet surface
+        return .quiet // locked or unstarted, plain quiet surface
     }
 
     var body: some View {
@@ -399,7 +373,7 @@ struct WorldCard: View {
                 }
             }
             .background(cardBackground)
-            // Shake-lite: a short decaying oscillation that reads as "not yet" —
+            // Shake-lite: a short decaying oscillation that reads as "not yet", 
             // smaller amplitude than the shop's insufficient-funds shake.
             .keyframeAnimator(initialValue: CGFloat(0), trigger: shakeTick) { view, x in
                 view.offset(x: x)
@@ -427,7 +401,7 @@ struct WorldCard: View {
     // MARK: Tap
 
     private func handleTap() {
-        // Locked cards still fire — the parent shows the lock reason.
+        // Locked cards still fire, the parent shows the lock reason.
         // The card itself answers by touch: shake-lite refusal alongside
         // the parent's soft warning haptic, never silence.
         if isLocked {
@@ -440,7 +414,7 @@ struct WorldCard: View {
 
     // MARK: Rows
 
-    /// Mastered worlds compress to a slim, quiet checkmark row — done is done.
+    /// Mastered worlds compress to a slim, quiet checkmark row, done is done.
     private var masteredRow: some View {
         HStack(spacing: 12) {
             ZStack {
@@ -476,11 +450,11 @@ struct WorldCard: View {
                 Text(world.subtitle)
                     .font(EcilyDesign.Fonts.display(13, weight: .regular))
                     .foregroundStyle(textSecondary.opacity(isLocked ? 0.7 : 1))
-                    // Two lines before truncating — long subtitles survive
+                    // Two lines before truncating, long subtitles survive
                     // accessibility text sizes (content is never 1-line clipped).
                     .lineLimit(2)
 
-                // Progress bar belongs to in-progress rows only — quiet rows
+                // Progress bar belongs to in-progress rows only, quiet rows
                 // read as "not yet," never "0% behind."
                 if tier == .inProgress {
                     progressBar
@@ -523,7 +497,7 @@ struct WorldCard: View {
         .frame(height: 3)
     }
 
-    /// Badge/count is the status — the whole row is the affordance, so no chevron.
+    /// Badge/count is the status, the whole row is the affordance, so no chevron.
     @ViewBuilder
     private var trailingStatus: some View {
         if isLocked {
@@ -600,7 +574,7 @@ struct WorldCard: View {
 
 // MARK: - World Lock Sheet
 
-/// Small sheet explaining why a world is gated — shown when a locked world
+/// Small sheet explaining why a world is gated, shown when a locked world
 /// card is tapped (from WorldsView or the HomeView carousel).
 struct WorldLockSheet: View {
     let world: World
@@ -661,7 +635,7 @@ struct WorldLockSheet: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
-        // Second detent gives Dynamic Type room — long lock reasons can expand
+        // Second detent gives Dynamic Type room, long lock reasons can expand
         // instead of clipping behind the fixed-height sheet.
         .presentationDetents([.height(310), .medium])
         .presentationCornerRadius(32)
@@ -688,7 +662,7 @@ struct WorldDetailView: View {
     private var sheetBg: Color   { isDark ? world.backgroundColor : EcilyDesign.Colors.lightBase }
 
     /// Status-bar clearance for the full-bleed header. The portal presentation
-    /// ignores safe areas, so derive the inset from the key window — correct on
+    /// ignores safe areas, so derive the inset from the key window, correct on
     /// Dynamic Island, notch, and home-button devices alike.
     private var topInset: CGFloat {
         UIApplication.shared.connectedScenes
@@ -704,13 +678,13 @@ struct WorldDetailView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // Cinematic header — deeper gradient, hero icon springs into place.
+                    // Cinematic header, deeper gradient, hero icon springs into place.
                     // The gradient is a background of the content (not a fixed slab),
                     // so Dynamic Type grows the header instead of overflowing it.
                     Group {
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 10) {
-                                // Hero icon — enters at 1.45× and springs to 1.0 with low damping for bounce
+                                // Hero icon, enters at 1.45× and springs to 1.0 with low damping for bounce
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         .fill(world.accentColor.opacity(isDark ? 0.22 : 0.15))
@@ -801,7 +775,7 @@ struct WorldDetailView: View {
                         )
                     }
 
-                    // Lesson rows — stagger fly-in from below
+                    // Lesson rows, stagger fly-in from below
                     VStack(spacing: 10) {
                         ForEach(Array(world.lessons.enumerated()), id: \.offset) { index, lesson in
                             let isCompleted = userVM.user?.completedLessons.contains(lesson.id) ?? false
@@ -849,7 +823,7 @@ struct WorldDetailView: View {
                 if let user = userVM.user {
                     let intro = await PersonalizationEngine.shared.worldIntro(world: world, user: user)
                     // Only swap if it arrives before the user is mid-read of the
-                    // static copy — after 1s, keep the static copy this session.
+                    // static copy, after 1s, keep the static copy this session.
                     guard Date().timeIntervalSince(appearedAt) < 1.0 else { return }
                     withAnimation(.easeInOut(duration: 0.3)) {
                         personalizedIntro = intro
@@ -864,17 +838,17 @@ struct WorldDetailView: View {
         case _ where world.name.localizedCaseInsensitiveContains("budget"):
             return "Tell your money where to go so it stops ghosting you by the 20th. We'll build habits that actually stick."
         case _ where world.name.localizedCaseInsensitiveContains("invest"):
-            return "This is how money makes money while you sleep. Markets, index funds, and the magic of compounding — minus the jargon."
+            return "This is how money makes money while you sleep. Markets, index funds, and the magic of compounding, minus the jargon."
         case _ where world.name.localizedCaseInsensitiveContains("credit"):
             return "Your credit score is basically your money reputation. Let's build it up and keep it that way."
         case _ where world.name.localizedCaseInsensitiveContains("tax"):
-            return "Taxes aren't going anywhere — but knowing how they work keeps more cash in your pocket."
+            return "Taxes aren't going anywhere, but knowing how they work keeps more cash in your pocket."
         case _ where world.name.localizedCaseInsensitiveContains("job"):
             return "Land the first job, ask for the bigger number, and actually understand what your paycheck is doing."
         case _ where world.name.localizedCaseInsensitiveContains("real estate"):
             return "Property's been making people rich for centuries. Here's how it actually works."
         default:
-            return "The money stuff nobody taught you in school — but really should have."
+            return "The money stuff nobody taught you in school, but really should have."
         }
     }
 }

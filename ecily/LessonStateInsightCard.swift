@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Premium state insight card + legacy StateInsightCard alias.
-//  Extracted from LessonView.swift (pure relocation — no behavior change).
+//  Extracted from LessonView.swift (pure relocation, no behavior change).
 //
 
 import SwiftUI
@@ -80,7 +80,7 @@ private struct PremiumStateInsightCard: View {
     }
 }
 
-// MARK: - State Insight Card (legacy alias — kept for any external callers)
+// MARK: - State Insight Card (legacy alias, kept for any external callers)
 
 struct StateInsightCard: View {
     let state: USState

@@ -4,7 +4,7 @@
 //
 //  Flagship lessons get hand-built, multi-stage interactives instead of the
 //  generic explore archetypes. This registry is the single source of truth
-//  for which lessons have one — the engine consults it when sequencing and
+//  for which lessons have one, the engine consults it when sequencing and
 //  the player resolves the view through it.
 //
 

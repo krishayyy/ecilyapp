@@ -6,7 +6,7 @@
 //  in World.swift (ir_01…ir_06).
 //
 //  Season arc: Jordan (19) just moved into his first apartment with his
-//  first car and his first real paycheck — and every episode, one more
+//  first car and his first real paycheck, and every episode, one more
 //  thing tries to take it from him. The crew builds his protection stack
 //  piece by piece, and you're the one who keeps seeing the math first.
 //
@@ -25,8 +25,8 @@ enum InsuranceRiskStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — ir_01 "What Is Insurance?"
-    // Concept: risk transfer — small certain cost beats huge rare loss.
+    // EPISODE 1: ir_01 "What Is Insurance?"
+    // Concept: risk transfer, small certain cost beats huge rare loss.
     // Jordan's moving day; Maya finds the "$104/mo for nothing" line item.
     // ─────────────────────────────────────────────────────────────────────
     private static let whatIsInsurance = StoryEpisode(
@@ -40,7 +40,7 @@ enum InsuranceRiskStories {
                 text: StoryText(
                     "Saturday. Moving day.\nJordan's first apartment. Boxes everywhere.",
                     variants: [
-                        .money(.noIncomeYet):    "Saturday. Moving day.\nJordan's first apartment — and you're on box duty.",
+                        .money(.noIncomeYet):    "Saturday. Moving day.\nJordan's first apartment, and you're on box duty.",
                         .money(.allowanceGifts): "Saturday. Moving day.\nJordan's first apartment. You carried the heavy box.",
                         .money(.partTimeJob):    "Saturday. Moving day.\nYou skipped a shift to help Jordan move in."
                     ]
@@ -52,7 +52,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .maya,
-                text: "JORDAN. your budget app is open.\n\"insurance — $104/mo\"???\nthat's money for literally NOTHING.",
+                text: "JORDAN. your budget app is open.\n\"insurance, $104/mo\"???\nthat's money for literally NOTHING.",
                 mood: .tension,
                 cily: .thinking,
                 haptic: .warning,
@@ -60,7 +60,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .narrator,
-                text: "Nothing — until the one day it's everything.\nHere's what one uninsured bad day costs.",
+                text: "Nothing. Until the one day it's everything.\nHere's what one uninsured bad day costs.",
                 mood: .mystery,
                 cily: .worried,
                 haptic: .heavy,
@@ -104,7 +104,7 @@ enum InsuranceRiskStories {
             prompt: StoryText(
                 "Jordan's first month is TIGHT. He could cancel the insurance and finally afford a couch. What do you tell him?",
                 variants: [
-                    .money(.partTimeJob): "Jordan's first month is TIGHT — and you know that feeling from your own paycheck. Cancel the insurance for a couch?"
+                    .money(.partTimeJob): "Jordan's first month is TIGHT, and you know that feeling from your own paycheck. Cancel the insurance for a couch?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -120,11 +120,11 @@ enum InsuranceRiskStories {
                         cily: .worried,
                         haptic: .error,
                         animation: .slam,
-                        stat: StoryStat(value: "$1,900", label: "all his — coverage was $104")
+                        stat: StoryStat(value: "$1,900", label: "all his, coverage was $104")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's risk retention without a cushion.\nKeep insurance for losses you can't absorb —\nand this never wrecks a month again.",
+                        text: "That's risk retention without a cushion.\nKeep insurance for losses you can't absorb,\nand this never wrecks a month again.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -157,7 +157,7 @@ enum InsuranceRiskStories {
                     "You saw it before anyone, {name}:\ninsurance isn't paying for nothing.\nIt's paying so one bad day can't take everything.",
                     variants: [
                         .money(.noIncomeYet):    "You saw it before anyone, {name}.\nWhen your stuff is on the line someday,\nyou'll already know this trade by heart.",
-                        .money(.allowanceGifts): "You saw it before anyone, {name}.\nSmall certain cost, huge rare loss —\nyou'll make this trade for real someday soon."
+                        .money(.allowanceGifts): "You saw it before anyone, {name}.\nSmall certain cost, huge rare loss.\nYou'll make this trade for real someday soon."
                     ]
                 ),
                 mood: .triumph,
@@ -177,7 +177,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: Dev slips in a stockroom —\nand meets the most expensive ice pack in town.",
+            text: "Next episode: Dev slips in a stockroom,\nand meets the most expensive ice pack in town.",
             mood: .mystery,
             cily: .worried,
             haptic: .medium,
@@ -186,7 +186,7 @@ enum InsuranceRiskStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — ir_02 "Health Insurance Decoded"
+    // EPISODE 2: ir_02 "Health Insurance Decoded"
     // Concept: premium / deductible / copay / coinsurance / out-of-pocket
     // max. Dev's ER trip makes every term real.
     // ─────────────────────────────────────────────────────────────────────
@@ -202,7 +202,7 @@ enum InsuranceRiskStories {
                     "Tuesday. 6:12 PM.\nDev slips on a wet stockroom floor at work.\nWrist first. ER next.",
                     variants: [
                         .money(.noIncomeYet):    "Tuesday. 6:12 PM.\nDev slips at his job. Wrist first. ER next.\nYour group chat goes vertical.",
-                        .money(.partTimeJob):    "Tuesday. 6:12 PM.\nDev slips at work — the same kind of shift you work.\nWrist first. ER next."
+                        .money(.partTimeJob):    "Tuesday. 6:12 PM.\nDev slips at work, the same kind of shift you work.\nWrist first. ER next."
                     ]
                 ),
                 mood: .tension,
@@ -231,7 +231,7 @@ enum InsuranceRiskStories {
         rising: [
             StoryBeat(
                 speaker: .cily,
-                text: "Five words unlock every health plan:\npremium, deductible, copay, coinsurance —\nand out-of-pocket max: the most a year can cost you.",
+                text: "Five words unlock every health plan:\npremium, deductible, copay, coinsurance,\nand out-of-pocket max: the most a year can cost you.",
                 mood: .calm,
                 cily: .thinking,
                 haptic: .tap,
@@ -314,9 +314,9 @@ enum InsuranceRiskStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Dev's $9,412 became a few hundred — because\nsomeone read the plan before the fall, {name}.\nMost people learn these words FROM the bill. Not you.",
+                    "Dev's $9,412 became a few hundred, because\nsomeone read the plan before the fall, {name}.\nMost people learn these words FROM the bill. Not you.",
                     variants: [
-                        .money(.noIncomeYet):    "Dev's $9,412 became a few hundred.\nYou'll pick your own plan one day, {name} —\nand you'll read it like a pro before anything falls.",
+                        .money(.noIncomeYet):    "Dev's $9,412 became a few hundred.\nYou'll pick your own plan one day, {name},\nand you'll read it like a pro before anything falls.",
                         .money(.allowanceGifts): "Dev's $9,412 became a few hundred.\nOne day a plan with your name on it shows up, {name}.\nNow you'll know exactly which numbers matter."
                     ]
                 ),
@@ -329,7 +329,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: Jordan finds a $3,500 car he loves.\nThen the insurance quote arrives —\nand it costs more than the car payment.",
+            text: "Next episode: Jordan finds a $3,500 car he loves.\nThen the insurance quote arrives,\nand it costs more than the car payment.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,
@@ -338,7 +338,7 @@ enum InsuranceRiskStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — ir_03 "Car Insurance 101"
+    // EPISODE 3: ir_03 "Car Insurance 101"
     // Concept: liability vs. collision vs. comprehensive, 25/50/25 limits,
     // why teen quotes are brutal, and why you ALWAYS compare three quotes.
     // ─────────────────────────────────────────────────────────────────────
@@ -369,7 +369,7 @@ enum InsuranceRiskStories {
                 cily: .worried,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "$310/mo", label: "first quote — more than the car payment")
+                stat: StoryStat(value: "$310/mo", label: "first quote, more than the car payment")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -397,7 +397,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Decode the numbers like 25/50/25:\n$25k per person, $50k per accident, $25k property.\nThat's liability — the part the law requires.",
+                text: "Decode the numbers like 25/50/25:\n$25k per person, $50k per accident, $25k property.\nThat's liability, the part the law requires.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -427,7 +427,7 @@ enum InsuranceRiskStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Months later: a real accident, Jordan at fault.\nThe other driver's medical bills pass $25k —\nand everything past his limit lands on Jordan.",
+                        text: "Months later: a real accident, Jordan at fault.\nThe other driver's medical bills pass $25k,\nand everything past his limit lands on Jordan.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -465,10 +465,10 @@ enum InsuranceRiskStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Same driver, same car, wildly different prices —\nuntil someone made them compete, {name}.\nComparing quotes is the easiest money in insurance.",
+                    "Same driver, same car, wildly different prices,\nuntil someone made them compete, {name}.\nComparing quotes is the easiest money in insurance.",
                     variants: [
                         .money(.noIncomeYet):    "Same driver, same car, wildly different prices.\nWhen YOUR first quote loads someday, {name},\nyou'll already know: never take the first number.",
-                        .money(.allowanceGifts): "Same driver, same car, wildly different prices.\nFile this one away, {name} —\nyour first car quote will try the same trick."
+                        .money(.allowanceGifts): "Same driver, same car, wildly different prices.\nFile this one away, {name}.\nYour first car quote will try the same trick."
                     ]
                 ),
                 mood: .triumph,
@@ -488,7 +488,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: a pipe two floors up,\na cousin who lost everything —\nand the $15 decision Jordan keeps postponing.",
+            text: "Next episode: a pipe two floors up,\na cousin who lost everything,\nand the $15 decision Jordan keeps postponing.",
             mood: .mystery,
             cily: .worried,
             haptic: .medium,
@@ -497,7 +497,7 @@ enum InsuranceRiskStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — ir_04 "Renters Insurance"
+    // EPISODE 4: ir_04 "Renters Insurance"
     // Concept: landlord's policy covers the building, never your stuff;
     // replacement cost vs. actual cash value.
     // ─────────────────────────────────────────────────────────────────────
@@ -553,8 +553,8 @@ enum InsuranceRiskStories {
                 text: StoryText(
                     "Renters insurance runs about $15 a month.\nIt covers your stuff, liability if someone's hurt,\nand a hotel if your place becomes unlivable.",
                     variants: [
-                        .age(.youngTeen): "Renters insurance is about $15 a month.\nIt replaces your stuff after fire, theft, or floods —\nand even pays for a hotel if you can't stay home.",
-                        .moneyAge(.partTimeJob, .olderTeen): "About $15/month — call it two hours of work.\nPersonal property, liability, additional living expenses.\nYour laptop alone outvalues a year of premiums."
+                        .age(.youngTeen): "Renters insurance is about $15 a month.\nIt replaces your stuff after fire, theft, or floods,\nand even pays for a hotel if you can't stay home.",
+                        .moneyAge(.partTimeJob, .olderTeen): "About $15/month, call it two hours of work.\nPersonal property, liability, additional living expenses.\nYour laptop alone outvalues a year of premiums."
                     ]
                 ),
                 mood: .calm,
@@ -573,7 +573,7 @@ enum InsuranceRiskStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Six weeks later: the upstairs pipe finally bursts.\nLaptop, mattress, clothes — soaked.\nThe landlord's policy fixes the ceiling. Only the ceiling.",
+                        text: "Six weeks later: the upstairs pipe finally bursts.\nLaptop, mattress, clothes, all soaked.\nThe landlord's policy fixes the ceiling. Only the ceiling.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -591,13 +591,13 @@ enum InsuranceRiskStories {
             ),
             optionB: StoryChoiceOption(
                 icon: "checkmark.shield.fill",
-                label: "\"Sign up — replacement cost.\"",
+                label: "\"Sign up. Replacement cost.\"",
                 sublabel: "Full replace price, not depreciated value",
                 isWise: true,
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Smart catch on \"replacement cost\" too.\nActual cash value pays what old stuff is WORTH —\nyour aging laptop would've gotten $400, not $1,500.",
+                        text: "Smart catch on \"replacement cost\" too.\nActual cash value pays what old stuff is WORTH.\nYour aging laptop would've gotten $400, not $1,500.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -612,10 +612,10 @@ enum InsuranceRiskStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "When that pipe finally burst — and it did —\nJordan's claim covered everything, {name}.\nTwo lattes a month bought back his whole room.",
+                    "When that pipe finally burst, and it did,\nJordan's claim covered everything, {name}.\nTwo lattes a month bought back his whole room.",
                     variants: [
-                        .money(.noIncomeYet):    "When that pipe finally burst — and it did —\nJordan's claim covered everything, {name}.\nYour first apartment will come with this exact choice.",
-                        .money(.allowanceGifts): "When that pipe finally burst — and it did —\nJordan's claim covered everything, {name}.\nRemember this one: it's the cheapest win in insurance."
+                        .money(.noIncomeYet):    "When that pipe finally burst, and it did,\nJordan's claim covered everything, {name}.\nYour first apartment will come with this exact choice.",
+                        .money(.allowanceGifts): "When that pipe finally burst, and it did,\nJordan's claim covered everything, {name}.\nRemember this one: it's the cheapest win in insurance."
                     ]
                 ),
                 mood: .triumph,
@@ -635,7 +635,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the smooth talker, the $300-a-month\n\"investment\" — and the question that unravels the pitch:\nwho actually depends on you?",
+            text: "Next episode: the smooth talker, the $300-a-month\n\"investment,\" and the question that unravels the pitch:\nwho actually depends on you?",
             mood: .mystery,
             cily: .thinking,
             haptic: .medium,
@@ -644,7 +644,7 @@ enum InsuranceRiskStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — ir_05 "Life Insurance Basics"
+    // EPISODE 5: ir_05 "Life Insurance Basics"
     // Concept: term vs. whole life; you only need life insurance when
     // someone depends on your income. Jordan vs. the commission machine.
     // ─────────────────────────────────────────────────────────────────────
@@ -659,7 +659,7 @@ enum InsuranceRiskStories {
                 text: StoryText(
                     "A coffee shop. The DM guy showed up in person.\nNice watch. Big smile. One product to pitch:\nwhole life insurance. For a 19-year-old.",
                     variants: [
-                        .money(.noIncomeYet):    "A coffee shop. The DM guy showed up in person.\nNice watch. Big smile. He's pitching Jordan —\nbut his eyes keep checking who else is at the table.",
+                        .money(.noIncomeYet):    "A coffee shop. The DM guy showed up in person.\nNice watch. Big smile. He's pitching Jordan,\nbut his eyes keep checking who else is at the table.",
                         .money(.partTimeJob):    "A coffee shop. The DM guy showed up in person.\nNice watch. Big smile. And when he hears\nyou have a job too, he pulls up a second chair."
                     ]
                 ),
@@ -701,7 +701,7 @@ enum InsuranceRiskStories {
                     "Ran the numbers. Two flavors exist:\nterm = pure protection, cheap.\nWhole life = same payout, 5 to 10 times the price.",
                     variants: [
                         .age(.youngTeen): "Two flavors of life insurance exist.\nTerm: simple protection, costs little.\nWhole life: same payout, way more money.",
-                        .age(.olderTeen): "Term: level premiums, pure death benefit.\nWhole life: 5–10x the premium for the same benefit,\nplus a \"cash value\" that grows slower than investing."
+                        .age(.olderTeen): "Term: level premiums, pure death benefit.\nWhole life: 5 to 10x the premium for the same benefit,\nplus a \"cash value\" that grows slower than investing."
                     ]
                 ),
                 mood: .calm,
@@ -711,7 +711,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Asked the guy what HE makes if I sign.\nLong pause. \"That's not really relevant—\"\nIt's most of my first year of payments, isn't it.",
+                text: "Asked the guy what HE makes if I sign.\nLong pause. \"That's not really relevant...\"\nIt's most of my first year of payments, isn't it.",
                 mood: .tension,
                 cily: .worried,
                 haptic: .tap,
@@ -722,7 +722,7 @@ enum InsuranceRiskStories {
             prompt: StoryText(
                 "The pen is literally in Jordan's hand. Maya's whispering \"it's an investment though.\" What do you say?",
                 variants: [
-                    .money(.partTimeJob): "The pen is in Jordan's hand — and the guy says he can \"do a starter plan\" for you too. What do you say?"
+                    .money(.partTimeJob): "The pen is in Jordan's hand, and the guy says he can \"do a starter plan\" for you too. What do you say?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -733,7 +733,7 @@ enum InsuranceRiskStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Quick math on what just got signed:\nat 25, term with the SAME payout runs ~$25–30/mo.\nThe $270/mo difference, invested, builds real wealth.",
+                        text: "Quick math on what just got signed:\nat 25, term with the SAME payout runs ~$25 to $30/mo.\nThe $270/mo difference, invested, builds real wealth.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -741,7 +741,7 @@ enum InsuranceRiskStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "No shame — that pitch works on adults every day.\nThe rule that beats it: buy term when someone\ndepends on you, and invest the difference yourself.",
+                        text: "No shame. That pitch works on adults every day.\nThe rule that beats it: buy term when someone\ndepends on you, and invest the difference yourself.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -773,7 +773,7 @@ enum InsuranceRiskStories {
                 text: StoryText(
                     "One honest question beat a whole sales script, {name}.\nLife insurance is for the people who'd be stranded\nwithout your paycheck. Right now? Invest in YOU.",
                     variants: [
-                        .money(.noIncomeYet):    "One honest question beat a whole sales script, {name}.\nSomeday a smooth talker will find you too —\nand you'll already know the question that ends the pitch.",
+                        .money(.noIncomeYet):    "One honest question beat a whole sales script, {name}.\nSomeday a smooth talker will find you too,\nand you'll already know the question that ends the pitch.",
                         .money(.allowanceGifts): "One honest question beat a whole sales script, {name}.\nKeep it loaded for later: who depends on my income?\nThat answer decides everything."
                     ]
                 ),
@@ -785,7 +785,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Wild realization while staring at my pay stub:\nwe've ALL been paying for insurance this whole time.\nLook. \"Social Security — 6.2%.\" Every. Single. Check.",
+                text: "Wild realization while staring at my pay stub:\nwe've ALL been paying for insurance this whole time.\nLook. \"Social Security, 6.2%.\" Every. Single. Check.",
                 mood: .mystery,
                 cily: .thinking,
                 haptic: .tap,
@@ -794,7 +794,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Season finale: where that 6.2% actually goes,\nthe coworker who got laid off —\nand the safety net you've been funding all along.",
+            text: "Season finale: where that 6.2% actually goes,\nthe coworker who got laid off,\nand the safety net you've been funding all along.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,
@@ -803,8 +803,8 @@ enum InsuranceRiskStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — ir_06 "Government Safety Nets" — SEASON FINALE
-    // Concept: Social Security, Medicare, Medicaid, unemployment insurance —
+    // EPISODE 6: ir_06 "Government Safety Nets" (SEASON FINALE)
+    // Concept: Social Security, Medicare, Medicaid, unemployment insurance,
     // the coverage already coming out of every paycheck. Resolves the season.
     // ─────────────────────────────────────────────────────────────────────
     private static let safetyNets = StoryEpisode(
@@ -838,7 +838,7 @@ enum InsuranceRiskStories {
             ),
             StoryBeat(
                 speaker: .narrator,
-                text: "Two questions, one episode:\nwhere the money goes — and what it does\nwhen everything goes wrong.",
+                text: "Two questions, one episode:\nwhere the money goes, and what it does\nwhen everything goes wrong.",
                 mood: .mystery,
                 cily: .thinking,
                 haptic: .heavy,
@@ -849,7 +849,7 @@ enum InsuranceRiskStories {
         rising: [
             StoryBeat(
                 speaker: .cily,
-                text: "That 6.2% is insurance you're already buying.\nSocial Security builds your future retirement benefit —\nand covers you NOW if disability ever stops your income.",
+                text: "That 6.2% is insurance you're already buying.\nSocial Security builds your future retirement benefit,\nand covers you NOW if disability ever stops your income.",
                 mood: .calm,
                 cily: .thinking,
                 haptic: .tap,
@@ -861,7 +861,7 @@ enum InsuranceRiskStories {
                     "The full safety net, fast: Medicare = health\ncoverage at 65+. Medicaid = coverage if income's low.\nUnemployment = a bridge when you're laid off.",
                     variants: [
                         .age(.youngTeen): "The safety net, fast: Medicare helps older people\npay for healthcare. Medicaid helps people with low income.\nUnemployment helps when someone loses their job.",
-                        .age(.olderTeen): "The stack: Medicare at 65+, Medicaid below income\nthresholds, SSDI if disability hits, and unemployment —\npartial income replacement while you job-hunt."
+                        .age(.olderTeen): "The stack: Medicare at 65+, Medicaid below income\nthresholds, SSDI if disability hits, and unemployment,\npartial income replacement while you job-hunt."
                     ]
                 ),
                 mood: .calm,
@@ -888,7 +888,7 @@ enum InsuranceRiskStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Five weeks of job hunting on savings alone.\nRosa's emergency fund — gone.\nThe benefit she'd already paid for sat unclaimed.",
+                        text: "Five weeks of job hunting on savings alone.\nRosa's emergency fund, gone.\nThe benefit she'd already paid for sat unclaimed.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -896,7 +896,7 @@ enum InsuranceRiskStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Unemployment isn't a handout — it's insurance\nshe funded with every paycheck she ever earned.\nUsing it is the system working exactly as designed.",
+                        text: "Unemployment isn't a handout. It's insurance\nshe funded with every paycheck she ever earned.\nUsing it is the system working exactly as designed.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -912,7 +912,7 @@ enum InsuranceRiskStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Rosa files that same week — smart, since\nprocessing takes two to three weeks anyway.\nRoughly 40–50% of her pay bridges the job hunt.",
+                        text: "Rosa files that same week, smart, since\nprocessing takes two to three weeks anyway.\nRoughly 40 to 50% of her pay bridges the job hunt.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -926,10 +926,10 @@ enum InsuranceRiskStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Look at what this crew built in six episodes, {name}:\ncar, health, home, future — covered, eyes open.\nThat mystery 6.2%? You know exactly what it buys now.",
+                    "Look at what this crew built in six episodes, {name}:\ncar, health, home, future, all covered, eyes open.\nThat mystery 6.2%? You know exactly what it buys now.",
                     variants: [
-                        .money(.noIncomeYet):    "Look at what this crew built in six episodes, {name}.\nYour first paycheck will have those two lines on it —\nand you'll be the rare person who knows what they buy.",
-                        .money(.allowanceGifts): "Look at what this crew built in six episodes, {name}.\nWhen paychecks start, the safety net starts with them —\nand you already know the whole map."
+                        .money(.noIncomeYet):    "Look at what this crew built in six episodes, {name}.\nYour first paycheck will have those two lines on it,\nand you'll be the rare person who knows what they buy.",
+                        .money(.allowanceGifts): "Look at what this crew built in six episodes, {name}.\nWhen paychecks start, the safety net starts with them,\nand you already know the whole map."
                     ]
                 ),
                 mood: .triumph,
@@ -949,7 +949,7 @@ enum InsuranceRiskStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Everything you build is protected now.\nNext world: the stuff nobody teaches —\nuntil life quizzes you on it first.",
+            text: "Everything you build is protected now.\nNext world: the stuff nobody teaches,\nuntil life quizzes you on it first.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,

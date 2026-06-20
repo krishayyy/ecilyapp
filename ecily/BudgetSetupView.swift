@@ -7,7 +7,7 @@
 //   2. Strategy (50/30/20 preset OR custom)
 //   3. Review allocations with live percent sliders
 //
-//  Visual language: Copilot/Monarch — large numbers, smooth springs, clear hierarchy.
+//  Visual language: Copilot/Monarch, large numbers, smooth springs, clear hierarchy.
 //
 
 import SwiftUI
@@ -79,7 +79,7 @@ struct BudgetSetupView: View {
             (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
                 .ignoresSafeArea()
 
-            // DESIGN.md atmospheric background — diagonal accent gradient.
+            // DESIGN.md atmospheric background, diagonal accent gradient.
             LinearGradient(
                 colors: isDark
                     ? [accent.opacity(0.45), accent.opacity(0.05), .clear]
@@ -171,7 +171,7 @@ struct BudgetSetupView: View {
                     .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
-                Text("Total dollars you receive each month — after taxes.")
+                Text("Total dollars you receive each month, after taxes.")
                     .font(EcilyDesign.Fonts.display(14, weight: .medium))
                     .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "#1A1A1A").opacity(0.5))
                     .multilineTextAlignment(.center)
@@ -523,7 +523,7 @@ struct BudgetSetupView: View {
             Image(systemName: isValid ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .font(EcilyDesign.Fonts.sans(13, weight: .bold))
                 .foregroundColor(isValid ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
-            Text(isValid ? "Allocations sum to 100%" : "Sum is \(pct)% — adjust to 100%")
+            Text(isValid ? "Allocations sum to 100%" : "Sum is \(pct)%, adjust to 100%")
                 .font(EcilyDesign.Typography.label(.semibold))
                 .foregroundColor(isValid ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
             Spacer()

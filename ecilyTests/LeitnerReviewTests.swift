@@ -111,7 +111,7 @@ struct ReviewQueueTests {
 
     @Test func dueCountCapsAtSessionCap() {
         // 4 completed lessons × 3 bank questions = 12 unseeded cards, all due
-        // now — the Home card count must cap at sessionCap (10).
+        // now, the Home card count must cap at sessionCap (10).
         let u = user(completed: ["bc_01", "bc_02", "bc_03", "bc_04"])
         #expect(ReviewQueue.allCards(for: u).count == 12)
         #expect(ReviewQueue.dueCount(for: u) == ReviewQueue.sessionCap)
@@ -136,7 +136,7 @@ struct ReviewQueueTests {
     }
 
     @Test func sessionTopsUpToMinimumFromUpcoming() {
-        // Nothing due now (all scheduled in the future) — buildSession must
+        // Nothing due now (all scheduled in the future), buildSession must
         // still surface minSession soonest-due cards rather than an empty run.
         var u = user(completed: ["bc_01", "bc_02"])   // 6 questions
         let cal = Calendar.current

@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Designed pre-permission moment for notifications. The iOS system alert is
-//  a one-shot, so it never fires cold — this sheet sells the value first
+//  a one-shot, so it never fires cold, this sheet sells the value first
 //  (Cily protecting the streak) and only the "Turn on reminders" CTA
 //  triggers the real prompt via NotificationManager.requestPermission().
 //
@@ -23,7 +23,7 @@ enum NotificationPrimerGate {
 
     /// "Not now" (or a swipe-dismiss) never re-asks for at least this many sessions.
     static let deferSessions = 5
-    /// Hard cap — after one deferred re-ask, the primer never appears again.
+    /// Hard cap, after one deferred re-ask, the primer never appears again.
     static let maxAsks = 2
 
     /// Call exactly once per app session (MainTabView.onAppear).
@@ -43,7 +43,7 @@ enum NotificationPrimerGate {
         return sessionsSince >= deferSessions
     }
 
-    /// Records that the primer was shown — counts as an ask regardless of outcome.
+    /// Records that the primer was shown, counts as an ask regardless of outcome.
     static func recordAsk() {
         let d = UserDefaults.standard
         d.set(d.integer(forKey: askCountKey) + 1, forKey: askCountKey)

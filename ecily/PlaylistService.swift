@@ -141,7 +141,7 @@ final class PlaylistService: ObservableObject {
                 .getDocuments()
             trendingPlaylists = snap.documents.compactMap { try? $0.data(as: StockPlaylist.self) }
         } catch {
-            // Trending is non-critical — fail silently
+            // Trending is non-critical, fail silently
         }
     }
 }

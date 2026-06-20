@@ -2,7 +2,7 @@
 //  OnboardingFlowView.swift
 //  ecily
 //
-//  Premium onboarding — new iPhone × Spotify aesthetic
+//  Premium onboarding, new iPhone × Spotify aesthetic
 //  Fast path: Welcome · Name · Age → land in app.
 //  Optional "personalize" path (skippable, completable later):
 //  Income/State · Interests · Vibe · Ready
@@ -36,7 +36,7 @@ private let allInterests: [Interest] = [
 // MARK: - Luminance Helper
 
 extension Color {
-    /// Perceived luminance (0–1) — used to luminance-pick black/white content
+    /// Perceived luminance (0–1), used to luminance-pick black/white content
     /// on accent fills so light accents (champagne, peach) never get white text.
     var ecilyLuminance: Double {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -82,14 +82,21 @@ struct EcilyPrimaryCTA: View {
             .font(EcilyDesign.Fonts.body(17, weight: .semibold))
             .foregroundColor(isEnabled ? textColor : (disabledTextColor ?? fg.opacity(0.30)))
             .frame(maxWidth: .infinity)
-            // minHeight, not height — the label scales with Dynamic Type and
+            // minHeight, not height, the label scales with Dynamic Type and
             // the capsule must grow with it instead of clipping.
             .padding(.vertical, 8)
             .frame(minHeight: 56)
             .background(
-                Capsule()
-                    .fill(isEnabled ? accent : (disabledFill ?? fg.opacity(0.08)))
-                    .shadow(color: isEnabled ? accent.opacity(0.45) : .clear, radius: 14, y: 5)
+                ZStack {
+                    Capsule().fill(
+                        isEnabled
+                        ? LinearGradient(colors: [accent, accent.opacity(0.84)], startPoint: .top, endPoint: .bottom)
+                        : LinearGradient(colors: [disabledFill ?? fg.opacity(0.08), disabledFill ?? fg.opacity(0.08)], startPoint: .top, endPoint: .bottom))
+                    if isEnabled {   // brushed gold-leaf rim: a thin lit edge so it reads emissive, not flat
+                        Capsule().stroke(Color.white.opacity(0.28), lineWidth: 1).blendMode(.plusLighter)
+                    }
+                }
+                .shadow(color: isEnabled ? accent.opacity(0.5) : .clear, radius: 18, y: 6)
             )
         }
         .buttonStyle(PressableButtonStyle())
@@ -100,16 +107,16 @@ struct EcilyPrimaryCTA: View {
 
 // MARK: - Legal Links (tappable Terms & Privacy)
 
-/// Tappable legal copy — opens the in-app Terms/Privacy sheets.
+/// Tappable legal copy, opens the in-app Terms/Privacy sheets.
 struct LegalLinksText: View {
     @State private var showTerms = false
     @State private var showPrivacy = false
 
     var body: some View {
         Text(.init("By continuing, you agree to our [Terms](ecily://terms) & [Privacy Policy](ecily://privacy)"))
-            .font(EcilyDesign.Fonts.body(11))
-            .foregroundColor(Color.white.opacity(0.30))
-            .tint(Color.white.opacity(0.55))
+            .font(EcilyDesign.Fonts.body(12))
+            .foregroundColor(Color.white.opacity(0.55))          // was 0.30, failed contrast on black
+            .tint(EcilyDesign.Colors.gold.opacity(0.85))         // links now clearly distinguishable (gold), not near-invisible grey
             .multilineTextAlignment(.center)
             .environment(\.openURL, OpenURLAction { url in
                 switch url.host {
@@ -133,7 +140,7 @@ struct LegalLinksText: View {
 
 // MARK: - Chip Flow Layout
 
-/// Wrapping flow layout for interest chips — natural width variance per title,
+/// Wrapping flow layout for interest chips, natural width variance per title,
 /// replacing the identical-tile 3×3 grid.
 private struct ChipFlowLayout: Layout {
     var spacing: CGFloat = 8
@@ -192,18 +199,57 @@ struct OnboardingFlowView: View {
     // When false, deferrable steps are skipped and we write sensible defaults.
     @State private var didPersonalize = false
 
+    // "Plant" prologue, the cinematic seed/Cily/compound-payoff sequence that
+    // runs once, before auth. Collects age + a doable monthly amount, then hands
+    // off to the welcome/auth flow below. Gated so returning users skip it.
+    @AppStorage("ecily_seen_prologue") private var seenPrologue = false
+    @State private var prologueDismissed = false
+    @State private var monthlySavings: Int = 25
+    // Set when the prologue ran, lets the flow skip the duplicate Age step.
+    @State private var cameFromPrologue = false
+    private var showPrologue: Bool { !seenPrologue && !prologueDismissed }
+
     private var accentColor: Color { selectedAccent.color }
     private var bgColor: Color { isDarkMode ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase }
 
+    // Per-answer micro-reward pulse for the growing background (fades itself out).
+    @State private var rewardPulse: CGFloat = 0
+
+    /// Maps the current onboarding beat to a growth keyframe, the seed visibly
+    /// becomes more alive the further they get. (Plant prologue seeds it first.)
+    private var growthStage: GrowthKeyframe {
+        switch currentStep {
+        case 0:    return .planted       // welcome, just planted in the dark soil
+        case 1:    return .cracked       // name → "hello ___": it cracks, first root
+        case 2:    return .sproutEarly   // age: the shoot breaks the surface
+        case 3, 4: return .sprout        // personalize / income: the cotyledons open
+        default:   return .young         // interests onward: first true leaves
+        }
+    }
+
+    private func fireGrowthPulse() {
+        rewardPulse = 1
+        withAnimation(.easeOut(duration: 0.85)) { rewardPulse = 0 }
+        let gen = UIImpactFeedbackGenerator(style: .soft); gen.impactOccurred(intensity: 0.6)
+    }
+
     var body: some View {
         ZStack {
-            bgColor
-                .animation(.easeInOut(duration: 0.6), value: isDarkMode)
-                .ignoresSafeArea()
+            // The living world behind onboarding: a photoreal seed that GROWS as the
+            // user answers (welcome → personalize). After the vibe fork the picked
+            // theme takes over, so we hand back to the flat base there.
+            if currentStep < 6 && !isGeneratingPath {
+                GrowthBackgroundView(stage: growthStage, rewardPulse: rewardPulse)
+                    .transition(.opacity)
+            } else {
+                bgColor
+                    .animation(.easeInOut(duration: 0.6), value: isDarkMode)
+                    .ignoresSafeArea()
+            }
 
             AmbientGlow(
                 accent: currentStep >= 6 ? accentColor : EcilyDesign.Colors.gold,
-                opacity: currentStep >= 6 ? (isGeneratingPath ? 0.30 : 0.16) : 0.06
+                opacity: currentStep >= 6 ? (isGeneratingPath ? 0.30 : 0.16) : 0.0
             )
 
             VStack(spacing: 0) {
@@ -224,9 +270,23 @@ struct OnboardingFlowView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(EcilyMotion.transition, value: currentStep)
             }
+
+            // Cinematic "plant" prologue overlays everything until the user
+            // plants their seed, then dissolves to reveal the welcome/auth flow.
+            if showPrologue {
+                SeedOnboardingView(initialAge: age) { collectedAge, collectedMonthly in
+                    age = collectedAge
+                    monthlySavings = collectedMonthly
+                    cameFromPrologue = true
+                    seenPrologue = true
+                    withAnimation(EcilyMotion.transition) { prologueDismissed = true }
+                }
+                .transition(.opacity)
+                .zIndex(10)
+            }
         }
         // Dark-first up to the vibe fork; once the user reaches VibeStep their
-        // picked scheme drives system chrome too — no white status bar text on
+        // picked scheme drives system chrome too, no white status bar text on
         // the near-white lightBase surface.
         .preferredColorScheme(currentStep >= 6 ? (isDarkMode ? .dark : .light) : .dark)
         .onAppear {
@@ -293,8 +353,20 @@ struct OnboardingFlowView: View {
         )
     }
 
-    private func advance() { direction = 1;  withAnimation { currentStep = min(currentStep + 1, 7) } }
-    private func retreat() { direction = -1; withAnimation { currentStep = max(currentStep - 1, initialStep) } }
+    private func advance() {
+        direction = 1
+        var next = min(currentStep + 1, 7)
+        // Prologue already collected age, don't re-ask it in AgeStep (step 2).
+        if cameFromPrologue && next == 2 { next = 3 }
+        withAnimation { currentStep = next }
+        fireGrowthPulse()   // the seed reacts to the answer (micro-reward)
+    }
+    private func retreat() {
+        direction = -1
+        var prev = max(currentStep - 1, initialStep)
+        if cameFromPrologue && prev == 2 { prev = 1 }
+        withAnimation { currentStep = prev }
+    }
 
     // MARK: - Finish
 
@@ -336,10 +408,10 @@ struct OnboardingFlowView: View {
                 username: username.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
             )
             guard savedOK else {
-                // Taken handle — send the user back to the name step with the
+                // Taken handle, send the user back to the name step with the
                 // error visible. finish() stays retryable once they pick another.
                 Haptics.error()
-                usernameError = "That handle is already taken — pick another one."
+                usernameError = "That handle is already taken, pick another one."
                 isGeneratingPath = false
                 direction = -1
                 withAnimation { currentStep = 1 }
@@ -347,14 +419,14 @@ struct OnboardingFlowView: View {
             }
             await userVM.updateAccentTheme(selectedAccent)
             // Local cache for pre-auth surfaces (the splash runs before the
-            // Firestore user loads) — first launch falls back to gold.
+            // Firestore user loads), first launch falls back to gold.
             UserDefaults.standard.set(selectedAccent.rawValue, forKey: "ecily_splash_accent")
 
             if let user = userVM.user {
                 let (worldOrder, message) = await groq.generatePersonalizedPath(user: user)
                 await userVM.storePersonalizedPath(worldOrder: worldOrder, message: message)
             }
-            // Completion moment — the win lands before RootView swaps.
+            // Completion moment, the win lands before RootView swaps.
             Haptics.success()
             isGeneratingPath = false
         }
@@ -460,7 +532,7 @@ private struct WelcomeStep: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
-            // Left-anchored mark — one clean edge with the headline (no center-hero)
+            // Left-anchored mark, one clean edge with the headline (no center-hero)
             logoMark
                 .opacity(logoOpacity)
                 .offset(y: logoOpacity == 0 ? 8 : 0)
@@ -488,7 +560,7 @@ private struct WelcomeStep: View {
 
             Spacer().frame(height: 30)
 
-            // The middle earns its space — three reasons this isn't homework
+            // The middle earns its space, three reasons this isn't homework
             welcomeValueProps
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
@@ -544,7 +616,7 @@ private struct WelcomeStep: View {
 
     // MARK: Welcome visuals
 
-    // Brand handoff: the same mascot the splash leads with — one mark from
+    // Brand handoff: the same mascot the splash leads with, one mark from
     // splash → welcome, not a third coin/"e" identity.
     private var logoMark: some View {
         CilyMascotView(size: 64, expression: .happy)
@@ -554,7 +626,7 @@ private struct WelcomeStep: View {
         VStack(alignment: .leading, spacing: 14) {
             valueProp("chart.line.uptrend.xyaxis", "Trade real stocks with fake money")
             valueProp("graduationcap.fill", "Bite-size lessons, never lectures")
-            valueProp("sparkles", "Cily — your AI money coach, 24/7")
+            valueProp("sparkles", "Cily, your AI money coach, 24/7")
         }
     }
 
@@ -573,7 +645,7 @@ private struct WelcomeStep: View {
 
     private var welcomeAtmosphere: some View {
         ZStack {
-            // Diagonal accent wash — the atmospheric gradient DESIGN.md requires
+            // Diagonal accent wash, the atmospheric gradient DESIGN.md requires
             LinearGradient(
                 colors: [EcilyDesign.Colors.gold.opacity(0.16),
                          EcilyDesign.Colors.gold.opacity(0.03), .clear],
@@ -651,13 +723,13 @@ private struct NameStep: View {
     @FocusState private var focusedField: NameField?
     @State private var appeared = false
     @State private var usernameFilteredHint = false
-    /// Cancellable choreography — leaving the step kills the pending focus
+    /// Cancellable choreography, leaving the step kills the pending focus
     /// grab so the keyboard can't pop on whatever screen comes next.
     @StateObject private var choreo = ChoreoBag()
-    /// Restartable hold for the filtered-characters hint — rapid re-triggers
+    /// Restartable hold for the filtered-characters hint, rapid re-triggers
     /// restart the clock instead of stacking stale resets.
     @State private var hintTask: Task<Void, Never>? = nil
-    /// Debounced live check against the usernames collection — "@handle looks
+    /// Debounced live check against the usernames collection, "@handle looks
     /// good" only renders once availability is confirmed, and a known-taken
     /// handle blocks Continue instead of failing silently at finish().
     @State private var availability: HandleAvailability = .unknown
@@ -773,7 +845,7 @@ private struct NameStep: View {
                         } else if handleValid {
                             switch availability {
                             case .taken:
-                                Text("@\(username) is taken — try another")
+                                Text("@\(username) is taken, try another")
                                     .foregroundColor(EcilyDesign.Colors.error)
                             case .available:
                                 HStack(spacing: 4) {
@@ -813,14 +885,14 @@ private struct NameStep: View {
         .onAppear {
             withAnimation(EcilyMotion.transition.delay(0.05)) { appeared = true }
             let field: NameField = usernameError == nil ? .name : .handle
-            // Same 0.3s beat as before — but cancellable if the step is abandoned.
+            // Same 0.3s beat as before, but cancellable if the step is abandoned.
             choreo.run(after: 0.3) { focusedField = field }
         }
         .onDisappear {
             choreo.cancelAll()
             hintTask?.cancel()
         }
-        // Debounced availability check — restarts (auto-cancelling) on every
+        // Debounced availability check, restarts (auto-cancelling) on every
         // keystroke via task(id:), so only the settled handle hits Firestore.
         .task(id: username) {
             guard handleValid else {
@@ -854,7 +926,7 @@ private struct NameStep: View {
 // MARK: - Screen 3: Age
 
 /// Stepper chevron with pressed state + long-press auto-repeat
-/// (0.09s cadence after a 0.45s hold) — reaching 24 from 17 is one hold, not seven taps.
+/// (0.09s cadence after a 0.45s hold), reaching 24 from 17 is one hold, not seven taps.
 private struct AgeRepeatButton: View {
     let icon: String
     let fg: Color
@@ -950,7 +1022,7 @@ private struct AgeStep: View {
 
             Spacer()
 
-            // Stepper display — pedestal numeral + repeatable chevrons + drag dial
+            // Stepper display, pedestal numeral + repeatable chevrons + drag dial
             HStack(spacing: 28) {
                 AgeRepeatButton(icon: "chevron.left", fg: fg, isEnabled: age > minAge) {
                     stepAge(-1)
@@ -963,7 +1035,7 @@ private struct AgeStep: View {
                     Text("\(age)")
                         .font(EcilyDesign.Fonts.display(72, weight: .black))
                         .foregroundColor(fg)
-                        // Data numeral in a fixed pedestal — scale, never clip,
+                        // Data numeral in a fixed pedestal, scale, never clip,
                         // when Dynamic Type pushes 72pt past the 140×96 box.
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -1269,7 +1341,7 @@ private struct IncomeStep: View {
 
             Spacer()
 
-            // State picker — its own line, no longer cramped under the interests grid
+            // State picker, its own line, no longer cramped under the interests grid
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Image(systemName: "location.fill")
@@ -1362,7 +1434,7 @@ private struct InterestsStep: View {
 
             Spacer().frame(height: 32)
 
-            // Wrapping capsule chips — selection reads through fill + stroke + icon,
+            // Wrapping capsule chips, selection reads through fill + stroke + icon,
             // no glow halos (restraint).
             ChipFlowLayout(spacing: 8) {
                 ForEach(allInterests) { interest in
@@ -1577,7 +1649,7 @@ private struct VibeStep: View {
 
             Spacer()
 
-            // Tall color slab grid — 5 cards in a row
+            // Tall color slab grid, 5 cards in a row
             HStack(spacing: 10) {
                 ForEach(AccentTheme.allCases, id: \.self) { theme in
                     let isSelected = theme == selectedAccent
@@ -1591,7 +1663,7 @@ private struct VibeStep: View {
                             RoundedRectangle(cornerRadius: 20)
                                 .fill(theme.color)
 
-                            // Label at bottom — luminance-picked for legibility on light accents
+                            // Label at bottom, luminance-picked for legibility on light accents
                             Text(theme.label)
                                 .font(EcilyDesign.Fonts.body(10, weight: .semibold))
                                 .foregroundColor(theme.color.ecilyLuminance > 0.55
@@ -1656,6 +1728,13 @@ private struct ReadyStep: View {
         "Almost there…",
     ]
 
+    // The user's worlds, the colors that tip the bookend sapling's branches.
+    private let worldColors: [Color] = [
+        EcilyDesign.Colors.gold, EcilyDesign.Colors.wallStreetGreen,
+        EcilyDesign.Colors.taxBlue, EcilyDesign.Colors.creditPink,
+        EcilyDesign.Colors.jobOrange
+    ]
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -1674,20 +1753,30 @@ private struct ReadyStep: View {
 
             Spacer()
 
-            // The single intentional centered exception — celebratory finale.
+            // Bookend, the same seed planted in the prologue returns here as a
+            // rooted sapling wearing the user's accent, branches = their worlds.
+            // The metaphor that opened onboarding finally pays off. (The single
+            // intentional centered exception, celebratory finale.)
             VStack(spacing: 0) {
-                CilyMascotView(size: 72, expression: isGenerating ? .thinking : (didFinish ? .celebrating : .happy))
-                    .scaleEffect(mascotScale)
+                ZStack(alignment: .bottom) {
+                    SeedView(stage: .sapling, accent: accentColor, branchColors: worldColors, size: 96)
+                        .scaleEffect(mascotScale)
+                    CilyMascotView(size: 46, expression: isGenerating ? .thinking : (didFinish ? .celebrating : .happy))
+                        .offset(x: 82, y: 4)
+                }
 
-                Spacer().frame(height: 24)
+                Spacer().frame(height: 20)
 
                 VStack(spacing: 12) {
-                    Text("You're ready,\n\(firstName.isEmpty ? "friend" : firstName).")
+                    Text(isGenerating
+                         ? "Putting down roots…"
+                         : "Your seed is rooted,\n\(firstName.isEmpty ? "friend" : firstName).")
                         .font(EcilyDesign.Fonts.display(38, weight: .black))
                         .foregroundColor(fg)
                         .multilineTextAlignment(.center)
+                        .animation(EcilyMotion.flow, value: isGenerating)
 
-                    Text("Your personalized finance journey starts now.")
+                    Text("This is where it grows, your journey starts now.")
                         .font(EcilyDesign.Fonts.body(16))
                         .foregroundColor(fg.opacity(isDarkMode ? 0.55 : 0.50))
                         .multilineTextAlignment(.center)
@@ -1719,7 +1808,7 @@ private struct ReadyStep: View {
                     onStart()
                 }
 
-                // Staged status — perceived progress instead of a dead spinner
+                // Staged status, perceived progress instead of a dead spinner
                 Text(isGenerating ? statusLines[statusIndex] : " ")
                     .font(EcilyDesign.Fonts.body(13, weight: .medium))
                     .foregroundColor(fg.opacity(0.45))
@@ -1746,7 +1835,7 @@ private struct ReadyStep: View {
             }
         }
         .onChange(of: isGenerating) { was, now in
-            // Completion beat — mascot celebrates before RootView swaps.
+            // Completion beat, mascot celebrates before RootView swaps.
             if was && !now {
                 didFinish = true
                 if reduceMotion {

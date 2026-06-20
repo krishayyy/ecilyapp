@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Confetti celebration views and falling-piece modifier.
-//  Extracted from LessonView.swift (pure relocation — no behavior change).
+//  Extracted from LessonView.swift (pure relocation, no behavior change).
 //
 
 import SwiftUI
@@ -12,7 +12,7 @@ import SwiftUI
 
 struct ConfettiView: View {
     var burst: Bool = false
-    /// Celebration palette — keep to 2-3 tones tied to the context color,
+    /// Celebration palette, keep to 2-3 tones tied to the context color,
     /// with white at ~10% frequency. Carnival rainbows read cheap.
     var palette: [Color] = [EcilyDesign.Colors.gold, EcilyDesign.Colors.success, EcilyDesign.Colors.xpBlue]
     @State private var pieces: [ConfettiPiece] = []
@@ -39,7 +39,7 @@ struct ConfettiView: View {
             }
         }
         .onAppear {
-            // Reduce motion: no falling particle field — the celebration is
+            // Reduce motion: no falling particle field, the celebration is
             // carried by stars, haptics, and color instead of screen-wide motion.
             guard !reduceMotion else { return }
             pieces = (0..<(burst ? 55 : 80)).map { _ in ConfettiPiece(palette: palette) }

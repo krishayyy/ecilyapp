@@ -2,7 +2,7 @@
 //  TradingRows.swift
 //  ecily
 //
-//  Reusable row components for the trading lists — symbol badge, holding,
+//  Reusable row components for the trading lists, symbol badge, holding,
 //  quote, search-result, and watchlist-stub rows.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -35,7 +35,7 @@ struct WatchlistStubRow: View {
                     .lineLimit(1)
             }
             Spacer()
-            // Never an infinite spinner — once the fetch pass resolves, a dead
+            // Never an infinite spinner, once the fetch pass resolves, a dead
             // ticker shows a quiet terminal state with an inline retry.
             ZStack {
                 if showsSpinner {
@@ -43,7 +43,7 @@ struct WatchlistStubRow: View {
                         .transition(.opacity)
                 } else {
                     HStack(spacing: 10) {
-                        Text("—")
+                        Text(", ")
                             .font(EcilyDesign.Fonts.mono(13, weight: .semibold))
                             .foregroundColor(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.28))
                         Button {
@@ -82,7 +82,7 @@ struct WatchlistStubRow: View {
 // MARK: - Symbol Badge
 
 /// Universal company logo. Cascades through multiple sources so *any* ticker
-/// resolves to a real mark — Clearbit (known domains) → Parqet (by symbol,
+/// resolves to a real mark, Clearbit (known domains) → Parqet (by symbol,
 /// covers thousands of US tickers without a domain map) → letter tile.
 struct SymbolBadge: View {
     let symbol: String
@@ -104,7 +104,7 @@ struct SymbolBadge: View {
            let u = URL(string: "https://logo.clearbit.com/\(domain)?size=\(px)") {
             urls.append(u)
         }
-        // Parqet resolves logos directly from the ticker — no domain needed.
+        // Parqet resolves logos directly from the ticker, no domain needed.
         let clean = symbol.replacingOccurrences(of: ".", with: "-")
         if let u = URL(string: "https://assets.parqet.com/logos/symbol/\(clean)?format=png&size=\(px)") {
             urls.append(u)
@@ -169,7 +169,7 @@ struct HoldingRow: View {
 
     var body: some View {
         Button {
-            // Open optimistically — 0ms tap-to-sheet with the held price;
+            // Open optimistically, 0ms tap-to-sheet with the held price;
             // StockDetailSheet refreshes the stale quote live once presented.
             sheetQuote = StockQuote(
                 id: holding.symbol, symbol: holding.symbol, name: holding.symbol,
@@ -183,7 +183,7 @@ struct HoldingRow: View {
                     Text(holding.symbol)
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(EcilyDesign.Colors.adaptiveTextPrimary(colorScheme))
-                    // Positions show the position — shares held, not a company blurb.
+                    // Positions show the position, shares held, not a company blurb.
                     Text(String(format: "%.4g shares", holding.shares))
                         .font(EcilyDesign.Fonts.mono(11, weight: .medium))
                         .foregroundColor(isDark ? Color.white.opacity(0.35) : Color(hex: "#1A1A1A").opacity(0.45))
@@ -220,7 +220,7 @@ struct HoldingRow: View {
         }
     }
 
-    /// Gain in dollars AND percent — one line, one color.
+    /// Gain in dollars AND percent, one line, one color.
     private var gainLine: some View {
         let up = holding.gainLoss >= 0
         let book = holding.shares * holding.avgBuyPrice
@@ -331,7 +331,7 @@ struct SearchResultRow: View {
                 if let q = try? await stockService.fetchQuote(symbol: result.symbol) {
                     sheetQuote = q
                 } else {
-                    // Quote fetch failed — say so tactilely instead of the
+                    // Quote fetch failed, say so tactilely instead of the
                     // spinner just vanishing into nothing.
                     Haptics.error()
                 }

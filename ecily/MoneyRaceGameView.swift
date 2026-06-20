@@ -1,5 +1,5 @@
 // MoneyRaceGameView.swift
-// ecily — Episode 2: Why Money Grows.
+// ecily, Episode 2: Why Money Grows.
 // Watch $500 race across 10 years. Pick the winner.
 
 import SwiftUI

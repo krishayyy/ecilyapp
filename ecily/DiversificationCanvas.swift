@@ -2,10 +2,10 @@
 //  DiversificationCanvas.swift
 //  ecily
 //
-//  ws_03 "Index Funds" — SPREAD THE CHIPS.
+//  ws_03 "Index Funds", SPREAD THE CHIPS.
 //  Stage 1: allocate ten $100 chips across four assets, then run three
 //  deterministic market years against an all-in-tech ghost portfolio and
-//  watch concentration lose to spread. Stage 2: the crash just hit — move
+//  watch concentration lose to spread. Stage 2: the crash just hit, move
 //  money INTO the fallen index fund and discover what rebalancing buys.
 //  Scenario years are fixed (boom, crash, recovery), never random, so the
 //  lesson is repeatable and the math is honest.
@@ -16,7 +16,7 @@ import SwiftUI
 struct DiversificationCanvas: View {
     let context: BespokeCanvasContext
 
-    // MARK: Market model — deterministic scenario years.
+    // MARK: Market model, deterministic scenario years.
 
     private struct Asset {
         let name: String
@@ -46,7 +46,7 @@ struct DiversificationCanvas: View {
     @State private var stage1Landed = false
     @State private var stage2Landed = false
 
-    // Stage 1 — allocate and run
+    // Stage 1, allocate and run
     @State private var chips: [Int] = [0, 0, 0, 0]
     @State private var balances: [Double] = [0, 0, 0, 0]
     @State private var ghostBalance: Double = 1_000
@@ -54,7 +54,7 @@ struct DiversificationCanvas: View {
     @State private var running = false
     @State private var runFeedback: String? = nil
 
-    // Stage 2 — rebalance after the crash (fixed 2/4/2/2 round)
+    // Stage 2, rebalance after the crash (fixed 2/4/2/2 round)
     @State private var crashBalances: [Double] = []
     @State private var untouchedSnapshot: [Double] = []
     @State private var movedIntoIndex: Double = 0
@@ -113,7 +113,7 @@ struct DiversificationCanvas: View {
 
     private var instruction: String {
         stage == 0
-            ? "Place all ten $100 chips, then run three market years. Beat the ghost portfolio that bet everything on one hot stock — spread across at least three assets."
+            ? "Place all ten $100 chips, then run three market years. Beat the ghost portfolio that bet everything on one hot stock, spread across at least three assets."
             : "Fresh round: $1,000 spread 2/4/2/2, and the crash year just hit. The index fund is on sale. Move at least $200 of boring money into it, then run the recovery."
     }
 
@@ -126,9 +126,9 @@ struct DiversificationCanvas: View {
     private var latestInsight: String? {
         switch insightIndex {
         case 2:
-            "Buying the dip with boring money beat doing nothing — same crash, more recovery. Rebalancing forces you to buy low without needing courage in the moment."
+            "Buying the dip with boring money beat doing nothing, same crash, more recovery. Rebalancing forces you to buy low without needing courage in the moment."
         case 1:
-            "The all-in bet rode the boom higher than you — and still finished behind. One bad year undid it. Spreading means no single story can take you down."
+            "The all-in bet rode the boom higher than you, and still finished behind. One bad year undid it. Spreading means no single story can take you down."
         default: nil
         }
     }
@@ -184,7 +184,7 @@ struct DiversificationCanvas: View {
                         Circle().fill(accent).frame(width: 8, height: 8)
                     }
                     if chips[i] == 0 {
-                        capLabel("—", size: 10, tracking: 0, color: fg.opacity(0.25))
+                        capLabel(", ", size: 10, tracking: 0, color: fg.opacity(0.25))
                     }
                 }
             }
@@ -322,8 +322,8 @@ struct DiversificationCanvas: View {
             Haptics.error()
             withAnimation(EcilyMotion.snap) {
                 runFeedback = spread < 3
-                    ? "You ended at \(money(total)) — but with everything riding on \(spread == 1 ? "one asset" : "two assets"), one bad year can take it all down. Spread across at least three and run it again."
-                    : "You ended at \(money(total)) — the ghost finished at \(money(ghostFinal)). Shift the mix and run it again."
+                    ? "You ended at \(money(total)), but with everything riding on \(spread == 1 ? "one asset" : "two assets"), one bad year can take it all down. Spread across at least three and run it again."
+                    : "You ended at \(money(total)), the ghost finished at \(money(ghostFinal)). Shift the mix and run it again."
             }
         }
     }
@@ -331,7 +331,7 @@ struct DiversificationCanvas: View {
     // MARK: - Stage 2 · Rebalance After the Crash
 
     private func prepareStageTwo() {
-        // Fixed 2/4/2/2 round played through boom + crash — deterministic start.
+        // Fixed 2/4/2/2 round played through boom + crash, deterministic start.
         var b = [2.0, 4.0, 2.0, 2.0].map { $0 * chipValue }
         for y in 0...1 {
             for i in b.indices { b[i] *= Self.assets[i].years[y] }
@@ -386,7 +386,7 @@ struct DiversificationCanvas: View {
             VStack(alignment: .leading, spacing: 2) {
                 capLabel(asset.name + (i == 1 ? " · ON SALE" : ""), size: 10, tracking: 1.2,
                          color: i == 1 ? EcilyDesign.Colors.success : fg.opacity(0.6))
-                Text(crashBalances.isEmpty ? "—" : money(crashBalances[i]))
+                Text(crashBalances.isEmpty ? ", " : money(crashBalances[i]))
                     .font(EcilyDesign.Fonts.mono(14, weight: .bold))
                     .foregroundColor(crashed && !stage2Ran ? EcilyDesign.Colors.error : fg)
                     .contentTransition(.numericText())
@@ -473,7 +473,7 @@ struct DiversificationCanvas: View {
         } else {
             Haptics.error()
             withAnimation(EcilyMotion.snap) {
-                stage2Feedback = "You funded the dip by selling the OTHER risky asset — classic rebalancing pulls from the safe pile instead. Reset and move boring money."
+                stage2Feedback = "You funded the dip by selling the OTHER risky asset, classic rebalancing pulls from the safe pile instead. Reset and move boring money."
             }
         }
     }

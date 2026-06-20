@@ -1,5 +1,5 @@
 // BudgetCityGames.swift
-// ecily — Handcrafted games for Budget City episodes 1–4.
+// ecily, Handcrafted games for Budget City episodes 1–4.
 // Each game teaches one financial truth through play, not text.
 
 import SwiftUI
@@ -7,7 +7,7 @@ import SwiftUI
 // MARK: - Game Layout
 
 /// The episode shell (`BudgetCityEpisodeView`) renders edge-to-edge with
-/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding` — the inset is
+/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding`, the inset is
 /// zeroed in this subtree. Instead, read the device's real top inset from the
 /// key window and add modest breathing room, so headers sit correctly on both
 /// an SE (small inset) and Dynamic Island devices (59pt inset).
@@ -30,35 +30,35 @@ private struct SwipeItem: Identifiable {
     let name: String
     let amount: String
     let isNeed: Bool
-    // Shown briefly after a wrong swipe — one plain sentence explaining the concept.
+    // Shown briefly after a wrong swipe, one plain sentence explaining the concept.
     let whyExplanation: String
 }
 
 // Mix of clear needs, clear wants, and genuinely debatable items teens actually argue about.
 private let swipeItems: [SwipeItem] = [
     SwipeItem(icon: "house.fill",          name: "Rent",              amount: "$650", isNeed: true,
-              whyExplanation: "Shelter is non-negotiable — miss rent and everything else falls apart."),
+              whyExplanation: "Shelter is non-negotiable, miss rent and everything else falls apart."),
     SwipeItem(icon: "cart.fill",           name: "Groceries",         amount: "$80",  isNeed: true,
               whyExplanation: "Food is a need. Cooking at home is the cheapest way to meet it."),
     SwipeItem(icon: "cross.case.fill",     name: "Prescriptions",     amount: "$30",  isNeed: true,
-              whyExplanation: "Prescribed medication isn't optional — skipping it has real consequences."),
+              whyExplanation: "Prescribed medication isn't optional, skipping it has real consequences."),
     SwipeItem(icon: "bolt.fill",           name: "Electric Bill",     amount: "$60",  isNeed: true,
               whyExplanation: "You can't live without power. Utilities are a basic need."),
-    // These two trip people up — both are needs, but feel optional at first glance
+    // These two trip people up, both are needs, but feel optional at first glance
     SwipeItem(icon: "wifi",                name: "Home Internet",     amount: "$50",  isNeed: true,
-              whyExplanation: "Job applications, school, emergencies — internet is a modern basic need."),
+              whyExplanation: "Job applications, school, emergencies, internet is a modern basic need."),
     SwipeItem(icon: "phone.fill",          name: "Basic Phone Plan",  amount: "$35",  isNeed: true,
               whyExplanation: "A phone for emergencies and work calls is a need. The latest model isn't."),
     // Clear wants
     SwipeItem(icon: "headphones",          name: "AirPods Pro",       amount: "$249", isNeed: false,
-              whyExplanation: "You can hear music without $249 earbuds — that's the definition of a want."),
+              whyExplanation: "You can hear music without $249 earbuds, that's the definition of a want."),
     SwipeItem(icon: "play.rectangle.fill", name: "Streaming Bundle",  amount: "$24",  isNeed: false,
-              whyExplanation: "Entertainment is a want — the library has free movies, music, and books."),
+              whyExplanation: "Entertainment is a want, the library has free movies, music, and books."),
     // Gray areas that force real thinking
     SwipeItem(icon: "figure.run",          name: "Gym Membership",    amount: "$35",  isNeed: false,
               whyExplanation: "Exercise matters, but parks and YouTube workouts are free. Not a need yet."),
     SwipeItem(icon: "bag.fill",            name: "DoorDash DashPass", amount: "$10",  isNeed: false,
-              whyExplanation: "A delivery discount subscription is pure convenience — textbook want."),
+              whyExplanation: "A delivery discount subscription is pure convenience, textbook want."),
 ]
 
 // MARK: - Game 1: Wants vs Needs Swipe (bc_apartment)
@@ -245,7 +245,7 @@ struct WantsNeedsSwipeGame: View {
             .opacity(active && swipeResult != nil ? 0.35 : 1)
             .animation(.easeOut(duration: 0.15), value: swipeResult != nil)
 
-            // Feedback overlay — flashes briefly on commit
+            // Feedback overlay, flashes briefly on commit
             if active, let result = swipeResult {
                 VStack(spacing: 8) {
                     Image(systemName: result ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -333,7 +333,7 @@ struct WantsNeedsSwipeGame: View {
         }
     }
 
-    // MARK: Tap sorting — universal alternative to swiping. Same commitSwipe
+    // MARK: Tap sorting, universal alternative to swiping. Same commitSwipe
     // handler as the drag gesture and the VoiceOver custom actions.
 
     private var sortButtons: some View {
@@ -377,7 +377,7 @@ struct WantsNeedsSwipeGame: View {
 
     private func commitSwipe(_ right: Bool) {
         // A non-nil swipeResult means the current card is already graded and
-        // waiting on the advance delay — ignore re-commits (gesture or a11y).
+        // waiting on the advance delay, ignore re-commits (gesture or a11y).
         guard currentIndex < deck.count, swipeResult == nil else { return }
         let item = deck[currentIndex]
         let correct = right == item.isNeed
@@ -395,7 +395,7 @@ struct WantsNeedsSwipeGame: View {
         if correct { Haptics.heavy() } else { Haptics.medium() }
         if !correct { Haptics.error() }
 
-        // VoiceOver: result, running score, and balance impact — one announcement,
+        // VoiceOver: result, running score, and balance impact, one announcement,
         // identical for swipe, tap button, and custom-action commits.
         let outcome = correct
             ? "Correct. \(item.name) is a \(item.isNeed ? "need" : "want")."
@@ -405,7 +405,7 @@ struct WantsNeedsSwipeGame: View {
             argument: "\(outcome) \(sortedCorrect) of \(currentIndex + 1) correct. Balance \(EcilyFormat.currency(liveBalance))."
         )
 
-        // Reduce Motion: skip the card fly-off — the correct/wrong overlay and
+        // Reduce Motion: skip the card fly-off, the correct/wrong overlay and
         // the deck advance carry the feedback without spatial movement.
         if !reduceMotion {
             withAnimation(EcilyMotion.slam.delay(0.20)) {
@@ -427,7 +427,7 @@ struct WantsNeedsSwipeGame: View {
                 let passed = sortedCorrect >= 6 && rentCorrect
                 UIAccessibility.post(
                     notification: .announcement,
-                    argument: "Round complete. \(sortedCorrect) of \(deck.count) correct. \(passed ? "Passed — needs before wants." : "Not passed — keep practicing.")"
+                    argument: "Round complete. \(sortedCorrect) of \(deck.count) correct. \(passed ? "Passed, needs before wants." : "Not passed, keep practicing.")"
                 )
                 let quality = min(1.0, max(0.0, Double(sortedCorrect) / Double(deck.count)))
                 try? await Task.sleep(for: .milliseconds(1800))
@@ -438,7 +438,7 @@ struct WantsNeedsSwipeGame: View {
     }
 }
 
-// MARK: - Game 2: Three Jars — Pay Yourself First (bc_bank)
+// MARK: - Game 2: Three Jars, Pay Yourself First (bc_bank)
 
 struct ThreeJarsGame: View {
     let accent: Color
@@ -500,14 +500,14 @@ struct ThreeJarsGame: View {
                 Text("PAY YOURSELF FIRST")
                     .font(EcilyDesign.Typography.caption(.black)).tracking(3.0)
                     .foregroundStyle(accent.opacity(0.75))
-                Text("Biweekly net: $480. Drag a jar or tap − and + — pay SAVINGS first.")
+                Text("Biweekly net: $480. Drag a jar or tap − and +, pay SAVINGS first.")
                     .font(EcilyDesign.Fonts.body(14, weight: .medium))
                     .foregroundStyle(ts).multilineTextAlignment(.center).padding(.horizontal, 32)
             }.padding(.top, GameLayout.headerTopInset)
 
             Spacer()
 
-            // Jars — all three are draggable; they always sum to one paycheck
+            // Jars, all three are draggable; they always sum to one paycheck
             HStack(alignment: .bottom, spacing: 16) {
                 jar("BILLS", "$\(Int(bills))", "doc.text.fill", EcilyDesign.Colors.error, billsPct,
                     kind: .bills, draggable: true)
@@ -549,7 +549,7 @@ struct ThreeJarsGame: View {
                 Text(savePct >= 0.30 ? "That's aggressive. It compounds fast." :
                      savePct >= 0.20 ? "Now you're protecting yourself." :
                      savePct >= 0.10 ? "Getting there. Watch the 10-year number." :
-                     "Raise SAVINGS — drag the jar or tap plus.")
+                     "Raise SAVINGS, drag the jar or tap plus.")
                     .font(EcilyDesign.Fonts.body(12, weight: savePct >= 0.20 ? .black : .medium))
                     .foregroundStyle(isPassing ? EcilyDesign.Colors.wallStreetGreen : ts)
                     .tracking(isPassing ? 1.5 : 0)
@@ -637,7 +637,7 @@ struct ThreeJarsGame: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label.capitalized) jar")
-        .accessibilityValue("\(pctText(fill)) — \(amount)")
+        .accessibilityValue("\(pctText(fill)), \(amount)")
         .accessibilityHint("Swipe up or down with one finger to adjust by 5 percent")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -647,7 +647,7 @@ struct ThreeJarsGame: View {
             }
         }
 
-        // Jar + always-visible − / + steppers — the universal alternative to
+        // Jar + always-visible − / + steppers, the universal alternative to
         // dragging. Drag, adjustable action, and buttons share one mutation path.
         return VStack(spacing: EcilyDesign.Spacing.sm) {
             jarStack
@@ -658,7 +658,7 @@ struct ThreeJarsGame: View {
         }
     }
 
-    // MARK: Shared allocation mutation — drag, VoiceOver adjustable actions,
+    // MARK: Shared allocation mutation, drag, VoiceOver adjustable actions,
     // and the − / + buttons all funnel through here.
 
     private func nudge(_ kind: JarKind, up: Bool) {
@@ -725,12 +725,12 @@ struct GroceryItem: Identifiable {
 }
 
 private let groceryItems: [GroceryItem] = [
-    // Essentials — $28 total
+    // Essentials, $28 total
     GroceryItem(icon: "leaf.fill",              name: "Eggs + Bread",       price: 7,  isEssential: true),
     GroceryItem(icon: "drop.fill",              name: "Milk + OJ",          price: 8,  isEssential: true),
     GroceryItem(icon: "fork.knife",             name: "Rice + Beans",       price: 6,  isEssential: true),
     GroceryItem(icon: "pills.fill",             name: "Ibuprofen",          price: 7,  isEssential: true),
-    // Wants — any 2 blows the budget
+    // Wants, any 2 blows the budget
     GroceryItem(icon: "popcorn.fill",           name: "Snack Haul",         price: 14, isEssential: false),
     GroceryItem(icon: "bolt.fill",              name: "Energy Drinks ×6",   price: 12, isEssential: false),
     GroceryItem(icon: "cup.and.saucer.fill",    name: "Starbucks Run",      price: 8,  isEssential: false),
@@ -739,7 +739,7 @@ private let groceryItems: [GroceryItem] = [
     GroceryItem(icon: "flame.fill",             name: "Frozen Meals ×4",    price: 16, isEssential: false),
 ]
 
-// MARK: - Game 3: Cart Builder — Make it Last (bc_grocery)
+// MARK: - Game 3: Cart Builder, Make it Last (bc_grocery)
 
 struct CartBuilderGame: View {
     let accent: Color
@@ -791,7 +791,7 @@ struct CartBuilderGame: View {
             }
             .padding(.top, GameLayout.headerTopInset).padding(.bottom, 16)
 
-            // Grid — essentials first, extras below
+            // Grid, essentials first, extras below
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     sectionLabel("MUST HAVE", EcilyDesign.Colors.wallStreetGreen,
@@ -843,7 +843,7 @@ struct CartBuilderGame: View {
             }
             UIAccessibility.post(
                 notification: .announcement,
-                argument: "\(sel ? "Removed" : "Added") \(item.name). Total $\(Int(total)) of $\(Int(budget))\(isOver ? " — over budget" : "")."
+                argument: "\(sel ? "Removed" : "Added") \(item.name). Total $\(Int(total)) of $\(Int(budget))\(isOver ? ", over budget" : "")."
             )
         } label: {
             VStack(spacing: 10) {
@@ -879,7 +879,7 @@ struct CartBuilderGame: View {
     private var checkoutBar: some View {
         let blocked = isOver || essentialCount < totalEssentials
         let statusMsg = isOver
-            ? "Over budget — remove items."
+            ? "Over budget, remove items."
             : essentialCount < totalEssentials
             ? "Add all \(totalEssentials) essentials first."
             : "All essentials covered."
@@ -935,7 +935,7 @@ struct CartBuilderGame: View {
 struct PaycheckRevealGame: View {
     let accent: Color
     let user: EcilyUser?
-    var storyWeeklyGross: Double = 300   // $15/hr × 20hrs — wired from story context
+    var storyWeeklyGross: Double = 300   // $15/hr × 20hrs, wired from story context
     let onResult: (Bool, Double) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -1096,7 +1096,7 @@ struct PaycheckRevealGame: View {
 
             VStack(spacing: 10) {
                 quizOption("Tips and overtime will make up the difference", false)
-                quizOption("Taxes and FICA are deducted before you see it — always", true)
+                quizOption("Taxes and FICA are deducted before you see it, always", true)
                 quizOption("Only people with high salaries lose money to taxes", false)
             }
             .padding(.horizontal, 24)

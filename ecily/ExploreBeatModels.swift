@@ -2,7 +2,7 @@
 //  ExploreBeatModels.swift
 //  ecily
 //
-//  Configuration for the explore beat — the manipulable diagram with a goal —
+//  Configuration for the explore beat, the manipulable diagram with a goal, 
 //  and the drag-to-guess predict. One canonical challenge per visual type so
 //  every lesson can host a hands-on beat without per-lesson authoring.
 //
@@ -20,7 +20,7 @@ struct ExploreChallenge {
     let eyebrow: String
     /// The goal, phrased as an instruction: "Drag until your money doubles."
     let goal: String
-    /// Shown once the goal lands — the payoff line that names the insight.
+    /// Shown once the goal lands, the payoff line that names the insight.
     let insight: String
 
     /// Curve canvases: scrub domain (years) and the target the learner hunts.
@@ -76,7 +76,7 @@ struct GuessConfig {
     let range: ClosedRange<Double>
     let answer: Double
     let format: (Double) -> String
-    /// Reveal copy after committing — lands harder when the guess was far off.
+    /// Reveal copy after committing, lands harder when the guess was far off.
     let reveal: String
 }
 
@@ -97,7 +97,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "FIND IT",
                 goal: "Drag through time until $1,000 doubles on its own.",
-                insight: "About 10 years at 7% — the Rule of 72. You didn't add a cent; time did all of it.",
+                insight: "About 10 years at 7%, the Rule of 72. You didn't add a cent; time did all of it.",
                 curve: .init(
                     years: 0...40,
                     value: { 1000 * pow(1.07, $0) },
@@ -111,7 +111,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "FIND IT",
                 goal: "Drag through time until the 4% account earns $500 more than 0.01% ever will.",
-                insight: "Same money, same effort — the rate is the whole difference. Banks count on you never moving it.",
+                insight: "Same money, same effort, the rate is the whole difference. Banks count on you never moving it.",
                 curve: .init(
                     years: 0...10,
                     value: { 10_000 * pow(1.04, $0) - 10_000 * pow(1.0001, $0) },
@@ -125,7 +125,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "WATCH IT",
                 goal: "Drag through time and find when cash under the mattress loses a quarter of its power.",
-                insight: "About 10 years at 3% inflation. Cash that just sits doesn't stay safe — it quietly shrinks.",
+                insight: "About 10 years at 3% inflation. Cash that just sits doesn't stay safe, it quietly shrinks.",
                 curve: .init(
                     years: 0...30,
                     value: { 1000 * pow(0.97, $0) },
@@ -139,7 +139,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "FIND IT",
                 goal: "Drag through the months until $25 a week becomes a $1,000 emergency fund.",
-                insight: "About 9 months. A safety net isn't a windfall — it's a small habit with a finish line.",
+                insight: "About 9 months. A safety net isn't a windfall, it's a small habit with a finish line.",
                 curve: .init(
                     years: 0...12,                       // months on this one
                     value: { $0 * 108.33 },              // $25/wk ≈ $108.33/mo
@@ -154,7 +154,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "WATCH IT",
                 goal: "Drag through time and watch what a $1,000 balance at 24% APR really costs when you pay only minimums.",
-                insight: "Minimum payments mostly feed interest. By the payoff you've handed over nearly double the $1,000 — that's the trap working as designed.",
+                insight: "Minimum payments mostly feed interest. By the payoff you've handed over nearly double the $1,000, that's the trap working as designed.",
                 curve: .init(
                     years: 0...8,
                     value: { 1000 * pow(1.10, $0) },     // ≈ total cost (principal + accrued interest) on minimums
@@ -167,7 +167,7 @@ enum ExploreLibrary {
         case .stockMarketLine:
             return ExploreChallenge(
                 visual: visual, eyebrow: "ZOOM OUT",
-                goal: "Drag from one scary year out to twenty — and watch the dips flatten into a climb.",
+                goal: "Drag from one scary year out to twenty, and watch the dips flatten into a climb.",
                 insight: "Every 20-year window of the S&P 500 in history has been positive. Panic is a zoom level.",
                 curve: .init(
                     years: 1...20,
@@ -212,7 +212,7 @@ enum ExploreLibrary {
             return ExploreChallenge(
                 visual: visual, eyebrow: "BALANCE IT",
                 goal: "Split a $1,000 paycheck the way taxes actually do.",
-                insight: "Most teens owe zero income tax thanks to the standard deduction — but FICA takes its cut from dollar one.",
+                insight: "Most teens owe zero income tax thanks to the standard deduction, but FICA takes its cut from dollar one.",
                 allocation: .init(
                     segments: [
                         ("Yours", "person.fill", 85),
@@ -246,7 +246,7 @@ enum ExploreLibrary {
         case .needsVsWants:
             return ExploreChallenge(
                 visual: visual, eyebrow: "SORT IT",
-                goal: "Sort the five purchases — survival on the left, everything else on the right.",
+                goal: "Sort the five purchases, survival on the left, everything else on the right.",
                 insight: "A want can feel urgent. The test is simple: what happens if you skip it for a month?",
                 buckets: .init(
                     leftLabel: "NEED", rightLabel: "WANT",
@@ -271,14 +271,14 @@ enum ExploreLibrary {
                 prompt: "You invest $1,000 at 16 and never touch it. What's it worth at 66?",
                 range: 1000...40_000, answer: 29_457,
                 format: { "$\(Int($0.rounded()).formatted())" },
-                reveal: "About $29,000 — at 7%, fifty years multiplies money 29x. Most people guess a third of that."
+                reveal: "About $29,000, at 7%, fifty years multiplies money 29x. Most people guess a third of that."
             )
         case .inflationErosion:
             return GuessConfig(
-                prompt: "A $10 burrito today — what does it cost in 20 years at normal inflation?",
+                prompt: "A $10 burrito today, what does it cost in 20 years at normal inflation?",
                 range: 10...40, answer: 18,
                 format: { String(format: "$%.0f", $0) },
-                reveal: "About $18. Inflation compounds too — against you. That's why parked cash loses."
+                reveal: "About $18. Inflation compounds too, against you. That's why parked cash loses."
             )
         case .interestRate:
             return GuessConfig(
@@ -292,21 +292,21 @@ enum ExploreLibrary {
                 prompt: "One missed payment hits a 750 score. How far does it fall?",
                 range: 0...200, answer: 100,
                 format: { "−\(Int($0.rounded())) pts" },
-                reveal: "Around 100 points — overnight. It takes months of on-time payments to climb back."
+                reveal: "Around 100 points, overnight. It takes months of on-time payments to climb back."
             )
         case .paycheckBreakdown:
             return GuessConfig(
                 prompt: "Your first job pays $600 for the pay period. What actually hits your account?",
                 range: 400...600, answer: 510,
                 format: { "$\(Int($0.rounded()))" },
-                reveal: "Around $510. FICA and withholding come out before you ever see it — gross pay is a story, net pay is the truth."
+                reveal: "Around $510. FICA and withholding come out before you ever see it, gross pay is a story, net pay is the truth."
             )
         case .debtTrap:
             return GuessConfig(
                 prompt: "You pay only minimums on a $1,000 card at 24% APR. How long to pay it off?",
                 range: 1...15, answer: 7,
                 format: { "\(Int($0.rounded())) yrs" },
-                reveal: "About 7 years — and roughly another $1,000 in interest on top of what you borrowed. Minimums are the trap."
+                reveal: "About 7 years, and roughly another $1,000 in interest on top of what you borrowed. Minimums are the trap."
             )
         default:
             return nil

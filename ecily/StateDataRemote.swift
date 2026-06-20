@@ -2,12 +2,12 @@
 //  StateDataRemote.swift
 //  ecily
 //
-//  Remote override layer for the VOLATILE half of the 50-state fact layer —
+//  Remote override layer for the VOLATILE half of the 50-state fact layer, 
 //  the figures that step every January (minimum wages, tax-rate figures).
 //  Stable/structural facts (work-permit rules, curriculum mandates, PFL
 //  profiles) stay compiled in StatePFLData.swift / USState.swift.
 //
-//  Design (no new SDK — plain URLSession + a JSON payload):
+//  Design (no new SDK, plain URLSession + a JSON payload):
 //    1. On launch, a previously validated payload is loaded from the disk
 //       cache in Application Support (instant, offline-safe).
 //    2. A background fetch pulls the latest payload from
@@ -19,7 +19,7 @@
 //    4. Only a fully valid payload is atomically persisted and swapped in.
 //
 //  Failure policy: compiled data ALWAYS wins. Any decode, validation,
-//  network, or disk error is a non-event — never a crash, never a partial
+//  network, or disk error is a non-event, never a crash, never a partial
 //  apply. The override is all-or-nothing per payload.
 //
 
@@ -30,7 +30,7 @@ import Combine
 
 /// The versioned JSON document served from the edge. Carries per-state
 /// overrides for volatile figures only, keyed by `USState.rawValue`.
-/// Every field per state is optional — a payload may refresh just the
+/// Every field per state is optional, a payload may refresh just the
 /// states that actually changed.
 struct StateDataOverridePayload: Codable, Equatable, Sendable {
 
@@ -64,7 +64,7 @@ enum StateDataValidationError: Error, Equatable {
     case malformedTaxFigure(state: String, value: String)
 }
 
-/// Pure, deterministic payload validation — no I/O, fully unit-testable.
+/// Pure, deterministic payload validation, no I/O, fully unit-testable.
 enum StateDataValidator {
 
     static let supportedSchemaVersion = 1
@@ -75,7 +75,7 @@ enum StateDataValidator {
 
     /// Characters permitted in tax-rate display strings. These strings are
     /// interpolated into the AI coach's system prompt, so the boundary is
-    /// deliberately tight — no newlines, no markup, no exotic punctuation.
+    /// deliberately tight, no newlines, no markup, no exotic punctuation.
     private static let allowedTaxFigureCharacters: CharacterSet = {
         var set = CharacterSet.alphanumerics
         set.insert(charactersIn: " %$().,'!+-/&")
@@ -94,7 +94,7 @@ enum StateDataValidator {
     }
 
     /// Throws on the first violation. A payload either passes in full or is
-    /// discarded in full — there is no partial application.
+    /// discarded in full, there is no partial application.
     static func validate(
         _ payload: StateDataOverridePayload,
         compiledVerifiedAsOf: String = StatePFLData.verifiedAsOf
@@ -147,7 +147,7 @@ enum StateDataValidator {
 // MARK: - Snapshot (pure resolution)
 
 /// Immutable resolution table: override value if a validated payload carries
-/// one, compiled value otherwise. Pure value type — unit-testable without
+/// one, compiled value otherwise. Pure value type, unit-testable without
 /// touching the singleton, disk, or network.
 struct StateDataSnapshot: Equatable, Sendable {
 
@@ -167,7 +167,7 @@ struct StateDataSnapshot: Equatable, Sendable {
         payload?.states[state.rawValue]?.salesTaxRate ?? state.salesTaxRate
     }
 
-    /// The vintage stamp the coach prompt hedges with — server-injected when
+    /// The vintage stamp the coach prompt hedges with, server-injected when
     /// an override is live, compiled otherwise.
     var verifiedAsOf: String {
         payload?.verifiedAsOf ?? StatePFLData.verifiedAsOf
@@ -190,7 +190,7 @@ final class StateDataRemote: ObservableObject {
     /// Convenience for prompt builders.
     var verifiedAsOf: String { snapshot.verifiedAsOf }
 
-    /// Hard cap on accepted payload size — the real payload is ~8 KB.
+    /// Hard cap on accepted payload size, the real payload is ~8 KB.
     private static let maxPayloadBytes = 262_144
 
     private init() {}
@@ -237,7 +237,7 @@ final class StateDataRemote: ObservableObject {
             try data.write(to: url, options: .atomic)
         } catch {
             // Persistence failure only costs the next cold launch the cached
-            // copy — the in-memory swap below still applies for this session.
+            // copy, the in-memory swap below still applies for this session.
             AppConstants.logError(error, context: "StateDataRemote.persist")
         }
     }

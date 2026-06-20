@@ -1,5 +1,5 @@
 // LessonGameModels.swift
-// ecily — Game challenge types, results, and grade system.
+// ecily, Game challenge types, results, and grade system.
 // Every Budget City episode gets its own game. One size fits none.
 
 import SwiftUI
@@ -76,7 +76,7 @@ enum LessonChallenge {
     case tacticSpotter(TacticSpotterChallenge)
 }
 
-// MARK: - Swipe Sort (Ep 1 — Needs vs Wants)
+// MARK: - Swipe Sort (Ep 1, Needs vs Wants)
 
 struct SwipeSortChallenge {
     struct Item: Identifiable {
@@ -89,7 +89,7 @@ struct SwipeSortChallenge {
     let items: [Item]
 }
 
-// MARK: - Money Race (Ep 2 — Why Money Grows)
+// MARK: - Money Race (Ep 2, Why Money Grows)
 
 struct MoneyRaceChallenge {
     struct Account: Identifiable {
@@ -111,7 +111,7 @@ struct MoneyRaceChallenge {
     let quizPrompt: String
 }
 
-// MARK: - Paycheck Decoder (Ep 4 — Where Your Money Goes)
+// MARK: - Paycheck Decoder (Ep 4, Where Your Money Goes)
 
 struct PaycheckDecoderChallenge {
     struct Deduction: Identifiable {
@@ -131,7 +131,7 @@ struct PaycheckDecoderChallenge {
     }
 }
 
-// MARK: - Habit Calculator (Ep 5 — The Latte Effect)
+// MARK: - Habit Calculator (Ep 5, The Latte Effect)
 
 struct HabitCalculatorChallenge {
     struct QuizOption: Identifiable {
@@ -149,7 +149,7 @@ struct HabitCalculatorChallenge {
     let quizOptions: [QuizOption]
 }
 
-// MARK: - Tactic Spotter (Ep 6 — The Impulse Trap)
+// MARK: - Tactic Spotter (Ep 6, The Impulse Trap)
 
 struct TacticSpotterChallenge {
     struct Round: Identifiable {

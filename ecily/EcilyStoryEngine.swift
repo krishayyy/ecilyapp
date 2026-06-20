@@ -2,16 +2,16 @@
 //  EcilyStoryEngine.swift
 //  ecily
 //
-//  The story layer — every lesson becomes a Netflix episode.
+//  The story layer, every lesson becomes a Netflix episode.
 //
 //  Three responsibilities:
-//    1. DATA MODEL    — StoryEpisode / StoryBeat / StoryChoice, authored per lesson
+//    1. DATA MODEL, StoryEpisode / StoryBeat / StoryChoice, authored per lesson
 //                       in Story+<World>.swift files, merged by StoryRegistry.
-//    2. PERSONALIZATION — beat text carries tokens ({name}, {state}, {minwage},
+//    2. PERSONALIZATION, beat text carries tokens ({name}, {state}, {minwage},
 //                       {statefact}, {age}) and enum-keyed variants by
 //                       MoneySituation × AgeGroup, resolved against the signed-in
 //                       EcilyUser (with graceful guest fallbacks).
-//    3. PRESENTATION  — StorySlideView renders title cards, parallax beat cards
+//    3. PRESENTATION, StorySlideView renders title cards, parallax beat cards
 //                       and branching choice moments using EcilyMotion timing,
 //                       EcilyFeel haptics and the EcilyShaders GPU budget (≤1
 //                       active shader from this layer). Every effect degrades
@@ -26,15 +26,15 @@ import SwiftUI
 
 // MARK: - Recurring Cast
 
-/// The recurring cast shared by all ten worlds. Same four faces every episode —
+/// The recurring cast shared by all ten worlds. Same four faces every episode, 
 /// familiarity is what makes a curriculum feel like a series.
 enum StoryCharacter: String, Codable, CaseIterable {
-    case you        // the player — always second person, always the protagonist
-    case cily       // the mascot — warm guide, drops the actual lesson knowledge
-    case maya       // 16 — your hype best friend; impulse buyer, heart of gold, learns the hard way
-    case dev        // 17 — part-time-job grinder; dry humor, numbers brain, calls out bad math
-    case jordan     // 19 — older cousin; "been there" stories, equal parts cautionary tale and proof it works
-    case narrator   // omniscient voiceover — used for cold opens and stakes raises
+    case you        // the player, always second person, always the protagonist
+    case cily       // the mascot, warm guide, drops the actual lesson knowledge
+    case maya       // 16, your hype best friend; impulse buyer, heart of gold, learns the hard way
+    case dev        // 17, part-time-job grinder; dry humor, numbers brain, calls out bad math
+    case jordan     // 19, older cousin; "been there" stories, equal parts cautionary tale and proof it works
+    case narrator   // omniscient voiceover, used for cold opens and stakes raises
 
     /// Display name. `.you` resolves to the user's first name at render time.
     var castName: String {
@@ -63,14 +63,14 @@ enum StoryCharacter: String, Codable, CaseIterable {
 
 // MARK: - Per-Beat Presentation Metadata
 
-/// Emotional register of a beat — drives the background tint and gradient.
+/// Emotional register of a beat, drives the background tint and gradient.
 enum StoryMood {
-    case calm       // setup, explanation — settled blue
-    case tension    // stakes rising — amber pressure
-    case hype       // excitement, opportunity — warm gold
-    case dread      // the mistake, the trap — muted red
-    case triumph    // the win, the payoff — sage green
-    case mystery    // cliffhangers, reveals — soft violet
+    case calm       // setup, explanation, settled blue
+    case tension    // stakes rising, amber pressure
+    case hype       // excitement, opportunity, warm gold
+    case dread      // the mistake, the trap, muted red
+    case triumph    // the win, the payoff, sage green
+    case mystery    // cliffhangers, reveals, soft violet
 
     var tint: Color {
         switch self {
@@ -84,7 +84,7 @@ enum StoryMood {
     }
 }
 
-/// Haptic cue fired on beat entrance — one vocabulary, mapped onto EcilyFeel.
+/// Haptic cue fired on beat entrance, one vocabulary, mapped onto EcilyFeel.
 enum StoryHapticCue {
     case none, tick, tap, medium, heavy, success, warning, error
 
@@ -102,14 +102,14 @@ enum StoryHapticCue {
     }
 }
 
-/// Entrance choreography directive for a beat card. Transform/opacity only —
+/// Entrance choreography directive for a beat card. Transform/opacity only, 
 /// no layout-property animation (60fps discipline).
 enum StoryBeatAnimation {
-    case drift      // floats up gently — default narrative beat
-    case slam       // punches in with overshoot — big numbers, shocks
-    case reveal     // fades through blur — secrets, quiet truths
-    case push       // camera push-in (scale settles down) — consequences
-    case alert      // drops from the top — notifications, interruptions
+    case drift      // floats up gently, default narrative beat
+    case slam       // punches in with overshoot, big numbers, shocks
+    case reveal     // fades through blur, secrets, quiet truths
+    case push       // camera push-in (scale settles down), consequences
+    case alert      // drops from the top, notifications, interruptions
 }
 
 /// Celebration directive for milestone beats.
@@ -120,7 +120,7 @@ enum StoryCelebrationCue {
 }
 
 /// Optional big-number display attached to a beat ("$214", "your first paycheck").
-/// `value` may carry tokens — it is rendered through the same personalization pass.
+/// `value` may carry tokens, it is rendered through the same personalization pass.
 struct StoryStat {
     let value: String   // e.g. "$214" or "{minwage}/hr"
     let label: String   // e.g. "gone before you saw it"
@@ -131,7 +131,7 @@ struct StoryStat {
 /// Enum key for per-beat text variants. Resolution order (most → least specific):
 ///   .moneyAge → .money → .age → base
 /// `.fullTimeJob` users read `.partTimeJob` variants when no exact match exists.
-enum StoryVariantKey: Hashable {
+nonisolated enum StoryVariantKey: Hashable {
     case money(MoneySituation)
     case age(AgeGroup)
     case moneyAge(MoneySituation, AgeGroup)
@@ -145,7 +145,7 @@ enum StoryVariantKey: Hashable {
 ///         "Money lands in your pocket.",
 ///         variants: [
 ///             .money(.allowanceGifts): "Allowance day. $20, fresh from grandma.",
-///             .money(.partTimeJob):    "Your shift money lands — and it's less than you worked for.",
+///             .money(.partTimeJob):    "Your shift money lands, and it's less than you worked for.",
 ///             .moneyAge(.partTimeJob, .olderTeen): "Direct deposit hits. Gross said one thing. Net says another."
 ///         ]
 ///     )
@@ -247,13 +247,13 @@ struct StoryContext {
     /// One state-specific fact for the episode's `{statefact}` token.
     func stateFact(for slot: StateFactSlot) -> String {
         guard let state else {
-            // Guest fallback — nationally true phrasing
+            // Guest fallback, nationally true phrasing
             switch slot {
-            case .minimumWage: return "The federal minimum wage is \(FinancialFacts.federalMinimumWage)/hr — many states set theirs higher."
-            case .incomeTax:   return "Most states take a slice of every paycheck in state income tax — a few take nothing at all."
+            case .minimumWage: return "The federal minimum wage is \(FinancialFacts.federalMinimumWage)/hr, many states set theirs higher."
+            case .incomeTax:   return "Most states take a slice of every paycheck in state income tax, a few take nothing at all."
             case .workPermit:  return "Many states require a work permit before a teen can clock in."
             case .minWorkAge:  return "In most states you can start most jobs at 14."
-            case .coachFact:   return "Money rules change state to state — knowing yours is a real edge."
+            case .coachFact:   return "Money rules change state to state, knowing yours is a real edge."
             }
         }
         let p = state.pflProfile
@@ -263,7 +263,7 @@ struct StoryContext {
         case .incomeTax:
             return state.hasStateIncomeTax
                 ? "\(state.displayName) takes state income tax out of every paycheck."
-                : "\(state.displayName) has no state income tax — your paycheck keeps more."
+                : "\(state.displayName) has no state income tax, your paycheck keeps more."
         case .workPermit:
             return p.teenWorkPermitRequired
                 ? "In \(state.displayName), teens need a work permit before starting a job."
@@ -271,7 +271,7 @@ struct StoryContext {
         case .minWorkAge:
             return "In \(state.displayName), you can start most jobs at \(p.minWorkAge)."
         case .coachFact(let i):
-            guard !p.aiCoachFacts.isEmpty else { return "Money rules change state to state — knowing yours is a real edge." }
+            guard !p.aiCoachFacts.isEmpty else { return "Money rules change state to state, knowing yours is a real edge." }
             return p.aiCoachFacts[min(max(i, 0), p.aiCoachFacts.count - 1)]
         }
     }
@@ -288,7 +288,7 @@ enum StateFactSlot {
 
 // MARK: - Authored Episode Model
 
-/// One story beat — a single full-bleed moment.
+/// One story beat, a single full-bleed moment.
 struct StoryBeat: Identifiable {
     let id = UUID()
     let speaker: StoryCharacter
@@ -311,7 +311,7 @@ struct StoryChoiceOption {
 }
 
 /// The mid-episode interactive choice. Exactly two options, both with visible
-/// consequences — the wrong one teaches, it never punishes.
+/// consequences, the wrong one teaches, it never punishes.
 struct StoryChoice {
     let prompt: StoryText
     let optionA: StoryChoiceOption
@@ -455,9 +455,9 @@ enum StoryStage: Identifiable {
     /// Readable description for Cily chat context.
     var contextDescription: String {
         switch self {
-        case .titleCard(let c): return "Story title card — \(c.kicker): \(c.title)"
-        case .beat(let b):      return "Story beat — \(b.speakerName.isEmpty ? "Narrator" : b.speakerName): \(b.text)"
-        case .choice(let c):    return "Story choice — \(c.prompt) Options: \(c.optionA.label) / \(c.optionB.label)"
+        case .titleCard(let c): return "Story title card, \(c.kicker): \(c.title)"
+        case .beat(let b):      return "Story beat, \(b.speakerName.isEmpty ? "Narrator" : b.speakerName): \(b.text)"
+        case .choice(let c):    return "Story choice, \(c.prompt) Options: \(c.optionA.label) / \(c.optionB.label)"
         }
     }
 }
@@ -488,7 +488,7 @@ enum StoryRegistry {
         return all
     }()
 
-    /// Resolve an episode for a lesson, or nil — callers fall back to the
+    /// Resolve an episode for a lesson, or nil, callers fall back to the
     /// classic 10-slide arc.
     static func resolvedEpisode(for lessonID: String, context: StoryContext) -> ResolvedStoryEpisode? {
         episodes[lessonID]?.resolved(for: context)
@@ -554,7 +554,7 @@ enum StoryWeaver {
 struct StorySlideView: View {
     let stage: StoryStage
     let world: World
-    /// Optional — lets the host gate the continue button until a choice resolves.
+    /// Optional, lets the host gate the continue button until a choice resolves.
     var onChoiceResolved: (() -> Void)? = nil
 
     var body: some View {
@@ -569,7 +569,7 @@ struct StorySlideView: View {
     }
 }
 
-// MARK: Title Card — "EPISODE 3 — MAYA vs. The First Paycheck"
+// MARK: Title Card, "EPISODE 3, MAYA vs. The First Paycheck"
 
 struct StoryTitleCardView: View {
     let card: StoryTitleCard
@@ -586,14 +586,14 @@ struct StoryTitleCardView: View {
 
     var body: some View {
         ZStack {
-            // Background — the ONE shader moment of the story layer (≤3 budget).
+            // Background, the ONE shader moment of the story layer (≤3 budget).
             // ecilyLiquidGradient freezes itself at t=0 under reduce motion.
             backgroundLayer
 
             VStack(spacing: EcilyDesign.Spacing.md) {
                 Spacer(minLength: 24)
 
-                // Kicker — "EPISODE 3"
+                // Kicker, "EPISODE 3"
                 Text(card.kicker)
                     .font(EcilyDesign.Fonts.display(13, weight: .black))
                     .tracking(4)
@@ -602,7 +602,7 @@ struct StoryTitleCardView: View {
                     .offset(y: kickerIn ? 0 : 14)
                     .blur(radius: kickerIn ? 0 : 4)
 
-                // Title — staged line reveal, streaming-title energy
+                // Title, staged line reveal, streaming-title energy
                 VStack(spacing: 6) {
                     ForEach(Array(titleLines.enumerated()), id: \.offset) { i, line in
                         Text(line)
@@ -656,7 +656,7 @@ struct StoryTitleCardView: View {
             withAnimation(EcilyMotion.cinematic.delay(0.75))       { mascotIn = true }
         }
         .task {
-            // Cancellable beat haptic — auto-cancelled if the card disappears.
+            // Cancellable beat haptic, auto-cancelled if the card disappears.
             guard !reduceMotion else { return }
             try? await Task.sleep(for: .seconds(0.22))
             guard !Task.isCancelled else { return }
@@ -693,7 +693,7 @@ struct StoryTitleCardView: View {
     }
 }
 
-// MARK: Beat Card — full-bleed parallax moment
+// MARK: Beat Card, full-bleed parallax moment
 
 struct StoryBeatCardView: View {
     let beat: ResolvedStoryBeat
@@ -740,7 +740,7 @@ struct StoryBeatCardView: View {
                     .offset(y: midIn ? 0 : 26)
                     .opacity(midIn ? 1 : 0)
 
-                // Choreographed text — staged lines, never all-at-once
+                // Choreographed text, staged lines, never all-at-once
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(textLines.enumerated()), id: \.offset) { i, line in
                         Text(line)
@@ -812,14 +812,14 @@ struct StoryBeatCardView: View {
         }
     }
 
-    // Mood-driven animated background — transform/opacity only, zero shaders.
+    // Mood-driven animated background, transform/opacity only, zero shaders.
     private var moodBackground: some View {
         ZStack {
             LinearGradient(
                 colors: [beat.mood.tint.opacity(isDark ? 0.22 : 0.14), .clear],
                 startPoint: .topLeading, endPoint: .bottom
             )
-            // Drifting glow orb — ambient loop, frozen under reduce motion
+            // Drifting glow orb, ambient loop, frozen under reduce motion
             Circle()
                 .fill(beat.mood.tint.opacity(isDark ? 0.16 : 0.10))
                 .frame(width: 240, height: 240)
@@ -877,7 +877,7 @@ struct StoryBeatCardView: View {
     }
 }
 
-/// Container entrance per beat directive — transforms/opacity only.
+/// Container entrance per beat directive, transforms/opacity only.
 private struct BeatEntranceModifier: ViewModifier {
     let animation: StoryBeatAnimation
     let done: Bool
@@ -903,7 +903,7 @@ private struct BeatEntranceModifier: ViewModifier {
     }
 }
 
-// MARK: Choice Card — dramatic pause, then consequence with camera push
+// MARK: Choice Card, dramatic pause, then consequence with camera push
 
 struct StoryChoiceCardView: View {
     let choice: ResolvedStoryChoice
@@ -968,7 +968,7 @@ struct StoryChoiceCardView: View {
                 .strokeBorder(world.accentColor.opacity(0.3), lineWidth: 0.5)
         )
         .onAppear {
-            Haptics.warning()  // tension cue — a decision is coming
+            Haptics.warning()  // tension cue, a decision is coming
             if reduceMotion {
                 promptIn = true
                 phase = .options
@@ -1058,7 +1058,7 @@ struct StoryChoiceCardView: View {
             phase = option.consequence.isEmpty ? .resolved(option) : .consequence(option, beatIndex: 0)
             return
         }
-        // Camera push — the world rushes in on your decision.
+        // Camera push, the world rushes in on your decision.
         withAnimation(EcilyMotion.cinematic) { cameraPush = true }
         choreo.run(after: 0.45) {
             withAnimation(EcilyMotion.transition) {
@@ -1067,7 +1067,7 @@ struct StoryChoiceCardView: View {
         }
     }
 
-    // The chosen branch plays out — tap to advance through consequence beats.
+    // The chosen branch plays out, tap to advance through consequence beats.
     private func consequenceView(option: ResolvedChoiceOption, beatIndex: Int) -> some View {
         VStack(spacing: EcilyDesign.Spacing.md) {
             StoryBeatCardView(beat: option.consequence[beatIndex], world: world)
@@ -1119,7 +1119,7 @@ struct StoryChoiceCardView: View {
     }
 }
 
-// MARK: Celebration Particles — gold motes (CelebrationOverlay's visual language)
+// MARK: Celebration Particles, gold motes (CelebrationOverlay's visual language)
 
 private struct StoryCelebrationParticles: View {
     let accent: Color
@@ -1143,7 +1143,7 @@ private struct StoryCelebrationParticles: View {
 
 // MARK: - Previews
 
-#Preview("Story Beat — slam") {
+#Preview("Story Beat, slam") {
     ZStack {
         EcilyDesign.Colors.darkBase.ignoresSafeArea()
         StoryBeatCardView(

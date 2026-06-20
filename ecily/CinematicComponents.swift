@@ -194,7 +194,7 @@ struct TensionTimerBar: View {
                 // Bar glow flash
                 withAnimation(.easeIn(duration: 0.06)) { barGlowing = true }
                 withAnimation(.easeOut(duration: 0.35).delay(0.06)) { barGlowing = false }
-                // Escalating haptics — each second gets heavier
+                // Escalating haptics, each second gets heavier
                 switch val {
                 case 3: Haptics.tap()
                 case 2: Haptics.medium()
@@ -215,7 +215,7 @@ struct MissionBriefingCard: View {
     var body: some View {
         VStack(spacing: 12) {
             // World tag
-            Text("— MISSION —")
+            Text(", MISSION, ")
                 .font(EcilyDesign.Fonts.sans(11, weight: .black))
                 .tracking(3.5)
                 .foregroundStyle(scenario.accentColor.opacity(0.8))
@@ -569,7 +569,7 @@ struct AnimatedCheckmark: View {
                 .scaleEffect(innerScale)
                 .opacity(innerOpacity)
 
-            // Checkmark stroke — larger
+            // Checkmark stroke, larger
             CheckmarkShape()
                 .trim(from: 0, to: progress)
                 .stroke(color, style: StrokeStyle(lineWidth: 5.5, lineCap: .round, lineJoin: .round))

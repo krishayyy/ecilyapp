@@ -87,7 +87,7 @@ struct MarketNewsFeed: View {
         EcilyEmptyState(
             icon: "newspaper",
             title: "No news right now",
-            subtitle: "Check back soon — fresh stories drop daily.",
+            subtitle: "Check back soon, fresh stories drop daily.",
             accent: EcilyDesign.Colors.wallStreetGreen
         )
     }
@@ -101,7 +101,7 @@ struct MarketNewsFeed: View {
             if simplify {
                 news = await groq.simplifyNewsHeadlines(articles)
             } else {
-                // Real headline, real source — no rewrite, no mismatch risk.
+                // Real headline, real source, no rewrite, no mismatch risk.
                 news = articles.map {
                     SimplifiedNews(id: $0.id, original: $0, simple: $0.title, take: "")
                 }
@@ -144,7 +144,7 @@ struct StockNewsSection: View {
 // MARK: - News Card Skeleton
 
 /// Echoes NewsArticleCard's internal structure inside the same terminal card
-/// recipe — two headline bars + a meta bar, pulsing with a per-index delay.
+/// recipe, two headline bars + a meta bar, pulsing with a per-index delay.
 private struct NewsCardSkeleton: View {
     let index: Int
     @Environment(\.colorScheme) private var colorScheme
@@ -202,7 +202,7 @@ struct NewsArticleCard: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var isDark: Bool { colorScheme == .dark }
-    // Shared terminal card recipe — one material, one radius rhythm with the
+    // Shared terminal card recipe, one material, one radius rhythm with the
     // stock cards in the same Discover scroll (matches tradingCard).
     private var bgColor: Color { isDark ? Color(hex: "#1A1A26") : .white }
     private var borderColor: Color {
@@ -216,7 +216,7 @@ struct NewsArticleCard: View {
             UIApplication.shared.open(url)
         } label: {
             VStack(alignment: .leading, spacing: 7) {
-                // Simplified headline — most prominent
+                // Simplified headline, most prominent
                 Text(item.simple)
                     .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                     .foregroundColor(isDark ? Color.white.opacity(0.92) : EcilyDesign.Colors.surface1)
@@ -224,7 +224,7 @@ struct NewsArticleCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                // One-line teen context (only when we have a real take — never a blank gap)
+                // One-line teen context (only when we have a real take, never a blank gap)
                 if !item.take.isEmpty {
                     Text(item.take)
                         .font(EcilyDesign.Fonts.display(12, weight: .regular))

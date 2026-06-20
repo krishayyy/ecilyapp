@@ -4,7 +4,7 @@
 //
 //  Standards mapping for the Ecily curriculum, organized around the
 //  Jump$tart Coalition's six-topic personal finance framework as published
-//  in the older (2015) National Standards taxonomy — Spending and Saving as
+//  in the older (2015) National Standards taxonomy, Spending and Saving as
 //  a single combined domain, and Financial Decision Making as its own
 //  domain. This is NOT the 4th-edition structure (which reorganized the
 //  topic areas); competency statements below are paraphrases written for
@@ -17,7 +17,7 @@
 //  available Jump$tart standards as the non-negotiable curriculum floor,
 //  while Ecily personalizes the PATH to reach those standards.
 //
-//  DESIGN PRINCIPLE — "Fixed Destinations, Flexible Roads"
+//  DESIGN PRINCIPLE, "Fixed Destinations, Flexible Roads"
 //  -------------------------------------------------------
 //  Every student must cover every standard (the destination).
 //  The lesson sequence, examples, difficulty tier, and pacing
@@ -91,7 +91,7 @@ enum JSMasteryLevel: String, Codable, Comparable {
     case proficient    = "Proficient"       // passed scenario quiz at 80%+
     case mastered      = "Mastered"         // all covering lessons done + 90%+ assessment
                                             // (challenge lesson where the world ships one,
-                                            //  quiz average otherwise — see JSStandardTracker)
+                                            //  quiz average otherwise, see JSStandardTracker)
 
     // Comparable support so views can sort
     private var rank: Int {
@@ -121,7 +121,7 @@ enum JSAssessmentType: String, Codable {
     case productionTask     = "Production Task"
     /// Interactive simulation with pass/fail threshold
     case simulation         = "Simulation"
-    /// Reflection prompt — student explains concept in own words
+    /// Reflection prompt, student explains concept in own words
     case reflection         = "Reflection"
 }
 
@@ -235,7 +235,7 @@ enum JumpStartStandards {
     static let allStandards: [JSStandard] = [
 
         // ===================================================================
-        // TOPIC 1 — EARNING INCOME (EI)   5 standards
+        // TOPIC 1, EARNING INCOME (EI)   5 standards
         // ===================================================================
 
         JSStandard(
@@ -411,7 +411,7 @@ enum JumpStartStandards {
         ),
 
         // ===================================================================
-        // TOPIC 2 — SPENDING AND SAVING (SS)   6 standards
+        // TOPIC 2, SPENDING AND SAVING (SS)   6 standards
         // ===================================================================
 
         JSStandard(
@@ -625,7 +625,7 @@ enum JumpStartStandards {
         ),
 
         // ===================================================================
-        // TOPIC 3 — CREDIT AND DEBT (CD)   6 standards
+        // TOPIC 3, CREDIT AND DEBT (CD)   6 standards
         // ===================================================================
 
         JSStandard(
@@ -839,7 +839,7 @@ enum JumpStartStandards {
         ),
 
         // ===================================================================
-        // TOPIC 4 — INVESTING (IV)   6 standards
+        // TOPIC 4, INVESTING (IV)   6 standards
         // ===================================================================
 
         JSStandard(
@@ -1053,7 +1053,7 @@ enum JumpStartStandards {
         ),
 
         // ===================================================================
-        // TOPIC 5 — MANAGING RISK (MR)   5 standards
+        // TOPIC 5, MANAGING RISK (MR)   5 standards
         // ===================================================================
 
         JSStandard(
@@ -1232,7 +1232,7 @@ enum JumpStartStandards {
         ),
 
         // ===================================================================
-        // TOPIC 6 — FINANCIAL DECISION MAKING (FDM)   4 standards
+        // TOPIC 6, FINANCIAL DECISION MAKING (FDM)   4 standards
         // ===================================================================
 
         JSStandard(
@@ -1428,7 +1428,7 @@ enum JumpStartStandards {
         // Risk management becomes live at 17+ (approaching insurance independence).
         // NOTE: This gate only shapes AI-coach guidance (GroqService feeds the
         // result into the coach prompt). It does NOT block lesson credit,
-        // mastery, or coverage tracking — JSStandardTracker and
+        // mastery, or coverage tracking, JSStandardTracker and
         // coverageMatrix(completedLessons:) count completed ir_*/risk lessons
         // for all ages, matching the worlds being visible to all ages.
         if user.age >= 17 {
@@ -1545,7 +1545,7 @@ enum JSWorldMappings {
             primaryStandardIDs: ["CD-1", "CD-2", "CD-3", "CD-4", "CD-5"],
             partialStandardIDs: ["CD-6", "SS-6"],
             gapStandardIDs: ["CD-5"],
-            notes: "Credit fundamentals fully covered: cc_08 (Getting Out of Debt) closes CD-4, cc_09 (How Lenders Actually Decide) covers the 5 Cs for CD-5, and cc_10 (Co-Signing) closes the CD-3 co-signer liability gap — full liability, authorized-user distinction, and DTI impact are now taught directly. Remaining honest gap: TILA disclosures (CD-5) are not taught in any lesson. CD-6 (student loans) is primary in Adulting 101 (ab_04)."
+            notes: "Credit fundamentals fully covered: cc_08 (Getting Out of Debt) closes CD-4, cc_09 (How Lenders Actually Decide) covers the 5 Cs for CD-5, and cc_10 (Co-Signing) closes the CD-3 co-signer liability gap, full liability, authorized-user distinction, and DTI impact are now taught directly. Remaining honest gap: TILA disclosures (CD-5) are not taught in any lesson. CD-6 (student loans) is primary in Adulting 101 (ab_04)."
         ),
 
         JSWorldMapping(
@@ -1572,7 +1572,7 @@ enum JSWorldMappings {
             primaryStandardIDs: [],
             partialStandardIDs: ["IV-2", "MR-3", "SS-1"],
             gapStandardIDs: [],
-            notes: "Covers renting vs buying, mortgages, down payments, equity, and REITs. Supports IV-2 (re_06 — REITs as an investment vehicle), MR-3 (re_05 — renters insurance as a budget line), and SS-1 (re_05 — first apartment budgeting). Insurance standards live in the dedicated Insurance & Risk world."
+            notes: "Covers renting vs buying, mortgages, down payments, equity, and REITs. Supports IV-2 (re_06, REITs as an investment vehicle), MR-3 (re_05, renters insurance as a budget line), and SS-1 (re_05, first apartment budgeting). Insurance standards live in the dedicated Insurance & Risk world."
         ),
 
         JSWorldMapping(
@@ -1615,7 +1615,7 @@ enum JSWorldMappings {
 struct JSStandardTracker {
 
     /// Lesson IDs of type `.challenge` across the shipped curriculum
-    /// (currently bc_08, ws_10, tt_08 — only 3 of the 10 worlds ship one).
+    /// (currently bc_08, ws_10, tt_08, only 3 of the 10 worlds ship one).
     private static let challengeLessonIDs: Set<String> = Set(
         Curriculum.worlds.flatMap { world in
             world.lessons.filter { $0.type == .challenge }.map(\.id)
@@ -1630,11 +1630,11 @@ struct JSStandardTracker {
     /// challenge pass for every standard would make `.mastered` structurally
     /// unreachable for most of the catalogue. The rule is therefore split:
     ///
-    /// 1. CHALLENGE PATH — if the standard's covering lessons include a
+    /// 1. CHALLENGE PATH, if the standard's covering lessons include a
     ///    challenge lesson, mastery = all covering lessons completed AND a
     ///    score of 90%+ on at least one of them (the challenge being the
     ///    expected source of that score).
-    /// 2. EQUIVALENT PATH — if no covering lesson is a challenge, mastery =
+    /// 2. EQUIVALENT PATH, if no covering lesson is a challenge, mastery =
     ///    all covering lessons completed AND the average recorded assessment
     ///    score across those lessons is 90%+ (at least one score required).
     ///
@@ -1704,7 +1704,7 @@ struct JSStandardTracker {
 private extension Array where Element: Equatable {
     func removingDuplicates() -> [Element] {
         var seen: [Element] = []
-        return filter { element in
+        return filter { element in  
             guard !seen.contains(element) else { return false }
             seen.append(element)
             return true

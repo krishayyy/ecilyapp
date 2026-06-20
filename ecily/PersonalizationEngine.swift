@@ -85,7 +85,7 @@ class PersonalizationEngine: ObservableObject {
     }
     private var isRateLimited: Bool { todayCallCount >= dailyCallLimit }
 
-    // In-flight deduplication — prevents double-calls if lesson is tapped twice rapidly
+    // In-flight deduplication, prevents double-calls if lesson is tapped twice rapidly
     private var inFlight: Set<String> = []
 
     private func incrementCallCount() { todayCallCount += 1 }
@@ -96,18 +96,18 @@ class PersonalizationEngine: ObservableObject {
         currentLessonContent = nil
         completionMsg = nil
 
-        // 1. Firestore cache check — always free
+        // 1. Firestore cache check, always free
         // Cache key includes explanation style so changing depth busts old cache
         if let cached = await readLessonCache(uid: user.uid, lessonID: lesson.id, style: user.explanationStyle) {
             currentLessonContent = cached
             return
         }
 
-        // 2. Deduplication — don't fire if already generating this lesson
+        // 2. Deduplication, don't fire if already generating this lesson
         let key = "\(user.uid)_\(lesson.id)_\(user.explanationStyle.rawValue)"
         guard !inFlight.contains(key) else { return }
 
-        // 3. Rate limit check — fall back to static content silently
+        // 3. Rate limit check, fall back to static content silently
         guard !isRateLimited else { return }
 
         inFlight.insert(key)
@@ -118,7 +118,7 @@ class PersonalizationEngine: ObservableObject {
         }
 
         guard let generated = await generateLessonContent(lesson: lesson, world: world, user: user) else {
-            return  // silent fail — slide engine falls back to static content
+            return  // silent fail, slide engine falls back to static content
         }
 
         incrementCallCount()
@@ -148,9 +148,9 @@ class PersonalizationEngine: ObservableObject {
 
         let prompt = """
         STUDENT: \(user.age)yo, \(moneyContext). Goal: \(primaryGoal).
-        They're about to open "\(world.name)" — \(world.subtitle).
+        They're about to open "\(world.name)", \(world.subtitle).
 
-        2 sentences max. Tell them exactly what changes for them specifically after this world — name one concrete thing they'll be able to do with their money that they can't do now. No preamble.
+        2 sentences max. Tell them exactly what changes for them specifically after this world, name one concrete thing they'll be able to do with their money that they can't do now. No preamble.
         """
 
         guard !isRateLimited else { return nil }
@@ -175,15 +175,15 @@ class PersonalizationEngine: ObservableObject {
         // Store summary on user
         await userVM.storeLessonSummary(lessonID: lesson.id, summary: summary)
 
-        // Generate personalized completion message — second person, goal-connected, no name
-        let completionSystem = "One blunt sentence. Second person. No praise, no name, no filler. Sound like the person who tells you what actually happens next — not a motivational poster. Plain text only."
+        // Generate personalized completion message, second person, goal-connected, no name
+        let completionSystem = "One blunt sentence. Second person. No praise, no name, no filler. Sound like the person who tells you what actually happens next, not a motivational poster. Plain text only."
 
         let completionCount = user.completedLessons.count + 1
         let prompt = """
         Lesson \(completionCount) done: "\(lesson.title)", \(accuracy)% accuracy. Goal: \(primaryGoal).
         What they learned: \(summary)
 
-        One sentence, max 16 words — what specifically changes now toward \(primaryGoal). Start mid-thought, no preamble.
+        One sentence, max 16 words, what specifically changes now toward \(primaryGoal). Start mid-thought, no preamble.
         """
 
         guard !isRateLimited else { return }
@@ -237,7 +237,7 @@ class PersonalizationEngine: ObservableObject {
         let moneyFrame: String
         switch user.moneySituation {
         case .noIncomeYet:
-            moneyFrame = "no income yet in \(user.state.displayName) — frame all examples as 'imagine you earn $13/hr' or 'when you get a job'"
+            moneyFrame = "no income yet in \(user.state.displayName), frame all examples as 'imagine you earn $13/hr' or 'when you get a job'"
         case .allowanceGifts:
             moneyFrame = "allowance/gifts ~$20–80/mo in \(user.state.displayName)"
         case .partTimeJob:
@@ -254,13 +254,13 @@ class PersonalizationEngine: ObservableObject {
         }
 
         let system = """
-        Write like the older sibling who figured out money the hard way — not a teacher, not a financial advisor. Blunt, present tense, second person. Name exact dollar amounts. Say what actually happens, not what "could" or "might."
+        Write like the older sibling who figured out money the hard way, not a teacher, not a financial advisor. Blunt, present tense, second person. Name exact dollar amounts. Say what actually happens, not what "could" or "might."
 
         Never write: "Did you know", "Fun fact", "Let's", "Today we", "In this lesson", "It's important", "It's crucial", "As a teen", "As a young person", "Smart move", "Great job", "Well done", "Empower", "Journey", "Take control", "Financial literacy", "Financial future", "Remember that", "This means that", "As you can see", "In today's world", "One thing to note".
 
-        Voice looks like this —
+        Voice looks like this, 
         hookFact: "Your $15.50/hr paycheck clears $12.87 after taxes. That $2.63/hr gap is $788/yr you never touch."
-        conceptBody: "The government pulls Social Security and Medicare off every check — 7.65%, no exceptions. You can't opt out, you can't negotiate it, and it doesn't come back until you're 65."
+        conceptBody: "The government pulls Social Security and Medicare off every check, 7.65%, no exceptions. You can't opt out, you can't negotiate it, and it doesn't come back until you're 65."
         reflectionReaction: "Putting it in checking means it's gone by Thursday. That $80 in a HYSA earns $4 this year and $40 in ten. The checking version earns $0.01."
 
         Output only valid JSON.
@@ -268,18 +268,18 @@ class PersonalizationEngine: ObservableObject {
 
         let prompt = """
         STUDENT: \(user.age)yo, \(moneyFrame). Goal: \(primaryGoal). \(depthGuide)\(priorLine)
-        LESSON: "\(lesson.title)" — \(lesson.subtitle). Every field connects to \(primaryGoal).
+        LESSON: "\(lesson.title)", \(lesson.subtitle). Every field connects to \(primaryGoal).
 
         hookFact: Start cold with the number. No preamble. 1-2 sentences max.
-        conceptBody: State the mechanism — what it actually does to their money, not why it matters. 2 sentences. End with what changes for them.
+        conceptBody: State the mechanism, what it actually does to their money, not why it matters. 2 sentences. End with what changes for them.
         exampleBody: Their exact situation, real arithmetic. Start "You earn..." or "You work...". Show every step. End with the final dollar number and one sentence on what it means for \(primaryGoal).
         reflectionQuestion: A decision they could realistically face this week. Specific to their money situation.
         reflectionOptions: [0]=right move, [1][2]=tempting mistakes teens actually make.
         reflectionCorrectIndex: 0.
         reflectionReaction: Name the exact dollar amount or consequence of picking [1] or [2] instead of [0]. No softening.
         keyTakeaway: One sentence. Specific number or timeframe. Connects to \(primaryGoal).
-        lessonSummary: 2 bullets (•). Skills they can now do — precise enough to personalize the next lesson.
-        quizQuestions: 3 questions, "you/your" throughout, reasoning not recall. Correct answer first (correctIndex 0). Wrong options: equally specific, equally confident, same length as the correct answer — a student should not be able to guess the right answer by length or detail level alone. Explanation: why the right answer wins in dollars or real consequences.
+        lessonSummary: 2 bullets (•). Skills they can now do, precise enough to personalize the next lesson.
+        quizQuestions: 3 questions, "you/your" throughout, reasoning not recall. Correct answer first (correctIndex 0). Wrong options: equally specific, equally confident, same length as the correct answer, a student should not be able to guess the right answer by length or detail level alone. Explanation: why the right answer wins in dollars or real consequences.
 
         {"hookFact":"","conceptBody":"","exampleBody":"","reflectionQuestion":"","reflectionOptions":["","",""],"reflectionCorrectIndex":0,"reflectionReaction":"","keyTakeaway":"","lessonSummary":"• ...\\n• ...","quizQuestions":[{"question":"","options":["option A","option B","option C","option D"],"correctIndex":0,"explanation":""},{"question":"","options":["option A","option B","option C","option D"],"correctIndex":0,"explanation":""},{"question":"","options":["option A","option B","option C","option D"],"correctIndex":0,"explanation":""}]}
         """
@@ -298,7 +298,7 @@ class PersonalizationEngine: ObservableObject {
         Lesson \(user.completedLessons.count) done. Goal: \(primaryGoal). Worlds: \(worldNames.isEmpty ? "just starting" : worldNames).
         Learned: \(recentSummary)
 
-        One sentence, max 18 words — what they can do with their money right now because of this lesson. Start with "You" or a number.
+        One sentence, max 18 words, what they can do with their money right now because of this lesson. Start with "You" or a number.
         """
 
         guard !isRateLimited else { return }
@@ -310,7 +310,7 @@ class PersonalizationEngine: ObservableObject {
 
     // MARK: - Private: Groq API
 
-    /// Routes through Firebase Cloud Function — Groq key never touches the binary.
+    /// Routes through Firebase Cloud Function, Groq key never touches the binary.
     private func groqOneShot(prompt: String, maxTokens: Int, system: String? = nil) async throws -> String {
         guard let currentUser = Auth.auth().currentUser else {
             throw URLError(.userAuthenticationRequired)

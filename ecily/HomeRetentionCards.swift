@@ -7,7 +7,7 @@
 //     rank up, shown only when the user is already in a league. Also caches
 //     the standing for NotificationPlanner's weekly league nudge.
 //
-//  (MilestoneStripView retired — the next milestone now renders as a
+//  (MilestoneStripView retired, the next milestone now renders as a
 //   one-line footer inside HomeView.statsRow.)
 
 import SwiftUI
@@ -25,7 +25,7 @@ struct HomeLeagueSection: View {
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { EcilyDesign.Colors.adaptiveTextSecondary(colorScheme) }
     private var textTertiary: Color  { isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28) }
-    /// The league row rides the user accent — no third green on the screen.
+    /// The league row rides the user accent, no third green on the screen.
     private var accent: Color        { userVM.accentColor }
 
     private var league: TradingLeague? {
@@ -38,7 +38,7 @@ struct HomeLeagueSection: View {
         return socialService.leagueMembers[lid]?.first { $0.id == uid }
     }
 
-    /// Member one rank above me — the one to chase.
+    /// Member one rank above me, the one to chase.
     private var rivalAbove: LeagueMemberStats? {
         guard let lid = league?.id, let me = myStats, me.rank > 1 else { return nil }
         return socialService.leagueMembers[lid]?.first { $0.rank == me.rank - 1 }
@@ -46,7 +46,7 @@ struct HomeLeagueSection: View {
 
     var body: some View {
         Group {
-            // Only render when the user is already in a league — the join
+            // Only render when the user is already in a league, the join
             // nudge no longer lives on Home.
             if let league {
                 leagueRow(league)
@@ -83,7 +83,7 @@ struct HomeLeagueSection: View {
         }
         guard let me = myStats else { return league.weekLabel }
         if me.rank == 1 {
-            return "Top of the table — defend it"
+            return "Top of the table, defend it"
         }
         if let rival = rivalAbove {
             let gap = rival.currentWeekReturnPct - me.currentWeekReturnPct
@@ -93,7 +93,7 @@ struct HomeLeagueSection: View {
     }
 
     // Structurally distinct from every card above it: the rank number leads
-    // the row — no eyebrow, no 44pt circle icon, no "Label ›" column.
+    // the row, no eyebrow, no 44pt circle icon, no "Label ›" column.
     private func leagueRow(_ league: TradingLeague) -> some View {
         Button {
             Haptics.medium()

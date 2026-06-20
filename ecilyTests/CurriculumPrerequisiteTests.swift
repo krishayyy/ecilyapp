@@ -38,12 +38,12 @@ struct CurriculumPrerequisiteTests {
 
     @Test func everyPrerequisiteWorldHasCoreLessonsToComplete() throws {
         // If a prerequisite world had zero core lessons, allSatisfy on an
-        // empty list would silently unlock everything — the gate would be
+        // empty list would silently unlock everything, the gate would be
         // decorative. Catch that drift here.
         for (worldID, prereq) in Curriculum.worldPrerequisites {
             let cores = try coreLessonIDs(of: prereq.worldID)
             #expect(!cores.isEmpty,
-                    "'\(prereq.worldID)' (gating '\(worldID)') has no core lessons — the lock is vacuous")
+                    "'\(prereq.worldID)' (gating '\(worldID)') has no core lessons, the lock is vacuous")
         }
     }
 
@@ -118,7 +118,7 @@ struct CurriculumPrerequisiteTests {
     // MARK: - Grandfather clause
 
     @Test func aStartedWorldStaysUnlockedWithoutThePrerequisite() throws {
-        // One completed Wall Street lesson — from before the gate existed —
+        // One completed Wall Street lesson, from before the gate existed, 
         // must keep Wall Street open even with zero Budget City progress.
         let wallStreet = try world("wall_street")
         let firstLesson = try #require(wallStreet.lessons.first?.id)

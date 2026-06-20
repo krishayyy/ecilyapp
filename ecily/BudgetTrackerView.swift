@@ -159,7 +159,7 @@ struct BudgetTrackerView: View {
     private var surface: Color { isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92) }
     private var border: Color  { isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05) }
 
-    /// DESIGN.md atmospheric background — diagonal accent gradient over the base.
+    /// DESIGN.md atmospheric background, diagonal accent gradient over the base.
     private var trackerAtmosphere: some View {
         ZStack {
             isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
@@ -419,7 +419,7 @@ struct BudgetTrackerView: View {
                     Text("Set a savings goal")
                         .font(EcilyDesign.Fonts.display(15, weight: .bold))
                         .foregroundColor(isDark ? .white : Color(hex: "#1A1A1A"))
-                    Text("AirPods, concert tickets, car fund — make it real.")
+                    Text("AirPods, concert tickets, car fund, make it real.")
                         .font(EcilyDesign.Fonts.display(12, weight: .medium))
                         .foregroundColor(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
                 }
@@ -1103,7 +1103,7 @@ struct GoalDetailSheet: View {
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}
-            } message: { Text("Your saved amount won't be refunded — this just removes the goal.") }
+            } message: { Text("Your saved amount won't be refunded, this just removes the goal.") }
             .overlay {
                 if let pct = milestoneHit {
                     milestoneOverlay(percent: pct)
@@ -1229,7 +1229,7 @@ struct QuickAddSheet: View {
         }
     }
 
-    // MARK: Step 1 — Category + Merchants
+    // MARK: Step 1, Category + Merchants
 
     private var merchantPickerState: some View {
         VStack(spacing: 0) {
@@ -1444,7 +1444,7 @@ struct QuickAddSheet: View {
         }
     }
 
-    // MARK: Step 2 — Amount Picker
+    // MARK: Step 2, Amount Picker
 
     private func amountPickerState(merchant: Merchant) -> some View {
         VStack(spacing: 0) {
@@ -1622,12 +1622,12 @@ struct QuickAddSheet: View {
     private func cilyReaction(amount: Double, merchant: Merchant) -> String {
         let remaining = store.monthlyBudget - store.thisMonthTotal
         if store.budgetFraction > 0.95 { return "Almost at your limit! Careful for the rest of the month." }
-        if store.budgetFraction > 0.80 { return "You've used \(Int(store.budgetFraction * 100))% of your budget — watch it." }
+        if store.budgetFraction > 0.80 { return "You've used \(Int(store.budgetFraction * 100))% of your budget, watch it." }
         switch merchant.category {
-        case .savings: return "Logged — every dollar you save now compounds later. Keep it up."
+        case .savings: return "Logged, every dollar you save now compounds later. Keep it up."
         case .food:
             if amount > 25 { return "Nice meal! Cook a few times this week and you'll save fast." }
-            return "Food adds up — tracking it is exactly how you stay ahead."
+            return "Food adds up, tracking it is exactly how you stay ahead."
         case .fun: return "Fun money logged! Planned spending is totally fine."
         case .bills: return "Bills logged. \(EcilyFormat.currency(remaining)) available this month."
         default: return "Logged. \(EcilyFormat.currency(remaining)) left this month."
@@ -1788,7 +1788,7 @@ struct MerchantIcon: View {
 
     private var isDark: Bool { colorScheme == .dark }
 
-    /// Neutral adaptive tile — the brand color lives on the glyph only,
+    /// Neutral adaptive tile, the brand color lives on the glyph only,
     /// keeping recognition without a rainbow of saturated fills.
     private var tileFill: Color {
         isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.05)

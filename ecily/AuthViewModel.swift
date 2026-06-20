@@ -34,7 +34,7 @@ class AuthViewModel: NSObject, ObservableObject {
             // ── FIX: was DispatchQueue.main.async which deadlocks on @MainActor in iOS 26 ──
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                // Firebase responded — cancel the loading-timeout safety net so it
+                // Firebase responded, cancel the loading-timeout safety net so it
                 // can't race the listener and flip state back to .unauthenticated.
                 self.loadingTimeoutTask?.cancel()
                 self.loadingTimeoutTask = nil
@@ -140,9 +140,9 @@ class AuthViewModel: NSObject, ObservableObject {
     }
 
     // MARK: - Delete Account
-    // Deletes everything the account left behind — public leaderboard entry,
+    // Deletes everything the account left behind, public leaderboard entry,
     // username handle, playlists, challenges, friend-list entries on other
-    // users' docs, personalization cache — then the user doc, then the Auth
+    // users' docs, personalization cache, then the user doc, then the Auth
     // account. Apple (5.1.1(v)) and our own privacy policy require full
     // removal, not just the user doc.
     //
@@ -165,7 +165,7 @@ class AuthViewModel: NSObject, ObservableObject {
 
         let db = Firestore.firestore()
 
-        // Public footprint first (visible to other users) — best-effort so one
+        // Public footprint first (visible to other users), best-effort so one
         // missing doc can't strand the rest of the deletion.
         try? await db.collection("leaderboard").document(uid).delete()
         if let handles = try? await db.collection("usernames")
@@ -187,7 +187,7 @@ class AuthViewModel: NSObject, ObservableObject {
             for doc in cache.documents { try? await doc.reference.delete() }
         }
 
-        // Friends' docs: pull our uid out of each friend's friendIDs — the
+        // Friends' docs: pull our uid out of each friend's friendIDs, the
         // rules let a peer remove exactly their own uid. Read our own doc
         // (still present at this point) to learn who they are.
         if let snapshot = try? await db.collection("users").document(uid).getDocument(),
@@ -198,7 +198,7 @@ class AuthViewModel: NSObject, ObservableObject {
             }
         }
 
-        // The user doc and the Auth account are the source of truth — strict.
+        // The user doc and the Auth account are the source of truth, strict.
         try await db.collection("users").document(uid).delete()
         try await user.delete()
 
@@ -250,7 +250,7 @@ enum AuthError: LocalizedError {
 private class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate {
     private let continuation: CheckedContinuation<ASAuthorization, Error>
     // Guard against the documented-but-rare case where Apple fires both success
-    // and failure callbacks for the same request — resuming a continuation twice
+    // and failure callbacks for the same request, resuming a continuation twice
     // is a hard crash.
     private var didResume = false
 
@@ -276,13 +276,13 @@ private class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate {
 // MARK: - User-Facing Error Mapping
 
 extension AuthViewModel {
-    /// Converts any auth error into something a teen can read — or `nil` when it
+    /// Converts any auth error into something a teen can read, or `nil` when it
     /// should be silent (they just cancelled). Raw `localizedDescription` strings
     /// like "keychain error" must NEVER reach the screen.
     static func friendlyMessage(_ error: Error) -> String? {
         let ns = error as NSError
 
-        // User backed out of the Apple sheet — say nothing.
+        // User backed out of the Apple sheet, say nothing.
         if let apple = error as? ASAuthorizationError {
             switch apple.code {
             case .canceled, .unknown: return nil
@@ -301,7 +301,7 @@ extension AuthViewModel {
         }
         // No connection.
         if ns.domain == NSURLErrorDomain {
-            return "No internet connection — check your network and try again."
+            return "No internet connection, check your network and try again."
         }
         // Anything else: friendly, never raw.
         return "Couldn't sign you in. Please try again."

@@ -25,10 +25,10 @@ struct ProfileView: View {
     @State private var showShop = false
     @State private var isDeletingAccount = false
     @State private var deleteError: String?
-    // Starts true after the first presentation this session — no value change
+    // Starts true after the first presentation this session, no value change
     // on appear means none of the `value: appeared` animations re-fire.
     @State private var appeared = ProfileEntryMemory.hasPlayed
-    // Canonical sound switch — EcilySound reads this exact key.
+    // Canonical sound switch, EcilySound reads this exact key.
     @AppStorage("ecily.soundEnabled") private var soundEnabled = true
 
     private var user: EcilyUser? { userVM.user }
@@ -117,7 +117,7 @@ struct ProfileView: View {
                 }
             }
         } message: {
-            Text("This wipes your account and every bit of progress — for good. No takebacks.")
+            Text("This wipes your account and every bit of progress, for good. No takebacks.")
         }
         .alert("Couldn't delete account", isPresented: Binding(
             get: { deleteError != nil },
@@ -165,7 +165,7 @@ struct ProfileView: View {
         .overlay {
             if isDeletingAccount {
                 ZStack {
-                    // Material scrim — the heaviest moment gets real depth, not a flat dim
+                    // Material scrim, the heaviest moment gets real depth, not a flat dim
                     Rectangle()
                         .fill(.ultraThinMaterial)
                         .overlay(Color.black.opacity(0.35))
@@ -181,6 +181,11 @@ struct ProfileView: View {
                 .transition(.opacity)
             }
         }
+        // A sheet does NOT inherit the presenter's preferredColorScheme, so this
+        // screen rendered in the system appearance and ignored the Appearance
+        // toggle, flipping Home (under the sheet) but not itself. Bind it to the
+        // user's choice so toggling updates this screen live.
+        .preferredColorScheme(userVM.colorScheme)
     }
 
     // MARK: - Hero
@@ -205,7 +210,7 @@ struct ProfileView: View {
 
     private var profileHero: some View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
-            // Identity row — avatar + ring left, name stack right, share trailing
+            // Identity row, avatar + ring left, name stack right, share trailing
             HStack(alignment: .top, spacing: EcilyDesign.Spacing.md) {
                 // Avatar with circular XP ring
                 ZStack {
@@ -214,7 +219,7 @@ struct ProfileView: View {
                         .stroke(isDark ? Color.white.opacity(0.07) : accent.opacity(0.15), lineWidth: 5)
                         .frame(width: 94, height: 94)
 
-                    // XP ring progress — sweeps in on the session's first
+                    // XP ring progress, sweeps in on the session's first
                     // presentation only; later visits land already filled.
                     Circle()
                         .trim(from: 0, to: (appeared || reduceMotion) ? xpProgressToNextLevel : 0)
@@ -231,7 +236,7 @@ struct ProfileView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(user?.name ?? "—")
+                    Text(user?.name ?? ", ")
                         .font(EcilyDesign.Fonts.display(24, weight: .bold))
                         .foregroundColor(textPrimary)
                         .lineLimit(2)
@@ -256,7 +261,7 @@ struct ProfileView: View {
 
                 Spacer(minLength: 8)
 
-                // Share progress — trailing micro-action, 44pt tap target
+                // Share progress, trailing micro-action, 44pt tap target
                 if let user {
                     ShareLink(
                         item: "Just hit Level \(user.level) on Ecily with \(user.xp) XP. Turns out learning money stuff is actually kinda fun.",
@@ -284,7 +289,7 @@ struct ProfileView: View {
                 }
             }
 
-            // Stats — 2×2 tile grid (avoids banned 4-column symmetric row)
+            // Stats, 2×2 tile grid (avoids banned 4-column symmetric row)
             if let user {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     profileStatTile(
@@ -321,7 +326,7 @@ struct ProfileView: View {
         )
     }
 
-    // Icons all carry the user accent — the values do the differentiating.
+    // Icons all carry the user accent, the values do the differentiating.
     private func profileStatTile(value: String, label: String, icon: String) -> some View {
         HStack(spacing: 10) {
             ZStack {
@@ -343,7 +348,7 @@ struct ProfileView: View {
             Spacer()
         }
         .padding(10)
-        // Single treatment inside the bordered hero — no nested card chrome.
+        // Single treatment inside the bordered hero, no nested card chrome.
         // Radius 8 stays concentric with the 24pt hero at 16pt padding.
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -547,7 +552,7 @@ struct ProfileView: View {
                         Circle()
                             .fill(theme.color)
                             .frame(width: 26, height: 26)
-                            // Neutral detached halo ring — legible on all six
+                            // Neutral detached halo ring, legible on all six
                             // themes, never fights the swatch color itself.
                             .overlay(
                                 Circle()
@@ -604,7 +609,7 @@ struct ProfileView: View {
         .padding(.vertical, EcilyDesign.Spacing.md + 2)
     }
 
-    // Mirrors appearanceToggle exactly — icon in textSecondary (Phase 1
+    // Mirrors appearanceToggle exactly, icon in textSecondary (Phase 1
     // convention), gold toggle tint, On/Off subline.
     private var soundsToggle: some View {
         HStack {
@@ -635,13 +640,13 @@ struct ProfileView: View {
 
     private func styleLabel(_ s: ExplanationStyle) -> String {
         switch s {
-        case .simple: return "Keep it simple — short and zero jargon"
-        case .normal: return "Just right — chill and clear"
-        case .deep:   return "Go deep — give me all the details"
+        case .simple: return "Keep it simple, short and zero jargon"
+        case .normal: return "Just right, chill and clear"
+        case .deep:   return "Go deep, give me all the details"
         }
     }
 
-    // Short, human badge for the settings row — no teacher words.
+    // Short, human badge for the settings row, no teacher words.
     private func styleBadge(_ s: ExplanationStyle) -> String {
         switch s {
         case .simple: return "Quick"

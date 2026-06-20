@@ -2,7 +2,7 @@
 //  TradingPortfolioTab.swift
 //  ecily
 //
-//  Portfolio tab of the trading surface — chart card, stat row, positions,
+//  Portfolio tab of the trading surface, chart card, stat row, positions,
 //  starter list, and playlists section.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -75,21 +75,24 @@ struct PortfolioTab: View {
                 value: EcilyFormat.currency(user.portfolio.balance),
                 color: textPrimary
             )
-            Rectangle().fill(divider).frame(width: 1, height: 28)
+            Rectangle().fill(divider).frame(width: 1, height: 30)
             statItem(
                 label: "INVESTED",
                 value: EcilyFormat.currency(invested),
-                color: EcilyDesign.Colors.xpBlue
+                color: textPrimary
             )
-            Rectangle().fill(divider).frame(width: 1, height: 28)
+            Rectangle().fill(divider).frame(width: 1, height: 30)
             statItem(
                 label: "RETURN",
                 value: String(format: "%@%.2f%%", gain >= 0 ? "+" : "", pct),
                 color: gain >= 0 ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
             )
         }
-        .padding(.vertical, 14)
-        .background(tradingCard(isDark))
+        .padding(.vertical, 18)
+        // Open editorial stat strip, bracketed by hairlines instead of a boxy
+        // filled card, so the screen breathes like the lesson surfaces.
+        .overlay(alignment: .top)    { Rectangle().fill(divider).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(divider).frame(height: 1) }
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 8)
         .animation(EcilyMotion.stagger.delay(0.12), value: appeared)
@@ -151,7 +154,7 @@ struct PortfolioTab: View {
             if isEmpty {
                 startHereList
             } else {
-                // Flat rows with hairline dividers — no per-row card chrome.
+                // Flat rows with hairline dividers, no per-row card chrome.
                 VStack(spacing: 0) {
                     ForEach(Array(user.portfolio.holdings.enumerated()), id: \.element.id) { index, holding in
                         HoldingRow(holding: holding, index: index)
@@ -161,7 +164,7 @@ struct PortfolioTab: View {
         }
     }
 
-    // Curated movers shown on an empty portfolio — the screen is never barren.
+    // Curated movers shown on an empty portfolio, the screen is never barren.
     private static let starterSymbols = ["AAPL", "NVDA", "TSLA", "AMZN", "META", "MSFT"]
 
     @ViewBuilder
@@ -169,14 +172,14 @@ struct PortfolioTab: View {
         let quotes = Self.starterSymbols.compactMap { stockService.quotes[$0] }
         if quotes.isEmpty {
             if let error = stockService.lastError, !stockService.isLoading {
-                // Load failed — say so and offer a way back, never a blank list.
+                // Load failed, say so and offer a way back, never a blank list.
                 TradingErrorCard(message: error) {
                     Task { await stockService.fetchPopular() }
                 }
                 .opacity(appeared ? 1 : 0)
                 .animation(EcilyMotion.stagger.delay(0.26), value: appeared)
             } else {
-                // Still loading quotes — row-shaped skeletons so layout never jumps.
+                // Still loading quotes, row-shaped skeletons so layout never jumps.
                 VStack(spacing: 0) {
                     ForEach(0..<6, id: \.self) { i in
                         StockRowSkeleton(index: i)
@@ -192,7 +195,7 @@ struct PortfolioTab: View {
                     StockListRow(quote: q, listIndex: index)
                 }
             }
-            Text("Fake money, real reps — zero risk. Tap any stock to start.")
+            Text("Fake money, real reps, zero risk. Tap any stock to start.")
                 .font(EcilyDesign.Fonts.display(12, weight: .medium))
                 .foregroundColor(textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -212,7 +215,7 @@ struct PortfolioTab: View {
                     .font(EcilyDesign.Fonts.mono(11, weight: .bold))
                     .foregroundColor(textSecondary)
                     .tracking(1.4)
-                Text("Pick your first stock. Fake money, real reps — zero risk.")
+                Text("Pick your first stock. Fake money, real reps, zero risk.")
                     .font(EcilyDesign.Fonts.display(12, weight: .regular))
                     .foregroundColor(textTertiary)
                     .multilineTextAlignment(.center)

@@ -2,7 +2,7 @@
 //  EcilyFeel.swift
 //  ecily
 //
-//  Premium "feel" primitives — one haptic vocabulary + a count-up number,
+//  Premium "feel" primitives, one haptic vocabulary + a count-up number,
 //  shared across every surface so the app speaks a single tactile language.
 //  Pair with EcilyMotion (timing) and EcilyDesign (color/space).
 //
@@ -13,22 +13,22 @@ import UIKit
 // MARK: - Haptics
 
 /// Centralized haptic language. Use these instead of raw generators so the
-/// whole app feels consistent — a tap is always a tap, a win is always a win.
+/// whole app feels consistent, a tap is always a tap, a win is always a win.
 /// WIP call sites (MainTabView, CelebrationOverlay) address the haptics
-/// vocabulary by its file name — alias until the rename lands one way or the other.
+/// vocabulary by its file name, alias until the rename lands one way or the other.
 typealias EcilyFeel = Haptics
 
 enum Haptics {
-    /// Crisp light tap — chip, range pick, row select, toggle on.
+    /// Crisp light tap, chip, range pick, row select, toggle on.
     static func tap() { impact(.light) }
 
-    /// Slightly weightier — primary button press, sheet present.
+    /// Slightly weightier, primary button press, sheet present.
     static func medium() { impact(.medium) }
 
-    /// Heavy thud — a committed action landed (confirmed buy/sell).
+    /// Heavy thud, a committed action landed (confirmed buy/sell).
     static func heavy() { impact(.heavy) }
 
-    /// Soft cushion — scrubbing onto a value, gentle state change.
+    /// Soft cushion, scrubbing onto a value, gentle state change.
     static func soft() { impact(.soft) }
 
     static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
@@ -37,7 +37,7 @@ enum Haptics {
         g.impactOccurred()
     }
 
-    /// The win — order filled, lesson done, level up.
+    /// The win, order filled, lesson done, level up.
     static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
     static func error()   { UINotificationFeedbackGenerator().notificationOccurred(.error) }
@@ -54,7 +54,7 @@ enum Haptics {
 // MARK: - Rolling Number
 
 /// A number that counts up (or down) to its target with an ease-out curve.
-/// Use for the *moments* — a confirmed buy, a portfolio reveal — not for
+/// Use for the *moments*, a confirmed buy, a portfolio reveal, not for
 /// values the user sees 100×/day (that gets annoying; show those statically).
 struct RollingNumber: View {
     let value: Double
@@ -90,7 +90,7 @@ struct RollingNumber: View {
             for i in 1...steps {
                 if Task.isCancelled { return }
                 let t = Double(i) / Double(steps)
-                // Ease-out cubic — fast then settles (never ease-in, per Emil rules).
+                // Ease-out cubic, fast then settles (never ease-in, per Emil rules).
                 let eased = 1 - pow(1 - t, 3)
                 shown = start + delta * eased
                 try? await Task.sleep(nanoseconds: stepNanos)

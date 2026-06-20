@@ -2,9 +2,9 @@
 //  CashflowGame.swift
 //  ecily
 //
-//  "Cashflow: 30 Days" — a consequence-based survival sim.
+//  "Cashflow: 30 Days", a consequence-based survival sim.
 //  Pick a starting life. Live 30 days. Every choice has tradeoffs you feel.
-//  No assumed lifestyle, no math quizzes — just real decisions teens make.
+//  No assumed lifestyle, no math quizzes, just real decisions teens make.
 //
 
 import SwiftUI
@@ -172,7 +172,7 @@ final class CashflowGameState: ObservableObject {
 
     private func applyDailyIncome() {
         // Paid weekly (every 7 days). The 30-day game month contains exactly
-        // 4 paydays (days 7/14/21/28), so divide by 4 — not the real-world
+        // 4 paydays (days 7/14/21/28), so divide by 4, not the real-world
         // 4.33 weeks/month average, which would silently pay out only 92.4%
         // of the income the scenario promises.
         if currentDay % 7 == 0 {
@@ -196,7 +196,7 @@ final class CashflowGameState: ObservableObject {
         }
         if !survived {
             return ("Underwater",
-                    "You ended the month in the red. This is the trap most adults fall into — spending slightly more than they earn. The fix isn't earning more, it's noticing the gap sooner.",
+                    "You ended the month in the red. This is the trap most adults fall into, spending slightly more than they earn. The fix isn't earning more, it's noticing the gap sooner.",
                     Color(hex: "#C46E6E"))
         }
         if savings >= 500 && stress <= 4 {
@@ -210,7 +210,7 @@ final class CashflowGameState: ObservableObject {
                     Color(hex: "#5FA88A"))
         }
         return ("Survived",
-                "You made it. Now look at the stress — that's what living paycheck to paycheck actually feels like. The goal next time: build the buffer.",
+                "You made it. Now look at the stress, that's what living paycheck to paycheck actually feels like. The goal next time: build the buffer.",
                 Color(hex: "#C4A06E"))
     }
 }
@@ -281,7 +281,7 @@ enum CashflowScenarioCatalog {
                 .init(label: "Transit pass", amount: 90, dayOfMonth: 8),
                 .init(label: "Groceries (your share)", amount: 120, dayOfMonth: 10)
             ],
-            context: "You contribute to the household. The $300 isn't optional — it matters."
+            context: "You contribute to the household. The $300 isn't optional, it matters."
         )
     ]
 }
@@ -297,13 +297,13 @@ enum CashflowEventBank {
             title: "Overtime offered",
             setup: "Your manager asks if you can pick up an extra 6-hour shift this weekend. You're tired but the money's real.",
             choices: [
-                CashflowChoice(label: "Take it — put it all in savings", cashImpact: 0, savingsImpact: 90, stressDelta: 1,
+                CashflowChoice(label: "Take it, put it all in savings", cashImpact: 0, savingsImpact: 90, stressDelta: 1,
                                outcome: "You worked the shift and moved $90 straight to savings before you could spend it.",
                                insight: "Money you don't see, you don't spend. Moving extra income to savings before it touches your account is one of the most reliable wealth-building habits there is."),
-                CashflowChoice(label: "Take it — spend half, save half", cashImpact: 45, savingsImpact: 45, stressDelta: 1,
+                CashflowChoice(label: "Take it, spend half, save half", cashImpact: 45, savingsImpact: 45, stressDelta: 1,
                                outcome: "$45 to cash, $45 to savings. Balanced.",
                                insight: nil),
-                CashflowChoice(label: "Pass — you need the rest", cashImpact: 0, savingsImpact: 0, stressDelta: -1,
+                CashflowChoice(label: "Pass, you need the rest", cashImpact: 0, savingsImpact: 0, stressDelta: -1,
                                outcome: "Rest matters too. Burnout costs more than $90.",
                                insight: "Rest is part of financial health. You can't make good decisions when you're exhausted.")
             ],
@@ -315,10 +315,10 @@ enum CashflowEventBank {
             title: "Cash side gig",
             setup: "A neighbor needs help tutoring their kid in math. $40 for an hour, cash.",
             choices: [
-                CashflowChoice(label: "Do it — straight to savings", cashImpact: 0, savingsImpact: 40, stressDelta: 0,
+                CashflowChoice(label: "Do it, straight to savings", cashImpact: 0, savingsImpact: 40, stressDelta: 0,
                                outcome: "Easy $40. Goes into savings.",
                                insight: "Side income that you treat as bonus (not budgeted) is the fastest way to build a cash buffer."),
-                CashflowChoice(label: "Do it — keep the cash on hand", cashImpact: 40, savingsImpact: 0, stressDelta: 0,
+                CashflowChoice(label: "Do it, keep the cash on hand", cashImpact: 40, savingsImpact: 0, stressDelta: 0,
                                outcome: "$40 in your pocket.",
                                insight: nil),
                 CashflowChoice(label: "Too busy this week", cashImpact: 0, savingsImpact: 0, stressDelta: 0,
@@ -335,7 +335,7 @@ enum CashflowEventBank {
             title: "Cracked screen",
             setup: "Your phone hit the pavement. Screen's spiderwebbed. Repair quote: $180.",
             choices: [
-                CashflowChoice(label: "Fix it now — pay from cash", cashImpact: -180, savingsImpact: 0, stressDelta: 1,
+                CashflowChoice(label: "Fix it now, pay from cash", cashImpact: -180, savingsImpact: 0, stressDelta: 1,
                                outcome: "Painful but done. Cash hit: -$180.",
                                insight: "This is exactly why emergency funds exist. When you don't have one, every surprise becomes a crisis."),
                 CashflowChoice(label: "Use savings if you have it", cashImpact: 0, savingsImpact: -180, stressDelta: 0,
@@ -373,15 +373,15 @@ enum CashflowEventBank {
             title: "Concert tickets drop",
             setup: "An artist you've waited two years to see is in town next month. Tickets are $120 with fees. They'll sell out today.",
             choices: [
-                CashflowChoice(label: "Buy them — worth it", cashImpact: -120, savingsImpact: 0, stressDelta: -1,
+                CashflowChoice(label: "Buy them, worth it", cashImpact: -120, savingsImpact: 0, stressDelta: -1,
                                outcome: "Bought. You earned a moment.",
                                insight: "Spending on experiences isn't financial failure. Spending without intention is."),
-                CashflowChoice(label: "Skip it — save the money", cashImpact: 0, savingsImpact: 0, stressDelta: 1,
+                CashflowChoice(label: "Skip it, save the money", cashImpact: 0, savingsImpact: 0, stressDelta: 1,
                                outcome: "You watched it sell out. Stings a little.",
-                               insight: "The 'I should save' answer isn't always the right one — but it's worth at least asking the question."),
+                               insight: "The 'I should save' answer isn't always the right one, but it's worth at least asking the question."),
                 CashflowChoice(label: "Wait 24 hours and decide", cashImpact: 0, savingsImpact: 0, stressDelta: 0,
                                outcome: "Sold out before you got back to it. Brain made the call for you.",
-                               insight: "The 24-hour rule kills most impulse buys — but it also kills some real opportunities. There's a tradeoff.")
+                               insight: "The 24-hour rule kills most impulse buys, but it also kills some real opportunities. There's a tradeoff.")
             ],
             scenarioFilter: nil
         ),
@@ -397,7 +397,7 @@ enum CashflowEventBank {
                 CashflowChoice(label: "Set a 24-hour timer first", cashImpact: 0, savingsImpact: 0, stressDelta: 0,
                                outcome: "By tomorrow you'd forgotten about them.",
                                insight: "Most impulse urges fade within a day. The things you 'have to have' right now rarely matter tomorrow."),
-                CashflowChoice(label: "Use Afterpay — 4 payments of $35", cashImpact: -35, savingsImpact: 0, stressDelta: 1,
+                CashflowChoice(label: "Use Afterpay, 4 payments of $35", cashImpact: -35, savingsImpact: 0, stressDelta: 1,
                                outcome: "Only $35 hits now. But you owe $105 over the next 6 weeks.",
                                insight: "Buy now pay later makes the purchase feel free today and stressful later. The total is the same, the psychology isn't.")
             ],
@@ -411,7 +411,7 @@ enum CashflowEventBank {
             title: "Friends going out",
             setup: "Group chat: everyone's getting dinner downtown tonight. Avg cost will be $35-45.",
             choices: [
-                CashflowChoice(label: "Go — be present", cashImpact: -40, savingsImpact: 0, stressDelta: -1,
+                CashflowChoice(label: "Go, be present", cashImpact: -40, savingsImpact: 0, stressDelta: -1,
                                outcome: "Good night out. Cash hit: -$40.",
                                insight: "Saying no to social money every time costs you in relationships. Budget for it instead of avoiding it."),
                 CashflowChoice(label: "Suggest a cheaper spot", cashImpact: -18, savingsImpact: 0, stressDelta: -1,
@@ -432,7 +432,7 @@ enum CashflowEventBank {
                 CashflowChoice(label: "Get something thoughtful (~$40)", cashImpact: -40, savingsImpact: 0, stressDelta: -1,
                                outcome: "They loved it.",
                                insight: nil),
-                CashflowChoice(label: "Make something — costs $8", cashImpact: -8, savingsImpact: 0, stressDelta: 0,
+                CashflowChoice(label: "Make something, costs $8", cashImpact: -8, savingsImpact: 0, stressDelta: 0,
                                outcome: "They actually loved this more.",
                                insight: "The 'I made this for you' tax doesn't exist. Thoughtful beats expensive almost every time."),
                 CashflowChoice(label: "Just send a card ($5)", cashImpact: -5, savingsImpact: 0, stressDelta: 1,
@@ -452,7 +452,7 @@ enum CashflowEventBank {
                 CashflowChoice(label: "Cancel the ones you don't use (~$73/mo back)", cashImpact: 0, savingsImpact: 73, stressDelta: -1,
                                outcome: "$73/month back. Goes to savings.",
                                insight: "Subscriptions are the silent killer of teen and young-adult budgets. They auto-renew because cancelling has intentional friction."),
-                CashflowChoice(label: "Keep everything — it's fine", cashImpact: -125, savingsImpact: 0, stressDelta: 0,
+                CashflowChoice(label: "Keep everything, it's fine", cashImpact: -125, savingsImpact: 0, stressDelta: 0,
                                outcome: "$125 hits your card.",
                                insight: "Five $15 subscriptions feel small individually. $75/mo × 12 = $900/year you didn't notice."),
                 CashflowChoice(label: "Cancel everything for a month", cashImpact: 0, savingsImpact: 125, stressDelta: 1,
@@ -471,13 +471,13 @@ enum CashflowEventBank {
             choices: [
                 CashflowChoice(label: "Cover the full $400", cashImpact: -400, savingsImpact: 0, stressDelta: 1,
                                outcome: "You covered it. She cried. You're broke.",
-                               insight: "Helping family is a real obligation for many teens. But going broke to help leaves you both worse off — they'll need you again later."),
-                CashflowChoice(label: "Offer $150 — what you can spare", cashImpact: -150, savingsImpact: 0, stressDelta: 0,
+                               insight: "Helping family is a real obligation for many teens. But going broke to help leaves you both worse off, they'll need you again later."),
+                CashflowChoice(label: "Offer $150, what you can spare", cashImpact: -150, savingsImpact: 0, stressDelta: 0,
                                outcome: "You gave what you could. She found the rest.",
-                               insight: "Helping within your limit is sustainable. Helping past your limit creates a second emergency — yours."),
+                               insight: "Helping within your limit is sustainable. Helping past your limit creates a second emergency, yours."),
                 CashflowChoice(label: "Help look for cheaper options", cashImpact: 0, savingsImpact: 0, stressDelta: -1,
                                outcome: "You spent 2 hours on Craigslist. Found a mobile mechanic who charges $230.",
-                               insight: "Sometimes the most valuable help isn't money — it's time and problem-solving.")
+                               insight: "Sometimes the most valuable help isn't money, it's time and problem-solving.")
             ],
             scenarioFilter: ["helping_family", "still_home"]
         ),
@@ -505,12 +505,12 @@ enum CashflowEventBank {
             id: "ev_app_subscription",
             category: .want,
             title: "Free trial ending",
-            setup: "That dating/photo/AI app you tried — the free trial ends tomorrow. $14.99/mo if you don't cancel.",
+            setup: "That dating/photo/AI app you tried, the free trial ends tomorrow. $14.99/mo if you don't cancel.",
             choices: [
                 CashflowChoice(label: "Cancel now", cashImpact: 0, savingsImpact: 0, stressDelta: 0,
                                outcome: "Cancelled. $14.99 saved.",
                                insight: "Free trials only work as a business model because most people forget to cancel. Set a reminder when you start one."),
-                CashflowChoice(label: "Keep it — you might use it", cashImpact: -15, savingsImpact: 0, stressDelta: 0,
+                CashflowChoice(label: "Keep it, you might use it", cashImpact: -15, savingsImpact: 0, stressDelta: 0,
                                outcome: "Card charged $14.99.",
                                insight: nil),
                 CashflowChoice(label: "Forget about it", cashImpact: -15, savingsImpact: 0, stressDelta: 1,
@@ -523,7 +523,7 @@ enum CashflowEventBank {
             id: "ev_payday_choice",
             category: .opportunity,
             title: "Payday lands",
-            setup: "Your paycheck just hit. Bigger than usual — you worked extra hours. What hits first?",
+            setup: "Your paycheck just hit. Bigger than usual, you worked extra hours. What hits first?",
             choices: [
                 CashflowChoice(label: "Auto-transfer 20% to savings immediately", cashImpact: 0, savingsImpact: 100, stressDelta: -1,
                                outcome: "$100 to savings before anything else.",
@@ -531,7 +531,7 @@ enum CashflowEventBank {
                 CashflowChoice(label: "Pay bills first, save what's left", cashImpact: 0, savingsImpact: 30, stressDelta: 0,
                                outcome: "Bills paid. $30 left over to save.",
                                insight: "Saving 'what's left' usually means saving very little. The amount that's 'left over' is whatever you didn't spend."),
-                CashflowChoice(label: "Spend a little — you earned it", cashImpact: -60, savingsImpact: 0, stressDelta: -1,
+                CashflowChoice(label: "Spend a little, you earned it", cashImpact: -60, savingsImpact: 0, stressDelta: -1,
                                outcome: "Treat yourself purchase made. Felt good.",
                                insight: nil)
             ],
@@ -760,7 +760,7 @@ private struct CashflowPlayView: View {
             bg.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Top bar — quit + day counter + stat bars
+                // Top bar, quit + day counter + stat bars
                 topBar
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -798,7 +798,7 @@ private struct CashflowPlayView: View {
         .animation(EcilyMotion.transition, value: state.phase)
         .animation(EcilyMotion.transition, value: state.currentDay)
         // VoiceOver: the game advances through phases on card swaps, so each
-        // transition gets announced — focus doesn't follow the new card on its own.
+        // transition gets announced, focus doesn't follow the new card on its own.
         .onChange(of: state.phase) { _, newPhase in
             announcePhase(newPhase)
         }
@@ -1302,7 +1302,7 @@ private struct CashflowPlayView: View {
             return "Cash went negative. This is what overdraft fees look like in real life."
         }
         if state.stress >= 8 {
-            return "Stress is high. You're in survival mode — not where good decisions live."
+            return "Stress is high. You're in survival mode, not where good decisions live."
         }
         if state.currentDay % 7 == 0 {
             return "Payday landed. The choices you make right now matter most."

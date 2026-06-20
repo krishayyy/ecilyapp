@@ -38,9 +38,9 @@ enum CilyOutfit: String, Equatable, Sendable {
     }
 }
 
-// MARK: - Reaction Verbs (additive API — adopt freely from any call site)
+// MARK: - Reaction Verbs (additive API, adopt freely from any call site)
 //
-// One-shot physical reactions for Cily. The existing API is untouched —
+// One-shot physical reactions for Cily. The existing API is untouched, 
 // `CilyMascotView(size:expression:)`, `outfit:`, and `animated:` all keep
 // working exactly as before. To fire a reaction, chain the fluent modifier
 // and bump the trigger value:
@@ -55,11 +55,11 @@ enum CilyOutfit: String, Equatable, Sendable {
 // (Equivalently: pass `reaction:` + `reactionTrigger:` to the initializer.)
 //
 // Verbs:
-//   .hop    — squash-stretch jump: anticipation squash → stretch up → spring landing
-//   .wiggle — happy side-to-side shake (~450ms)
-//   .peek   — leans in slightly toward the viewer, holds, settles back
+//   .hop, squash-stretch jump: anticipation squash → stretch up → spring landing
+//   .wiggle, happy side-to-side shake (~450ms)
+//   .peek, leans in slightly toward the viewer, holds, settles back
 //
-// All reactions are transform-only (scale/rotation/offset — no layout
+// All reactions are transform-only (scale/rotation/offset, no layout
 // invalidation), volume-preserving (scaleX widens as scaleY compresses),
 // and skipped entirely under Reduce Motion or when `animated == false`.
 enum CilyReaction: Equatable, Sendable {
@@ -70,9 +70,9 @@ struct CilyMascotView: View {
     let size: CGFloat
     let expression: CilyExpression
     var outfit: CilyOutfit = .none
-    /// Pass `false` for chrome-embedded instances (toolbars, headers) —
+    /// Pass `false` for chrome-embedded instances (toolbars, headers), 
     /// kills the ambient float/breath/look-around loops so toolbars stay still.
-    /// (Blink still runs — it reads as alive without spatial motion.)
+    /// (Blink still runs, it reads as alive without spatial motion.)
     var animated: Bool = true
     /// Optional one-shot reaction verb; fires each time `reactionTrigger` changes.
     /// Prefer the fluent `.cilyReaction(_:_:)` helper below.
@@ -82,7 +82,7 @@ struct CilyMascotView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // Idle-life state — all driven by transform/opacity only.
+    // Idle-life state, all driven by transform/opacity only.
     @State private var blinkClosed = false
     @State private var floatOffset: CGFloat = 0
     @State private var rotateAngle: Double = 0
@@ -96,13 +96,13 @@ struct CilyMascotView: View {
     @State private var reactionOffset: CGSize = .zero
     @State private var reactionTask: Task<Void, Never>?
 
-    /// Detail LOD — below 48pt the ridge ticks, specular highlight, and ground
+    /// Detail LOD, below 48pt the ridge ticks, specular highlight, and ground
     /// shadow alias into noise, so they're skipped entirely.
     private var showsDetail: Bool { size >= 48 }
 
     /// Idle spatial motion (float, breath, look-around) runs only for animated,
     /// motion-tolerant instances. Under Reduce Motion the mascot is static and
-    /// the idle timers never start — zero cost.
+    /// the idle timers never start, zero cost.
     private var idleMotionActive: Bool { animated && !reduceMotion }
 
     var body: some View {
@@ -117,7 +117,7 @@ struct CilyMascotView: View {
 
             // Single transform wrapper: breath + settle + reactions compose on
             // one group, so the whole body (face, arms, feet, outfit) moves as
-            // a unit. Transform-only — no per-frame layout invalidation.
+            // a unit. Transform-only, no per-frame layout invalidation.
             ZStack {
                 face
                 CilyArmsView(size: size, expression: expression)
@@ -144,7 +144,7 @@ struct CilyMascotView: View {
         .onChange(of: reactionTrigger) { _, _ in
             if let reaction { performReaction(reaction) }
         }
-        // Idle loops — `.task` auto-cancels on disappear, so no timer ever
+        // Idle loops, `.task` auto-cancels on disappear, so no timer ever
         // outlives the view. Keyed so a Reduce Motion toggle restarts/stops them.
         .task(id: reduceMotion) { await blinkLoop() }
         .task(id: idleMotionActive) { await lookAroundLoop() }
@@ -209,7 +209,7 @@ struct CilyMascotView: View {
                 }
 
                 if expression == .worried {
-                    // 4pt floor — at 36pt the raw 0.07 ratio (2.5pt) vanishes.
+                    // 4pt floor, at 36pt the raw 0.07 ratio (2.5pt) vanishes.
                     Circle()
                         .fill(EcilyDesign.Colors.taxBlue.opacity(0.8))
                         .frame(width: max(size * 0.07, 4), height: max(size * 0.07, 4))
@@ -226,7 +226,7 @@ struct CilyMascotView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.85)))
                 }
             }
-            // Expression swaps ease (crossfade + scale), never snap — degraded
+            // Expression swaps ease (crossfade + scale), never snap, degraded
             // to a plain crossfade under Reduce Motion.
             .animation(EcilyMotion.adapted(EcilyMotion.toggle, reduceMotion: reduceMotion),
                        value: expression)
@@ -240,14 +240,14 @@ struct CilyMascotView: View {
         withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
             floatOffset = -size * 0.06
         }
-        // Breath — gentle 1.5% vertical swell anchored at the feet, ~3s cycle.
+        // Breath, gentle 1.5% vertical swell anchored at the feet, ~3s cycle.
         withAnimation(.easeInOut(duration: 3.0).repeatForever(autoreverses: true)) {
             breathScale = 1.015
         }
         syncExpressionMotion(expression)
     }
 
-    /// Blink loop — randomized 3–6s interval (with jitter) so the blink never
+    /// Blink loop, randomized 3–6s interval (with jitter) so the blink never
     /// reads as metronomic. `.task` auto-cancels on disappear, so the mascot
     /// never leaks a forever-firing timer. Gated off entirely under Reduce
     /// Motion (static mascot, zero timers).
@@ -265,7 +265,7 @@ struct CilyMascotView: View {
         }
     }
 
-    /// Micro look-around — every 8–15s the pupils drift up to ±2pt (scaled
+    /// Micro look-around, every 8–15s the pupils drift up to ±2pt (scaled
     /// down for tiny instances), hold a beat, then return to center.
     /// Auto-cancelled on disappear; never starts when idle motion is off.
     private func lookAroundLoop() async {
@@ -288,7 +288,7 @@ struct CilyMascotView: View {
 
     // MARK: Expression Transition Settle
 
-    /// Soft physical settle when `expression` changes — features crossfade via
+    /// Soft physical settle when `expression` changes, features crossfade via
     /// the `.animation(value: expression)` on the face; this adds a one-shot
     /// 0.96 → 1.0 spring so the swap lands instead of teleporting.
     /// (0.96 respects the 0.94 minimum-scale rule.)
@@ -329,7 +329,7 @@ struct CilyMascotView: View {
 
     /// ~450ms squash-stretch hop. Volume-preserving: X widens as Y compresses
     /// (anticipation), then narrows as Y stretches (launch). Landing settles
-    /// via spring overshoot — classic animation principles, all transform-only.
+    /// via spring overshoot, classic animation principles, all transform-only.
     private func runHop() async {
         withAnimation(.easeOut(duration: 0.09)) {
             reactionScaleX = 1.06
@@ -351,7 +351,7 @@ struct CilyMascotView: View {
         }
     }
 
-    /// ~450ms happy shake — five quick ±5° swings around the feet, then snap home.
+    /// ~450ms happy shake, five quick ±5° swings around the feet, then snap home.
     private func runWiggle() async {
         withAnimation(.easeInOut(duration: 0.09).repeatCount(5, autoreverses: true)) {
             reactionAngle = 5
@@ -361,7 +361,7 @@ struct CilyMascotView: View {
         withAnimation(EcilyMotion.snap) { reactionAngle = 0 }
     }
 
-    /// Lean-in peek — tilts toward the viewer with a slight grow, holds a beat,
+    /// Lean-in peek, tilts toward the viewer with a slight grow, holds a beat,
     /// settles back. Scale stays within the 0.94–1.04 band.
     private func runPeek() async {
         withAnimation(.spring(response: 0.32, dampingFraction: 0.80)) {
@@ -381,7 +381,7 @@ struct CilyMascotView: View {
     }
 
     /// Starts the hype wobble when entering hype/celebrating, and snaps it back
-    /// to rest when leaving — so the loop never sticks after a state change.
+    /// to rest when leaving, so the loop never sticks after a state change.
     private func syncExpressionMotion(_ exp: CilyExpression) {
         guard animated, !reduceMotion else { return }
         if exp == .hype || exp == .celebrating {
@@ -400,7 +400,7 @@ struct CilyMascotView: View {
 // MARK: - Fluent Reaction Modifier
 
 extension CilyMascotView {
-    /// Attaches a one-shot reaction verb — purely additive, see the
+    /// Attaches a one-shot reaction verb, purely additive, see the
     /// `CilyReaction` doc block above. Fires each time `trigger` changes,
     /// so bump a counter (or swap any Hashable id) to re-fire:
     ///
@@ -421,7 +421,7 @@ struct EyeView: View {
     let closed: Bool
     let expression: CilyExpression
     let isLeft: Bool
-    /// Idle look-around drift (±2pt max) — additive, defaults to centered.
+    /// Idle look-around drift (±2pt max), additive, defaults to centered.
     var pupilOffset: CGSize = .zero
 
     var body: some View {
@@ -457,7 +457,7 @@ struct EyeView: View {
                 .offset(pupilOffset)
 
                 if expression == .worried {
-                    // 5×2pt floor — the raw 0.1 ratio brow disappears at 36pt.
+                    // 5×2pt floor, the raw 0.1 ratio brow disappears at 36pt.
                     RoundedRectangle(cornerRadius: 1)
                         .fill(Color(hex: "#3A2000"))
                         .frame(width: max(size * 0.1, 5), height: max(2, size * 0.022))
@@ -780,7 +780,7 @@ struct CilyArmsView: View {
     }
 
     /// Starts the wave loop on hype/celebrating and cancels it (snapping arms
-    /// back) when the expression changes away — no stuck forever-loops.
+    /// back) when the expression changes away, no stuck forever-loops.
     private func syncWave(_ exp: CilyExpression) {
         guard !reduceMotion else { return }
         if exp == .celebrating || exp == .hype {

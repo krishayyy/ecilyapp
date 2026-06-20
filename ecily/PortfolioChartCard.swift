@@ -2,7 +2,7 @@
 //  PortfolioChartCard.swift
 //  ecily
 //
-//  Whole-account performance chart — header value, scrubbable canvas, and
+//  Whole-account performance chart, header value, scrubbable canvas, and
 //  range picker. Extracted from TradingView.swift (mechanical split, no redesign).
 
 import SwiftUI
@@ -11,14 +11,14 @@ import Charts
 struct PortfolioChartCard: View {
     let holdings: [Portfolio.Holding]
     let totalValue: Double      // cash + invested (full account value)
-    let cashBalance: Double     // cash only — added to chart points
+    let cashBalance: Double     // cash only, added to chart points
     let startingValue: Double   // original starting balance for % calc
     let snapshots: [PortfolioSnapshot]
     @EnvironmentObject private var stockService: StockService
     @Environment(\.colorScheme) private var colorScheme
     @Namespace private var rangeNamespace
 
-    // Sticky range — @AppStorage so the selection survives TradingView's tab
+    // Sticky range, @AppStorage so the selection survives TradingView's tab
     // switches (which recreate this card) and app relaunches.
     @AppStorage("portfolioChartRange") private var selectedRange: ChartRange = .week
     @State private var chartPoints: [ChartPoint] = []
@@ -59,15 +59,34 @@ struct PortfolioChartCard: View {
     }
     private var isUp: Bool { changePct >= 0 }
     private var lineColor: Color { isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error }
+    // A gain flows from the accent into a brighter gold-lime tip (rhyming with the
+    // compound-curve lesson); a loss just lightens toward its own hue, never gold.
+    private var flowTip: Color { isUp ? lineColor.flowingTip : lineColor.opacity(0.8) }
+    private var lineGradient: LinearGradient {
+        LinearGradient(colors: [lineColor, flowTip], startPoint: .leading, endPoint: .trailing)
+    }
+    private var areaGradient: LinearGradient {
+        LinearGradient(
+            colors: [flowTip.opacity(isDark ? 0.30 : 0.22),
+                     lineColor.opacity(0.07),
+                     Color.clear],
+            startPoint: .top, endPoint: .bottom)
+    }
 
-    private var chartYMin: Double {
+    // Frame the domain around the data's ACTUAL range, pad by a fraction of the
+    // move, not a fixed ±3% of the absolute value. A near-flat +1% all-time return
+    // would otherwise get squashed into a thin band by huge absolute padding, leaving
+    // a lifeless flat line and a baseline floating in empty space. This lets the curve
+    // fill the card on every range; the $10K baseline shows only when it naturally
+    // falls in-frame (near break-even), where it actually informs.
+    private var chartYBounds: (min: Double, max: Double) {
         let lo = chartPoints.min(by: { $0.close < $1.close })?.close ?? totalValue
-        return min(lo, startingValue) * 0.97
-    }
-    private var chartYMax: Double {
         let hi = chartPoints.max(by: { $0.close < $1.close })?.close ?? totalValue
-        return max(hi, startingValue) * 1.03
+        let pad = max(hi - lo, hi * 0.0025) * 0.16   // 16% of the move, floored so flat ranges don't divide-by-zero
+        return (lo - pad, hi + pad)
     }
+    private var chartYMin: Double { chartYBounds.min }
+    private var chartYMax: Double { chartYBounds.max }
 
     var body: some View {
         VStack(alignment: .leading, spacing: EcilyDesign.Spacing.md) {
@@ -77,6 +96,7 @@ struct PortfolioChartCard: View {
             } else {
                 chartCanvas
                     .frame(height: 210)
+                    .clipped()
                 rangePicker
             }
         }
@@ -96,7 +116,7 @@ struct PortfolioChartCard: View {
                 Text("Ready to grow")
                     .font(EcilyDesign.Fonts.display(16, weight: .bold))
                     .foregroundColor(textPrimary)
-                Text("Buy your first stock — your performance charts here.")
+                Text("Buy your first stock, your performance charts here.")
                     .font(EcilyDesign.Fonts.display(12, weight: .medium))
                     .foregroundColor(textSecondary)
                     .multilineTextAlignment(.center)
@@ -129,6 +149,13 @@ struct PortfolioChartCard: View {
         } else {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
+                    if !holdings.isEmpty {
+                        Text("PORTFOLIO VALUE")
+                            .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                            .tracking(2)
+                            .foregroundColor(textSecondary)
+                            .padding(.bottom, 1)
+                    }
                     Text(EcilyFormat.currency(displayValue))
                         .font(EcilyDesign.Fonts.mono(34, weight: .bold))
                         .foregroundColor(textPrimary)
@@ -165,7 +192,7 @@ struct PortfolioChartCard: View {
         ZStack {
             if chartPoints.count >= 2 {
                 Chart {
-                    // $10K starting baseline — only visible when domain includes it
+                    // $10K starting baseline, only visible when domain includes it
                     if chartYMin < AppConstants.startingPortfolioValue && AppConstants.startingPortfolioValue < chartYMax {
                         RuleMark(y: .value("Start", AppConstants.startingPortfolioValue))
                             .foregroundStyle(isDark ? Color.white.opacity(0.14) : Color.black.opacity(0.10))
@@ -173,13 +200,11 @@ struct PortfolioChartCard: View {
                     }
                     ForEach(chartPoints) { pt in
                         LineMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
-                            .foregroundStyle(lineColor)
+                            .foregroundStyle(lineGradient)
                             .interpolationMethod(.catmullRom)
-                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                            .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
                         AreaMark(x: .value("T", pt.timestamp), y: .value("V", pt.close))
-                            .foregroundStyle(LinearGradient(
-                                colors: [lineColor.opacity(0.18), Color.clear],
-                                startPoint: .top, endPoint: .bottom))
+                            .foregroundStyle(areaGradient)
                             .interpolationMethod(.catmullRom)
                     }
                     if let dp = draggedPoint {
@@ -213,14 +238,14 @@ struct PortfolioChartCard: View {
                                 .onEnded { _ in scheduleRevert() })
                     }
                 }
-                .shadow(color: lineColor.opacity(isDark ? 0.45 : 0.0), radius: 9, y: 1)
+                .shadow(color: lineColor.opacity(isDark ? 0.5 : 0.22), radius: isDark ? 10 : 7, y: 1)
                 .opacity(isChartLoading ? 0.45 : 1.0)
                 .saturation(isChartLoading ? 0.6 : 1.0)
                 .animation(.easeInOut(duration: 0.25), value: isChartLoading)
                 .animation(.easeInOut(duration: 0.3), value: chartPoints.count)
             } else if !isChartLoading {
                 if let error = chartError {
-                    // Failed load — inline error, tap anywhere to retry.
+                    // Failed load, inline error, tap anywhere to retry.
                     // Same standard as SymbolChartCard: never a silent blank chart.
                     Button {
                         Haptics.tap()
@@ -274,7 +299,7 @@ struct PortfolioChartCard: View {
         }
     }
 
-    // MARK: Range picker — matchedGeometryEffect sliding pill
+    // MARK: Range picker, matchedGeometryEffect sliding pill
 
     private var rangePicker: some View {
         HStack(spacing: 2) {
@@ -326,7 +351,7 @@ struct PortfolioChartCard: View {
             withAnimation(EcilyMotion.tap) {
                 draggedPoint = nearest
             }
-            // Selection feedback — the Taptic Engine rate-limits it into discrete
+            // Selection feedback, the Taptic Engine rate-limits it into discrete
             // ticks. Skip ticks when points sit closer than 4pt so dense ranges
             // tick at a perceivable cadence instead of a continuous buzz.
             if let prev = previous {
@@ -367,12 +392,12 @@ struct PortfolioChartCard: View {
                 }
             }
         } catch {
-            // Surface the failure inline with tap-to-retry — never a silent blank chart.
+            // Surface the failure inline with tap-to-retry, never a silent blank chart.
             await MainActor.run {
                 withAnimation(.easeInOut(duration: 0.25)) {
                     chartPoints = []
                     chartError = (error as? StockError)?.errorDescription
-                        ?? "Couldn't load your chart — check your connection."
+                        ?? "Couldn't load your chart, check your connection."
                 }
             }
         }

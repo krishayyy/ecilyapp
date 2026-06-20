@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Budget City episodes, keyed by Lesson.id. Season arc: ten weeks to
-//  Solstice Fest — the crew builds every money skill to make the $180 ticket.
+//  Solstice Fest. The crew builds every money skill to make the $180 ticket.
 //
 
 import SwiftUI
@@ -18,7 +18,7 @@ enum BudgetCityStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — bc_01 "What Is Money?"
+    // EPISODE 1 - bc_01 "What Is Money?"
     // Barter chaos at the yard sale shows why money exists. Seeds the
     // season goal: Solstice Fest tickets, $180, ten weeks out.
     // ─────────────────────────────────────────────────────────────────────
@@ -59,7 +59,7 @@ enum BudgetCityStories {
                     "Barter needs three miracles at once.\nSomeone who wants a hoodie, HAS headphones,\nand agrees a hoodie equals headphones.",
                     variants: [
                         .age(.youngTeen): "Trading stuff for stuff needs three miracles.\nThey want your thing. They have your thing.\nAnd you both agree it's a fair swap.",
-                        .age(.olderTeen): "Barter has a coincidence-of-wants problem.\nMoney solved it — one thing everyone accepts,\nat a price everyone can read."
+                        .age(.olderTeen): "Barter has a coincidence-of-wants problem.\nMoney solved it. One thing everyone accepts,\nat a price everyone can read."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -96,7 +96,7 @@ enum BudgetCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's the trap — value that's stuck in one place.\nReal money works everywhere, and it keeps.\nNow you know why it won.",
+                        text: "That's the trap: value that's stuck in one place.\nReal money works everywhere, and it keeps.\nNow you know why it won.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -120,7 +120,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Money is the one trade everyone says yes to, {name}.\nSwap it, save it, price with it — three jobs, one tool.",
+                    "Money is the one trade everyone says yes to, {name}.\nSwap it, save it, price with it. Three jobs, one tool.",
                     variants: [
                         .money(.partTimeJob): "Every hour you work turns into something\neveryone accepts, {name}. Swap it, save it, price with it.\nThat's the tool. Now we learn to aim it."
                     ]
@@ -142,7 +142,7 @@ enum BudgetCityStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — bc_02 "Needs vs Wants"
+    // EPISODE 2 - bc_02 "Needs vs Wants"
     // The cart of eleven "essentials" vs the festival fund.
     // ─────────────────────────────────────────────────────────────────────
     private static let needsVsWants = StoryEpisode(
@@ -157,7 +157,7 @@ enum BudgetCityStories {
                     "Tuesday. 11:23 PM.\nMaya sends a screenshot of her cart.\nEleven items. One caption: \"all essential.\"",
                     variants: [
                         .money(.allowanceGifts): "Tuesday. 11:23 PM.\nMaya's cart screenshot hits the chat.\nIt's three months of allowance. \"All essential.\"",
-                        .money(.partTimeJob):    "Tuesday. 11:23 PM.\nMaya's cart screenshot hits the chat —\nand yours isn't exactly empty either."
+                        .money(.partTimeJob):    "Tuesday. 11:23 PM.\nMaya's cart screenshot hits the chat,\nand yours isn't exactly empty either."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .medium, animation: .reveal
@@ -166,7 +166,7 @@ enum BudgetCityStories {
                 speaker: .narrator,
                 text: "Glow phone case. Mini projector.\nA hoodie that looks like her other hoodie.",
                 mood: .tension, cily: .worried, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "$214.00", label: "cart total — fund balance: $41")
+                stat: StoryStat(value: "$214.00", label: "cart total. fund balance: $41")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -181,7 +181,7 @@ enum BudgetCityStories {
                     "One test: could you get through the week without it?\nYes → want. No → need.\nThe projector is not surviving that test.",
                     variants: [
                         .age(.youngTeen): "Easy test: skip it and you're still fine? Want.\nSkip it and your week breaks? Need.\nFood: need. Glow case: want. See it?",
-                        .age(.olderTeen): "Needs keep your life running — food, transport, bills.\nWants are upgrades. The skill is naming them honestly\nBEFORE checkout, not after."
+                        .age(.olderTeen): "Needs keep your life running: food, transport, bills.\nWants are upgrades. The skill is naming them honestly\nBEFORE checkout, not after."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -193,15 +193,15 @@ enum BudgetCityStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Wants aren't the enemy — surprise is.\nName a want a want, and YOU choose it.\nLet it sneak in as a need, and it chooses you.",
+                text: "Wants aren't the enemy. Surprise is.\nName a want a want, and YOU choose it.\nLet it sneak in as a need, and it chooses you.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             )
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Maya's thumb is hovering over \"buy all.\" She'll listen to you — but only you.",
+                "Maya's thumb is hovering over \"buy all.\" She'll listen to you, but only you.",
                 variants: [
-                    .money(.partTimeJob): "Maya's hovering over \"buy all\" — and honestly, so are you. Same cart energy. What's the move?"
+                    .money(.partTimeJob): "Maya's hovering over \"buy all,\" and honestly, so are you. Same cart energy. What's the move?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -217,7 +217,7 @@ enum BudgetCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's what happens when wants cut the line —\nthe needs still show up, just angrier.\nSort first, spend second. Every time.",
+                        text: "That's what happens when wants cut the line.\nThe needs still show up, just angrier.\nSort first, spend second. Every time.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -241,7 +241,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "That one question — need or want? — just saved $153, {name}.\nAsk it before every checkout and it never stops paying.",
+                    "That one question, need or want, just saved $153, {name}.\nAsk it before every checkout and it never stops paying.",
                     variants: [
                         .money(.noIncomeYet): "You just talked Maya out of a $153 mistake, {name}.\nWhen your own money shows up, that question\nwill be the best habit you already have."
                     ]
@@ -252,14 +252,14 @@ enum BudgetCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .dev,
-            text: "Ok but sorting one cart isn't a system.\nThere's a rule — three numbers —\nthat runs your whole money life on autopilot.",
+            text: "Ok but sorting one cart isn't a system.\nThere's a rule, just three numbers,\nthat runs your whole money life on autopilot.",
             mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — bc_03 "Your First Budget" (50/30/20)
-    // Maya's money vanishes weekly with no trace — until the three numbers.
+    // EPISODE 3 - bc_03 "Your First Budget" (50/30/20)
+    // Maya's money vanishes weekly with no trace, until the three numbers.
     // ─────────────────────────────────────────────────────────────────────
     private static let firstBudget = StoryEpisode(
         lessonID: "bc_03",
@@ -273,7 +273,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "ok genuine question.\nwhere does my money GO.\ni don't buy anything big and it's still gone??",
                     variants: [
-                        .money(.partTimeJob): "ok genuine question.\nyou work actual shifts — where does YOUR money go?\nbecause mine evaporates and i need answers."
+                        .money(.partTimeJob): "ok genuine question.\nyou work actual shifts, so where does YOUR money go?\nbecause mine evaporates and i need answers."
                     ]
                 ),
                 mood: .tension, cily: .worried, haptic: .warning, animation: .alert
@@ -282,14 +282,14 @@ enum BudgetCityStories {
                 speaker: .narrator,
                 text: "Snacks. Stickers. One \"tiny\" delivery fee.\nDeath by a dozen little yeses.",
                 mood: .dread, cily: .thinking, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "$0.00", label: "left at the end of every week — every week")
+                stat: StoryStat(value: "$0.00", label: "left at the end of every week. every week")
             )
         ],
         rising: [
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Three numbers: 50, 30, 20.\nHalf for needs. 30% for fun — yes, fun is IN the plan.\n20% straight to savings before you can blink.",
+                    "Three numbers: 50, 30, 20.\nHalf for needs. 30% for fun, yes, fun is IN the plan.\n20% straight to savings before you can blink.",
                     variants: [
                         .age(.youngTeen): "Split every dollar three ways:\n50% needs, 30% fun, 20% savings.\nThe fun part is built in. That's why it works.",
                         .moneyAge(.partTimeJob, .olderTeen): "50/30/20 on your actual net pay:\nhalf to needs, 30% discretionary,\n20% auto-saved the day the deposit lands."
@@ -304,7 +304,7 @@ enum BudgetCityStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "At 17 my budget was \"vibes.\" Saved nothing for two years.\nStarted 50/30/20 at 19 — first $1,000 ever, in months.\nThe rule isn't strict. It's freeing.",
+                text: "At 17 my budget was \"vibes.\" Saved nothing for two years.\nStarted 50/30/20 at 19. First $1,000 ever, in months.\nThe rule isn't strict. It's freeing.",
                 mood: .calm, cily: .happy, haptic: .tap, animation: .push
             )
         ],
@@ -318,7 +318,7 @@ enum BudgetCityStories {
             optionA: StoryChoiceOption(
                 icon: "sparkles",
                 label: "\"Spend first, save what's left.\"",
-                sublabel: "Saving from leftovers — the vibes method",
+                sublabel: "Saving from leftovers, the vibes method",
                 isWise: false,
                 consequence: [
                     StoryBeat(
@@ -329,7 +329,7 @@ enum BudgetCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Leftovers never survive the month — that's the trap.\nFlip the order: savings comes OUT first.\nThen spend the rest guilt-free.",
+                        text: "Leftovers never survive the month. That's the trap.\nFlip the order: savings comes OUT first.\nThen spend the rest guilt-free.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -355,7 +355,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "Three numbers just turned chaos into a plan, {name}.\n50 keeps you alive, 30 keeps you happy,\n20 builds the life you're aiming at.",
                     variants: [
-                        .money(.noIncomeYet): "Three numbers, {name} — and you knew them before\nyour first real income even showed up.\nThat's a head start most adults never get."
+                        .money(.noIncomeYet): "Three numbers, {name}, and you knew them before\nyour first real income even showed up.\nThat's a head start most adults never get."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -370,7 +370,7 @@ enum BudgetCityStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — bc_04 "Emergency Fund"
+    // EPISODE 4 - bc_04 "Emergency Fund"
     // The cracked screen vs the festival fund. The cushion does its one job.
     // ─────────────────────────────────────────────────────────────────────
     private static let emergencyFund = StoryEpisode(
@@ -394,7 +394,7 @@ enum BudgetCityStories {
                     ]
                 ),
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "$129.00", label: "screen repair — fund balance: $89")
+                stat: StoryStat(value: "$129.00", label: "screen repair. fund balance: $89")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -411,23 +411,23 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "An emergency fund is money with ONE job:\ncatch you when something breaks.\nGrown-up target: 3–6 months of expenses. Start anywhere.",
+                    "An emergency fund is money with ONE job:\ncatch you when something breaks.\nGrown-up target: 3 to 6 months of expenses. Start anywhere.",
                     variants: [
                         .age(.youngTeen): "An emergency fund is money you don't touch\nunless something actually breaks.\nEven $50 turns a disaster into an errand.",
-                        .age(.olderTeen): "The adult target is 3–6 months of essential expenses,\nliquid and boring. But the habit starts now —\nany cushion beats no cushion."
+                        .age(.olderTeen): "The adult target is 3 to 6 months of essential expenses,\nliquid and boring. But the habit starts now.\nAny cushion beats no cushion."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Flat tire, first month in my apartment. $140.\nMy emergency fund covered it — rent never felt it.\nThat's the whole difference between a bad day and a crisis.",
+                text: "Flat tire, first month in my apartment. $140.\nMy emergency fund covered it. Rent never felt it.\nThat's the whole difference between a bad day and a crisis.",
                 mood: .calm, cily: .happy, haptic: .tap, animation: .push
             )
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Repair: $129. Cushion: $60. The shop also offers \"fix now, pay later — 4 easy payments!\" What's the play?",
+                "Repair: $129. Cushion: $60. The shop also offers \"fix now, pay later, 4 easy payments!\" What's the play?",
                 variants: [
                     .money(.partTimeJob): "Repair: $129. Cushion: $60, plus your next check is Friday. The shop pushes \"4 easy payments!\" What's the play?"
                 ]
@@ -435,7 +435,7 @@ enum BudgetCityStories {
             optionA: StoryChoiceOption(
                 icon: "creditcard.fill",
                 label: "\"4 easy payments. Keep the cash.\"",
-                sublabel: "Don't touch the cushion — borrow instead",
+                sublabel: "Don't touch the cushion, borrow instead",
                 isWise: false,
                 consequence: [
                     StoryBeat(
@@ -471,7 +471,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "See what just happened, {name}? A disaster hit\nand the dream didn't even flinch.\nThat's what a safety net buys: your plans survive bad luck.",
                     variants: [
-                        .money(.allowanceGifts): "A disaster hit and the dream didn't flinch, {name}.\nStart your own cushion with any amount —\nfuture-you will high-five you for it."
+                        .money(.allowanceGifts): "A disaster hit and the dream didn't flinch, {name}.\nStart your own cushion with any amount.\nFuture-you will high-five you for it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -491,7 +491,7 @@ enum BudgetCityStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — bc_05 "Banking Basics"
+    // EPISODE 5 - bc_05 "Banking Basics"
     // The sock drawer pays 0%. Checking is the wallet, savings is the engine.
     // ─────────────────────────────────────────────────────────────────────
     private static let bankingBasics = StoryEpisode(
@@ -503,7 +503,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Sunday afternoon. Maya's room.\nShe pulls out the festival fund — from under the socks.",
+                    "Sunday afternoon. Maya's room.\nShe pulls out the festival fund, from under the socks.",
                     variants: [
                         .money(.noIncomeYet):    "Sunday afternoon. Maya's room.\nThe festival fund lives under her socks.\nDev's eye starts twitching.",
                         .money(.partTimeJob):    "Sunday afternoon. Maya's room.\nHer fund is under the socks. Yours is...\nactually, where IS yours sitting right now?"
@@ -527,7 +527,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Two accounts, two jobs.\nChecking is your wallet — spending flows through it.\nSavings is the engine — money sits there and GROWS.",
+                    "Two accounts, two jobs.\nChecking is your wallet, spending flows through it.\nSavings is the engine, money sits there and GROWS.",
                     variants: [
                         .age(.youngTeen): "Checking = your wallet. Money in, money out.\nSavings = a piggy bank that pays YOU\njust for leaving it alone.",
                         .age(.olderTeen): "Checking for liquidity, savings for growth.\nA high-yield savings account can pay\nhundreds of times what big banks offer. Compare APYs."
@@ -537,20 +537,20 @@ enum BudgetCityStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "The number to know is APY — annual percentage yield.\nPark $1,000 at 4% APY, do absolutely nothing,\nand a year later it's $1,040. Free money for sleeping.",
+                text: "The number to know is APY, annual percentage yield.\nPark $1,000 at 4% APY, do absolutely nothing,\nand a year later it's $1,040. Free money for sleeping.",
                 mood: .hype, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "My first bank paid 0.01%. A penny a year per hundred.\nSwitched to an online savings account —\nsame money, actual interest. Took twenty minutes.",
+                text: "My first bank paid 0.01%. A penny a year per hundred.\nSwitched to an online savings account.\nSame money, actual interest. Took twenty minutes.",
                 mood: .calm, cily: .happy, haptic: .tap, animation: .push
             )
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Maya's torn: \"But I LIKE seeing my money.\" Drawer or savings account — where does the fund live?",
+                "Maya's torn: \"But I LIKE seeing my money.\" Drawer or savings account, where does the fund live?",
                 variants: [
-                    .money(.partTimeJob): "Same question for both of you: where should the money live — somewhere grabbable, or somewhere that grows?"
+                    .money(.partTimeJob): "Same question for both of you: where should the money live, somewhere grabbable, or somewhere that grows?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -561,7 +561,7 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Two weeks later the drawer is $14 lighter.\nNo thief. Just late-night snack runs —\ndrawer money is too easy to grab.",
+                        text: "Two weeks later the drawer is $14 lighter.\nNo thief. Just late-night snack runs.\nDrawer money is too easy to grab.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
@@ -590,9 +590,9 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Your money just got a job of its own, {name}.\nChecking moves it, savings grows it —\nand interest never calls in sick.",
+                    "Your money just got a job of its own, {name}.\nChecking moves it, savings grows it,\nand interest never calls in sick.",
                     variants: [
-                        .money(.noIncomeYet): "Now you know where money should live, {name} —\nbefore you've even earned your first paycheck.\nChecking moves it. Savings grows it."
+                        .money(.noIncomeYet): "Now you know where money should live, {name},\nbefore you've even earned your first paycheck.\nChecking moves it. Savings grows it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -601,13 +601,13 @@ enum BudgetCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next: a hoodie drop. Limited. One hour only.\nDev says it costs way more than the price tag —\nand he can prove it with math.",
+            text: "Next: a hoodie drop. Limited. One hour only.\nDev says it costs way more than the price tag,\nand he can prove it with math.",
             mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — bc_06 "Opportunity Cost"
+    // EPISODE 6 - bc_06 "Opportunity Cost"
     // The one-hour hoodie drop vs everything those dollars could become.
     // ─────────────────────────────────────────────────────────────────────
     private static let opportunityCost = StoryEpisode(
@@ -626,7 +626,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "THE HOODIE. THE one. $60.\nit sells out in an HOUR.\ntell me not to. actually don't tell me anything.",
                     variants: [
-                        .money(.partTimeJob): "THE HOODIE. $60. one hour.\nthat's like a whole shift of your life —\nwait no don't do that math. DON'T."
+                        .money(.partTimeJob): "THE HOODIE. $60. one hour.\nthat's like a whole shift of your life.\nwait no don't do that math. DON'T."
                     ]
                 ),
                 mood: .tension, cily: .worried, haptic: .warning, animation: .slam,
@@ -637,7 +637,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Price tags lie by omission.\n$60 isn't just $60 — it's everything else\nthose dollars could have become. That's opportunity cost.",
+                    "Price tags lie by omission.\n$60 isn't just $60. It's everything else\nthose dollars could have become. That's opportunity cost.",
                     variants: [
                         .age(.youngTeen): "Here's the hidden price: spend $60 on the hoodie\nand you also spend the OTHER things\nthat $60 could've been. That's opportunity cost.",
                         .age(.olderTeen): "Opportunity cost: the value of the next-best thing\nyou give up. Every purchase quietly\noutbids something else you wanted more."
@@ -660,7 +660,7 @@ enum BudgetCityStories {
             prompt: StoryText(
                 "32 minutes left. Maya's finger is on checkout. The fund is SO close to the ticket. One word from you decides it.",
                 variants: [
-                    .money(.allowanceGifts): "32 minutes left. That $60 is two months of your allowance — and a third of Maya's ticket. One word decides it."
+                    .money(.allowanceGifts): "32 minutes left. That $60 is two months of your allowance, and a third of Maya's ticket. One word decides it."
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -671,12 +671,12 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "The hoodie arrives. It's fine.\nThe fund is now three weeks behind schedule —\nand the hoodie has been worn exactly twice.",
+                        text: "The hoodie arrives. It's fine.\nThe fund is now three weeks behind schedule,\nand the hoodie has been worn exactly twice.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "No shame — this is THE most human mistake.\nJust make the trade visible next time:\n\"this hoodie\" versus \"that ticket.\" Then choose on purpose.",
+                        text: "No shame. This is THE most human mistake.\nJust make the trade visible next time:\n\"this hoodie\" versus \"that ticket.\" Then choose on purpose.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -702,7 +702,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "That's the most powerful question in money, {name}:\nnot \"can I afford it?\" but \"what am I trading for it?\"\nAsk it once per purchase. It never wears out.",
                     variants: [
-                        .money(.partTimeJob): "You earn your money in hours, {name} —\nso every price is really a number of hours.\n\"What am I trading?\" Ask it. Every checkout."
+                        .money(.partTimeJob): "You earn your money in hours, {name},\nso every price is really a number of hours.\n\"What am I trading?\" Ask it. Every checkout."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -717,7 +717,7 @@ enum BudgetCityStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — bc_07 "Scam Protection"
+    // EPISODE 7 - bc_07 "Scam Protection"
     // The money flipper comes for the festival fund. Red flags 101.
     // ─────────────────────────────────────────────────────────────────────
     private static let scamProtection = StoryEpisode(
@@ -732,16 +732,16 @@ enum BudgetCityStories {
                     "11:48 PM. Maya's message requests.\nProfile pic: rented sports car.\nBio: \"helping the youth build wealth 💸\"",
                     variants: [
                         .money(.noIncomeYet):    "11:48 PM. Maya's message requests.\nProfile pic: rented sports car.\nThey target teens who haven't seen the trick yet.",
-                        .money(.partTimeJob):    "11:48 PM. Maya forwards you the DM —\nbecause the same account just messaged YOU.\nThey found the kids with paychecks."
+                        .money(.partTimeJob):    "11:48 PM. Maya forwards you the DM,\nbecause the same account just messaged YOU.\nThey found the kids with paychecks."
                     ]
                 ),
                 mood: .mystery, cily: .worried, haptic: .medium, animation: .reveal
             ),
             StoryBeat(
                 speaker: .narrator,
-                text: "\"Send $50 tonight, get $500 Friday.\nGuaranteed. Don't tell anyone —\nspots are limited. ⏳\"",
+                text: "\"Send $50 tonight, get $500 Friday.\nGuaranteed. Don't tell anyone.\nSpots are limited. ⏳\"",
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .alert,
-                stat: StoryStat(value: "$500", label: "\"guaranteed\" — by a stranger with a timer")
+                stat: StoryStat(value: "$500", label: "\"guaranteed\" by a stranger with a timer")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -756,7 +756,7 @@ enum BudgetCityStories {
                     "Scam checklist. Urgency: ⏳ check.\nGuaranteed returns: check. Secrecy: \"don't tell anyone.\"\nThree for three. That's not an opportunity, it's a script.",
                     variants: [
                         .age(.youngTeen): "Three red flags, every time:\nthey rush you, they \"guarantee\" money,\nand they say keep it secret. This has all three.",
-                        .age(.olderTeen): "Urgency, guaranteed returns, secrecy —\nthe scam trifecta. Real investments survive\nquestions, time, and a search on FINRA BrokerCheck."
+                        .age(.olderTeen): "Urgency, guaranteed returns, secrecy:\nthe scam trifecta. Real investments survive\nquestions, time, and a search on FINRA BrokerCheck."
                     ]
                 ),
                 mood: .tension, cily: .thinking, haptic: .tap, animation: .drift
@@ -776,7 +776,7 @@ enum BudgetCityStories {
             prompt: StoryText(
                 "Maya's typing \"ok how do I start.\" You have about four seconds.",
                 variants: [
-                    .money(.partTimeJob): "The DM sits in YOUR inbox too — and you've got real money now. Four seconds. What happens?"
+                    .money(.partTimeJob): "The DM sits in YOUR inbox too, and you've got real money now. Four seconds. What happens?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -787,12 +787,12 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "$50 sent. Instantly: \"processing fee — $100 to unlock.\"\nThen the block. The $50 is simply gone.\nThere is no Friday. There never was.",
+                        text: "$50 sent. Instantly: \"processing fee, $100 to unlock.\"\nThen the block. The $50 is simply gone.\nThere is no Friday. There never was.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "The \"small test amount\" IS the scam —\nthey run it on a thousand people at once.\nReport, block, and let the lesson cost $50, not $500.",
+                        text: "The \"small test amount\" IS the scam.\nThey run it on a thousand people at once.\nReport, block, and let the lesson cost $50, not $500.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -805,7 +805,7 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Reported. By Sunday the account is deleted —\nit had messaged half the school.\nThe festival fund never even noticed the attack.",
+                        text: "Reported. By Sunday the account is deleted.\nIt had messaged half the school.\nThe festival fund never even noticed the attack.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -816,7 +816,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Defense is a money skill too, {name} —\nmaybe the most underrated one.\nEvery dollar you don't lose is a dollar you didn't have to earn twice.",
+                    "Defense is a money skill too, {name},\nmaybe the most underrated one.\nEvery dollar you don't lose is a dollar you didn't have to earn twice.",
                     variants: [
                         .money(.allowanceGifts): "You just guarded money you worked weeks to gather, {name}.\nScammers count on teens not knowing the flags.\nNow you're the friend who does."
                     ]
@@ -827,14 +827,14 @@ enum BudgetCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Two weeks until tickets drop.\nEvery skill from Budget City — one final exam.\nThe budget challenge starts now.",
+            text: "Two weeks until tickets drop.\nEvery skill from Budget City, one final exam.\nThe budget challenge starts now.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 8 — bc_08 "Budget Challenge"
-    // The final two weeks. Every dollar gets a job — or the ticket slips.
+    // EPISODE 8 - bc_08 "Budget Challenge"
+    // The final two weeks. Every dollar gets a job, or the ticket slips.
     // ─────────────────────────────────────────────────────────────────────
     private static let budgetChallenge = StoryEpisode(
         lessonID: "bc_08",
@@ -847,7 +847,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "Fourteen days until tickets drop.\nThe whiteboard in Maya's room reads like a heist plan.",
                     variants: [
-                        .money(.noIncomeYet):    "Fourteen days until tickets drop.\nMaya's whiteboard is a heist plan —\nand you're the one who taught the crew everything.",
+                        .money(.noIncomeYet):    "Fourteen days until tickets drop.\nMaya's whiteboard is a heist plan,\nand you're the one who taught the crew everything.",
                         .money(.partTimeJob):    "Fourteen days until tickets drop.\nTwo more paychecks between you and the number.\nThe whiteboard knows exactly where each dollar goes."
                     ]
                 ),
@@ -857,7 +857,7 @@ enum BudgetCityStories {
                 speaker: .narrator,
                 text: "Ticket $180. Bus to the venue $14.\nFood money $25. Current fund: $171.",
                 mood: .tension, cily: .thinking, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "$48.00", label: "still needed — in fourteen days")
+                stat: StoryStat(value: "$48.00", label: "still needed, in fourteen days")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -869,30 +869,30 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Boss level rules: every dollar gets a job\nBEFORE the week starts. Needs, wants, savings —\nnothing wanders in unassigned.",
+                    "Boss level rules: every dollar gets a job\nBEFORE the week starts. Needs, wants, savings,\nnothing wanders in unassigned.",
                     variants: [
                         .age(.youngTeen): "Boss level rule: give every dollar a job\nbefore the week starts.\nMoney without a job goes missing. Every time.",
-                        .age(.olderTeen): "Two weeks of zero-based thinking:\nevery dollar assigned before the week starts —\nincome minus jobs equals exactly zero."
+                        .age(.olderTeen): "Two weeks of zero-based thinking:\nevery dollar assigned before the week starts,\nincome minus jobs equals exactly zero."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "This is game day. You don't learn new plays now —\nyou run the ones you drilled.\nSort, split, shield, skip. You know all four.",
+                text: "This is game day. You don't learn new plays now.\nYou run the ones you drilled.\nSort, split, shield, skip. You know all four.",
                 mood: .hype, cily: .happy, haptic: .tap, animation: .push
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "And the cushion stays OFF the table —\na concert is not an emergency.\nThe plan has to win this with regular money.",
+                text: "And the cushion stays OFF the table.\nA concert is not an emergency.\nThe plan has to win this with regular money.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             )
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Two weeks. $48 to find. Run the full written plan — or trust the instincts you've built and wing it?",
+                "Two weeks. $48 to find. Run the full written plan, or trust the instincts you've built and wing it?",
                 variants: [
-                    .money(.partTimeJob): "Two paychecks. $48 to find. Full written plan for every dollar — or trust your instincts and wing it?"
+                    .money(.partTimeJob): "Two paychecks. $48 to find. Full written plan for every dollar, or trust your instincts and wing it?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -905,11 +905,11 @@ enum BudgetCityStories {
                         speaker: .narrator,
                         text: "Day 9: the birthday dinner runs $22, not $10.\nDay 12: \"one small\" delivery order.\nTicket morning: $11 short. Eleven. Dollars.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam,
-                        stat: StoryStat(value: "-$11.00", label: "short on ticket morning — winging it")
+                        stat: StoryStat(value: "-$11.00", label: "short on ticket morning, winging it")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Instincts are great — but a written plan\ncatches the $22 dinner BEFORE it happens.\nPlans aren't cages. They're radar.",
+                        text: "Instincts are great, but a written plan\ncatches the $22 dinner BEFORE it happens.\nPlans aren't cages. They're radar.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -932,15 +932,15 @@ enum BudgetCityStories {
         payoff: [
             StoryBeat(
                 speaker: .narrator,
-                text: "Ticket morning. Fund balance: $223.\nTicket, bus, food — covered. With change.",
+                text: "Ticket morning. Fund balance: $223.\nTicket, bus, food, all covered. With change.",
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .reveal
             ),
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Ten weeks ago this was a yard sale and an empty jar, {name}.\nYou didn't get lucky. You built a system —\nand the system just bought a ticket.",
+                    "Ten weeks ago this was a yard sale and an empty jar, {name}.\nYou didn't get lucky. You built a system,\nand the system just bought a ticket.",
                     variants: [
-                        .money(.noIncomeYet): "Ten weeks ago this was a yard sale and an empty jar, {name}.\nYou learned the whole system before your first paycheck —\nimagine what happens when real income shows up."
+                        .money(.noIncomeYet): "Ten weeks ago this was a yard sale and an empty jar, {name}.\nYou learned the whole system before your first paycheck.\nImagine what happens when real income shows up."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -955,7 +955,7 @@ enum BudgetCityStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 9 — bc_09 "Choose Your Bank"
+    // EPISODE 9 - bc_09 "Choose Your Bank"
     // The $12 leak. Fees, FDIC/NCUA, and firing a bank that doesn't earn you.
     // ─────────────────────────────────────────────────────────────────────
     private static let chooseYourBank = StoryEpisode(
@@ -969,8 +969,8 @@ enum BudgetCityStories {
                 text: StoryText(
                     "Monday. Maya scrolls her bank statement for the first time ever.\nThere it is. Same day, every month. Quiet as a leak.",
                     variants: [
-                        .money(.partTimeJob):    "Monday. Maya's statement — and yours.\nSame line, same day, every month.\nQuiet as a leak. Check yours. Seriously.",
-                        .money(.allowanceGifts): "Monday. Maya reads her bank statement\nfor the first time ever. There it is —\nsame day, every month. Quiet as a leak."
+                        .money(.partTimeJob):    "Monday. Maya's statement, and yours.\nSame line, same day, every month.\nQuiet as a leak. Check yours. Seriously.",
+                        .money(.allowanceGifts): "Monday. Maya reads her bank statement\nfor the first time ever. There it is,\nsame day, every month. Quiet as a leak."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
@@ -979,7 +979,7 @@ enum BudgetCityStories {
                 speaker: .narrator,
                 text: "\"Monthly maintenance fee.\"\nMaintenance of WHAT, exactly?",
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "-$12.00", label: "every month — $144 a year")
+                stat: StoryStat(value: "-$12.00", label: "every month. $144 a year")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -993,7 +993,7 @@ enum BudgetCityStories {
                 text: StoryText(
                     "Banks are stores, and you're the customer.\nCompare them: monthly fees, minimum balances,\nAPY on savings, ATM access. They are NOT all the same.",
                     variants: [
-                        .age(.youngTeen): "Banks are like stores — some charge you\njust for walking in. Compare fees and interest.\nThe good ones charge $0 and still pay you.",
+                        .age(.youngTeen): "Banks are like stores. Some charge you\njust for walking in. Compare fees and interest.\nThe good ones charge $0 and still pay you.",
                         .age(.olderTeen): "Selection criteria: fees, minimum balances,\noverdraft policy, APY, ATM network.\nBig banks often charge $12/month unless you park $1,500."
                     ]
                 ),
@@ -1001,12 +1001,12 @@ enum BudgetCityStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "I moved to a credit union at 19 — member-owned,\nso the profits flow back as lower fees and better rates.\nJoined through my school in one afternoon.",
+                text: "I moved to a credit union at 19. It's member-owned,\nso the profits flow back as lower fees and better rates.\nJoined through my school in one afternoon.",
                 mood: .calm, cily: .happy, haptic: .tap, animation: .push
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "One non-negotiable wherever you go:\nFDIC insurance at banks, NCUA at credit unions —\nyour money is protected up to $250,000. Look for the logo.",
+                text: "One non-negotiable wherever you go:\nFDIC insurance at banks, NCUA at credit unions,\nyour money is protected up to $250,000. Look for the logo.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             )
         ],
@@ -1025,7 +1025,7 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Twelve dollars, twelve months: $144 a year.\nThat's eighty percent of a Solstice ticket —\npaid annually, for the privilege of being ignored.",
+                        text: "Twelve dollars, twelve months: $144 a year.\nThat's eighty percent of a Solstice ticket,\npaid annually, for the privilege of being ignored.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
@@ -1054,7 +1054,7 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You just learned the quietest money skill, {name}:\nreading the statement. Banks work for YOU —\nand the ones that don't can be fired in an afternoon.",
+                    "You just learned the quietest money skill, {name}:\nreading the statement. Banks work for YOU,\nand the ones that don't can be fired in an afternoon.",
                     variants: [
                         .money(.noIncomeYet): "When you open your first account, {name},\nyou'll know exactly what to look for:\nno fees, real interest, insured. Most adults learn this late."
                     ]
@@ -1065,27 +1065,27 @@ enum BudgetCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Friday. 10:00 AM. Tickets go live —\nand the ticket site has been studying you for weeks.\nCountdown timers. \"Only 12 left.\" It knows your weaknesses.",
+            text: "Friday. 10:00 AM. Tickets go live,\nand the ticket site has been studying you for weeks.\nCountdown timers. \"Only 12 left.\" It knows your weaknesses.",
             mood: .mystery, cily: .worried, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 10 — bc_10 "How Ads Hack Your Brain" — SEASON FINALE
+    // EPISODE 10 - bc_10 "How Ads Hack Your Brain" - SEASON FINALE
     // Checkout dark patterns vs ten weeks of skills. Then: Solstice.
     // ─────────────────────────────────────────────────────────────────────
     private static let adsHackYourBrain = StoryEpisode(
         lessonID: "bc_10",
         episodeNumber: 10,
         title: "{Name} vs. The Checkout Machine",
-        tagline: "Season finale. The last boss isn't a scammer — it's the buy button.",
+        tagline: "Season finale. The last boss isn't a scammer. It's the buy button.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
                     "Friday. 9:58 AM. The queue page loads.\nTen weeks of saving comes down to one checkout screen.",
                     variants: [
-                        .money(.noIncomeYet):    "Friday. 9:58 AM. The queue page loads.\nMaya's ten weeks of saving — guarded by you —\ncomes down to one checkout screen.",
+                        .money(.noIncomeYet):    "Friday. 9:58 AM. The queue page loads.\nMaya's ten weeks of saving, guarded by you,\ncomes down to one checkout screen.",
                         .money(.partTimeJob):    "Friday. 9:58 AM. The queue page loads.\nEvery shift you worked is in this fund.\nThe checkout screen knows that, somehow."
                     ]
                 ),
@@ -1093,9 +1093,9 @@ enum BudgetCityStories {
             ),
             StoryBeat(
                 speaker: .narrator,
-                text: "A red timer. \"87% SOLD.\" \"3,412 people viewing.\"\nA pre-checked box: \"Fan Bundle — BEST VALUE.\"",
+                text: "A red timer. \"87% SOLD.\" \"3,412 people viewing.\"\nA pre-checked box: \"Fan Bundle, BEST VALUE.\"",
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .alert,
-                stat: StoryStat(value: "04:59", label: "\"cart expires\" — says the machine")
+                stat: StoryStat(value: "04:59", label: "\"cart expires\" says the machine")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -1109,8 +1109,8 @@ enum BudgetCityStories {
                 text: StoryText(
                     "Every pixel on this page has a name.\nFake timer: urgency. \"87% sold\": scarcity.\n\"3,412 viewing\": social proof. It's a feelings factory.",
                     variants: [
-                        .age(.youngTeen): "Those tricks have names. The timer makes panic.\n\"Only 3 left\" makes fear. \"Everyone's buying\" makes FOMO.\nThey're manufactured feelings — not facts.",
-                        .age(.olderTeen): "Urgency, scarcity, social proof, decoy pricing —\nbehavioral economics, weaponized.\nThe pre-checked box alone is worth millions to them."
+                        .age(.youngTeen): "Those tricks have names. The timer makes panic.\n\"Only 3 left\" makes fear. \"Everyone's buying\" makes FOMO.\nThey're manufactured feelings, not facts.",
+                        .age(.olderTeen): "Urgency, scarcity, social proof, decoy pricing:\nbehavioral economics, weaponized.\nThe pre-checked box alone is worth millions to them."
                     ]
                 ),
                 mood: .tension, cily: .thinking, haptic: .tap, animation: .drift
@@ -1130,7 +1130,7 @@ enum BudgetCityStories {
             prompt: StoryText(
                 "Timer's at 2:11. Plain ticket: $180. The glowing Fan Bundle: $260. The fund holds $223. Final answer?",
                 variants: [
-                    .money(.partTimeJob): "Timer's at 2:11. Plain ticket: $180 — or the $260 bundle, which costs you extra shifts you haven't worked yet. Final answer?"
+                    .money(.partTimeJob): "Timer's at 2:11. Plain ticket: $180, or the $260 bundle, which costs you extra shifts you haven't worked yet. Final answer?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -1141,13 +1141,13 @@ enum BudgetCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "The bundle clears out the entire fund — and then some.\nBus money: gone. Food money: gone.\nThe \"exclusive poster\" retails for $9.",
+                        text: "The bundle clears out the entire fund, and then some.\nBus money: gone. Food money: gone.\nThe \"exclusive poster\" retails for $9.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam,
                         stat: StoryStat(value: "-$37.00", label: "overdrawn by gold letters")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "\"Best value\" is THEIR best value, not yours.\nThe machine won this round — but now you've seen\nits whole playbook. It only works on people who haven't.",
+                        text: "\"Best value\" is THEIR best value, not yours.\nThe machine won this round, but now you've seen\nits whole playbook. It only works on people who haven't.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -1155,7 +1155,7 @@ enum BudgetCityStories {
             optionB: StoryChoiceOption(
                 icon: "ticket.fill",
                 label: "\"Uncheck the box. Plain ticket.\"",
-                sublabel: "The plan decides — not the timer",
+                sublabel: "The plan decides, not the timer",
                 isWise: true,
                 consequence: [
                     StoryBeat(
@@ -1176,10 +1176,10 @@ enum BudgetCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Ten weeks ago: a yard sale and an empty wallet.\nTonight exists because of every skill you stacked, {name}.\nThat's Budget City — cleared. The season is yours.",
+                    "Ten weeks ago: a yard sale and an empty wallet.\nTonight exists because of every skill you stacked, {name}.\nThat's Budget City, cleared. The season is yours.",
                     variants: [
-                        .money(.allowanceGifts): "Ten weeks ago: a yard sale and an empty wallet.\nYou built this on allowance and discipline, {name}.\nThat's Budget City — cleared. The season is yours.",
-                        .money(.partTimeJob):    "Ten weeks ago: a yard sale and loose change.\nEvery shift, every skip, every plan led here, {name}.\nThat's Budget City — cleared. The season is yours."
+                        .money(.allowanceGifts): "Ten weeks ago: a yard sale and an empty wallet.\nYou built this on allowance and discipline, {name}.\nThat's Budget City, cleared. The season is yours.",
+                        .money(.partTimeJob):    "Ten weeks ago: a yard sale and loose change.\nEvery shift, every skip, every plan led here, {name}.\nThat's Budget City, cleared. The season is yours."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,

@@ -1,5 +1,5 @@
 // LeagueView.swift
-// ecily — Social hub: leaderboard, challenges, friends
+// ecily, Social hub: leaderboard, challenges, friends
 
 import SwiftUI
 import FirebaseFirestore
@@ -213,7 +213,7 @@ private struct LeaderboardTab: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0) {
-                // Your rank hero — always first
+                // Your rank hero, always first
                 if let entry = myEntry {
                     myRankHero(entry: entry)
                         .padding(.horizontal, 20)
@@ -639,7 +639,7 @@ private struct ChallengesTab: View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0) {
 
-                // Weekly challenges — fresh every Monday
+                // Weekly challenges, fresh every Monday
                 WeeklyChallengesSection()
                     .padding(.top, 16)
                     .opacity(appeared ? 1 : 0)

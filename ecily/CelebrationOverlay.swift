@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Reusable big-moment overlay: level-up, lesson complete, streak saved.
-//  Self-contained — uses EcilyDesign tokens, haptics, and a cancel-on-tap dismiss.
+//  Self-contained, uses EcilyDesign tokens, haptics, and a cancel-on-tap dismiss.
 //  Attach via `.celebration(kind:)` modifier on any view.
 //
 
@@ -66,7 +66,7 @@ struct CelebrationOverlay: View {
 
     private var isDark: Bool { colorScheme == .dark }
 
-    /// Per-particle spec — seeded ONCE at init so SwiftUI re-renders never
+    /// Per-particle spec, seeded ONCE at init so SwiftUI re-renders never
     /// re-roll sizes or positions (no mid-celebration jitter).
     private struct Mote: Identifiable {
         let id: Int
@@ -90,7 +90,7 @@ struct CelebrationOverlay: View {
 
     var body: some View {
         ZStack {
-            // Dim backdrop — material depth, tap anywhere to dismiss
+            // Dim backdrop, material depth, tap anywhere to dismiss
             Rectangle()
                 .fill(.ultraThinMaterial)
                 .overlay(Color.black.opacity(isDark ? 0.40 : 0.25))
@@ -109,13 +109,13 @@ struct CelebrationOverlay: View {
                     )
                 )
                 .frame(width: 440, height: 440)
-                // Reduce motion: the glow fades in place — no expanding bloom.
+                // Reduce motion: the glow fades in place, no expanding bloom.
                 .scaleEffect(didAppear ? 1.0 : (reduceMotion ? 1.0 : 0.4))
                 .opacity(didAppear ? 1 : 0)
                 .blur(radius: 10)
                 .allowsHitTesting(false)
 
-            // Floating particles — accent motes drifting up, per-particle physics.
+            // Floating particles, accent motes drifting up, per-particle physics.
             if !reduceMotion && motesAlive {
                 TimelineView(.animation) { timeline in
                     let t = timeline.date.timeIntervalSince(startDate)
@@ -137,7 +137,7 @@ struct CelebrationOverlay: View {
                 .allowsHitTesting(false)
             }
 
-            // Main content — floats directly over the scrim; the radial glow
+            // Main content, floats directly over the scrim; the radial glow
             // behind it provides the locus, so no card chrome is needed.
             VStack(spacing: EcilyDesign.Spacing.md) {
                 CilyMascotView(size: 96, expression: .celebrating)
@@ -174,7 +174,7 @@ struct CelebrationOverlay: View {
             .padding(EcilyDesign.Spacing.lg)
             .frame(maxWidth: 320)
             // Exit continues the entry's momentum: in from 0.94, out through 1.02.
-            // Reduce motion: pure crossfade — the card holds its place.
+            // Reduce motion: pure crossfade, the card holds its place.
             .scaleEffect(cardScale)
             .opacity(didAppear ? 1 : 0)
         }
@@ -200,7 +200,7 @@ struct CelebrationOverlay: View {
                 EcilySound.play(.lessonComplete)
             }
         }
-        // Motes are a moment, not an ambience — kill the layer once they've
+        // Motes are a moment, not an ambience, kill the layer once they've
         // faded. `.task` cancels with the view, so the write can never land
         // after the overlay is dismissed.
         .task {
@@ -225,7 +225,7 @@ struct CelebrationOverlay: View {
         }
         // Hand control back once the fade has perceptually settled (~0.3s).
         // Unstructured on purpose: removal must complete even if SwiftUI
-        // tears the overlay down first — clearing the binding is idempotent.
+        // tears the overlay down first, clearing the binding is idempotent.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 300_000_000)
             onDismiss()

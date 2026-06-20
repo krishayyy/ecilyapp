@@ -6,7 +6,7 @@
 //
 //  Season arc: Maya needs concert money, so she goes after her first real job.
 //  Resume → interview → paycheck shock → wage rights → side hustle →
-//  the raise ask → gig taxes. You are with her every step — or living it
+//  the raise ask → gig taxes. You are with her every step, or living it
 //  yourself, depending on your money situation.
 //
 
@@ -25,7 +25,7 @@ enum FirstJobStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — fj_01 "Resume That Gets Hired"
+    // EPISODE 1: fj_01 "Resume That Gets Hired"
     // The smoothie shop is hiring. Maya's resume is one sad line.
     // ─────────────────────────────────────────────────────────────────────
     private static let resume = StoryEpisode(
@@ -40,7 +40,7 @@ enum FirstJobStories {
                 text: StoryText(
                     "Summer. The smoothie shop posts a sign:\nNOW HIRING. The whole crew sees it at once.",
                     variants: [
-                        .money(.noIncomeYet):    "Summer. The smoothie shop posts: NOW HIRING.\nYour group chat lights up — Maya wants in.",
+                        .money(.noIncomeYet):    "Summer. The smoothie shop posts: NOW HIRING.\nYour group chat lights up. Maya wants in.",
                         .money(.allowanceGifts): "Summer. Allowance only stretches so far.\nThen the smoothie shop posts: NOW HIRING.",
                         .money(.partTimeJob):    "Summer. The smoothie shop posts: NOW HIRING.\nBetter hours than your gig. Maya wants in too."
                     ]
@@ -71,7 +71,7 @@ enum FirstJobStories {
         rising: [
             StoryBeat(
                 speaker: .jordan,
-                text: "My first resume said 'good with people.'\nZero callbacks. I rewrote it with actual proof —\nthree interviews in a week. Proof beats vibes.",
+                text: "My first resume said 'good with people.'\nZero callbacks. I rewrote it with actual proof.\nThree interviews in a week. Proof beats vibes.",
                 mood: .calm,
                 cily: .thinking,
                 haptic: .tap,
@@ -79,7 +79,7 @@ enum FirstJobStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Quick check for {state}: {statefact}\nAnd no job history needed — clubs, volunteering,\nskills, awards. It all counts.",
+                text: "Quick check for {state}: {statefact}\nAnd no job history needed. Clubs, volunteering,\nskills, awards. It all counts.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -104,7 +104,7 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya's resume is one line long and the page is staring back. What do you tell her?",
                 variants: [
-                    .money(.partTimeJob): "Maya's resume is one line long — and yours could use the same fix. What's the move?"
+                    .money(.partTimeJob): "Maya's resume is one line long, and yours could use the same fix. What's the move?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -123,7 +123,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Fluff is invisible ink.\nOne page of real, specific things —\nthat's what survives the six seconds.",
+                        text: "Fluff is invisible ink.\nOne page of real, specific things.\nThat's what survives the six seconds.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -156,7 +156,7 @@ enum FirstJobStories {
                     "One page. Real things. Numbers where you can.\nThat's a resume that gets read, {name}.",
                     variants: [
                         .money(.noIncomeYet): "You just watched a blank page become a callback.\nWhen it's your turn, {name}, you already know the recipe.",
-                        .money(.partTimeJob): "Yours deserves the same upgrade, {name}.\nReal things, numbers attached — that's the whole trick."
+                        .money(.partTimeJob): "Yours deserves the same upgrade, {name}.\nReal things, numbers attached. That's the whole trick."
                     ]
                 ),
                 mood: .triumph,
@@ -177,7 +177,7 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — fj_02 "Nail the Interview"
+    // EPISODE 2: fj_02 "Nail the Interview"
     // Tuesday, 4 PM. Maya faces the manager. STAR method saves the day.
     // ─────────────────────────────────────────────────────────────────────
     private static let interview = StoryEpisode(
@@ -192,7 +192,7 @@ enum FirstJobStories {
                 text: StoryText(
                     "Tuesday. 3:51 PM.\nNine minutes to Maya's first interview.",
                     variants: [
-                        .money(.noIncomeYet):    "Tuesday. 3:51 PM.\nMaya's first interview is in nine minutes —\nand she's pacing outside the shop.",
+                        .money(.noIncomeYet):    "Tuesday. 3:51 PM.\nMaya's first interview is in nine minutes,\nand she's pacing outside the shop.",
                         .money(.partTimeJob):    "Tuesday. 3:51 PM.\nYou remember this exact feeling.\nMaya's first interview is in nine minutes."
                     ]
                 ),
@@ -265,7 +265,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Being yourself works — inside a structure.\nSTAR isn't fake. It's your real story,\ntold so the good part actually lands.",
+                        text: "Being yourself works, inside a structure.\nSTAR isn't fake. It's your real story,\ntold so the good part actually lands.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -306,8 +306,8 @@ enum FirstJobStories {
                 text: StoryText(
                     "A clean resume got the door open.\nA prepared answer walked through it.\nThat combo works everywhere, {name}.",
                     variants: [
-                        .money(.noIncomeYet): "Notice the pattern, {name}: nothing lucky happened.\nPreparation got the door open —\nand it'll open yours too, when you're ready.",
-                        .money(.partTimeJob): "Same playbook works for your next move, {name} —\nbetter shift, better gig, better pay.\nPreparation travels."
+                        .money(.noIncomeYet): "Notice the pattern, {name}: nothing lucky happened.\nPreparation got the door open,\nand it'll open yours too, when you're ready.",
+                        .money(.partTimeJob): "Same playbook works for your next move, {name}.\nBetter shift, better gig, better pay.\nPreparation travels."
                     ]
                 ),
                 mood: .triumph,
@@ -318,7 +318,7 @@ enum FirstJobStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Two weeks later, a piece of paper changes everything.\nNext: Maya's first paycheck —\nand the money that's missing from it.",
+            text: "Two weeks later, a piece of paper changes everything.\nNext: Maya's first paycheck,\nand the money that's missing from it.",
             mood: .mystery,
             cily: .thinking,
             haptic: .medium,
@@ -327,7 +327,7 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — fj_03 "Your First Paycheck"
+    // EPISODE 3: fj_03 "Your First Paycheck"
     // Gross vs net. Maya's $500 lands as $417.30 and she wants answers.
     // ─────────────────────────────────────────────────────────────────────
     private static let firstPaycheck = StoryEpisode(
@@ -340,10 +340,10 @@ enum FirstJobStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Friday. 3:47 PM.\nPayday — the one Maya's been counting down to.",
+                    "Friday. 3:47 PM.\nPayday, the one Maya's been counting down to.",
                     variants: [
-                        .money(.noIncomeYet):    "Friday. 3:47 PM.\nThe group chat explodes —\nMaya's first paycheck just landed.",
-                        .money(.allowanceGifts): "Friday. 3:47 PM.\nAllowance day for you —\nfirst real paycheck day for Maya.",
+                        .money(.noIncomeYet):    "Friday. 3:47 PM.\nThe group chat explodes.\nMaya's first paycheck just landed.",
+                        .money(.allowanceGifts): "Friday. 3:47 PM.\nAllowance day for you,\nfirst real paycheck day for Maya.",
                         .money(.partTimeJob):    "Friday. 3:47 PM.\nYour check hits. So does Maya's first one.\nYours, you've seen before. Hers is about to surprise her."
                     ]
                 ),
@@ -387,7 +387,7 @@ enum FirstJobStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "FICA — Social Security and Medicare — takes 7.65%.\nThen federal withholding. And in {state}? {statefact}",
+                text: "FICA, which is Social Security and Medicare, takes 7.65%.\nThen federal withholding. And in {state}? {statefact}",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -406,7 +406,7 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya wants to lock in the $89 concert ticket TONIGHT, math based on her $500. What do you tell her?",
                 variants: [
-                    .money(.partTimeJob): "Maya's pre-spending her $500 gross on the $89 ticket — and you've made this exact math mistake before. What do you say?"
+                    .money(.partTimeJob): "Maya's pre-spending her $500 gross on the $89 ticket, and you've made this exact math mistake before. What do you say?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -422,7 +422,7 @@ enum FirstJobStories {
                         cily: .worried,
                         haptic: .error,
                         animation: .slam,
-                        stat: StoryStat(value: "$417.30", label: "net — not the $500 gross")
+                        stat: StoryStat(value: "$417.30", label: "net, not the $500 gross")
                     ),
                     StoryBeat(
                         speaker: .cily,
@@ -459,7 +459,7 @@ enum FirstJobStories {
                     "Now a paycheck can't surprise you, {name}.\nGross is the promise. Net is the reality.",
                     variants: [
                         .money(.noIncomeYet): "When your first paycheck comes, {name},\nyou'll already know the secret.\nGross is the promise. Net is the reality.",
-                        .money(.allowanceGifts): "Allowance has no deductions — paychecks do.\nNow you know before it ever stings, {name}.\nGross is the promise. Net is the reality."
+                        .money(.allowanceGifts): "Allowance has no deductions. Paychecks do.\nNow you know before it ever stings, {name}.\nGross is the promise. Net is the reality."
                     ]
                 ),
                 mood: .triumph,
@@ -480,7 +480,7 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — fj_04 "Minimum Wage in Your State"
+    // EPISODE 4: fj_04 "Minimum Wage in Your State"
     // Dev spots a pay-stub rate below the legal floor. Maya speaks up.
     // ─────────────────────────────────────────────────────────────────────
     private static let minimumWage = StoryEpisode(
@@ -511,8 +511,8 @@ enum FirstJobStories {
                 text: StoryText(
                     "Every state has a wage floor.\nMost workers can't legally be paid below it.\nStep one is knowing yours.",
                     variants: [
-                        .money(.noIncomeYet):    "Every state has a wage floor.\nMaya never checked hers.\nMost people never do — until it costs them.",
-                        .money(.partTimeJob):    "Every state has a wage floor.\nQuick — do you know yours, without looking?\nMaya didn't either."
+                        .money(.noIncomeYet):    "Every state has a wage floor.\nMaya never checked hers.\nMost people never do, until it costs them.",
+                        .money(.partTimeJob):    "Every state has a wage floor.\nQuick, do you know yours, without looking?\nMaya didn't either."
                     ]
                 ),
                 mood: .mystery,
@@ -525,7 +525,7 @@ enum FirstJobStories {
         rising: [
             StoryBeat(
                 speaker: .cily,
-                text: "Here's the fact that matters: {statefact}\nA few narrow exceptions exist — tipped roles,\nshort training windows — but the floor is the rule.",
+                text: "Here's the fact that matters: {statefact}\nA few narrow exceptions exist, like tipped roles\nand short training windows, but the floor is the rule.",
                 mood: .calm,
                 cily: .thinking,
                 haptic: .tick,
@@ -533,7 +533,7 @@ enum FirstJobStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "I got paid 'off the books' one summer.\nFelt easy — until my checks came short\nand I had zero proof. Know your rate. Keep stubs.",
+                text: "I got paid 'off the books' one summer.\nFelt easy, until my checks came short\nand I had zero proof. Know your rate. Keep stubs.",
                 mood: .tension,
                 cily: .worried,
                 haptic: .tap,
@@ -558,13 +558,13 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya's rate is below the floor and she knows it. She really needs this job. What do you tell her?",
                 variants: [
-                    .money(.partTimeJob): "Maya's rate is below the floor — and now you're side-eyeing your own stub. What's the move?"
+                    .money(.partTimeJob): "Maya's rate is below the floor, and now you're side-eyeing your own stub. What's the move?"
                 ]
             ),
             optionA: StoryChoiceOption(
                 icon: "zzz",
                 label: "\"Let it slide.\"",
-                sublabel: "Don't make it weird — you need this",
+                sublabel: "Don't make it weird, you need this",
                 isWise: false,
                 consequence: [
                     StoryBeat(
@@ -574,11 +574,11 @@ enum FirstJobStories {
                         cily: .worried,
                         haptic: .error,
                         animation: .push,
-                        stat: StoryStat(value: "$94", label: "earned, never paid — in 3 weeks")
+                        stat: StoryStat(value: "$94", label: "earned, never paid, in 3 weeks")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Knowing your rate isn't drama — it's protection.\nA calm question with the law behind it\nis still on the table. It's never too late to ask.",
+                        text: "Knowing your rate isn't drama. It's protection.\nA calm question with the law behind it\nis still on the table. It's never too late to ask.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -588,13 +588,13 @@ enum FirstJobStories {
             ),
             optionB: StoryChoiceOption(
                 icon: "doc.text.magnifyingglass",
-                label: "\"Ask — with the number.\"",
+                label: "\"Ask, with the number.\"",
                 sublabel: "Polite, calm, state rate in hand",
                 isWise: true,
                 consequence: [
                     StoryBeat(
                         speaker: .maya,
-                        text: "i said 'hey, my stub shows less than the state rate —\ncould you check it?' she looked it up. payroll error.\nFIXED. plus back pay?? being polite WITH RECEIPTS works.",
+                        text: "i said 'hey, my stub shows less than the state rate,\ncould you check it?' she looked it up. payroll error.\nFIXED. plus back pay?? being polite WITH RECEIPTS works.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -608,10 +608,10 @@ enum FirstJobStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Know your floor, keep your stubs, ask calmly.\nThat's not confrontation, {name} — that's competence.\nAnd if asking fails, the state labor board has your back.",
+                    "Know your floor, keep your stubs, ask calmly.\nThat's not confrontation, {name}. That's competence.\nAnd if asking fails, the state labor board has your back.",
                     variants: [
                         .money(.noIncomeYet): "File this away for day one of YOUR first job, {name}:\nknow the floor, keep the stubs, ask calmly.\nThe labor board exists if asking ever fails.",
-                        .money(.allowanceGifts): "No stubs to check yet, {name} — but now you'll\nwalk into your first job knowing the floor.\nMost people learn this the expensive way."
+                        .money(.allowanceGifts): "No stubs to check yet, {name}, but now you'll\nwalk into your first job knowing the floor.\nMost people learn this the expensive way."
                     ]
                 ),
                 mood: .triumph,
@@ -622,7 +622,7 @@ enum FirstJobStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Back pay or not, the concert fund is still short.\nNext: Dev's been hiding a second income —\nand it pays better per hour than the shop.",
+            text: "Back pay or not, the concert fund is still short.\nNext: Dev's been hiding a second income,\nand it pays better per hour than the shop.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,
@@ -631,7 +631,7 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — fj_05 "Side Hustles"
+    // EPISODE 5: fj_05 "Side Hustles"
     // The fund is $120 short with two weeks left. Skills beat schemes.
     // ─────────────────────────────────────────────────────────────────────
     private static let sideHustles = StoryEpisode(
@@ -645,7 +645,7 @@ enum FirstJobStories {
                 text: StoryText(
                     "Tickets go on sale in two weeks.\nThe fund is short, and shifts alone won't close it.",
                     variants: [
-                        .money(.noIncomeYet):    "Tickets drop in two weeks.\nMaya's fund is short — and you're realizing\nincome doesn't have to wait for a job.",
+                        .money(.noIncomeYet):    "Tickets drop in two weeks.\nMaya's fund is short, and you're realizing\nincome doesn't have to wait for a job.",
                         .money(.allowanceGifts): "Tickets drop in two weeks.\nAllowance math says you're short too.\nTime for income that isn't a paycheck.",
                         .money(.partTimeJob):    "Tickets drop in two weeks.\nYour shifts are maxed. Maya's are too.\nOne paycheck can't be the whole plan."
                     ]
@@ -676,7 +676,7 @@ enum FirstJobStories {
         rising: [
             StoryBeat(
                 speaker: .jordan,
-                text: "Sophomore year I pet-sat for the whole block.\nThat 'little' side money bought my first laptop.\nSide hustles aren't extra — they're a second engine.",
+                text: "Sophomore year I pet-sat for the whole block.\nThat 'little' side money bought my first laptop.\nSide hustles aren't extra. They're a second engine.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tap,
@@ -701,7 +701,7 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya found a video: 'Buy mystery return pallets, resell, GET RICH.' It costs her last $200. Or... she does killer custom phone cases. What do you say?",
                 variants: [
-                    .money(.allowanceGifts): "Maya wants to sink $200 into 'mystery return pallets' from a get-rich video. You've seen her custom phone cases — they're genuinely good. What do you say?"
+                    .money(.allowanceGifts): "Maya wants to sink $200 into 'mystery return pallets' from a get-rich video. You've seen her custom phone cases, they're genuinely good. What do you say?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -720,7 +720,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "A side hustle sells real value — a skill, a service.\n'Send money first, get rich after' isn't a hustle.\nIt's a lottery ticket with shipping fees.",
+                        text: "A side hustle sells real value, a skill, a service.\n'Send money first, get rich after' isn't a hustle.\nIt's a lottery ticket with shipping fees.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -750,10 +750,10 @@ enum FirstJobStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "One income is a tightrope. Two is a bridge.\nYou just watched the gap close, {name} —\nskills first, schemes never.",
+                    "One income is a tightrope. Two is a bridge.\nYou just watched the gap close, {name}.\nSkills first, schemes never.",
                     variants: [
                         .money(.noIncomeYet): "Here's the part that matters, {name}:\nMaya's hustle needed zero job history.\nA skill you already have can be income TODAY.",
-                        .money(.partTimeJob): "Your paycheck is engine one, {name}.\nWhat's your $25-an-hour skill?\nBecause you have one — everyone does."
+                        .money(.partTimeJob): "Your paycheck is engine one, {name}.\nWhat's your $25-an-hour skill?\nBecause you have one. Everyone does."
                     ]
                 ),
                 mood: .triumph,
@@ -764,7 +764,7 @@ enum FirstJobStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Heads up though — hustle money has a catch.\nNobody withholds taxes on it.\nFile that thought away. You'll need it.",
+                text: "Heads up though, hustle money has a catch.\nNobody withholds taxes on it.\nFile that thought away. You'll need it.",
                 mood: .mystery,
                 cily: .thinking,
                 haptic: .tap,
@@ -773,7 +773,7 @@ enum FirstJobStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Saturday, Maya sees the new hire's schedule —\nand his pay rate. A dollar more than hers.\nNext: the conversation nobody wants to have.",
+            text: "Saturday, Maya sees the new hire's schedule,\nand his pay rate. A dollar more than hers.\nNext: the conversation nobody wants to have.",
             mood: .mystery,
             cily: .worried,
             haptic: .medium,
@@ -782,8 +782,8 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — fj_06 "Negotiating Your Pay"
-    // The new hire makes more. Maya asks for a raise — the right way.
+    // EPISODE 6: fj_06 "Negotiating Your Pay"
+    // The new hire makes more. Maya asks for a raise, the right way.
     // ─────────────────────────────────────────────────────────────────────
     private static let negotiation = StoryEpisode(
         lessonID: "fj_06",
@@ -805,7 +805,7 @@ enum FirstJobStories {
                 text: StoryText(
                     "Here's the stat that should sting more:\nmost people never ask. Not once. Ever.",
                     variants: [
-                        .money(.noIncomeYet):    "Watch closely — this is the skill\nmost adults never learn:\nasking for more, out loud, on purpose.",
+                        .money(.noIncomeYet):    "Watch closely. This is the skill\nmost adults never learn:\nasking for more, out loud, on purpose.",
                         .money(.partTimeJob):    "Quick gut check: have YOU ever asked\nfor more at your job?\nMost people never do. Not once."
                     ]
                 ),
@@ -819,7 +819,7 @@ enum FirstJobStories {
         rising: [
             StoryBeat(
                 speaker: .jordan,
-                text: "I waited two years for a raise to 'just happen.'\nIt didn't. Then I asked once — fifteen minutes,\nsome research, a number. Got it. TWO YEARS, gone.",
+                text: "I waited two years for a raise to 'just happen.'\nIt didn't. Then I asked once. Fifteen minutes,\nsome research, a number. Got it. TWO YEARS, gone.",
                 mood: .tension,
                 cily: .worried,
                 haptic: .tap,
@@ -852,7 +852,7 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya's about to walk into the manager's office. What's the play you coach her on?",
                 variants: [
-                    .money(.partTimeJob): "Maya's walking into the office — and whatever you coach her to say, you know you'll have to use yourself someday. What's the play?"
+                    .money(.partTimeJob): "Maya's walking into the office, and whatever you coach her to say, you know you'll have to use yourself someday. What's the play?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -863,7 +863,7 @@ enum FirstJobStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "'This is UNFAIR' lands like a complaint, not a case.\nThe manager goes defensive. Meeting over in 90 seconds.\nNothing changes — except the vibe at work.",
+                        text: "'This is UNFAIR' lands like a complaint, not a case.\nThe manager goes defensive. Meeting over in 90 seconds.\nNothing changes, except the vibe at work.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .warning,
@@ -871,7 +871,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "A raise ask isn't a confrontation — it's a business case.\nThe good news: she can re-ask the right way\nnext month. The door isn't closed, just dented.",
+                        text: "A raise ask isn't a confrontation. It's a business case.\nThe good news: she can re-ask the right way\nnext month. The door isn't closed, just dented.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -896,7 +896,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .dev,
-                        text: "$1.50 more an hour, 15 hours a week.\nThat's about $1,170 a year —\nfrom one professional, prepared question.",
+                        text: "$1.50 more an hour, 15 hours a week.\nThat's about $1,170 a year,\nfrom one professional, prepared question.",
                         mood: .triumph,
                         cily: .happy,
                         haptic: .tap,
@@ -912,7 +912,7 @@ enum FirstJobStories {
                     "Research. Value. A specific number. Calm delivery.\nThat script works at 16 and at 36, {name}.\nThe first offer is the start, not the verdict.",
                     variants: [
                         .money(.noIncomeYet): "Save this script for your first offer, {name}:\nresearch, value, a specific number, calm.\nMost adults never learn it. You just did.",
-                        .money(.allowanceGifts): "This works beyond jobs, {name} — negotiating\nyour allowance, a price, a deal.\nResearch, value, number, calm. Every time."
+                        .money(.allowanceGifts): "This works beyond jobs, {name}, negotiating\nyour allowance, a price, a deal.\nResearch, value, number, calm. Every time."
                     ]
                 ),
                 mood: .triumph,
@@ -923,7 +923,7 @@ enum FirstJobStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "The fund is FULL. Tickets secured.\nThen Maya's delivery-gig app shows her summer total —\nand Jordan asks one terrifying question: 'taxes?'",
+            text: "The fund is FULL. Tickets secured.\nThen Maya's delivery-gig app shows her summer total,\nand Jordan asks one terrifying question: 'taxes?'",
             mood: .mystery,
             cily: .worried,
             haptic: .medium,
@@ -932,8 +932,8 @@ enum FirstJobStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — fj_07 "Gig Economy Taxes" — SEASON FINALE
-    // Maya's gig money has no withholding. The April trap — defused.
+    // EPISODE 7: fj_07 "Gig Economy Taxes" (SEASON FINALE)
+    // Maya's gig money has no withholding. The April trap, defused.
     // ─────────────────────────────────────────────────────────────────────
     private static let gigTaxes = StoryEpisode(
         lessonID: "fj_07",
@@ -945,10 +945,10 @@ enum FirstJobStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Season finale. The concert is in three weeks.\nMaya's gig app shows her summer total — and it's big.",
+                    "Season finale. The concert is in three weeks.\nMaya's gig app shows her summer total, and it's big.",
                     variants: [
                         .money(.noIncomeYet):    "Season finale. Concert in three weeks.\nMaya's delivery app shows her summer total.\nThe group chat is SCREAMING.",
-                        .money(.partTimeJob):    "Season finale. Concert in three weeks.\nMaya's gig total is big — and unlike your paycheck,\nnot one cent of tax came out of it."
+                        .money(.partTimeJob):    "Season finale. Concert in three weeks.\nMaya's gig total is big, and unlike your paycheck,\nnot one cent of tax came out of it."
                     ]
                 ),
                 mood: .hype,
@@ -991,7 +991,7 @@ enum FirstJobStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Self-employment tax alone is 15.3% —\non $3,000, that's roughly $460 owed.\nAnd in {state}? {statefact}",
+                text: "Self-employment tax alone is 15.3%.\nOn $3,000, that's roughly $460 owed.\nAnd in {state}? {statefact}",
                 mood: .tension,
                 cily: .thinking,
                 haptic: .tick,
@@ -1010,8 +1010,8 @@ enum FirstJobStories {
             prompt: StoryText(
                 "Maya's staring at her $3,000 like it's all spendable. The concert AND taxes both want this money. What's the call?",
                 variants: [
-                    .money(.allowanceGifts): "Maya thinks all $3,000 is spendable. You've never had a tax bill either — but you've seen this whole season. What's the call?",
-                    .money(.partTimeJob): "Maya thinks all $3,000 is spendable. Your W-2 job withholds for you — her gig doesn't. What's the call?"
+                    .money(.allowanceGifts): "Maya thinks all $3,000 is spendable. You've never had a tax bill either, but you've seen this whole season. What's the call?",
+                    .money(.partTimeJob): "Maya thinks all $3,000 is spendable. Your W-2 job withholds for you. Her gig doesn't. What's the call?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -1030,7 +1030,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Not a disaster — a payment plan exists — but rough.\nThe fix is boringly simple: 25-30% of every\ngig payout into a stash, the day it lands.",
+                        text: "Not a disaster, a payment plan exists, but rough.\nThe fix is boringly simple: 25-30% of every\ngig payout into a stash, the day it lands.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -1046,7 +1046,7 @@ enum FirstJobStories {
                 consequence: [
                     StoryBeat(
                         speaker: .maya,
-                        text: "moved $900 to a 'DO NOT TOUCH' stash.\ntracking my delivery miles too — dev says\nthey're deductible?? i'm basically a CFO now.",
+                        text: "moved $900 to a 'DO NOT TOUCH' stash.\ntracking my delivery miles too, dev says\nthey're deductible?? i'm basically a CFO now.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -1055,7 +1055,7 @@ enum FirstJobStories {
                     ),
                     StoryBeat(
                         speaker: .narrator,
-                        text: "April arrives. The bill comes — and bounces off.\nThe money was already sitting there, waiting.\nNo panic. No noodles. Just a paid bill.",
+                        text: "April arrives. The bill comes, and bounces off.\nThe money was already sitting there, waiting.\nNo panic. No noodles. Just a paid bill.",
                         mood: .triumph,
                         cily: .happy,
                         haptic: .tap,
@@ -1067,7 +1067,7 @@ enum FirstJobStories {
         payoff: [
             StoryBeat(
                 speaker: .narrator,
-                text: "Front row. Lights down. The crew made it —\ntickets paid, taxes stashed, nobody broke.\nThe whole season, paid for by knowing the rules.",
+                text: "Front row. Lights down. The crew made it.\nTickets paid, taxes stashed, nobody broke.\nThe whole season, paid for by knowing the rules.",
                 mood: .triumph,
                 cily: .celebrating,
                 haptic: .success,
@@ -1079,8 +1079,8 @@ enum FirstJobStories {
                 text: StoryText(
                     "Look at the season you just ran, {name}:\nresume, interview, paycheck, rights, hustle,\nthe raise, the taxes. That's the whole first-job game.",
                     variants: [
-                        .money(.noIncomeYet): "You watched every trap this season, {name} —\nand now you'll walk into your first job\nalready knowing where they all are.",
-                        .money(.partTimeJob): "You didn't just watch this season, {name} —\nyou're living it. Paycheck, rights, raise, taxes:\nyou now play this game better than most adults."
+                        .money(.noIncomeYet): "You watched every trap this season, {name},\nand now you'll walk into your first job\nalready knowing where they all are.",
+                        .money(.partTimeJob): "You didn't just watch this season, {name}.\nYou're living it. Paycheck, rights, raise, taxes:\nyou now play this game better than most adults."
                     ]
                 ),
                 mood: .triumph,

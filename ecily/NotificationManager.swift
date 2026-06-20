@@ -6,7 +6,7 @@
 //  their median open, falling back to 7 PM. The actual escalation ladder
 //  and copy rotation live in NotificationPlanner (pure, testable).
 //
-//  Rescheduling is driven from UserViewModel — every streak update rebuilds
+//  Rescheduling is driven from UserViewModel, every streak update rebuilds
 //  the entire pending schedule, so the +2/+3/+5/+7-day ladder only ever
 //  fires when the user actually goes quiet.
 
@@ -33,7 +33,7 @@ final class NotificationManager {
 
     /// Triggers the REAL iOS permission alert. The system prompt is a
     /// one-shot, so this must only ever be called from an explicit user
-    /// action — currently the "Turn on reminders" CTA in
+    /// action, currently the "Turn on reminders" CTA in
     /// NotificationPrimerSheet. Never call it from launch paths.
     func requestPermission() async -> Bool {
         let center = UNUserNotificationCenter.current()
@@ -75,7 +75,7 @@ final class NotificationManager {
     /// Rebuilds the full pending schedule from the current streak state.
     /// - Parameters:
     ///   - streak: the user's streak after today's update.
-    ///   - streakJustLost: true when a real streak (>1) just reset to 1 —
+    ///   - streakJustLost: true when a real streak (>1) just reset to 1, 
     ///     tomorrow's message switches to streak-repair framing.
     func refreshSchedule(streak: Int, streakJustLost: Bool = false) {
         Task { await rebuildSchedule(streak: streak, streakJustLost: streakJustLost) }
@@ -111,12 +111,11 @@ final class NotificationManager {
             content.sound = .default
             content.badge = 1
             let trigger = UNCalendarNotificationTrigger(dateMatching: item.dateComponents, repeats: false)
-            center.add(UNNotificationRequest(identifier: item.id, content: content, trigger: trigger),
-                       withCompletionHandler: nil)
+            try? await center.add(UNNotificationRequest(identifier: item.id, content: content, trigger: trigger))
         }
     }
 
     func clearBadge() {
-        UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
+        Task { try? await UNUserNotificationCenter.current().setBadgeCount(0) }
     }
 }

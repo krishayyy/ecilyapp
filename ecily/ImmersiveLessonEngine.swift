@@ -129,10 +129,10 @@ struct ScenarioLibrary {
         let c = world.accentColor
         let id = world.id
         switch lessonID {
-        // Budget City — legacy IDs
+        // Budget City, legacy IDs
         case "bc_02":         return needsVsWants(accent: c, worldID: id)
         case "bc_03":         return budgetDrop(accent: c, worldID: id)
-        // Budget City — building IDs
+        // Budget City, building IDs
         case "bc_apartment":  return bcApartment(accent: c, worldID: id)
         case "bc_bank":       return bcBank(accent: c, worldID: id)
         case "bc_grocery":    return bcGrocery(accent: c, worldID: id)
@@ -552,7 +552,7 @@ struct ScenarioLibrary {
 
     // MARK: ── Budget City Buildings ──────────────────────────────────────
 
-    // bc_apartment — Needs vs Wants
+    // bc_apartment, Needs vs Wants
     static func bcApartment(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_apartment",
@@ -607,7 +607,7 @@ struct ScenarioLibrary {
                 .init(label: "Groceries",     icon: "cart.fill",               isNeed: true,  explanation: "Food keeps you alive. That's the definition of a need."),
                 .init(label: "AirPods",       icon: "airpodspro",              isNeed: false, explanation: "Nice to have. You'll survive without wireless audio."),
                 .init(label: "Electricity",   icon: "bolt.fill",               isNeed: true,  explanation: "Lights, heat, fridge. Non-negotiable need."),
-                .init(label: "Netflix",       icon: "tv.fill",                 isNeed: false, explanation: "Entertainment is a want. Good want — but a want."),
+                .init(label: "Netflix",       icon: "tv.fill",                 isNeed: false, explanation: "Entertainment is a want. Good want, but a want."),
                 .init(label: "Water Bill",    icon: "drop.fill",               isNeed: true,  explanation: "Water for drinking, showering, cooking. Need."),
                 .init(label: "Jordans",       icon: "figure.walk",             isNeed: false, explanation: "You already have shoes. These are a want."),
                 .init(label: "Bus Pass",      icon: "bus.fill",                isNeed: true,  explanation: "Getting to work is how you earn. Need."),
@@ -616,7 +616,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_bank — Why Money Grows (3 account types)
+    // bc_bank, Why Money Grows (3 account types)
     static func bcBank(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_bank",
@@ -700,7 +700,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_grocery — Opportunity Cost
+    // bc_grocery, Opportunity Cost
     static func bcGrocery(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_grocery",
@@ -712,7 +712,7 @@ struct ScenarioLibrary {
             coinReward: 16,
             icon: "arrow.triangle.branch",
             beats: [
-                // Beat 1 — Set the scene: you made a choice
+                // Beat 1, Set the scene: you made a choice
                 ScenarioBeat(
                     type: .slam,
                     headline: "YOU SPENT $150 ON KICKS.",
@@ -722,7 +722,7 @@ struct ScenarioLibrary {
                     haptic: .heavyImpact,
                     entry: .shake
                 ),
-                // Beat 2 — Show what that $150 could have been
+                // Beat 2, Show what that $150 could have been
                 ScenarioBeat(
                     type: .alert,
                     headline: "BUT THAT $150 HAD ANOTHER LIFE.",
@@ -732,7 +732,7 @@ struct ScenarioLibrary {
                     haptic: .collision,
                     entry: .flash
                 ),
-                // Beat 3 — Name the concept
+                // Beat 3, Name the concept
                 ScenarioBeat(
                     type: .reveal,
                     headline: "THAT'S OPPORTUNITY COST.",
@@ -742,7 +742,7 @@ struct ScenarioLibrary {
                     haptic: .success,
                     entry: .vignette
                 ),
-                // Beat 4 — Make it stick: every dollar has a hidden price
+                // Beat 4, Make it stick: every dollar has a hidden price
                 ScenarioBeat(
                     type: .split(left: "WHAT YOU GOT",
                                  right: "WHAT YOU GAVE UP",
@@ -767,7 +767,7 @@ struct ScenarioLibrary {
                     consequence: ScenarioConsequence(
                         type: .learn,
                         headline: "NOT QUITE.",
-                        bodyText: "The $200 is the price. Opportunity cost is what that $200 could have become — the best thing you gave up by choosing this. That controller might have been $400 invested in 8 years.",
+                        bodyText: "The $200 is the price. Opportunity cost is what that $200 could have become, the best thing you gave up by choosing this. That controller might have been $400 invested in 8 years.",
                         xpGain: 20
                     )
                 ),
@@ -779,7 +779,7 @@ struct ScenarioLibrary {
                     consequence: ScenarioConsequence(
                         type: .win,
                         headline: "EXACTLY.",
-                        bodyText: "Opportunity cost isn't the price tag — it's the best thing you gave up. $200 could have been a month of rent, or $400 invested in 8 years. Every purchase has a hidden price. Most people never see it. You do now.",
+                        bodyText: "Opportunity cost isn't the price tag, it's the best thing you gave up. $200 could have been a month of rent, or $400 invested in 8 years. Every purchase has a hidden price. Most people never see it. You do now.",
                         xpGain: 80
                     )
                 )
@@ -787,7 +787,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_jobcenter — Income & Taxes
+    // bc_jobcenter, Income & Taxes
     static func bcJobCenter(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_jobcenter",
@@ -871,7 +871,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_coffeeshop — The Latte Effect
+    // bc_coffeeshop, The Latte Effect
     static func bcCoffeeShop(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_coffeeshop",
@@ -960,7 +960,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_mall — Real FOMO experience (10s timer + tactic breakdown)
+    // bc_mall, Real FOMO experience (10s timer + tactic breakdown)
     static func bcMall(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_mall",
@@ -1035,7 +1035,7 @@ struct ScenarioLibrary {
         )
     }
 
-    // bc_hospital — Emergency Fund (ER bill, fund vs credit card)
+    // bc_hospital, Emergency Fund (ER bill, fund vs credit card)
     static func bcHospital(accent: Color, worldID: String) -> ScenarioLesson {
         ScenarioLesson(
             id: "bc_hospital",
@@ -1078,7 +1078,7 @@ struct ScenarioLibrary {
                 ),
                 ScenarioBeat(
                     type: .counter(from: 1200, to: 1622, prefix: "$", suffix: ""),
-                    headline: "CREDIT CARD — 2 YEARS LATER",
+                    headline: "CREDIT CARD, 2 YEARS LATER",
                     subtext: "Minimum payments at 24% APR.",
                     stat: .init(value: "+$422", label: "in interest for $1,200", color: EcilyDesign.Colors.error),
                     duration: 2.5,

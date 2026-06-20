@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Ask-Cily floating button + lesson-context Cily chat sheet.
-//  Extracted from LessonView.swift (pure relocation — no behavior change).
+//  Extracted from LessonView.swift (pure relocation, no behavior change).
 //
 
 import SwiftUI
@@ -39,7 +39,7 @@ struct AskCilyFloatingButton: View {
         }
         .buttonStyle(.plain)
         .onAppear {
-            // Reduce motion: keep the halo as a static ring — no ping loop
+            // Reduce motion: keep the halo as a static ring, no ping loop
             guard !reduceMotion else { return }
             withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
                 pulse = true
@@ -75,7 +75,7 @@ struct LessonCilyChatSheet: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Context bar — shows what Cily knows you're working on
+                    // Context bar, shows what Cily knows you're working on
                     HStack(spacing: 8) {
                         Image(systemName: "book.fill")
                             .font(EcilyDesign.Fonts.sans(11, weight: .bold))
@@ -150,7 +150,7 @@ struct LessonCilyChatSheet: View {
     @ViewBuilder
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("I see what you're on. Ask me anything about it — I'll keep the answer focused on this lesson.")
+            Text("I see what you're on. Ask me anything about it, I'll keep the answer focused on this lesson.")
                 .font(EcilyDesign.Fonts.body(14))
                 .foregroundColor(isDark ? .white.opacity(0.65) : Color(hex: "#1A1A1A").opacity(0.55))
                 .padding(.vertical, 8)

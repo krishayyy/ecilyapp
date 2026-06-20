@@ -30,6 +30,7 @@ struct InteractiveLessonView: View {
     @State private var guessCommitted = false
     @State private var exploreGoalMet = false
     @State private var bespokeDone = false
+    @State private var animatedTeachDone = false
     @State private var wasCorrect = false
     @State private var correctCount = 0
     @State private var answeredCount = 0
@@ -39,7 +40,7 @@ struct InteractiveLessonView: View {
     @State private var starsVisible = [false, false, false]
     @State private var showConfetti = false
     @State private var confirmExit = false
-    /// Set by the exit sheet's "Exit lesson" — the dismiss runs after the
+    /// Set by the exit sheet's "Exit lesson", the dismiss runs after the
     /// sheet finishes closing so the cover and the sheet never tear down
     /// in the same transaction.
     @State private var pendingExit = false
@@ -48,24 +49,24 @@ struct InteractiveLessonView: View {
     /// (re-run their entry choreography) instead of appearing pre-answered.
     @State private var retryGeneration = 0
     /// High-water mark: the furthest beat the learner has reached. Beats
-    /// behind it are revisits — gates stay open, verdict haptics stay quiet.
+    /// behind it are revisits, gates stay open, verdict haptics stay quiet.
     @State private var maxBeatReached = 0
     /// stagesDone/totalStages from the current bespoke canvas, so the top
     /// bar's segment can fill fractionally through a multi-stage centerpiece.
     @State private var bespokeStageProgress: Double = 0
-    /// +1 forward, -1 back — drives the slide direction of beat transitions.
+    /// +1 forward, -1 back, drives the slide direction of beat transitions.
     @State private var navDirection = 1
-    /// Checks/predicts the learner got wrong this run — feeds the one quiet
+    /// Checks/predicts the learner got wrong this run, feeds the one quiet
     /// recap card before the reward. Cleared on retry and on chaining.
     @State private var missedChecks: [MissedCheckRecap] = []
-    /// The "Before you go —" recap beat between the last beat and the reward.
-    /// Only ever true on a pass with at least one miss — perfect runs and
+    /// The "Before you go, " recap beat between the last beat and the reward.
+    /// Only ever true on a pass with at least one miss, perfect runs and
     /// retry-gate runs both skip straight to the reward screen.
     @State private var showRecap = false
-    /// 0→1 roll-up clock for the XP and coin chips on the reward screen —
+    /// 0→1 roll-up clock for the XP and coin chips on the reward screen, 
     /// stepped by choreo so each tick lands with a haptic and a coin sound.
     @State private var rollUpProgress: Double = 0
-    /// Set when "Next up" chains straight into the following lesson — the
+    /// Set when "Next up" chains straight into the following lesson, the
     /// whole player re-runs against this lesson inside the same cover.
     @State private var chainedLesson: Lesson? = nil
     @StateObject private var choreo = ChoreoBag()
@@ -73,7 +74,7 @@ struct InteractiveLessonView: View {
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { isDark ? .white : Color(hex: "#1A1A1A") }
     private var accent: Color { world.accentColor }
-    /// The lesson currently being played — the injected one until the learner
+    /// The lesson currently being played, the injected one until the learner
     /// chains forward from a reward screen.
     private var activeLesson: Lesson { chainedLesson ?? lesson }
 
@@ -177,7 +178,7 @@ struct InteractiveLessonView: View {
             .accessibilityLabel("Close lesson")
 
             // Quiet back affordance: re-read the concept before answering.
-            // Hidden mid-verdict and whenever no honest target exists —
+            // Hidden mid-verdict and whenever no honest target exists, 
             // stepping back never lands on an already-answered check.
             if backTargetIndex != nil {
                 Button { goBack() } label: {
@@ -193,7 +194,7 @@ struct InteractiveLessonView: View {
             }
 
             // Segmented: one tick per beat, so the learner sees the lesson's
-            // shape — how many moves remain, not just a percentage. The
+            // shape, how many moves remain, not just a percentage. The
             // current segment fills fractionally while a multi-stage bespoke
             // canvas is underway, so minutes of work visibly move the bar.
             HStack(spacing: 4) {
@@ -230,7 +231,7 @@ struct InteractiveLessonView: View {
         .padding(.top, 8)
     }
 
-    /// A segment is solid once its beat is behind the learner — including
+    /// A segment is solid once its beat is behind the learner, including
     /// beats ahead of the cursor during a backward revisit, which stay lit so
     /// stepping back never looks like losing progress.
     private func segmentFilled(_ i: Int) -> Bool {
@@ -248,7 +249,7 @@ struct InteractiveLessonView: View {
     }
 
     /// Where back lands: the nearest previous beat that is not an answered
-    /// predict/check — completed graded beats are skipped entirely so their
+    /// predict/check, completed graded beats are skipped entirely so their
     /// answered state is never re-entered. nil (no affordance) at the first
     /// beat and mid-verdict on the current beat.
     private var backTargetIndex: Int? {
@@ -266,7 +267,7 @@ struct InteractiveLessonView: View {
         return false
     }
 
-    /// What Cily "sees" — the current beat's text, handed to the chat sheet so
+    /// What Cily "sees", the current beat's text, handed to the chat sheet so
     /// answers land in the context of the exact screen the learner is stuck on.
     private var currentBeatContext: String {
         switch currentBeat {
@@ -276,6 +277,8 @@ struct InteractiveLessonView: View {
         case .explore(let challenge):          return challenge.eyebrow
         case .bespoke(_, let eyebrow):         return eyebrow
         case .concept(let title, let body, _): return "\(title). \(body)"
+        case .example(_, let title, let body): return "\(title). \(body)"
+        case .animatedTeach(_, _, let title):  return title
         case .interact(_, let prompt):         return prompt
         case .check(let q):                    return q.question
         case .takeaway(let body, _, _):        return body
@@ -348,6 +351,22 @@ struct InteractiveLessonView: View {
                 ConceptBeat(title: title, body: body, visual: visual,
                             accent: accent, fg: fg, reduceMotion: reduceMotion)
 
+            case .example(let eyebrow, let title, let body):
+                // The worked example reuses the concept renderer with its own
+                // eyebrow, so it reads as a distinct "here's it working" screen
+                // rather than a second copy of the idea. No visual, the words
+                // and numbers are the teaching here.
+                ConceptBeat(eyebrow: eyebrow, title: title, body: body, visual: nil,
+                            accent: accent, fg: fg, reduceMotion: reduceMotion)
+
+            case .animatedTeach(let lessonID, _, _):
+                // Teach-through-animation: a staged explainer that SHOWS the
+                // concept step by step. Continue stays locked (animatedTeachDone)
+                // until the learner reaches the last stage.
+                ExplainerRegistry.view(for: lessonID, accent: accent, fg: fg) {
+                    animatedTeachDone = true
+                }
+
             case .interact(let type, let prompt):
                 InteractBeat(type: type, prompt: prompt, accent: accent, fg: fg) {
                     withAnimation(EcilyMotion.snap) { interactEngaged = true }
@@ -386,18 +405,20 @@ struct InteractiveLessonView: View {
     private var bottomButton: some View {
         let beat = currentBeat
         var isInteract = false, isGuess = false, isExplore = false, isBespoke = false
+        var isAnimatedTeach = false
         switch beat {
-        case .interact: isInteract = true
-        case .guess:    isGuess = true
-        case .explore:  isExplore = true
-        case .bespoke:  isBespoke = true
+        case .interact:      isInteract = true
+        case .guess:         isGuess = true
+        case .explore:       isExplore = true
+        case .bespoke:       isBespoke = true
+        case .animatedTeach: isAnimatedTeach = true
         default: break
         }
-        // Beats behind the high-water mark were already cleared once — on a
+        // Beats behind the high-water mark were already cleared once, on a
         // revisit Continue stays open and no gate (or its haptic) re-arms.
         let revisiting = beatIndex < maxBeatReached
         let needsAnswer = (beat?.demandsInput ?? false) && !checked && !revisiting
-                          && !isInteract && !isGuess && !isExplore && !isBespoke
+                          && !isInteract && !isGuess && !isExplore && !isBespoke && !isAnimatedTeach
         let title: String
         let enabled: Bool
         var hint: String? = nil
@@ -409,13 +430,13 @@ struct InteractiveLessonView: View {
             title = "Check"
             enabled = selected != nil
         } else if isGuess && !guessCommitted {
-            // The estimate is the attempt — locked until the slider has
+            // The estimate is the attempt, locked until the slider has
             // actually moved, then committing triggers the reveal.
             title = "Lock it in"
             enabled = guessEngaged
             if !guessEngaged { hint = "Drag the slider first" }
         } else if isInteract {
-            // TRY IT gates on engagement, not an answer — Continue stays
+            // TRY IT gates on engagement, not an answer, Continue stays
             // locked until the sim reports a real touch plus a short dwell.
             title = "Continue"
             enabled = interactEngaged
@@ -430,6 +451,12 @@ struct InteractiveLessonView: View {
             title = "Continue"
             enabled = bespokeDone
             if !bespokeDone { hint = "Finish all the steps first" }
+        } else if isAnimatedTeach {
+            // The animated lesson gates on reaching its last step, so no one
+            // reads past the teaching.
+            title = "Continue"
+            enabled = animatedTeachDone
+            if !animatedTeachDone { hint = "Step through it first" }
         } else if beatIndex == beats.count - 1 {
             title = "Finish"
             enabled = true
@@ -441,7 +468,7 @@ struct InteractiveLessonView: View {
         // CTA inherits the verdict: success green after a correct check or a
         // landed goal, so the button confirms before the eye reads anything.
         let succeeded = (checked && wasCorrect) || (isExplore && exploreGoalMet)
-                        || (isBespoke && bespokeDone)
+                        || (isBespoke && bespokeDone) || (isAnimatedTeach && animatedTeachDone)
         let ctaAccent = succeeded ? EcilyDesign.Colors.success : accent
 
         return VStack(spacing: 8) {
@@ -469,6 +496,7 @@ struct InteractiveLessonView: View {
         .animation(EcilyMotion.snap, value: guessEngaged)
         .animation(EcilyMotion.snap, value: guessCommitted)
         .animation(EcilyMotion.snap, value: exploreGoalMet)
+        .animation(EcilyMotion.snap, value: animatedTeachDone)
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
     }
@@ -501,6 +529,7 @@ struct InteractiveLessonView: View {
                 case ("bespoke", .bespoke): return true
                 case ("explore", .explore): return true
                 case ("guess", .guess):     return true
+                case ("teach", .animatedTeach): return true
                 default:                    return false
                 }
             }
@@ -535,7 +564,7 @@ struct InteractiveLessonView: View {
                 choreo.run(after: 0.10) { Haptics.medium() }
             }
             if streakRun >= 3 {
-                // The flame chip lands at 3+ — the rising motif lands with it.
+                // The flame chip lands at 3+, the rising motif lands with it.
                 choreo.run(after: 0.22) { Haptics.heavy() }
                 EcilySound.play(.streak)
             }
@@ -549,7 +578,7 @@ struct InteractiveLessonView: View {
     }
 
     /// Capture a wrong answer for the pre-reward recap: the question, the
-    /// right answer, and the best one-line explanation we hold for it — the
+    /// right answer, and the best one-line explanation we hold for it, the
     /// correct option's rationale when the bank has one, the generic
     /// explanation otherwise.
     private func recordMiss(_ beat: LessonBeat) {
@@ -598,7 +627,7 @@ struct InteractiveLessonView: View {
         EcilySound.play(.whoosh)
         resetBeatState()
         // Moving forward through visited territory skips answered graded
-        // beats — re-entering a completed check would render it unanswered
+        // beats, re-entering a completed check would render it unanswered
         // with a free Continue, which is dishonest both ways.
         var next = beatIndex + 1
         while next < maxBeatReached, isGraded(beats[next]) { next += 1 }
@@ -609,7 +638,7 @@ struct InteractiveLessonView: View {
 
     /// Step back to the previous non-graded beat so a learner can re-read
     /// the concept before answering. Score, streak, and the high-water mark
-    /// are untouched — back is a re-read, never an undo.
+    /// are untouched, back is a re-read, never an undo.
     private func goBack() {
         guard let target = backTargetIndex else { return }
         Haptics.tap()
@@ -618,7 +647,7 @@ struct InteractiveLessonView: View {
         withAnimation(EcilyMotion.transition) { beatIndex = target }
     }
 
-    /// Recap acknowledged — hand over to the reward screen. This is the
+    /// Recap acknowledged, hand over to the reward screen. This is the
     /// pass path's Finish moment, so it keeps the heavy haptic.
     private func finishRecap() {
         Haptics.heavy()
@@ -637,12 +666,13 @@ struct InteractiveLessonView: View {
         guessCommitted = false
         exploreGoalMet = false
         bespokeDone = false
+        animatedTeachDone = false
         bespokeStageProgress = 0
     }
 
     /// "DO THIS TODAY" deep link: hand the destination to MainTabView over
     /// the same NotificationCenter route AskCilyAboutStock uses. The takeaway
-    /// is the final beat, so following the link counts as finishing — run the
+    /// is the final beat, so following the link counts as finishing, run the
     /// completion path (XP, progress) before closing, never instead of it.
     private func openDestination(_ destination: AppDestination) {
         NotificationCenter.default.post(
@@ -660,8 +690,8 @@ struct InteractiveLessonView: View {
     }
 
     /// A lesson only counts as complete when the learner clears this accuracy.
-    /// Below it, the reward screen becomes a retry gate — no completion
-    /// credit — so checks can't be skipped past by answering wrong.
+    /// Below it, the reward screen becomes a retry gate, no completion
+    /// credit, so checks can't be skipped past by answering wrong.
     private var passThreshold: Int { 60 }
     private var passed: Bool { accuracy >= passThreshold }
 
@@ -672,7 +702,7 @@ struct InteractiveLessonView: View {
     }
 
     /// Seed-stable (lesson + day) reward styling: verdict copy pools, confetti
-    /// palette, star cadence — deterministic within a session, varied across
+    /// palette, star cadence, deterministic within a session, varied across
     /// lessons and days so the climax never feels like a stamped template.
     private var rewardTheme: LessonRewardTheme {
         InteractiveLessonEngine.rewardTheme(lessonID: activeLesson.id, worldAccent: accent)
@@ -683,7 +713,7 @@ struct InteractiveLessonView: View {
     private var rewardTitle: String { rewardTheme.title(forAccuracy: accuracy) }
 
     /// XP scales with accuracy: a pass floors at 60% of the full reward, and a
-    /// perfect run earns the full reward plus a small bonus. Coins stay flat —
+    /// perfect run earns the full reward plus a small bonus. Coins stay flat, 
     /// the variable stake is the XP.
     private var earnedXP: Int {
         let full = activeLesson.xpReward
@@ -692,7 +722,7 @@ struct InteractiveLessonView: View {
         return max(scaled, Int(Double(full) * 0.6))
     }
 
-    // The climax of the loop — Cily lands first, then the verdict, stars pop
+    // The climax of the loop, Cily lands first, then the verdict, stars pop
     // one by one on a haptic ladder, and the XP counts up, so finishing feels
     // earned rather than reported. Below the pass bar the same screen turns
     // into a designed retry gate instead of a celebration.
@@ -724,7 +754,7 @@ struct InteractiveLessonView: View {
                     .opacity(rewardStage >= 2 ? 1 : 0)
                     .offset(y: rewardStage >= 2 || reduceMotion ? 0 : 12)
 
-                // Stars — each pops in individually on its own haptic beat.
+                // Stars, each pops in individually on its own haptic beat.
                 HStack(spacing: 8) {
                     ForEach(0..<3, id: \.self) { i in
                         Image(systemName: i < stars ? "star.fill" : "star")
@@ -739,7 +769,7 @@ struct InteractiveLessonView: View {
                 .accessibilityLabel("\(stars) of 3 stars")
 
                 Text(passed ? "\(activeLesson.title) complete"
-                            : "Get \(passThreshold)% to pass — you scored \(accuracy)%")
+                            : "Get \(passThreshold)% to pass, you scored \(accuracy)%")
                     .font(EcilyDesign.Fonts.display(15, weight: .semibold))
                     .foregroundColor(fg.opacity(0.55))
                     .multilineTextAlignment(.center)
@@ -768,7 +798,7 @@ struct InteractiveLessonView: View {
                             EcilyPrimaryCTA(title: "Done", accent: accent, isEnabled: true, fg: fg) {
                                 complete()
                             }
-                            // Quiet hook into the world's next lesson — ghost
+                            // Quiet hook into the world's next lesson, ghost
                             // styling, never competes with Done.
                             if let next = InteractiveLessonEngine.nextLesson(
                                 after: activeLesson.id, in: world
@@ -791,7 +821,7 @@ struct InteractiveLessonView: View {
                             }
                         }
                     } else {
-                        // Didn't clear the bar — no completion credit. The
+                        // Didn't clear the bar, no completion credit. The
                         // primary path is another run at the checks.
                         VStack(spacing: 14) {
                             EcilyPrimaryCTA(title: "Try Again", icon: "arrow.counterclockwise",
@@ -820,7 +850,7 @@ struct InteractiveLessonView: View {
         .onAppear { runRewardStages() }
     }
 
-    /// The live (rolled-up) value for a reward chip — both chips ride one
+    /// The live (rolled-up) value for a reward chip, both chips ride one
     /// shared clock so their ticks, haptics, and coin sounds stay in sync.
     private func rolledValue(of target: Int) -> Int {
         Int((Double(target) * min(max(rollUpProgress, 0), 1)).rounded())
@@ -876,8 +906,8 @@ struct InteractiveLessonView: View {
                 Haptics.warning()
             }
         }
-        // Star-by-star reveal on a haptic ladder — light, light, heavy on the
-        // third (LessonRewardPhase timing) — with the ascending chime steps
+        // Star-by-star reveal on a haptic ladder, light, light, heavy on the
+        // third (LessonRewardPhase timing), with the ascending chime steps
         // riding the same clock. Cadence comes from the day's reward theme
         // (classic or rapid-fire). Unearned outlines settle in silently so
         // the row never pops in half-drawn.
@@ -894,7 +924,7 @@ struct InteractiveLessonView: View {
                 }
             }
         }
-        // XP/coin roll-up: one shared 0→1 clock after the stars settle —
+        // XP/coin roll-up: one shared 0→1 clock after the stars settle, 
         // 8 steps over ~0.8s, each step a selection tick plus a coin sound
         // (throttled by construction: never more than 8 ticks). Reduce motion
         // and failed runs snap straight to the end state.
@@ -949,6 +979,7 @@ struct InteractiveLessonView: View {
         guessCommitted = false
         exploreGoalMet = false
         bespokeDone = false
+        animatedTeachDone = false
         rewardStage = 0
         starsVisible = [false, false, false]
         showConfetti = false
@@ -967,7 +998,7 @@ struct InteractiveLessonView: View {
         }
         let target = firstCheck ?? firstGraded ?? 0
         // Rewinding the high-water mark re-arms every gate on the retaken
-        // stretch — without this the revisit logic would hand out free
+        // stretch, without this the revisit logic would hand out free
         // Continues straight through the retried checks.
         maxBeatReached = target
         bespokeStageProgress = 0
@@ -1001,7 +1032,7 @@ struct InteractiveLessonView: View {
 
     /// "Next up" tapped on the reward screen: credit the finished lesson
     /// exactly as Done would (XP, coins, completion event), then hard-reset
-    /// the whole player into the next lesson inside the same cover — no
+    /// the whole player into the next lesson inside the same cover, no
     /// dismissal, no map round-trip. The chain is the hook.
     private func chainToNext(_ next: Lesson) {
         Haptics.medium()
@@ -1059,9 +1090,9 @@ private struct MissedCheckRecap: Identifiable {
 
 // MARK: - Mistake Recap View
 
-/// "Before you go —": one quiet card between the last beat and the reward,
+/// "Before you go, ": one quiet card between the last beat and the reward,
 /// shown only on a pass with at least one miss. Each missed question gets the
-/// question, the right answer, and its one-line explanation — respectful and
+/// question, the right answer, and its one-line explanation, respectful and
 /// specific, never a lecture. Perfect runs never see this screen.
 private struct MistakeRecapView: View {
     let missed: [MissedCheckRecap]
@@ -1098,7 +1129,7 @@ private struct MistakeRecapView: View {
                 .tracking(2)
                 .foregroundColor(accent)
                 .opacity(stage >= 1 ? 1 : 0)
-            Text("Before you go —")
+            Text("Before you go, ")
                 .font(EcilyDesign.Fonts.display(26, weight: .black))
                 .foregroundColor(fg)
                 .opacity(stage >= 1 ? 1 : 0)
@@ -1170,8 +1201,8 @@ private struct MistakeRecapView: View {
 
 /// Whisper-subtle escalation: from 3 correct in a row, a warm world-accent
 /// gradient climbs the screen edges, brightening slightly with each streak
-/// step (hard-capped at 0.18 opacity — Brilliant restraint, never neon).
-/// A wrong answer cools it with a quick fade — never a punishment flash.
+/// step (hard-capped at 0.18 opacity, Brilliant restraint, never neon).
+/// A wrong answer cools it with a quick fade, never a punishment flash.
 /// Reduce motion renders the same tint statically, no animation.
 private struct StreakEdgeGlow: View {
     let streak: Int
@@ -1208,7 +1239,7 @@ private struct StreakEdgeGlow: View {
 
 // MARK: - Gold Shimmer (perfect-run verdict sweep)
 
-/// One brief gold band sweeping across the masked content — applied to the
+/// One brief gold band sweeping across the masked content, applied to the
 /// reward title only when the run was perfect. Linear (constant motion) and
 /// single-shot; reduce motion skips it entirely.
 private struct GoldShimmer: ViewModifier {
@@ -1296,6 +1327,7 @@ private struct HookBeat: View {
 // MARK: - Concept Beat
 
 private struct ConceptBeat: View {
+    let eyebrow: String
     let title: String
     let body_: String
     let visual: (type: LessonVisualType, caption: String)?
@@ -1306,9 +1338,10 @@ private struct ConceptBeat: View {
     @State private var visibleLines = 0
     @State private var visualIn = false
 
-    init(title: String, body: String,
+    init(eyebrow: String = "THE IDEA", title: String, body: String,
          visual: (type: LessonVisualType, caption: String)?,
          accent: Color, fg: Color, reduceMotion: Bool) {
+        self.eyebrow = eyebrow
         self.title = title
         self.body_ = body
         self.visual = visual
@@ -1317,7 +1350,7 @@ private struct ConceptBeat: View {
         self.reduceMotion = reduceMotion
     }
 
-    /// Abbreviations whose trailing period is not a sentence boundary —
+    /// Abbreviations whose trailing period is not a sentence boundary, 
     /// matched against the last word of a fragment after the ". " split.
     private static let abbreviations: Set<String> = [
         "u.s", "d.c", "vs", "e.g", "i.e", "etc", "a.m", "p.m"
@@ -1345,8 +1378,8 @@ private struct ConceptBeat: View {
         if fragment.count < 4 { return true }
         if let lastWord = fragment.split(whereSeparator: \.isWhitespace).last,
            abbreviations.contains(lastWord.lowercased()) { return true }
-        // A lone trailing initial ("J.P", "U.S") — capital letter right
-        // after a period — means the split landed inside an abbreviation.
+        // A lone trailing initial ("J.P", "U.S"), capital letter right
+        // after a period, means the split landed inside an abbreviation.
         let chars = Array(fragment)
         if let last = chars.last, last.isUppercase, chars[chars.count - 2] == "." { return true }
         return false
@@ -1367,7 +1400,7 @@ private struct ConceptBeat: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
-            Text("THE IDEA")
+            Text(eyebrow)
                 .font(EcilyDesign.Fonts.display(11, weight: .bold))
                 .tracking(2)
                 .foregroundColor(accent)
@@ -1375,7 +1408,7 @@ private struct ConceptBeat: View {
                 .font(EcilyDesign.Fonts.display(26, weight: .black))
                 .foregroundColor(fg)
 
-            // Diagram leads, words support — the animated visual is the concept.
+            // Diagram leads, words support, the animated visual is the concept.
             if let v = visual {
                 LessonVisualView(visualType: v.type, accentColor: accent, caption: v.caption)
                     .opacity(visualIn ? 1 : 0)
@@ -1417,7 +1450,7 @@ private struct OptionsBeat: View {
     let options: [String]
     let correctIndex: Int
     let explanation: String
-    /// Per-option rationale parallel to `options` — nil for predict beats
+    /// Per-option rationale parallel to `options`, nil for predict beats
     /// and any bank question that hasn't been backfilled yet.
     var optionExplanations: [String]? = nil
     let accent: Color
@@ -1483,13 +1516,13 @@ private struct OptionsBeat: View {
             guard isChecked else { return }
             if selected == correctIndex {
                 // The correct row gets the same mote burst the explore
-                // canvases use when a goal lands — one celebration vocabulary.
+                // canvases use when a goal lands, one celebration vocabulary.
                 burstTrigger += 1
             } else if !reduceMotion {
                 withAnimation(.linear(duration: 0.3)) { shakeTrigger += 1 }
             }
             // VoiceOver hears the verdict and the targeted rationale the
-            // moment the panel appears — focus stays on the chosen row, so
+            // moment the panel appears, focus stays on the chosen row, so
             // without this the feedback would be silent until the user swipes.
             let verdict = selected == correctIndex ? "Correct." : "Not quite."
             AccessibilityNotification.Announcement("\(verdict) \(resolvedExplanation)").post()
@@ -1623,7 +1656,7 @@ private struct OptionsBeat: View {
 
 // MARK: - Shake Effect
 
-/// Horizontal shake driven by an incrementing trigger — used on the wrongly
+/// Horizontal shake driven by an incrementing trigger, used on the wrongly
 /// chosen answer row. Zero travel renders as identity for all other rows.
 /// Internal (not file-private) so ReviewView can reuse the same wrong-answer
 /// vocabulary instead of duplicating it.
@@ -1646,8 +1679,8 @@ private struct InteractBeat: View {
     let prompt: String
     let accent: Color
     let fg: Color
-    /// One-shot: fires once the learner has really engaged — a touch inside
-    /// the sim's frame plus a short dwell — and unlocks Continue upstream.
+    /// One-shot: fires once the learner has really engaged, a touch inside
+    /// the sim's frame plus a short dwell, and unlocks Continue upstream.
     let onEngaged: () -> Void
 
     @State private var hasTouched = false
@@ -1682,7 +1715,7 @@ private struct InteractBeat: View {
                 )
         }
         .task {
-            // Forgiving dwell: ~3s on screen plus one real touch is enough —
+            // Forgiving dwell: ~3s on screen plus one real touch is enough, 
             // the gate blocks zero-touch skips, not honest exploration.
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             guard !Task.isCancelled else { return }
@@ -1705,7 +1738,7 @@ private struct InteractBeat: View {
 
     @ViewBuilder
     private var simulator: some View {
-        // isEmbedded hides each simulator's own header — the beat provides the
+        // isEmbedded hides each simulator's own header, the beat provides the
         // title and the lesson owns the close chrome, so the simulator's
         // dismiss would otherwise tear down the whole lesson cover.
         switch type {
@@ -1733,7 +1766,7 @@ private struct TakeawayBeat: View {
     let accent: Color
     let fg: Color
     let reduceMotion: Bool
-    /// Deep link out of the lesson — the player owns dismissal and the
+    /// Deep link out of the lesson, the player owns dismissal and the
     /// notification handoff, the beat just reports which step was tapped.
     let onOpenDestination: (AppDestination) -> Void
 
@@ -1784,7 +1817,7 @@ private struct TakeawayBeat: View {
                         .tracking(2)
                         .foregroundColor(accent)
                     // Steps that map to a place in the app render as tappable
-                    // rows — chevron + accent tint — and jump straight there.
+                    // rows, chevron + accent tint, and jump straight there.
                     // Outside-world steps stay plain text.
                     ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
                         if let destination = step.destination {
@@ -1897,7 +1930,7 @@ private struct ExploreBeat: View {
     let onGoalMet: () -> Void
 
     var body: some View {
-        // The canvases own vertical space (chart, gauge, buckets) — scroll
+        // The canvases own vertical space (chart, gauge, buckets), scroll
         // keeps them whole on an SE instead of crushing the drag surface.
         GeometryReader { geo in
             ScrollView {
@@ -1948,7 +1981,7 @@ private struct BespokeBeat: View {
     private var totalStages: Int { BespokeCanvasRegistry.stageCount(for: lessonID) }
 
     var body: some View {
-        // Flagship canvases own real vertical space — scroll keeps the drag
+        // Flagship canvases own real vertical space, scroll keeps the drag
         // surfaces whole on small screens.
         GeometryReader { geo in
             ScrollView {
@@ -2004,7 +2037,7 @@ private struct BespokeBeat: View {
 // MARK: - Progress Segment
 
 /// One capsule of the top bar. Completed beats are solid accent, the current
-/// beat shows a dim accent track — and, while a multi-stage bespoke canvas is
+/// beat shows a dim accent track, and, while a multi-stage bespoke canvas is
 /// underway, an accent fill sweeping fractionally across it stage by stage.
 private struct ProgressSegment: View {
     let isFilled: Bool
@@ -2040,7 +2073,7 @@ private struct ProgressSegment: View {
 // MARK: - Exit Confirm Sheet
 
 /// The designed quit moment: a small house-style sheet in place of the stock
-/// confirmation dialog — Cily worried, one honest line, Keep going as the
+/// confirmation dialog, Cily worried, one honest line, Keep going as the
 /// primary path. Same semantics as before: exiting abandons the beat run.
 private struct ExitConfirmSheet: View {
     let accent: Color

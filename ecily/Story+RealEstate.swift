@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Story episodes for Real Estate ("The Move-Out Season").
-//  Season arc: Jordan announces he's moving out — and the crew gets pulled
+//  Season arc: Jordan announces he's moving out, and the crew gets pulled
 //  into the whole housing ladder: rent vs buy → mortgages → down payments →
 //  equity → his first apartment → thinking like the landlord.
 //  Keys must match Lesson.id values in World.swift (re_01…re_06).
@@ -23,8 +23,8 @@ enum RealEstateStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — re_01 "Renting vs Buying"
-    // Concept: rent vs buy is math, not morals — time horizon decides.
+    // EPISODE 1: re_01 "Renting vs Buying"
+    // Concept: rent vs buy is math, not morals. Time horizon decides.
     // Arc: Jordan announces he's moving out; the family chat goes to war.
     // ─────────────────────────────────────────────────────────────────────
     private static let foreverQuestion = StoryEpisode(
@@ -62,7 +62,7 @@ enum RealEstateStories {
                 cily: .thinking,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "$1,500/mo", label: "rent — \"wasted\"... or is it?")
+                stat: StoryStat(value: "$1,500/mo", label: "rent. \"wasted\"... or is it?")
             )
         ],
         rising: [
@@ -82,7 +82,7 @@ enum RealEstateStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Buying builds equity. Renting buys flexibility.\nNeither is \"throwing money away\" —\nthe real question is how long you'll stay.",
+                text: "Buying builds equity. Renting buys flexibility.\nNeither one is \"throwing money away.\"\nThe real question is how long you'll stay.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -102,7 +102,7 @@ enum RealEstateStories {
                 "Jordan figures he'll stay in this city about 3 years. The table is chanting \"BUY.\" What do you say?",
                 variants: [
                     .money(.noIncomeYet): "Jordan figures he'll stay about 3 years. The whole family is chanting \"BUY.\" Everyone turns to you. What do you say?",
-                    .money(.partTimeJob): "Jordan figures he'll stay about 3 years. The table chants \"BUY\" — and one day this will be YOUR call. What do you say?"
+                    .money(.partTimeJob): "Jordan figures he'll stay about 3 years. The table chants \"BUY,\" and one day this will be YOUR call. What do you say?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -113,7 +113,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Fast-forward the math: buy at $300k,\nmove in year 3. Selling fees alone: ~$21,000.\nMore than a year of rent — gone in one signature.",
+                        text: "Fast-forward the math: buy at $300k,\nmove in year 3. Selling fees alone: ~$21,000.\nMore than a year of rent, gone in one signature.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -152,10 +152,10 @@ enum RealEstateStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Rent vs buy isn't morals, {name} — it's math.\nTime is the variable. You just out-argued the\nentire dinner table with one number.",
+                    "Rent vs buy isn't morals, {name}. It's math.\nTime is the variable. You just out-argued the\nentire dinner table with one number.",
                     variants: [
-                        .money(.noIncomeYet):    "Rent vs buy isn't morals, {name} — it's math.\nYou're years from this choice, and you already\nknow more than most of that dinner table.",
-                        .money(.allowanceGifts): "Rent vs buy isn't morals, {name} — it's math.\nTime is the variable — and you'll walk into\nyour first lease already knowing it."
+                        .money(.noIncomeYet):    "Rent vs buy isn't morals, {name}. It's math.\nYou're years from this choice, and you already\nknow more than most of that dinner table.",
+                        .money(.allowanceGifts): "Rent vs buy isn't morals, {name}. It's math.\nTime is the variable, and you'll walk into\nyour first lease already knowing it."
                     ]
                 ),
                 mood: .triumph,
@@ -176,7 +176,7 @@ enum RealEstateStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — re_02 "How Mortgages Work"
+    // EPISODE 2: re_02 "How Mortgages Work"
     // Concept: PITI, amortization front-loads interest, rate sensitivity,
     // fixed vs ARM. Arc: Jordan's calculator screenshot breaks the chat.
     // ─────────────────────────────────────────────────────────────────────
@@ -223,9 +223,9 @@ enum RealEstateStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Not a scam — amortization.\nIn year one, 80%+ of each payment is interest.\nThe bank gets paid first. For years.",
+                    "Not a scam. It's amortization.\nIn year one, 80%+ of each payment is interest.\nThe bank gets paid first. For years.",
                     variants: [
-                        .age(.youngTeen): "It's called amortization.\nEarly on, most of each payment is interest —\nthe bank's slice comes out first, for years."
+                        .age(.youngTeen): "It's called amortization.\nEarly on, most of each payment is interest.\nThe bank's slice comes out first, for years."
                     ]
                 ),
                 mood: .calm,
@@ -243,7 +243,7 @@ enum RealEstateStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Wildest part? Rate shopping.\nOne point higher on a $300k loan is\nhundreds more a month — for 30 straight years.",
+                text: "Wildest part? Rate shopping.\nOne point higher on a $300k loan is\nhundreds more a month, for 30 straight years.",
                 mood: .tension,
                 cily: .thinking,
                 haptic: .tap,
@@ -252,10 +252,10 @@ enum RealEstateStories {
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Jordan finds an ad: \"Slash your payment! Adjustable rate — way lower than fixed!\" He's tempted. What's your read?",
+                "Jordan finds an ad: \"Slash your payment! Adjustable rate, way lower than fixed!\" He's tempted. What's your read?",
                 variants: [
                     .money(.partTimeJob): "Jordan finds an ad: \"Slash your payment! Adjustable rate!\" You'll see this exact ad someday too. What's your read?",
-                    .money(.noIncomeYet): "Jordan finds an ad: \"Slash your payment! Adjustable rate — way lower!\" He asks the chat. You answer first. What's your read?"
+                    .money(.noIncomeYet): "Jordan finds an ad: \"Slash your payment! Adjustable rate, way lower!\" He asks the chat. You answer first. What's your read?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -266,7 +266,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "ARM = Adjustable Rate Mortgage.\nThe \"low\" rate is temporary. When it adjusts up,\nthe payment jumps — ready or not.",
+                        text: "ARM = Adjustable Rate Mortgage.\nThe \"low\" rate is temporary. When it adjusts up,\nthe payment jumps, ready or not.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -274,7 +274,7 @@ enum RealEstateStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "ARMs aren't evil — they're a bet on the future.\nJust never take one because the FIRST number\nlooked friendly. Read what it becomes.",
+                        text: "ARMs aren't evil. They're a bet on the future.\nJust never take one because the FIRST number\nlooked friendly. Read what it becomes.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -290,7 +290,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Asked. The \"low\" rate lasts 5 years,\nthen floats with the market. Fixed it is —\nI'd rather know my number for 30 years.",
+                        text: "Asked. The \"low\" rate lasts 5 years,\nthen floats with the market. Fixed it is.\nI'd rather know my number for 30 years.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -328,8 +328,8 @@ enum RealEstateStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — re_03 "Down Payments"
-    // Concept: 20% is a lever not a law — 3% / 3.5% FHA / 0% options exist,
+    // EPISODE 3: re_03 "Down Payments"
+    // Concept: 20% is a lever not a law. 3% / 3.5% FHA / 0% options exist,
     // PMI is the tradeoff. Arc: the wall turns out to have doors in it.
     // ─────────────────────────────────────────────────────────────────────
     private static let sixtyThousandWall = StoryEpisode(
@@ -387,7 +387,7 @@ enum RealEstateStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "The catch is PMI — mortgage insurance.\nUnder 20% down, you pay roughly 0.5-1% extra\nper year until you build 20% equity.",
+                text: "The catch is PMI, mortgage insurance.\nUnder 20% down, you pay roughly 0.5-1% extra\nper year until you build 20% equity.",
                 mood: .calm,
                 cily: .thinking,
                 haptic: .tick,
@@ -395,7 +395,7 @@ enum RealEstateStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "My coworker did FHA: $8,750 down on $250k.\nShe pays the insurance premium, sure —\nbut she's IN, building equity instead of waiting.",
+                text: "My coworker did FHA: $8,750 down on $250k.\nShe pays the insurance premium, sure,\nbut she's IN, building equity instead of waiting.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tap,
@@ -412,7 +412,7 @@ enum RealEstateStories {
             ),
             optionA: StoryChoiceOption(
                 icon: "arrow.down.circle.fill",
-                label: "\"Yes — kill the PMI.\"",
+                label: "\"Yes, kill the PMI.\"",
                 sublabel: "Empty every account for 20%",
                 isWise: false,
                 consequence: [
@@ -481,7 +481,7 @@ enum RealEstateStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — re_04 "Building Equity"
+    // EPISODE 4: re_04 "Building Equity"
     // Concept: equity = value − balance; forced savings + appreciation;
     // don't treat the house like an ATM. Arc: the coworker's exit check.
     // ─────────────────────────────────────────────────────────────────────
@@ -494,7 +494,7 @@ enum RealEstateStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Jordan's coworker — the FHA one — just sold.\nFive years in. She left the closing\nholding a check that didn't make sense.",
+                    "Jordan's coworker, the FHA one, just sold.\nFive years in. She left the closing\nholding a check that didn't make sense.",
                     variants: [
                         .money(.noIncomeYet):    "Jordan's coworker just sold her condo.\nFive years in. She walked out with a check\nbigger than anything you've ever counted.",
                         .money(.partTimeJob):    "Jordan's coworker just sold her condo.\nFive years in. The check she walked out with?\nMore than years of your paychecks combined."
@@ -512,7 +512,7 @@ enum RealEstateStories {
                 cily: .hype,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "$90,000", label: "equity — up from $60k, while she just... lived there")
+                stat: StoryStat(value: "$90,000", label: "equity, up from $60k, while she just... lived there")
             ),
             StoryBeat(
                 speaker: .maya,
@@ -539,7 +539,7 @@ enum RealEstateStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Think of it as forced savings.\nRent leaves your hands forever — a mortgage\npayment partly boomerangs back as ownership.",
+                text: "Think of it as forced savings.\nRent leaves your hands forever. A mortgage\npayment partly boomerangs back as ownership.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -556,10 +556,10 @@ enum RealEstateStories {
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "The coworker's bank calls: \"Unlock your equity! Cash-out refinance — treat yourself!\" She asks Jordan's crew what you'd do.",
+                "The coworker's bank calls: \"Unlock your equity! Cash-out refinance, treat yourself!\" She asks Jordan's crew what you'd do.",
                 variants: [
-                    .money(.allowanceGifts): "Her bank calls: \"Unlock your equity! Cash out — treat yourself!\" Free money... right? She asks what you'd do.",
-                    .money(.partTimeJob): "Her bank calls: \"Unlock your equity! Cash out — treat yourself!\" You know how hard money is to earn. What's your call?"
+                    .money(.allowanceGifts): "Her bank calls: \"Unlock your equity! Cash out, treat yourself!\" Free money... right? She asks what you'd do.",
+                    .money(.partTimeJob): "Her bank calls: \"Unlock your equity! Cash out, treat yourself!\" You know how hard money is to earn. What's your call?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -578,7 +578,7 @@ enum RealEstateStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's turning a piggy bank into an ATM.\nEquity can back real needs — but spending it\non wants un-saves years of forced savings.",
+                        text: "That's turning a piggy bank into an ATM.\nEquity can back real needs, but spending it\non wants un-saves years of forced savings.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -594,7 +594,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Yep. She let it ride — and it became\nthe down payment on her next place.\nEquity rolling into equity. That's the ladder.",
+                        text: "Yep. She let it ride, and it became\nthe down payment on her next place.\nEquity rolling into equity. That's the ladder.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -610,7 +610,7 @@ enum RealEstateStories {
                 text: StoryText(
                     "That's the invisible piggy bank, {name}.\nOwnership pays you back slowly, then suddenly.\nNow you know where the check came from.",
                     variants: [
-                        .money(.noIncomeYet): "That's the invisible piggy bank, {name}.\nYou can't open one yet — but you just learned\nwhere wealth quietly comes from.",
+                        .money(.noIncomeYet): "That's the invisible piggy bank, {name}.\nYou can't open one yet, but you just learned\nwhere wealth quietly comes from.",
                         .money(.partTimeJob): "That's the invisible piggy bank, {name}.\nEvery dollar you save toward a future down\npayment is a deposit into it early."
                     ]
                 ),
@@ -632,9 +632,9 @@ enum RealEstateStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — re_05 "First Apartment Budget"
+    // EPISODE 5: re_05 "First Apartment Budget"
     // Concept: true cost = rent + everything else; 30% rule; deposits.
-    // Arc: Jordan's signing day — pen hovering over page fourteen.
+    // Arc: Jordan's signing day, pen hovering over page fourteen.
     // ─────────────────────────────────────────────────────────────────────
     private static let fourteenPageLease = StoryEpisode(
         lessonID: "re_05",
@@ -648,7 +648,7 @@ enum RealEstateStories {
                 text: StoryText(
                     "Saturday. 10:02 AM. The apartment tour.\nExposed brick. Big windows. Jordan is GONE.",
                     variants: [
-                        .money(.noIncomeYet):    "Saturday. 10:02 AM. The apartment tour.\nExposed brick. Big windows. Jordan is GONE.\nOne day this tour is yours — watch closely.",
+                        .money(.noIncomeYet):    "Saturday. 10:02 AM. The apartment tour.\nExposed brick. Big windows. Jordan is GONE.\nOne day this tour is yours, so watch closely.",
                         .money(.partTimeJob):    "Saturday. 10:02 AM. The apartment tour.\nExposed brick. Big windows. You catch yourself\npicturing YOUR name on a lease like this."
                     ]
                 ),
@@ -664,7 +664,7 @@ enum RealEstateStories {
                 cily: .worried,
                 haptic: .tap,
                 animation: .drift,
-                stat: StoryStat(value: "$1,200", label: "the rent — but is that the COST?")
+                stat: StoryStat(value: "$1,200", label: "the rent. but is that the COST?")
             ),
             StoryBeat(
                 speaker: .dev,
@@ -681,7 +681,7 @@ enum RealEstateStories {
                 text: StoryText(
                     "Utilities $100. Groceries $200. Phone $50.\nInternet $50. Transport $100. Fun $100.\nReal monthly cost: $1,800. Your ENTIRE check.",
                     variants: [
-                        .age(.youngTeen): "Utilities. Groceries. Phone. Internet. Bus fare.\nAdd it all up: about $1,800 a month —\nJordan's whole paycheck. Not $1,200. All of it."
+                        .age(.youngTeen): "Utilities. Groceries. Phone. Internet. Bus fare.\nAdd it all up: about $1,800 a month.\nJordan's whole paycheck. Not $1,200. All of it."
                     ]
                 ),
                 mood: .tension,
@@ -733,11 +733,11 @@ enum RealEstateStories {
                         cily: .worried,
                         haptic: .error,
                         animation: .slam,
-                        stat: StoryStat(value: "$11", label: "left — twelve days before payday")
+                        stat: StoryStat(value: "$11", label: "left, twelve days before payday")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Rent fit the paycheck. LIFE didn't.\nBudget the whole month, not just the lease —\nthen the 19th stops being scary.",
+                        text: "Rent fit the paycheck. LIFE didn't.\nBudget the whole month, not just the lease.\nThen the 19th stops being scary.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -753,7 +753,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Ran it. Solo, this place eats 100% of my pay.\nWith a roommate? Totally works —\nAND I keep an emergency fund. Deal.",
+                        text: "Ran it. Solo, this place eats 100% of my pay.\nWith a roommate? Totally works,\nAND I keep an emergency fund. Deal.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -767,9 +767,9 @@ enum RealEstateStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Two weeks later: keys. A roommate named Sam.\nA budget taped inside a kitchen cabinet —\nin {name}'s handwriting, technically.",
+                    "Two weeks later: keys. A roommate named Sam.\nA budget taped inside a kitchen cabinet,\nin {name}'s handwriting, technically.",
                     variants: [
-                        .money(.noIncomeYet): "Two weeks later: keys. A roommate named Sam.\nA budget taped inside the cabinet — the one\n{name} helped build. Your first save of the season.",
+                        .money(.noIncomeYet): "Two weeks later: keys. A roommate named Sam.\nA budget taped inside the cabinet, the one\n{name} helped build. Your first save of the season.",
                         .money(.partTimeJob): "Two weeks later: keys. A roommate named Sam.\nAnd in your notes app: a draft budget\nfor YOUR first place. {Name}'s turn is coming."
                     ]
                 ),
@@ -791,15 +791,15 @@ enum RealEstateStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — re_06 "Real Estate Investing" (SEASON FINALE)
+    // EPISODE 6: re_06 "Real Estate Investing" (SEASON FINALE)
     // Concept: REITs, house hacking, scam-spotting; the ladder completes.
-    // Arc: the landlord's secret — tenants pay her mortgages. Season wraps.
+    // Arc: the landlord's secret, tenants pay her mortgages. Season wraps.
     // ─────────────────────────────────────────────────────────────────────
     private static let landlordsSecret = StoryEpisode(
         lessonID: "re_06",
         episodeNumber: 6,
         title: "{Name} vs. The Landlord's Secret",
-        tagline: "Four tenants. Four rent checks. Zero mystery — once you see it.",
+        tagline: "Four tenants. Four rent checks. Zero mystery, once you see it.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
@@ -807,7 +807,7 @@ enum RealEstateStories {
                     "First of the month. Four tenants hit \"send\"\non rent. The landlord's mortgage?\nPaid before she finishes her coffee.",
                     variants: [
                         .money(.noIncomeYet):    "First of the month. Four tenants hit \"send\"\non rent. Jordan watches it click into place:\nother people are paying her mortgage.",
-                        .money(.partTimeJob):    "First of the month. Four rent payments land.\nYou know how long $1,200 takes to EARN.\nShe collects four of them — by 9 AM."
+                        .money(.partTimeJob):    "First of the month. Four rent payments land.\nYou know how long $1,200 takes to EARN.\nShe collects four of them, all by 9 AM."
                     ]
                 ),
                 mood: .mystery,
@@ -850,9 +850,9 @@ enum RealEstateStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Even smaller: a REIT. About $100 buys a slice\nof hundreds of properties — malls, towers,\nwarehouses. Dividends, zero clogged toilets.",
+                    "Even smaller: a REIT. About $100 buys a slice\nof hundreds of properties: malls, towers,\nwarehouses. Dividends, zero clogged toilets.",
                     variants: [
-                        .money(.allowanceGifts): "Even smaller: a REIT. Birthday-money sized —\naround $100 buys a slice of hundreds of\nproperties. Dividends, zero clogged toilets.",
+                        .money(.allowanceGifts): "Even smaller: a REIT. Birthday-money sized.\nAround $100 buys a slice of hundreds of\nproperties. Dividends, zero clogged toilets.",
                         .money(.partTimeJob): "Even smaller: a REIT. One shift's pay buys\na slice of hundreds of properties.\nDividends, zero clogged toilets."
                     ]
                 ),
@@ -872,9 +872,9 @@ enum RealEstateStories {
         ],
         choice: StoryChoice(
             prompt: StoryText(
-                "Maya found an ad: \"GUARANTEED 25% returns! Exclusive real estate fund — spots closing TONIGHT!\" Her finger is on \"invest.\" Say something.",
+                "Maya found an ad: \"GUARANTEED 25% returns! Exclusive real estate fund, spots closing TONIGHT!\" Her finger is on \"invest.\" Say something.",
                 variants: [
-                    .money(.partTimeJob): "Maya found an ad: \"GUARANTEED 25% returns! Spots close TONIGHT!\" She's about to send real money — the kind you earn in shifts. Say something.",
+                    .money(.partTimeJob): "Maya found an ad: \"GUARANTEED 25% returns! Spots close TONIGHT!\" She's about to send real money, the kind you earn in shifts. Say something.",
                     .money(.noIncomeYet): "Maya found an ad: \"GUARANTEED 25% returns! Spots close TONIGHT!\" Her $137 is on the line and she's asking YOU. Say something."
                 ]
             ),
@@ -886,7 +886,7 @@ enum RealEstateStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Hold up — I read the fine print.\nNo company address. Withdrawals \"locked\nfor 24 months.\" Reviews: all posted this week.",
+                        text: "Hold up. I read the fine print.\nNo company address. Withdrawals \"locked\nfor 24 months.\" Reviews: all posted this week.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -923,7 +923,7 @@ enum RealEstateStories {
         payoff: [
             StoryBeat(
                 speaker: .narrator,
-                text: "Season finale. Jordan's apartment, pizza boxes,\nthe budget still taped in the cabinet.\nA toast — \"to paying ourselves first.\"",
+                text: "Season finale. Jordan's apartment, pizza boxes,\nthe budget still taped in the cabinet.\nA toast: \"to paying ourselves first.\"",
                 mood: .triumph,
                 cily: .celebrating,
                 haptic: .success,
@@ -936,7 +936,7 @@ enum RealEstateStories {
                     "You walked the whole ladder, {name}:\nrent smart → borrow smart → own → invest.\nMost adults never see the map. You drew it.",
                     variants: [
                         .money(.noIncomeYet): "You walked the whole ladder before earning\nyour first paycheck, {name}. When the money\ncomes, the map will already be in your pocket.",
-                        .money(.partTimeJob): "You walked the whole ladder, {name} — and\nyou're already on rung one, earning and saving.\nThe rest is just time and the math you now know."
+                        .money(.partTimeJob): "You walked the whole ladder, {name}, and\nyou're already on rung one, earning and saving.\nThe rest is just time and the math you now know."
                     ]
                 ),
                 mood: .triumph,

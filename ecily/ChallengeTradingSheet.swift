@@ -1,10 +1,10 @@
 // ChallengeTradingSheet.swift
-// ecily — Shared buy/sell UI for challenges and leagues.
+// ecily, Shared buy/sell UI for challenges and leagues.
 //
 // Rebuilt on TradeOrderSheet's design language: terminal cards + capsule
 // pills, the big mono amount field, a review → confirm → execute flow with
 // the shared haptic ladder, skeleton loading, inline retry states, and the
-// same TradeSuccessOverlay moment. Competitive-trade semantics unchanged —
+// same TradeSuccessOverlay moment. Competitive-trade semantics unchanged, 
 // all fills resolve server-side via SocialService.
 
 import SwiftUI
@@ -422,7 +422,7 @@ struct ChallengeTradingSheet: View {
         guard let q = quote, canTrade else { return }
         isExecuting = true
         tradeError  = nil
-        // Heavy thud — a committed action landed (haptic ladder step 2).
+        // Heavy thud, a committed action landed (haptic ladder step 2).
         Haptics.heavy()
         Task {
             do {
@@ -452,7 +452,7 @@ struct ChallengeTradingSheet: View {
                         )
                     }
                 }
-                // Calm "order filled" confirmation — checkmark + success haptic.
+                // Calm "order filled" confirmation, checkmark + success haptic.
                 withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }
                 Haptics.success()
                 try? await Task.sleep(nanoseconds: 2_600_000_000)

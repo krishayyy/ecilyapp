@@ -9,7 +9,7 @@
 //  start (cc_03), learns which debt builds and which eats (cc_04), dodges
 //  card traps (cc_05) and predatory lenders (cc_06), locks down identity
 //  (cc_07), wages Jordan's debt payoff war (cc_08), and faces the lenders'
-//  real checklist in the finale — keys in hand (cc_09).
+//  real checklist in the finale, keys in hand (cc_09).
 //
 
 import SwiftUI
@@ -29,7 +29,7 @@ enum CreditCityStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — cc_01 "What Is Credit?"
+    // EPISODE 1: cc_01 "What Is Credit?"
     // Season opener: Jordan has the cash, gets denied anyway. Credit =
     // borrowed trust; the file you build before you need it.
     // ─────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ enum CreditCityStories {
                     "Credit is borrowed trust.\nIt's your track record of paying things back.",
                     variants: [
                         .age(.youngTeen):  "Credit is borrowed trust.\nIt's proof you pay back what you borrow.",
-                        .age(.olderTeen):  "Credit is borrowed trust — a track record.\nLenders, landlords, even insurers read it.\nNo record reads as risk."
+                        .age(.olderTeen):  "Credit is borrowed trust. A track record.\nLenders, landlords, even insurers read it.\nNo record reads as risk."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -82,10 +82,10 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Good credit follows you everywhere — apartments,\ncars, phone plans. Bad credit follows you too.",
+                    "Good credit follows you everywhere: apartments,\ncars, phone plans. Bad credit follows you too.",
                     variants: [
-                        .money(.noIncomeYet):    "You haven't borrowed a dime yet — perfect.\nYour file is blank, not broken.\nBlank you can build.",
-                        .money(.allowanceGifts): "You're not in the system yet — perfect.\nYour file is blank, not broken.\nBlank you can build.",
+                        .money(.noIncomeYet):    "You haven't borrowed a dime yet. Perfect.\nYour file is blank, not broken.\nBlank you can build.",
+                        .money(.allowanceGifts): "You're not in the system yet. Perfect.\nYour file is blank, not broken.\nBlank you can build.",
                         .money(.partTimeJob):    "You already earn. Soon you'll borrow.\nThe trust file starts being written\nlong before the first loan."
                     ]
                 ),
@@ -108,7 +108,7 @@ enum CreditCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Cash pays for today. Credit unlocks tomorrow.\nInvisible isn't safe — it's expensive.",
+                        text: "Cash pays for today. Credit unlocks tomorrow.\nInvisible isn't safe. It's expensive.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -134,7 +134,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "Now you know the secret adults learn too late, {name}:\ncredit is trust you build BEFORE you need it.",
                     variants: [
-                        .money(.noIncomeYet): "You can't even borrow yet, {name} — which means\nzero mistakes on your file.\nYou're starting undefeated."
+                        .money(.noIncomeYet): "You can't even borrow yet, {name}, which means\nzero mistakes on your file.\nYou're starting undefeated."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -148,13 +148,13 @@ enum CreditCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the formula behind the number —\nfive levers, one score, everything priced by it.",
+            text: "Next episode: the formula behind the number.\nFive levers, one score, everything priced by it.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — cc_02 "Credit Score Breakdown"
+    // EPISODE 2: cc_02 "Credit Score Breakdown"
     // The recipe gets decoded: payment history 35, owed 30, length 15,
     // new 10, mix 10. Maya's "max it out" plan gets corrected.
     // ─────────────────────────────────────────────────────────────────────
@@ -162,14 +162,14 @@ enum CreditCityStories {
         lessonID: "cc_02",
         episodeNumber: 2,
         title: "{Name} and the 850 Code",
-        tagline: "Five ingredients. One number. Everyone's guessing — except you.",
+        tagline: "Five ingredients. One number. Everyone's guessing but you.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
                     "A number between 300 and 850.\nIt decides what you pay for almost everything.",
                     variants: [
-                        .money(.noIncomeYet):    "A number between 300 and 850.\nIt will price your whole adult life —\nand right now it doesn't know you exist.",
+                        .money(.noIncomeYet):    "A number between 300 and 850.\nIt will price your whole adult life,\nand right now it doesn't know you exist.",
                         .money(.partTimeJob):    "A number between 300 and 850.\nYou earn your own money now. Soon this number\ndecides what borrowing more will cost."
                     ]
                 ),
@@ -207,10 +207,10 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Time heals a credit report — slowly.\nProtecting it is far cheaper than repairing it.",
+                    "Time heals a credit report, slowly.\nProtecting it is far cheaper than repairing it.",
                     variants: [
-                        .money(.allowanceGifts): "You're not in the game yet — perfect timing.\nLearn the recipe now, never burn the dish.",
-                        .money(.noIncomeYet):    "You're not in the game yet — perfect timing.\nLearn the recipe now, never burn the dish.",
+                        .money(.allowanceGifts): "You're not in the game yet. Perfect timing.\nLearn the recipe now, never burn the dish.",
+                        .money(.noIncomeYet):    "You're not in the game yet. Perfect timing.\nLearn the recipe now, never burn the dish.",
                         .money(.partTimeJob):    "Your first card is coming, and now you know:\nautopay the bill, keep the balance tiny."
                     ]
                 ),
@@ -218,7 +218,7 @@ enum CreditCityStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Maya's plan for her future first card: \"max it out, pay it back, BOOM — instant 800.\" Sound right?",
+            prompt: "Maya's plan for her future first card: \"max it out, pay it back, BOOM, instant 800.\" Sound right?",
             optionA: StoryChoiceOption(
                 icon: "gauge.high",
                 label: "\"Yeah, use the whole limit.\"",
@@ -256,7 +256,7 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Most adults never learn the recipe, {name}.\nYou just did — before your first card even exists.",
+                    "Most adults never learn the recipe, {name}.\nYou just did, before your first card even exists.",
                     variants: [
                         .money(.partTimeJob): "You've got income AND the recipe now, {name}.\nThat combo is exactly how 800s get built."
                     ]
@@ -272,13 +272,13 @@ enum CreditCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the legal head starts —\nbuilding credit before you can even vote.",
+            text: "Next episode: the legal head starts.\nBuilding credit before you can even vote.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — cc_03 "Building Credit as a Teen"
+    // EPISODE 3: cc_03 "Building Credit as a Teen"
     // Authorized user + secured card. Jordan's coworker has a 740 at 19
     // because the clock started at 14. State minimum wage grounds the
     // secured-card deposit math.
@@ -293,10 +293,10 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "There are two kinds of 18-year-olds:\nthe ones starting from zero —\nand the ones who started years ago.",
+                    "There are two kinds of 18-year-olds:\nthe ones starting from zero,\nand the ones who started years ago.",
                     variants: [
-                        .money(.noIncomeYet):    "There are two kinds of 18-year-olds:\nthe ones starting from zero —\nand the ones who started at your age.",
-                        .money(.allowanceGifts): "There are two kinds of 18-year-olds:\nthe ones starting from zero —\nand the ones who started at your age."
+                        .money(.noIncomeYet):    "There are two kinds of 18-year-olds:\nthe ones starting from zero,\nand the ones who started at your age.",
+                        .money(.allowanceGifts): "There are two kinds of 18-year-olds:\nthe ones starting from zero,\nand the ones who started at your age."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
@@ -308,7 +308,7 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Authorized user. Her mom added her at 14 —\nthe card's whole on-time history\ncounted as HERS.",
+                text: "Authorized user. Her mom added her at 14.\nThe card's whole on-time history\ncounted as HERS.",
                 mood: .hype, cily: .hype, haptic: .heavy, animation: .slam,
                 stat: StoryStat(value: "740", label: "built before age 19")
             )
@@ -320,7 +320,7 @@ enum CreditCityStories {
                     "Authorized user: a trusted adult adds you to their card.\nTheir on-time history becomes your head start.\nYou don't even have to spend.",
                     variants: [
                         .age(.youngTeen): "If a trusted adult adds you to their card,\nyou inherit their good history.\nYou don't even have to use it.",
-                        .age(.olderTeen): "AU on their OLDEST card inherits the most history.\nAt 18: secured card, then unsecured\nafter 6–12 clean months."
+                        .age(.olderTeen): "AU on their OLDEST card inherits the most history.\nAt 18: secured card, then unsecured\nafter 6 to 12 clean months."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tap, animation: .drift
@@ -330,7 +330,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "No adult with good credit to ask? Still fine.\nA secured card at 18 starts the clock all the same.\nSmall deposit, real history.",
                     variants: [
-                        .money(.partTimeJob): "No adult to ask? Your job's got you covered.\nA secured card's deposit is usually $200 —\na few shifts for a permanent head start.",
+                        .money(.partTimeJob): "No adult to ask? Your job's got you covered.\nA secured card's deposit is usually $200,\na few shifts for a permanent head start.",
                         .money(.noIncomeYet): "No adult to ask? Still fine.\nA secured card at 18 needs a small deposit.\nSaving a little now makes it nothing later."
                     ]
                 ),
@@ -352,12 +352,12 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Spending speed isn't a factor. Time is.\nBig balances just add risk — one slip\nstains the file for seven years.",
+                        text: "Spending speed isn't a factor. Time is.\nBig balances just add risk. One slip\nstains the file for seven years.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "You can't rush the part of the score that's age.\nStart small, start now —\nthe clock does the heavy lifting.",
+                        text: "You can't rush the part of the score that's age.\nStart small, start now.\nThe clock does the heavy lifting.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -381,7 +381,7 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "The strongest move in credit is starting early —\nand you literally cannot start earlier than now, {name}.",
+                    "The strongest move in credit is starting early,\nand you literally cannot start earlier than now, {name}.",
                     variants: [
                         .money(.partTimeJob): "You've got income, a plan, and time, {name}.\nThat 740-at-19 story? That can be yours."
                     ]
@@ -391,19 +391,19 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Heads up though — my coworker with the 740?\nShe just took out a LOAN. On purpose.\nIs she... okay?",
+                text: "Heads up though. My coworker with the 740?\nShe just took out a LOAN. On purpose.\nIs she... okay?",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the debt that builds your future —\nand the debt that quietly eats it.",
+            text: "Next episode: the debt that builds your future,\nand the debt that quietly eats it.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — cc_04 "Good Debt vs Bad Debt"
+    // EPISODE 4: cc_04 "Good Debt vs Bad Debt"
     // The coworker's $4,000 course loan vs Maya's merch payment plan.
     // The test: will it be worth MORE when the debt is gone?
     // ─────────────────────────────────────────────────────────────────────
@@ -416,9 +416,9 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Jordan's coworker borrowed $4,000 — on purpose.\nMaya put $300 of concert merch on a payment plan.\nOne of these is a problem.",
+                    "Jordan's coworker borrowed $4,000 on purpose.\nMaya put $300 of concert merch on a payment plan.\nOne of these is a problem.",
                     variants: [
-                        .money(.partTimeJob): "Jordan's coworker borrowed $4,000 — on purpose.\nMaya split $300 of merch into 'easy payments.'\nYour paycheck could do either. One's a problem."
+                        .money(.partTimeJob): "Jordan's coworker borrowed $4,000 on purpose.\nMaya split $300 of merch into 'easy payments.'\nYour paycheck could do either. One's a problem."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
@@ -439,10 +439,10 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Good debt is cheap and buys something that grows —\na degree, a home. Bad debt is expensive\nand buys yesterday.",
+                    "Good debt is cheap and buys something that grows,\na degree, a home. Bad debt is expensive\nand buys yesterday.",
                     variants: [
-                        .age(.youngTeen): "Good debt helps you earn more later —\nlike a loan for school.\nBad debt is pricey borrowing for stuff that fades.",
-                        .age(.olderTeen): "The math test: if borrowed money returns more\nthan it costs, it's good debt. 5% loan, higher pay — yes.\n24% card for clothes — never."
+                        .age(.youngTeen): "Good debt helps you earn more later,\nlike a loan for school.\nBad debt is pricey borrowing for stuff that fades.",
+                        .age(.olderTeen): "The math test: if borrowed money returns more\nthan it costs, it's good debt. 5% loan, higher pay, yes.\n24% card for clothes, never."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tap, animation: .drift
@@ -455,7 +455,7 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "The merch? Worth less the second it shipped.\nBorrowing at 24% for things that lose value —\nthat's the bad face.",
+                    "The merch? Worth less the second it shipped.\nBorrowing at 24% for things that lose value,\nthat's the bad face.",
                     variants: [
                         .money(.allowanceGifts): "The merch? Worth less the second it shipped.\nIf your allowance can't buy it twice,\na payment plan won't save you.",
                         .money(.noIncomeYet):    "The merch? Worth less the second it shipped.\nA payment plan with no income behind it\nis just a countdown."
@@ -465,7 +465,7 @@ enum CreditCityStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Two offers, same week: 6% loan for a class that raises your pay — or 24% for a spring-break trip. Maya says both are \"investing in yourself.\" Is she right?",
+            prompt: "Two offers, same week: 6% loan for a class that raises your pay, or 24% for a spring-break trip. Maya says both are \"investing in yourself.\" Is she right?",
             optionA: StoryChoiceOption(
                 icon: "airplane",
                 label: "\"Memories are priceless.\"",
@@ -480,7 +480,7 @@ enum CreditCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Memories are great — paying triple isn't.\nIf it loses value, save for it.\nBorrow only for what grows.",
+                        text: "Memories are great. Paying triple isn't.\nIf it loses value, save for it.\nBorrow only for what grows.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -493,7 +493,7 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Return beats the rate — that's the whole test.\n6% loan, bigger paycheck forever?\nThe math says yes.",
+                        text: "Return beats the rate. That's the whole test.\n6% loan, bigger paycheck forever?\nThe math says yes.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -506,7 +506,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "One question separates the two faces, {name}:\nwill this be worth MORE\nwhen the debt is gone?",
                     variants: [
-                        .money(.noIncomeYet): "No income means no debt yet, {name} — good.\nWhen offers come, you'll have the one question ready:\nworth more when the debt is gone?"
+                        .money(.noIncomeYet): "No income means no debt yet, {name}. Good.\nWhen offers come, you'll have the one question ready:\nworth more when the debt is gone?"
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -520,13 +520,13 @@ enum CreditCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: inside the glossy envelope —\nhow credit cards are designed to get you.",
+            text: "Next episode: inside the glossy envelope.\nHow credit cards are designed to get you.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — cc_05 "Credit Card Traps"
+    // EPISODE 5: cc_05 "Credit Card Traps"
     // The minimum-payment trap, told through Maya's cousin's $1,000
     // balance that never shrinks. Grace period = the free escape hatch.
     // ─────────────────────────────────────────────────────────────────────
@@ -554,7 +554,7 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Because minimums are designed not to shrink it.\n$25 a month at 24% APR —\nmost of that is pure interest.",
+                text: "Because minimums are designed not to shrink it.\n$25 a month at 24% APR,\nmost of that is pure interest.",
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .slam,
                 stat: StoryStat(value: "5 yrs", label: "to clear $1,000 at minimums")
             )
@@ -582,7 +582,7 @@ enum CreditCityStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Maya's cousin can pay $25 — the minimum — or $120, which eats her fun budget for two months. She asks the chat what you'd do.",
+            prompt: "Maya's cousin can pay $25, the minimum, or $120, which eats her fun budget for two months. She asks the chat what you'd do.",
             optionA: StoryChoiceOption(
                 icon: "hourglass",
                 label: "\"Minimum. Life's expensive.\"",
@@ -597,7 +597,7 @@ enum CreditCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's the minimum-payment trap —\ncomfort now, interest forever.\nAttack the balance; the grace period does the rest.",
+                        text: "That's the minimum-payment trap:\ncomfort now, interest forever.\nAttack the balance; the grace period does the rest.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -610,7 +610,7 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Nine months and it's gone —\ntotal interest under $100.\nEvery month after that? Free card, full points.",
+                        text: "Nine months and it's gone,\ntotal interest under $100.\nEvery month after that? Free card, full points.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -621,7 +621,7 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Cards aren't evil, {name} — they're a tool with teeth.\nPay in full, on time,\nand the teeth never touch you.",
+                    "Cards aren't evil, {name}. They're a tool with teeth.\nPay in full, on time,\nand the teeth never touch you.",
                     variants: [
                         .money(.partTimeJob): "Your paycheck plus this rule, {name}:\nnever charge more than the account can pay in full.\nThe teeth never touch you."
                     ]
@@ -637,13 +637,13 @@ enum CreditCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: loans built like traps —\nand why 'no credit check' is the biggest red flag in town.",
+            text: "Next episode: loans built like traps,\nand why 'no credit check' is the biggest red flag in town.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — cc_06 "Predatory Lending"
+    // EPISODE 6: cc_06 "Predatory Lending"
     // Payday loans at 400% APR, rent-to-own markups, BNPL. The state
     // minimum wage makes the rollover fee feel like real hours of work.
     // ─────────────────────────────────────────────────────────────────────
@@ -681,16 +681,16 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Payday loans are built to be re-borrowed.\nMost get rolled over — and every rollover\nis a fresh fee on the same old debt.",
+                    "Payday loans are built to be re-borrowed.\nMost get rolled over, and every rollover\nis a fresh fee on the same old debt.",
                     variants: [
-                        .age(.youngTeen): "Payday loans look small and quick.\nBut most people can't pay them back in time —\nso the fees just keep stacking."
+                        .age(.youngTeen): "Payday loans look small and quick.\nBut most people can't pay them back in time,\nso the fees just keep stacking."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Real talk for {state}: {statefact}\nOne $60 rollover fee is most of\na full shift — vaporized.",
+                text: "Real talk for {state}: {statefact}\nOne $60 rollover fee is most of\na full shift, vaporized.",
                 mood: .tension, cily: .thinking, haptic: .tick, animation: .drift
             ),
             StoryBeat(
@@ -699,7 +699,7 @@ enum CreditCityStories {
                     "and the rent-to-own place!! a $500 TV\nat $50/month for 18 months = $900.\nthey just don't CALL it interest.",
                     variants: [
                         .money(.allowanceGifts): "and buy-now-pay-later on my fyp!!\n'four easy payments' on stuff i'd impulse buy.\nthey know EXACTLY who they're targeting.",
-                        .money(.noIncomeYet):    "and buy-now-pay-later everywhere!!\n'four easy payments' — with no income??\nthey know EXACTLY who they're targeting."
+                        .money(.noIncomeYet):    "and buy-now-pay-later everywhere!!\n'four easy payments' with no income??\nthey know EXACTLY who they're targeting."
                     ]
                 ),
                 mood: .tension, cily: .worried, haptic: .warning, animation: .alert
@@ -715,12 +715,12 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Two weeks later he's $50 short — rollover.\nSix months of fees later,\nhe's paid more in fees than he borrowed.",
+                        text: "Two weeks later he's $50 short. Rollover.\nSix months of fees later,\nhe's paid more in fees than he borrowed.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's the design — the trap IS the product.\nThe first rollover is the door\nlocking behind you.",
+                        text: "That's the design. The trap IS the product.\nThe first rollover is the door\nlocking behind you.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -733,7 +733,7 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Credit union did a small loan at 12%.\nSame $250 — costs him about five bucks.\nFIVE. Versus sixty, every two weeks.",
+                        text: "Credit union did a small loan at 12%.\nSame $250, costs him about five bucks.\nFIVE. Versus sixty, every two weeks.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -760,13 +760,13 @@ enum CreditCityStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: someone opens a credit card\nin YOUR name — and you don't find out for years.",
+            text: "Next episode: someone opens a credit card\nin YOUR name, and you don't find out for years.",
             mood: .mystery, cily: .worried, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — cc_07 "Identity Theft"
+    // EPISODE 7: cc_07 "Identity Theft"
     // Teens are prime targets because nobody checks. The fix is a free
     // ten-minute credit freeze at all three bureaus.
     // ─────────────────────────────────────────────────────────────────────
@@ -781,7 +781,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "Somewhere, a database leaks.\nA teen's clean credit file is worth more\nto a thief than a stolen card.",
                     variants: [
-                        .money(.noIncomeYet):    "Somewhere, a database leaks.\nYou have no money to steal — doesn't matter.\nYour clean NAME is the prize.",
+                        .money(.noIncomeYet):    "Somewhere, a database leaks.\nYou have no money to steal. Doesn't matter.\nYour clean NAME is the prize.",
                         .money(.allowanceGifts): "Somewhere, a database leaks.\nYour allowance isn't the target.\nYour clean NAME is the prize."
                     ]
                 ),
@@ -794,18 +794,18 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Someone got his SSN years ago.\nNobody checked — teens never do.\nThat's exactly why they're the targets.",
+                text: "Someone got his SSN years ago.\nNobody checked; teens never do.\nThat's exactly why they're the targets.",
                 mood: .dread, cily: .worried, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "5", label: "cards opened in his name — at 15")
+                stat: StoryStat(value: "5", label: "cards opened in his name, at 15")
             )
         ],
         rising: [
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "The shield is a credit freeze — at all 3 bureaus:\nEquifax, Experian, TransUnion.\nFree, online, reversible.",
+                    "The shield is a credit freeze, at all 3 bureaus:\nEquifax, Experian, TransUnion.\nFree, online, reversible.",
                     variants: [
-                        .age(.youngTeen): "The shield is a credit freeze.\nIt locks your file at all 3 credit bureaus —\nfree, and you can unlock it anytime."
+                        .age(.youngTeen): "The shield is a credit freeze.\nIt locks your file at all 3 credit bureaus,\nfree, and you can unlock it anytime."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tap, animation: .drift
@@ -813,9 +813,9 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Frozen file = nobody opens accounts in your name.\nNot a thief. Not anyone —\nuntil YOU unfreeze it.",
+                    "Frozen file = nobody opens accounts in your name.\nNot a thief. Not anyone,\nuntil YOU unfreeze it.",
                     variants: [
-                        .age(.olderTeen): "Freeze beats fraud alert — an alert only asks\nlenders to verify. A freeze blocks new accounts cold.\nAnd reports are free to check weekly."
+                        .age(.olderTeen): "Freeze beats fraud alert. An alert only asks\nlenders to verify. A freeze blocks new accounts cold.\nAnd reports are free to check weekly."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -827,7 +827,7 @@ enum CreditCityStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Maya's spiraling. Freeze her credit tonight — a ten-minute chore — or wait until there's an actual sign of trouble?",
+            prompt: "Maya's spiraling. Freeze her credit tonight, a ten-minute chore, or wait until there's an actual sign of trouble?",
             optionA: StoryChoiceOption(
                 icon: "clock.fill",
                 label: "\"Wait for a red flag.\"",
@@ -836,12 +836,12 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "The red flag arrives at 18 —\nas a debt collector calling about cards\nopened three years ago.",
+                        text: "The red flag arrives at 18,\nas a debt collector calling about cards\nopened three years ago.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "By the time identity theft is visible, it's history —\nyears of cleanup. The freeze costs ten minutes.\nTonight beats someday.",
+                        text: "By the time identity theft is visible, it's history,\nyears of cleanup. The freeze costs ten minutes.\nTonight beats someday.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -867,7 +867,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "Your name is your first financial asset, {name}.\nNow it's got a lock on it.",
                     variants: [
-                        .money(.noIncomeYet): "You don't have money to steal yet, {name} —\nbut your name? Already valuable.\nNow it's got a lock on it."
+                        .money(.noIncomeYet): "You don't have money to steal yet, {name},\nbut your name? Already valuable.\nNow it's got a lock on it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -875,19 +875,19 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Locks keep NEW trouble out.\nBut my old trouble — the debt I racked up —\nstill needs an exit plan.",
+                text: "Locks keep NEW trouble out.\nBut my old trouble, the debt I racked up,\nstill needs an exit plan.",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: Jordan declares war on his debt —\nand two strategies fight to lead the attack.",
+            text: "Next episode: Jordan declares war on his debt,\nand two strategies fight to lead the attack.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 8 — cc_08 "Getting Out of Debt"
+    // EPISODE 8: cc_08 "Getting Out of Debt"
     // Avalanche vs snowball, fought over Jordan's three debts. The real
     // mistake is spreading payments thin; the real win is focus.
     // ─────────────────────────────────────────────────────────────────────
@@ -900,9 +900,9 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Jordan lays it all on the table.\nThree debts. One income.\nZero plan — until tonight.",
+                    "Jordan lays it all on the table.\nThree debts. One income.\nZero plan, until tonight.",
                     variants: [
-                        .money(.partTimeJob):    "Jordan lays it all on the table.\nThree debts against one paycheck —\na paycheck about the size of yours.",
+                        .money(.partTimeJob):    "Jordan lays it all on the table.\nThree debts against one paycheck,\na paycheck about the size of yours.",
                         .money(.allowanceGifts): "Jordan lays it all on the table.\nThree debts. One income. Zero plan.\nThe group chat becomes a war room."
                     ]
                 ),
@@ -939,9 +939,9 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Math says avalanche. Behavior says snowball\noften wins anyway — because people\nactually stick with it.",
+                    "Math says avalanche. Behavior says snowball\noften wins anyway, because people\nactually stick with it.",
                     variants: [
-                        .age(.olderTeen): "Avalanche minimizes interest. Snowball maximizes\nfollow-through — and research backs that up.\nThe hybrid: snowball for momentum, then switch."
+                        .age(.olderTeen): "Avalanche minimizes interest. Snowball maximizes\nfollow-through, and research backs that up.\nThe hybrid: snowball for momentum, then switch."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
@@ -957,12 +957,12 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .dev,
-                        text: "Spread thin, nothing dies.\nThe 24% card out-grows the nibbles —\ninterest keeps winning the war.",
+                        text: "Spread thin, nothing dies.\nThe 24% card out-grows the nibbles,\ninterest keeps winning the war.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Focus IS the strategy. Pick one target —\nhighest rate or smallest balance —\nand pour everything there.",
+                        text: "Focus IS the strategy. Pick one target,\nhighest rate or smallest balance,\nand pour everything there.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -975,7 +975,7 @@ enum CreditCityStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Killed the $300 in month one — snowball style.\nNow that whole payment rolls onto the card.\nIt's waterfall season.",
+                        text: "Killed the $300 in month one, snowball style.\nNow that whole payment rolls onto the card.\nIt's waterfall season.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -996,27 +996,27 @@ enum CreditCityStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "Debt's shrinking. Score's climbing.\nApartment hunt, round two —\nbut this time I'm studying the judges.",
+                text: "Debt's shrinking. Score's climbing.\nApartment hunt, round two,\nbut this time I'm studying the judges.",
                 mood: .mystery, cily: .hype, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Season finale: inside the lender's head —\nthe five things they check before they say yes.",
+            text: "Season finale: inside the lender's head.\nThe five things they check before they say yes.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 9 — cc_09 "How Lenders Actually Decide" (SEASON FINALE)
-    // The 5 Cs. Jordan re-applies armed with everything the season built —
+    // EPISODE 9: cc_09 "How Lenders Actually Decide" (SEASON FINALE)
+    // The 5 Cs. Jordan re-applies armed with everything the season built,
     // and gets the keys. Cliffhanger teases the next world generically.
     // ─────────────────────────────────────────────────────────────────────
     private static let fiveJudges = StoryEpisode(
         lessonID: "cc_09",
         episodeNumber: 9,
         title: "{Name} and the Five Judges",
-        tagline: "Season finale. Jordan faces the lenders — armed.",
+        tagline: "Season finale. Jordan faces the lenders, armed.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
@@ -1045,7 +1045,7 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Character is your history. Capacity is your income.\nCapital is what you've saved.\nThey want the whole picture — not just a number.",
+                    "Character is your history. Capacity is your income.\nCapital is what you've saved.\nThey want the whole picture, not just a number.",
                     variants: [
                         .age(.youngTeen): "Character = your track record.\nCapacity = money coming in. Capital = savings.\nLenders look at the whole picture, not one number."
                     ]
@@ -1055,9 +1055,9 @@ enum CreditCityStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Capacity has a hard rule: debt-to-income.\nIf payments eat too much of your pay,\nit's a no — at ANY score.",
+                    "Capacity has a hard rule: debt-to-income.\nIf payments eat too much of your pay,\nit's a no at ANY score.",
                     variants: [
-                        .age(.olderTeen): "The hard rule is DTI — monthly debt over gross income.\nMost lenders cap it near 43%.\nA perfect score can't override that math."
+                        .age(.olderTeen): "The hard rule is DTI, monthly debt over gross income.\nMost lenders cap it near 43%.\nA perfect score can't override that math."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -1067,7 +1067,7 @@ enum CreditCityStories {
                 text: StoryText(
                     "wait. jordan's been training all season??\nhistory: building. debt: dying. savings: growing.\nthis was his MONTAGE.",
                     variants: [
-                        .money(.partTimeJob): "wait. jordan's been training all season??\nand so have you — income, no traps, locked file.\nthis was EVERYONE'S montage.",
+                        .money(.partTimeJob): "wait. jordan's been training all season??\nand so have you. income, no traps, locked file.\nthis was EVERYONE'S montage.",
                         .money(.allowanceGifts): "wait. jordan's been training all season??\nand we learned every move before our turn.\nthis was the whole point."
                     ]
                 ),
@@ -1075,7 +1075,7 @@ enum CreditCityStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Final boss. The application allows optional extras. Jordan can submit the bare minimum — or attach proof of savings and his on-time payment streak. Overkill?",
+            prompt: "Final boss. The application allows optional extras. Jordan can submit the bare minimum, or attach proof of savings and his on-time payment streak. Overkill?",
             optionA: StoryChoiceOption(
                 icon: "doc",
                 label: "\"Minimum. Don't oversell.\"",
@@ -1089,7 +1089,7 @@ enum CreditCityStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Lenders judge five things —\nso show all five.\nEvidence beats hope on every application.",
+                        text: "Lenders judge five things,\nso show all five.\nEvidence beats hope on every application.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -1097,7 +1097,7 @@ enum CreditCityStories {
             optionB: StoryChoiceOption(
                 icon: "folder.fill.badge.plus",
                 label: "\"Show every C you've got.\"",
-                sublabel: "Savings, income, payment streak — full file",
+                sublabel: "Savings, income, payment streak, full file",
                 isWise: true,
                 consequence: [
                     StoryBeat(
@@ -1112,13 +1112,13 @@ enum CreditCityStories {
         payoff: [
             StoryBeat(
                 speaker: .jordan,
-                text: "Keys. In my hand. KEYS.\nSame building. Same me — better file.\nGroup chat, WE DID IT.",
+                text: "Keys. In my hand. KEYS.\nSame building. Same me, better file.\nGroup chat, WE DID IT.",
                 mood: .triumph, cily: .hype, haptic: .success, animation: .push
             ),
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "From 'what even is credit' to keys in hand —\nthat's the whole game, {name}.\nAnd now you know it cold.",
+                    "From 'what even is credit' to keys in hand,\nthat's the whole game, {name}.\nAnd now you know it cold.",
                     variants: [
                         .money(.noIncomeYet):    "You learned the whole game before borrowing\na single dollar, {name}.\nWhen your turn comes, you're ready on day one.",
                         .money(.allowanceGifts): "You learned the whole game before borrowing\na single dollar, {name}.\nWhen your turn comes, you're ready on day one."

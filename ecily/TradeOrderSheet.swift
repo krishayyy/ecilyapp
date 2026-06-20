@@ -2,11 +2,11 @@
 //  TradeOrderSheet.swift
 //  ecily
 //
-//  Unified buy/sell order sheet — one parameterized flow replaces the former
+//  Unified buy/sell order sheet, one parameterized flow replaces the former
 //  near-duplicate BuyOrderSheet/SellOrderSheet from TradingView.swift.
 //  Behavior and copy are preserved exactly for each side:
-//    .buy  — $/shares mode toggle, dollar quick-chips, buying-power guard
-//    .sell — shares-only input, percent quick-chips, owned-shares guard
+//    .buy, $/shares mode toggle, dollar quick-chips, buying-power guard
+//    .sell, shares-only input, percent quick-chips, owned-shares guard
 
 import SwiftUI
 
@@ -41,7 +41,7 @@ struct TradeOrderSheet: View {
     private var shares: Double {
         isBuy && buyInDollars ? dollars / max(quote.price, 0.01) : (Double(sharesText) ?? 0)
     }
-    /// Total cost on a buy, estimated proceeds on a sell — both shares × price.
+    /// Total cost on a buy, estimated proceeds on a sell, both shares × price.
     private var totalAmount: Double { shares * quote.price }
     private var buyingPower: Double { userVM.user?.portfolio.balance ?? 0 }
     private var ownedShares: Double {
@@ -93,7 +93,7 @@ struct TradeOrderSheet: View {
 
     private var orderForm: some View {
         VStack(spacing: EcilyDesign.Spacing.lg) {
-            // Section 1 — amount input (buy: mode toggle + adaptive field)
+            // Section 1, amount input (buy: mode toggle + adaptive field)
             Group {
                 if isBuy { buyInputSection } else { sellInputSection }
             }
@@ -102,7 +102,7 @@ struct TradeOrderSheet: View {
             .offset(y: sectionAppeared ? 0 : 8)
             .animation(EcilyMotion.stagger.delay(0.04), value: sectionAppeared)
 
-            // Section 2 — quick amounts
+            // Section 2, quick amounts
             Group {
                 if isBuy { buyQuickRow } else { sellQuickRow }
             }
@@ -110,7 +110,7 @@ struct TradeOrderSheet: View {
             .offset(y: sectionAppeared ? 0 : 8)
             .animation(EcilyMotion.stagger.delay(0.10), value: sectionAppeared)
 
-            // Section 3 — order detail
+            // Section 3, order detail
             VStack(spacing: 8) {
                 if isBuy {
                     orderDetailRow(label: "PRICE",            value: quote.priceString)
@@ -171,7 +171,7 @@ struct TradeOrderSheet: View {
             .padding(3)
             .background(Capsule().fill(isDark ? Color(hex: "#1A1A26") : Color(hex: "#EEECEA")))
 
-            // Big input — adapts to mode
+            // Big input, adapts to mode
             if buyInDollars {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("$")
@@ -241,7 +241,7 @@ struct TradeOrderSheet: View {
         }
     }
 
-    // Quick-amount chips — dollar values in $ mode, share counts in SH mode
+    // Quick-amount chips, dollar values in $ mode, share counts in SH mode
     private var buyQuickRow: some View {
         HStack(spacing: EcilyDesign.Spacing.sm) {
             if buyInDollars {
@@ -267,7 +267,7 @@ struct TradeOrderSheet: View {
         }
     }
 
-    // Percent chips — fractions of the owned position
+    // Percent chips, fractions of the owned position
     private var sellQuickRow: some View {
         HStack(spacing: EcilyDesign.Spacing.sm) {
             ForEach([0.25, 0.5, 0.75], id: \.self) { pct in
@@ -348,7 +348,7 @@ struct TradeOrderSheet: View {
         }
     }
 
-    // MARK: Bottom bar — review → confirm → execute
+    // MARK: Bottom bar, review → confirm → execute
 
     private var bottomBar: some View {
         VStack(spacing: 12) {
@@ -443,7 +443,7 @@ struct TradeOrderSheet: View {
         .ignoresSafeArea(edges: .bottom)
     }
 
-    // MARK: Success overlay — see TradeSuccessOverlay.swift
+    // MARK: Success overlay, see TradeSuccessOverlay.swift
 
     private var successOverlay: some View {
         TradeSuccessOverlay(side: side, quote: quote, shares: shares, amount: totalAmount, shown: tradeSuccess)
@@ -454,7 +454,7 @@ struct TradeOrderSheet: View {
     private func execute() {
         isTrading = true
         tradeError = nil
-        // Heavy thud — a committed action landed (per the Haptics vocabulary),
+        // Heavy thud, a committed action landed (per the Haptics vocabulary),
         // clearly weightier than the light review tap one step earlier.
         Haptics.heavy()
         Task {
@@ -470,7 +470,7 @@ struct TradeOrderSheet: View {
                     try await userVM.portfolioSell(symbol: liveQuote.symbol, shares: shares, price: liveQuote.price)
                     EcilyEvent.tradePlaced(symbol: liveQuote.symbol, action: "sell", shares: shares)
                 }
-                // Calm "order filled" confirmation — checkmark + success haptic.
+                // Calm "order filled" confirmation, checkmark + success haptic.
                 // No confetti: trading is a tool to practice, not a win to celebrate.
                 await MainActor.run {
                     withAnimation(EcilyMotion.cinematic) { tradeSuccess = true }

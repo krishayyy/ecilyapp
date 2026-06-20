@@ -25,7 +25,7 @@ struct EcilyInlineSpinner: View {
 
 // MARK: - Empty State
 
-/// House-style empty state — icon (or mascot), title, subtitle, optional CTA.
+/// House-style empty state, icon (or mascot), title, subtitle, optional CTA.
 /// Follows the AICoachView empty-state quality bar.
 struct EcilyEmptyState: View {
     let icon: String

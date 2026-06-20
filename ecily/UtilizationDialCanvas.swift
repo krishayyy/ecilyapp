@@ -2,11 +2,11 @@
 //  UtilizationDialCanvas.swift
 //  ecily
 //
-//  cc_03 "Building Credit as a Teen" — THE 30% DIAL.
+//  cc_03 "Building Credit as a Teen", THE 30% DIAL.
 //  Stage 1: drag spending on a $1,000-limit card and watch a credit-score
-//  dial respond live — max it first to feel the damage, then land it in the
+//  dial respond live, max it first to feel the damage, then land it in the
 //  optimal zone (under 30% is the rule of thumb, under 10% is optimal).
-//  Stage 2: the statement-date trick — same spending, different reported
+//  Stage 2: the statement-date trick, same spending, different reported
 //  utilization. The score model is a deterministic teaching gauge, labeled
 //  as modeled; the zones and direction are the real FICO mechanics.
 //
@@ -25,12 +25,12 @@ struct UtilizationDialCanvas: View {
     @State private var stage1Landed = false
     @State private var stage2Landed = false
 
-    // Stage 1 — spend slider; the learner must max it before optimizing.
+    // Stage 1, spend slider; the learner must max it before optimizing.
     @State private var spend: Double = 300
     @State private var maxedOnce = false
     @State private var spendDetent = -1
 
-    // Stage 2 — pay-before-statement slider
+    // Stage 2, pay-before-statement slider
     @State private var paidEarly: Double = 0
     @State private var payDetent = -1
 
@@ -67,7 +67,7 @@ struct UtilizationDialCanvas: View {
                         .id("ud-insight-\(insightIndex)")
                 }
 
-                Text("Modeled score — real scoring varies, but the utilization zones are the real rule.")
+                Text("Modeled score, real scoring varies, but the utilization zones are the real rule.")
                     .font(EcilyDesign.Fonts.display(11, weight: .medium))
                     .foregroundColor(fg.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
@@ -91,9 +91,9 @@ struct UtilizationDialCanvas: View {
         if stage == 0 {
             return maxedOnce
                 ? "Felt that drop? Now bring it back: under 30% is the rule of thumb, under 10% is optimal. Land the dial in the green."
-                : "Run the card up past $900 first — watch what near-maxed utilization does to the score."
+                : "Run the card up past $900 first, watch what near-maxed utilization does to the score."
         }
-        return "You spent $600 this month either way. The card reports whatever you owe on the statement date — drag how much you pay BEFORE the 15th and watch what the bureaus see."
+        return "You spent $600 this month either way. The card reports whatever you owe on the statement date, drag how much you pay BEFORE the 15th and watch what the bureaus see."
     }
 
     private var insightIndex: Int {
@@ -105,7 +105,7 @@ struct UtilizationDialCanvas: View {
     private var latestInsight: String? {
         switch insightIndex {
         case 2:
-            "Same $600 of spending — but paying $500 before the statement closed means the bureaus see 10%, not 60%. Utilization isn't what you spend. It's what gets REPORTED."
+            "Same $600 of spending, but paying $500 before the statement closed means the bureaus see 10%, not 60%. Utilization isn't what you spend. It's what gets REPORTED."
         case 1:
             "The dial only cares about the ratio: under 30% of your limit is the rule of thumb, under 10% is optimal. Spending $90 on a $1,000 limit builds credit faster than spending $900 ever could."
         default: nil

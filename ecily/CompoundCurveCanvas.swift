@@ -2,15 +2,16 @@
 //  CompoundCurveCanvas.swift
 //  ecily
 //
-//  ws_05 "Roth IRA" — SKETCH THE CURVE.
+//  ws_05 "Roth IRA", SKETCH THE CURVE.
 //  Stage 1: the learner draws their guess of how $100/mo grows over 30 years,
 //  then reality sweeps in over the sketch. Stage 2: drag the start age and
 //  watch the 16-vs-26 wealth gap open. Stage 3: find the monthly contribution
 //  that hits $1,000,000 by 66. All values computed live from the annuity
-//  future-value formula — nothing is a lookup table.
+//  future-value formula, nothing is a lookup table.
 //
 
 import SwiftUI
+import UIKit
 
 struct CompoundCurveCanvas: View {
     let context: BespokeCanvasContext
@@ -21,18 +22,18 @@ struct CompoundCurveCanvas: View {
     @State private var stage2Landed = false
     @State private var stage3Landed = false
 
-    // MARK: Stage 1 — sketch
+    // MARK: Stage 1, sketch
     private static let buckets = 40
     @State private var guess: [CGFloat?] = Array(repeating: nil, count: buckets + 1)
     @State private var sketchCommitted = false
     @State private var revealProgress: Double = 0
     @State private var sketchDetent = -1
 
-    // MARK: Stage 2 — start age
+    // MARK: Stage 2, start age
     @State private var startAge: Double = 16
     @State private var ageDetent = -1
 
-    // MARK: Stage 3 — contribution
+    // MARK: Stage 3, contribution
     @State private var monthly: Double = 50
     @State private var payDetent = -1
 
@@ -49,6 +50,44 @@ struct CompoundCurveCanvas: View {
     private var fg: Color { context.fg }
     private var strokeStyle: StrokeStyle {
         StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+    }
+
+    // MARK: - Growth Curve Aesthetic (Dribbble-inspired accent flow)
+    //
+    // The curve flows from the user's accent at the base into `flowColor`, a
+    // lighter, warmer sibling of that same accent, at the rising tip. Derived
+    // per-theme so every accent stays harmonious: sage → soft lime, periwinkle
+    // → soft lavender, gold → warm peach. No fixed lime, no neon.
+
+    /// A lighter, warm-shifted sibling of `accent`, used at the curve's tip.
+    private var flowColor: Color { Self.flowingTip(of: accent) }
+
+    /// Hue-shifts a color a fraction of the way toward a warm gold-lime anchor
+    /// (shortest path around the wheel), then lightens it. Beautiful for any accent.
+    private static func flowingTip(of color: Color) -> Color {
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(color).getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return color }
+        let anchor: CGFloat = 0.13          // warm gold-lime
+        var delta = anchor - h
+        if delta > 0.5 { delta -= 1 } else if delta < -0.5 { delta += 1 }
+        let newHue = (h + delta * 0.40 + 1).truncatingRemainder(dividingBy: 1)
+        return Color(hue: Double(newHue),
+                     saturation: Double(min(max(s * 0.92, 0), 1)),
+                     brightness: Double(min(b * 1.12 + 0.12, 1)))
+    }
+
+    /// Diagonal area fill, faint accent at the base concentrating into a
+    /// brighter `flowColor` at the upper-right tip, mirroring the reference.
+    private var growthFill: LinearGradient {
+        LinearGradient(
+            colors: [accent.opacity(0.04), accent.opacity(0.20), flowColor.opacity(0.42)],
+            startPoint: .bottomLeading, endPoint: .topTrailing
+        )
+    }
+
+    /// The curve stroke itself flows accent → flowColor left to right.
+    private var growthStroke: LinearGradient {
+        LinearGradient(colors: [accent, flowColor], startPoint: .leading, endPoint: .trailing)
     }
     private var stageTransition: AnyTransition {
         context.reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))
@@ -110,7 +149,7 @@ struct CompoundCurveCanvas: View {
                 ? "Reality, drawn over your sketch. Watch where the curve really lives."
                 : "Drag across the chart to draw your guess: how does $100 a month grow over 30 years?"
         case 1:
-            "Drag the start age. The teal saver starts at 16 — see what waiting until 26 costs by age 66."
+            "Drag the start age. The teal saver starts at 16, see what waiting until 26 costs by age 66."
         default:
             "Slide the monthly contribution until the curve crosses $1,000,000 by age 66."
         }
@@ -128,9 +167,9 @@ struct CompoundCurveCanvas: View {
         case 3:
             "About \(money(neededMonthly)) a month from age 18 reaches $1,000,000 by 66. Wait until 30 and the same goal costs about \(money(neededMonthlyFrom30)) a month. The price of a million drops the earlier you start."
         case 2:
-            "Starting at 16 instead of 26 means putting in $12,000 more — and ending with about \(money(gap16vs26)) more. The decade you'd least miss $100 a month is the one worth the most."
+            "Starting at 16 instead of 26 means putting in $12,000 more, and ending with about \(money(gap16vs26)) more. The decade you'd least miss $100 a month is the one worth the most."
         case 1:
-            "$36,000 of deposits became about \(money(annuityFV(months: 360, monthly: 100))). Most people sketch a straight line — the real curve crawls for 15 years, then takes off. The last decade does the heavy lifting."
+            "$36,000 of deposits became about \(money(annuityFV(months: 360, monthly: 100))). Most people sketch a straight line, the real curve crawls for 15 years, then takes off. The last decade does the heavy lifting."
         default: nil
         }
     }
@@ -149,7 +188,7 @@ struct CompoundCurveCanvas: View {
                     gridlines(in: geo.size)
                     targetLabel("$36,000 DEPOSITED", at: yPosition(for: 36_000, height: h, yMax: yMax1), width: w)
 
-                    // The learner's sketch — dashed, in their own ink.
+                    // The learner's sketch, dashed, in their own ink.
                     guessPath(in: geo.size)
                         .stroke(fg.opacity(sketchCommitted ? 0.35 : 0.75),
                                 style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
@@ -158,11 +197,12 @@ struct CompoundCurveCanvas: View {
                     if sketchCommitted {
                         AnnuityShape(progress: revealProgress, monthly: 100, months: 360,
                                      ratePct: ratePct, yMax: yMax1, closed: true)
-                            .fill(LinearGradient(colors: [accent.opacity(0.30), accent.opacity(0.02)],
-                                                 startPoint: .top, endPoint: .bottom))
+                            .fill(growthFill)
                         AnnuityShape(progress: revealProgress, monthly: 100, months: 360,
                                      ratePct: ratePct, yMax: yMax1)
-                            .stroke(stage1Landed ? EcilyDesign.Colors.success : accent, style: strokeStyle)
+                            .stroke(stage1Landed
+                                ? AnyShapeStyle(EcilyDesign.Colors.success)
+                                : AnyShapeStyle(growthStroke), style: strokeStyle)
                     }
                 }
                 .contentShape(Rectangle())
@@ -203,7 +243,7 @@ struct CompoundCurveCanvas: View {
         }
     }
 
-    /// True once the sketch spans most of the timeline — the commitment bar.
+    /// True once the sketch spans most of the timeline, the commitment bar.
     private var sketchCoverage: Bool {
         let filled = guess.compactMap { $0 }.count
         let reachedEnd = guess.suffix(6).contains { $0 != nil }
@@ -327,11 +367,12 @@ struct CompoundCurveCanvas: View {
                     gridlines(in: geo.size)
                     AnnuityShape(progress: 1, monthly: monthly, months: months,
                                  ratePct: ratePct, yMax: yMax3, closed: true)
-                        .fill(LinearGradient(colors: [accent.opacity(0.30), accent.opacity(0.02)],
-                                             startPoint: .top, endPoint: .bottom))
+                        .fill(growthFill)
                     AnnuityShape(progress: 1, monthly: monthly, months: months,
                                  ratePct: ratePct, yMax: yMax3)
-                        .stroke(landedColor, style: strokeStyle)
+                        .stroke(stage3Landed
+                            ? AnyShapeStyle(EcilyDesign.Colors.success)
+                            : AnyShapeStyle(growthStroke), style: strokeStyle)
                     targetLabel("THE GOAL · $1,000,000",
                                 at: yPosition(for: 1_000_000, height: h, yMax: yMax3), width: w,
                                 color: landedColor)
@@ -412,7 +453,7 @@ struct CompoundCurveCanvas: View {
         return monthly * (pow(1 + i, Double(months)) - 1) / i
     }
 
-    /// Exact monthly needed to hit $1M by 66 from age 18 — computed, not memorized.
+    /// Exact monthly needed to hit $1M by 66 from age 18, computed, not memorized.
     private var neededMonthly: Double {
         let i = ratePct / 100 / 12
         let factor = (pow(1 + i, 576) - 1) / i
@@ -469,11 +510,17 @@ struct CompoundCurveCanvas: View {
         }
     }
 
+    /// Glowing concentric endpoint dot, soft layered halo rings (low-opacity,
+    /// never a neon outer-glow shadow), with a bright core ringed in white.
     private func markerDot(color: Color) -> some View {
-        Circle().fill(color)
-            .frame(width: 16, height: 16)
-            .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2))
-            .shadow(color: color.opacity(0.45), radius: 5)
+        ZStack {
+            Circle().fill(flowColor.opacity(0.12)).frame(width: 42, height: 42)
+            Circle().fill(flowColor.opacity(0.20)).frame(width: 26, height: 26)
+            Circle().fill(color)
+                .frame(width: 13, height: 13)
+                .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1.5))
+                .shadow(color: color.opacity(0.40), radius: 4)
+        }
     }
 
     private func dividerHandle(color: Color) -> some View {
@@ -543,7 +590,7 @@ struct CompoundCurveCanvas: View {
 
 // MARK: - Animatable Annuity Shape
 
-/// The annuity curve as one animatable Shape — `progress` sweeps the reveal
+/// The annuity curve as one animatable Shape, `progress` sweeps the reveal
 /// left-to-right (stage 1) and `monthly` bends the curve live under the
 /// contribution slider (stage 3).
 private struct AnnuityShape: Shape {

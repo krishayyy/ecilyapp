@@ -2,10 +2,10 @@
 //  FundShieldCanvas.swift
 //  ecily
 //
-//  Lesson bc_04 "Emergency Fund" — STRESS TEST.
-//  Stage 1 — TAKE THE HITS: run three scripted shocks against any fund size.
-//  Stage 2 — FIND THE FLOOR: find the minimum fund ($570–$650) that survives.
-//  Stage 3 — BUILD IT: pick a weekly rate that crosses $600 within 9 months.
+//  Lesson bc_04 "Emergency Fund", STRESS TEST.
+//  Stage 1, TAKE THE HITS: run three scripted shocks against any fund size.
+//  Stage 2, FIND THE FLOOR: find the minimum fund ($570–$650) that survives.
+//  Stage 3, BUILD IT: pick a weekly rate that crosses $600 within 9 months.
 //
 
 import SwiftUI
@@ -27,12 +27,12 @@ struct FundShieldCanvas: View {
     @State private var shockIndex = -1                 // last shock that landed
     @State private var isRunning = false
     @State private var runFeedback: String? = nil
-    @State private var lastDetent = 0                  // shared — sliders never coexist
+    @State private var lastDetent = 0                  // shared, sliders never coexist
 
     // MARK: Build state (stage 3)
     @State private var weeklyRate: Double = 5          // slider, $5–$50
 
-    // MARK: Scripted shocks (fixed — never random)
+    // MARK: Scripted shocks (fixed, never random)
     private struct Shock: Identifiable {
         let id: Int; let icon: String; let label: String; let amount: Double
     }
@@ -81,7 +81,7 @@ struct FundShieldCanvas: View {
         }
     }
 
-    // MARK: - Stages 1 & 2 — the stress test
+    // MARK: - Stages 1 & 2, the stress test
 
     private var shockStage: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -109,7 +109,7 @@ struct FundShieldCanvas: View {
         }
     }
 
-    /// The fund vessel — drains live as shocks land; debt slams in beneath.
+    /// The fund vessel, drains live as shocks land; debt slams in beneath.
     private var fundTank: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
@@ -165,7 +165,7 @@ struct FundShieldCanvas: View {
         }
     }
 
-    /// The three scripted hits — dim while pending, flare as each lands.
+    /// The three scripted hits, dim while pending, flare as each lands.
     private var shockChips: some View {
         HStack(spacing: 8) {
             ForEach(shocks) { shock in
@@ -245,7 +245,7 @@ struct FundShieldCanvas: View {
         .animation(EcilyMotion.tap, value: isRunning)
     }
 
-    // MARK: - Stage 3 — build it
+    // MARK: - Stage 3, build it
 
     private var buildStage: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -317,7 +317,7 @@ struct FundShieldCanvas: View {
                     }
                 }
 
-                // The $600 floor — dashed, labeled
+                // The $600 floor, dashed, labeled
                 let floorY = chartH * (1 - floorTarget / scaleMax)
                 Path { p in
                     p.move(to: CGPoint(x: 0, y: floorY))
@@ -456,8 +456,8 @@ struct FundShieldCanvas: View {
             Haptics.success()
             context.onStageComplete(0)
             let line = debt > 0
-                ? "At $\(Int(fundSize)) saved, one bad month put you $\(Int(debt)) in debt — and debt charges rent. The shocks weren't rare. That was just a semester."
-                : "At $\(Int(fundSize)) you survived — but most people start near $200, and that ends $370 in the hole. The shocks weren't rare. That was just a semester."
+                ? "At $\(Int(fundSize)) saved, one bad month put you $\(Int(debt)) in debt, and debt charges rent. The shocks weren't rare. That was just a semester."
+                : "At $\(Int(fundSize)) you survived, but most people start near $200, and that ends $370 in the hole. The shocks weren't rare. That was just a semester."
             withAnimation(EcilyMotion.flow) {
                 insight = line
                 stage = 1
@@ -469,15 +469,15 @@ struct FundShieldCanvas: View {
                 Haptics.success()
                 context.onStageComplete(1)
                 withAnimation(EcilyMotion.flow) {
-                    insight = "Your floor is real: about $600 covers a genuinely bad month. Not a million — a number you can actually hit."
+                    insight = "Your floor is real: about $600 covers a genuinely bad month. Not a million, a number you can actually hit."
                     stage = 2
                 }
             } else {
                 withAnimation(EcilyMotion.flow) {
                     if debt > 0 {
-                        runFeedback = "Went $\(Int(debt)) into debt — raise the floor and run it again."
+                        runFeedback = "Went $\(Int(debt)) into debt, raise the floor and run it again."
                     } else {
-                        runFeedback = "Survived with $\(Int(fund)) left over — could a smaller fund still make it?"
+                        runFeedback = "Survived with $\(Int(fund)) left over, could a smaller fund still make it?"
                     }
                 }
             }

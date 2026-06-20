@@ -4,23 +4,23 @@
 //
 //  SwiftUI view modifiers backed by EcilyShaders.metal.
 //
-//  iOS 17+ required — SwiftUI Shader API (View.colorEffect, ShaderLibrary) is iOS 17+.
+//  iOS 17+ required, SwiftUI Shader API (View.colorEffect, ShaderLibrary) is iOS 17+.
 //
 //  Three public modifiers:
-//    .ecilyGlow(color:intensity:)        — pulsing radial bloom
-//    .ecilyLiquidGradient(colorA:colorB:speed:)  — flowing domain-warped gradient
-//    .ecilyShimmer(active:color:width:speed:)    — diagonal premium sheen sweep
+//    .ecilyGlow(color:intensity:), pulsing radial bloom
+//    .ecilyLiquidGradient(colorA:colorB:speed:), flowing domain-warped gradient
+//    .ecilyShimmer(active:color:width:speed:), diagonal premium sheen sweep
 //
 //  Performance note (read before adding to new surfaces):
 //    These shaders run on the GPU every frame when a TimelineView is active.
 //    Reserve them for hero moments: reward cards, level-up screens, shop highlights.
-//    Do NOT apply to every cell in LazyVStack/LazyVGrid — that defeats the "hero"
+//    Do NOT apply to every cell in LazyVStack/LazyVGrid, that defeats the "hero"
 //    impression and burns GPU unnecessarily. Aim for ≤3 active shaders on screen
 //    simultaneously on iPhone 12 and below.
 //
 //  Accessibility:
 //    All time-based effects respect @Environment(\.accessibilityReduceMotion).
-//    When reduce motion is on, time is frozen at 0.0 — effects render a static frame.
+//    When reduce motion is on, time is frozen at 0.0, effects render a static frame.
 //
 
 import SwiftUI
@@ -32,7 +32,7 @@ import SwiftUI
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: 1 — Glow / Bloom
+// MARK: 1, Glow / Bloom
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Wraps the `ecilyGlow` Metal shader as a SwiftUI colorEffect.
@@ -48,7 +48,7 @@ private struct EcilyGlowModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if reduceMotion {
-            // Static frame — visualEffect with time frozen at 0
+            // Static frame, visualEffect with time frozen at 0
             content.visualEffect { vc, geo in
                 vc.colorEffect(
                     ShaderLibrary.ecilyGlow(
@@ -78,7 +78,7 @@ private struct EcilyGlowModifier: ViewModifier {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: 2 — Liquid Gradient
+// MARK: 2, Liquid Gradient
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Wraps the `ecilyLiquidGrad` Metal shader as a SwiftUI colorEffect.
@@ -95,7 +95,7 @@ private struct EcilyLiquidGradientModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if reduceMotion {
-            // Frozen at t=0 — static gradient pose
+            // Frozen at t=0, static gradient pose
             content.visualEffect { vc, geo in
                 vc.colorEffect(
                     ShaderLibrary.ecilyLiquidGrad(
@@ -127,7 +127,7 @@ private struct EcilyLiquidGradientModifier: ViewModifier {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: 3 — Shimmer / Sheen
+// MARK: 3, Shimmer / Sheen
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Wraps the `ecilyShimmer` Metal shader as a SwiftUI colorEffect.
@@ -145,7 +145,7 @@ private struct EcilyShimmerModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if !active || reduceMotion {
-            // No-op when inactive or reduce-motion — zero GPU cost, zero TimelineView
+            // No-op when inactive or reduce-motion, zero GPU cost, zero TimelineView
             content
         } else {
             TimelineView(.animation) { timeline in
@@ -167,7 +167,7 @@ private struct EcilyShimmerModifier: ViewModifier {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: — Public View extension
+// MARK:, Public View extension
 // ─────────────────────────────────────────────────────────────────────────────
 
 @available(iOS 17.0, *)
@@ -196,7 +196,7 @@ extension View {
     /// Replaces the view's pixels with a time-driven domain-warped flowing gradient.
     ///
     /// Apply this to a plain background layer (Rectangle, RoundedRectangle).
-    /// The underlying pixel color is synthesised — content behind will not show through
+    /// The underlying pixel color is synthesised, content behind will not show through
     /// unless you layer on top with `.overlay`.
     ///
     /// - Parameters:
@@ -225,7 +225,7 @@ extension View {
         self.modifier(EcilyLiquidGradientModifier(colorA: colorA, colorB: colorB, speed: speed))
     }
 
-    /// Sweeps a diagonal sheen highlight across the view — "premium" card effect.
+    /// Sweeps a diagonal sheen highlight across the view, "premium" card effect.
     ///
     /// The highlight is a soft anti-aliased band at ~30° that sweeps left-to-right
     /// with a pause between passes (~3.2 s period at speed 1.0).
@@ -247,7 +247,7 @@ extension View {
     ///     .ecilyShimmer(active: true, color: EcilyDesign.Colors.goldGlow, width: 0.20)
     /// ```
     ///
-    /// Performance: cheapest of the three — single smoothstep blend per pixel.
+    /// Performance: cheapest of the three, single smoothstep blend per pixel.
     /// Safe for every visible premium card simultaneously.
     func ecilyShimmer(
         active: Bool = true,
@@ -260,10 +260,10 @@ extension View {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: — Previews
+// MARK:, Previews
 // ─────────────────────────────────────────────────────────────────────────────
 
-#Preview("Glow — Gold") {
+#Preview("Glow, Gold") {
     if #available(iOS 17.0, *) {
         ZStack {
             EcilyDesign.Colors.void.ignoresSafeArea()
@@ -367,7 +367,7 @@ extension View {
     }
 }
 
-#Preview("Shimmer — Premium Card") {
+#Preview("Shimmer, Premium Card") {
     if #available(iOS 17.0, *) {
         ZStack {
             EcilyDesign.Colors.void.ignoresSafeArea()
@@ -405,12 +405,12 @@ extension View {
                 .ecilyShimmer(active: true, color: EcilyDesign.Colors.goldGlow, width: 0.22, speed: 0.9)
                 .padding(.horizontal, 20)
 
-                // Non-premium card — shimmer off
+                // Non-premium card, shimmer off
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Standard Lesson")
                         .font(EcilyDesign.Typography.headline())
                         .foregroundColor(.white)
-                    Text("No shimmer — active: false")
+                    Text("No shimmer, active: false")
                         .font(EcilyDesign.Typography.body())
                         .foregroundColor(EcilyDesign.Colors.textSecondary)
                 }
@@ -420,7 +420,7 @@ extension View {
                     RoundedRectangle(cornerRadius: EcilyDesign.Radius.card, style: .continuous)
                         .fill(EcilyDesign.Colors.darkCard)
                 )
-                .ecilyShimmer(active: false)   // No-op — zero GPU cost
+                .ecilyShimmer(active: false)   // No-op, zero GPU cost
                 .padding(.horizontal, 20)
             }
         }

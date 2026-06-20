@@ -19,7 +19,7 @@ struct QuizBankIntegrityTests {
 
     @Test func bankIsNonEmptyAndReachableFromCurriculum() {
         let total = allLessonIDs.reduce(0) { $0 + LessonQuizBank.quiz(for: $1).count }
-        #expect(total > 0, "Curriculum lesson IDs reach zero quiz questions — bank keys and lesson IDs have diverged")
+        #expect(total > 0, "Curriculum lesson IDs reach zero quiz questions, bank keys and lesson IDs have diverged")
     }
 
     @Test func everyQuestionHasANonEmptyExplanation() {
@@ -54,13 +54,13 @@ struct QuizBankIntegrityTests {
         for lessonID in allLessonIDs {
             for q in LessonQuizBank.quiz(for: lessonID) {
                 #expect(seen.insert(q.id).inserted,
-                        "Duplicate question ID \(q.id) (second hit in \(lessonID)) — duplicate IDs corrupt Leitner reviewState")
+                        "Duplicate question ID \(q.id) (second hit in \(lessonID)), duplicate IDs corrupt Leitner reviewState")
             }
         }
     }
 
     @Test func optionExplanationsWhenPresentMatchOptionCount() {
-        // optionExplanations is documented as parallel to options — a length
+        // optionExplanations is documented as parallel to options, a length
         // mismatch would index out of bounds when a wrong answer is picked.
         for lessonID in allLessonIDs {
             for q in LessonQuizBank.quiz(for: lessonID) {

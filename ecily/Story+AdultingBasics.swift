@@ -5,7 +5,7 @@
 //  Story episodes for Adulting 101. Keys must match Lesson.id values in World.swift.
 //
 //  Season arc: Jordan (19) signs a first apartment lease, and the whole crew
-//  gets a crash course in the stuff school never taught — lease fine print,
+//  gets a crash course in the stuff school never taught: lease fine print,
 //  BNPL traps while furnishing the place, the invisible credit file that
 //  almost sank the application, the FAFSA rumor that nearly cost Dev
 //  thousands, and the finale where Maya runs the college-vs-trade numbers
@@ -25,7 +25,7 @@ enum AdultingBasicsStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — ab_01 "Your First Lease"
+    // EPISODE 1: ab_01 "Your First Lease"
     // Jordan found the apartment. The landlord wants a signature TODAY.
     // The concept that saves the day: read the contract before you sign it.
     // ─────────────────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ enum AdultingBasicsStories {
                     variants: [
                         .money(.noIncomeYet):    "Saturday morning. Jordan video-calls the crew:\n\"I FOUND IT.\" First apartment. Third floor, good light.",
                         .money(.allowanceGifts): "Saturday morning. Jordan video-calls the crew:\n\"I FOUND IT.\" An actual first apartment.",
-                        .money(.partTimeJob):    "Saturday morning. You've been saving for a place\nsomeday. Jordan just found theirs — and needs backup."
+                        .money(.partTimeJob):    "Saturday morning. You've been saving for a place\nsomeday. Jordan just found theirs, and needs backup."
                     ]
                 ),
                 mood: .hype,
@@ -75,8 +75,8 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "A lease is a legal contract, not a vibe.\nPage nine: leave early, you owe two months' rent.\nOn this place, that's $2,400 to change your mind.",
                     variants: [
-                        .age(.youngTeen): "A lease locks you in for months — legally.\nLeave early and you can owe TWO months' rent.\nHere, that's $2,400 just to walk away.",
-                        .moneyAge(.partTimeJob, .olderTeen): "Lease-break clause, page nine: two months' rent.\nAnd check page four — an escalation clause\nmeans the rent can climb at renewal."
+                        .age(.youngTeen): "A lease legally locks you in for months.\nLeave early and you can owe TWO months' rent.\nHere, that's $2,400 just to walk away.",
+                        .moneyAge(.partTimeJob, .olderTeen): "Lease-break clause, page nine: two months' rent.\nAnd check page four. An escalation clause\nmeans the rent can climb at renewal."
                     ]
                 ),
                 mood: .tension,
@@ -86,7 +86,7 @@ enum AdultingBasicsStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Deposits, notice rules, repair rights —\nall of it changes by state.\nWorth knowing for {state}: {statefact}",
+                text: "Deposits, notice rules, repair rights.\nAll of it changes by state.\nWorth knowing for {state}: {statefact}",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -105,7 +105,7 @@ enum AdultingBasicsStories {
             prompt: StoryText(
                 "Jordan's pen hovers over the signature line. The landlord checks his watch. What do you say?",
                 variants: [
-                    .money(.partTimeJob): "Jordan's pen hovers over the signature line — and someday this will be YOUR pen. What do you say?"
+                    .money(.partTimeJob): "Jordan's pen hovers over the signature line. Someday this will be YOUR pen. What do you say?"
                 ]
             ),
             optionA: StoryChoiceOption(
@@ -141,7 +141,7 @@ enum AdultingBasicsStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Found it — page nine. Two months' rent to break it.\nAnd the deposit return deadline, in writing.\nOkay. NOW I'll sign.",
+                        text: "Found it, page nine. Two months' rent to break it.\nAnd the deposit return deadline, in writing.\nOkay. NOW I'll sign.",
                         mood: .triumph,
                         cily: .celebrating,
                         haptic: .success,
@@ -170,7 +170,7 @@ enum AdultingBasicsStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the apartment is empty.\nMaya found a couch — \"only four easy payments.\"\nNothing about that sentence is easy.",
+            text: "Next episode: the apartment is empty.\nMaya found a couch, \"only four easy payments.\"\nNothing about that sentence is easy.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,
@@ -179,7 +179,7 @@ enum AdultingBasicsStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — ab_02 "Buy Now Pay Later Traps"
+    // EPISODE 2: ab_02 "Buy Now Pay Later Traps"
     // Furnishing Jordan's place, Maya discovers debt that doesn't feel like
     // debt. The math that resolves it: stacked plans + spending inflation.
     // ─────────────────────────────────────────────────────────────────────
@@ -194,7 +194,7 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "Jordan's new place: one mattress, zero everything else.\nThe crew goes furniture hunting online.",
                     variants: [
-                        .money(.allowanceGifts): "Jordan's new place: one mattress, zero everything else.\nThe crew pools ideas — Maya pools payment plans.",
+                        .money(.allowanceGifts): "Jordan's new place: one mattress, zero everything else.\nThe crew pools ideas. Maya pools payment plans.",
                         .money(.partTimeJob):    "Jordan's new place: one mattress, zero everything else.\nYou've got real money to chip in. Maya has... apps."
                     ]
                 ),
@@ -225,7 +225,7 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "BNPL removes the ouch of paying — on purpose.\nPeople spend 10 to 40 percent more this way.\n\"Free for you\" means \"profitable off you.\"",
+                    "BNPL removes the ouch of paying, on purpose.\nPeople spend 10 to 40 percent more this way.\n\"Free for you\" means \"profitable off you.\"",
                     variants: [
                         .age(.youngTeen): "Pay-later apps hide the ouch of spending.\nPeople buy WAY more when it doesn't hurt.\nThat's the business model. You're the product.",
                         .age(.olderTeen): "Merchants pay BNPL firms 2-6% per sale\nbecause shoppers convert more and spend 10-40% more.\nThe \"0% for you\" is the bait, not the business."
@@ -238,7 +238,7 @@ enum AdultingBasicsStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "I did \"0% for 12 months\" on headphones once.\nMissed the final payment by two days —\nthey charged interest back to day ONE. The full amount.",
+                text: "I did \"0% for 12 months\" on headphones once.\nMissed the final payment by two days.\nThey charged interest back to day ONE. The full amount.",
                 mood: .dread,
                 cily: .worried,
                 haptic: .warning,
@@ -249,7 +249,7 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "Debt that doesn't feel like debt is still debt.\nMissed payments can hit your credit, too.\nThe quiet ones do the most damage.",
                     variants: [
-                        .money(.partTimeJob): "Your paycheck is real money — BNPL is real debt.\nMissed payments can hit your credit, too.\nThe quiet ones do the most damage."
+                        .money(.partTimeJob): "Your paycheck is real money. BNPL is real debt.\nMissed payments can hit your credit, too.\nThe quiet ones do the most damage."
                     ]
                 ),
                 mood: .calm,
@@ -281,7 +281,7 @@ enum AdultingBasicsStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Each plan felt tiny. Together they ate the month.\nAdd up EVERY plan before you tap \"split it\" —\nand this never happens again.",
+                        text: "Each plan felt tiny. Together they ate the month.\nAdd up EVERY plan before you tap \"split it,\"\nand this never happens again.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -314,7 +314,7 @@ enum AdultingBasicsStories {
                     "Your rule now, {name}: if you wouldn't buy it in cash,\nfour payments don't make it cheaper.\nJust quieter.",
                     variants: [
                         .money(.noIncomeYet): "File this away for your first paycheck, {name}:\nif you wouldn't buy it in cash,\nfour payments don't make it cheaper. Just quieter.",
-                        .money(.partTimeJob): "You earn your money in real shifts, {name}.\nSpend it in real dollars — if it's not cash today,\nfour payments don't make it cheaper. Just quieter."
+                        .money(.partTimeJob): "You earn your money in real shifts, {name}.\nSpend it in real dollars. If it's not cash today,\nfour payments don't make it cheaper. Just quieter."
                     ]
                 ),
                 mood: .triumph,
@@ -325,7 +325,7 @@ enum AdultingBasicsStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: Jordan admits the apartment almost\nfell through — not the money. The credit check.\nAt 18, your file starts blank... unless you start it.",
+            text: "Next episode: Jordan admits the apartment almost\nfell through. Not the money. The credit check.\nAt 18, your file starts blank... unless you start it.",
             mood: .mystery,
             cily: .thinking,
             haptic: .medium,
@@ -334,7 +334,7 @@ enum AdultingBasicsStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — ab_03 "Credit at 18: Your Action Plan"
+    // EPISODE 3: ab_03 "Credit at 18: Your Action Plan"
     // Jordan's confession: an invisible credit file nearly cost the lease.
     // The concept that wins: the boring 12-month build plan.
     // ─────────────────────────────────────────────────────────────────────
@@ -347,9 +347,9 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .jordan,
                 text: StoryText(
-                    "Confession time. The landlord nearly rejected me.\nNot the income — the credit check came back blank.\nEighteen years old. Zero history. Invisible.",
+                    "Confession time. The landlord nearly rejected me.\nNot the income. The credit check came back blank.\nEighteen years old. Zero history. Invisible.",
                     variants: [
-                        .money(.partTimeJob): "Confession time. The landlord nearly rejected me.\nMy job income was fine — the credit check came back blank.\nEighteen years old. Zero history. Invisible."
+                        .money(.partTimeJob): "Confession time. The landlord nearly rejected me.\nMy job income was fine. The credit check came back blank.\nEighteen years old. Zero history. Invisible."
                     ]
                 ),
                 mood: .mystery,
@@ -373,7 +373,7 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "The day you turn 18: one student or secured card.\nOne small purchase a month. Autopay the FULL balance.\nThat's it. That's the whole cheat code.",
                     variants: [
-                        .age(.youngTeen): "When you turn 18: get ONE starter card.\nBuy one small thing a month — like a subscription.\nAutopay the whole bill. Repeat. That's the plan.",
+                        .age(.youngTeen): "When you turn 18: get ONE starter card.\nBuy one small thing a month, like a subscription.\nAutopay the whole bill. Repeat. That's the plan.",
                         .moneyAge(.partTimeJob, .olderTeen): "At 18: one student or secured card, one recurring\ncharge, autopay in full. 12-18 months later, with a\n700+ score, add an unsecured card. Space inquiries out."
                     ]
                 ),
@@ -384,7 +384,7 @@ enum AdultingBasicsStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Keep the card under 10% of its limit —\nabout $90 on a $1,000 line is the sweet spot.\nPaying interest is never part of the plan.",
+                text: "Keep the card under 10% of its limit.\nAbout $90 on a $1,000 line is the sweet spot.\nPaying interest is never part of the plan.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -414,7 +414,7 @@ enum AdultingBasicsStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Fast-forward: Maya, 19, first apartment application.\nCredit check: blank. Just like Jordan's.\nCosigner or double deposit — the no-file tax.",
+                        text: "Fast-forward: Maya, 19, first apartment application.\nCredit check: blank. Just like Jordan's.\nCosigner or double deposit: the no-file tax.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .warning,
@@ -422,7 +422,7 @@ enum AdultingBasicsStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Avoiding credit doesn't protect you — it hides you.\nOne card on autopay builds proof, not debt.\nThe trap is the balance, never the card.",
+                        text: "Avoiding credit doesn't protect you. It hides you.\nOne card on autopay builds proof, not debt.\nThe trap is the balance, never the card.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -454,8 +454,8 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "Start the clock at 18, {name}, and by 20\ndoors open without a cosigner.\nThe best credit story is an uneventful one.",
                     variants: [
-                        .money(.noIncomeYet):    "Your clock starts at 18, {name} — and you'll be ready.\nOne card, autopay, under 10%. By 20,\ndoors open without a cosigner.",
-                        .money(.allowanceGifts): "Your clock starts at 18, {name} — and you'll be ready.\nOne card, autopay, under 10%. By 20,\ndoors open without a cosigner."
+                        .money(.noIncomeYet):    "Your clock starts at 18, {name}, and you'll be ready.\nOne card, autopay, under 10%. By 20,\ndoors open without a cosigner.",
+                        .money(.allowanceGifts): "Your clock starts at 18, {name}, and you'll be ready.\nOne card, autopay, under 10%. By 20,\ndoors open without a cosigner."
                     ]
                 ),
                 mood: .triumph,
@@ -475,7 +475,7 @@ enum AdultingBasicsStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — ab_04 "FAFSA and Student Loans"
+    // EPISODE 4: ab_04 "FAFSA and Student Loans"
     // Dev almost skips the FAFSA on a rumor. The concept that saves him:
     // free aid first, federal loans second, private loans last.
     // ─────────────────────────────────────────────────────────────────────
@@ -490,8 +490,8 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "College mail season. Dev's kitchen table\nhas disappeared under glossy brochures.",
                     variants: [
-                        .money(.allowanceGifts): "College mail season. Dev's kitchen table\nis buried in brochures — every one with a price tag.",
-                        .money(.partTimeJob):    "College mail season. You've been saving for months —\nbut tuition laughs at savings. Dev's table is buried."
+                        .money(.allowanceGifts): "College mail season. Dev's kitchen table\nis buried in brochures, every one with a price tag.",
+                        .money(.partTimeJob):    "College mail season. You've been saving for months,\nbut tuition laughs at savings. Dev's table is buried."
                     ]
                 ),
                 mood: .calm,
@@ -514,7 +514,7 @@ enum AdultingBasicsStories {
                 cily: .thinking,
                 haptic: .heavy,
                 animation: .slam,
-                stat: StoryStat(value: "$7,000+", label: "max Pell Grant per year — never repaid")
+                stat: StoryStat(value: "$7,000+", label: "max Pell Grant per year, never repaid")
             )
         ],
         rising: [
@@ -523,7 +523,7 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "The FAFSA is free and it unlocks everything:\ngrants you never pay back, work-study,\nand the safest student loans that exist.",
                     variants: [
-                        .age(.youngTeen): "The FAFSA is one free form, about 30 minutes.\nIt unlocks college money you never pay back.\nEveryone should file it — no matter the income."
+                        .age(.youngTeen): "The FAFSA is one free form, about 30 minutes.\nIt unlocks college money you never pay back.\nEveryone should file it, no matter the income."
                     ]
                 ),
                 mood: .calm,
@@ -534,10 +534,10 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .jordan,
                 text: StoryText(
-                    "Loan ranking, learned the hard way:\ngrants first. Subsidized federal — interest paused\nin school. Then unsubsidized. Private? Last. Always.",
+                    "Loan ranking, learned the hard way:\ngrants first. Subsidized federal, interest paused\nin school. Then unsubsidized. Private? Last. Always.",
                     variants: [
-                        .money(.partTimeJob): "You know how hard a paycheck is to earn —\nso rank the debt: grants, then subsidized federal\n(interest paused in school), then unsubsidized. Private last.",
-                        .money(.noIncomeYet):  "Write this order down before you ever need it:\ngrants first. Subsidized federal — interest paused\nin school. Then unsubsidized. Private? Last. Always."
+                        .money(.partTimeJob): "You know how hard a paycheck is to earn,\nso rank the debt: grants, then subsidized federal\n(interest paused in school), then unsubsidized. Private last.",
+                        .money(.noIncomeYet):  "Write this order down before you ever need it:\ngrants first. Subsidized federal, interest paused\nin school. Then unsubsidized. Private? Last. Always."
                     ]
                 ),
                 mood: .calm,
@@ -555,7 +555,7 @@ enum AdultingBasicsStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "A private lender's ad targets Dev: \"Skip the FAFSA — instant approval, money this week.\" What's the move?",
+            prompt: "A private lender's ad targets Dev: \"Skip the FAFSA. Instant approval, money this week.\" What's the move?",
             optionA: StoryChoiceOption(
                 icon: "bolt.fill",
                 label: "\"Instant approval. Easy.\"",
@@ -564,7 +564,7 @@ enum AdultingBasicsStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Same dollars, very different debt.\nNo income-driven payments. No forgiveness. No pause.\nOne rough year after graduation — no parachute.",
+                        text: "Same dollars, very different debt.\nNo income-driven payments. No forgiveness. No pause.\nOne rough year after graduation, no parachute.",
                         mood: .dread,
                         cily: .worried,
                         haptic: .error,
@@ -572,7 +572,7 @@ enum AdultingBasicsStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Private loans aren't evil — they're just LAST.\nFree money first. Federal second.\nPrivate only when everything else runs out.",
+                        text: "Private loans aren't evil. They're just LAST.\nFree money first. Federal second.\nPrivate only when everything else runs out.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -602,10 +602,10 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "A rule worth thousands, {name}:\nnever pay for college money\nbefore checking the free kind. File early — some aid runs out.",
+                    "A rule worth thousands, {name}:\nnever pay for college money\nbefore checking the free kind. File early, some aid runs out.",
                     variants: [
-                        .money(.noIncomeYet): "Years before you need it, you already know it, {name}:\nnever pay for college money before checking the free kind.\nFile early — some aid is first-come, first-served.",
-                        .money(.partTimeJob): "Every shift you work is worth more now, {name}:\nnever pay for college money before checking the free kind.\nFile early — some aid is first-come, first-served."
+                        .money(.noIncomeYet): "Years before you need it, you already know it, {name}:\nnever pay for college money before checking the free kind.\nFile early, some aid is first-come, first-served.",
+                        .money(.partTimeJob): "Every shift you work is worth more now, {name}:\nnever pay for college money before checking the free kind.\nFile early, some aid is first-come, first-served."
                     ]
                 ),
                 mood: .triumph,
@@ -616,7 +616,7 @@ enum AdultingBasicsStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Season finale: Maya stares down two futures —\na campus and a toolbox.\nTime to run the numbers nobody else will.",
+            text: "Season finale: Maya stares down two futures,\na campus and a toolbox.\nTime to run the numbers nobody else will.",
             mood: .mystery,
             cily: .thinking,
             haptic: .medium,
@@ -625,7 +625,7 @@ enum AdultingBasicsStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — ab_05 "College vs Trade School: Run the Numbers" (FINALE)
+    // EPISODE 5: ab_05 "College vs Trade School: Run the Numbers" (FINALE)
     // The crew gathers in Jordan's finished apartment. Maya's future gets
     // decided by ROI math, not by vibes. Season resolves.
     // ─────────────────────────────────────────────────────────────────────
@@ -633,7 +633,7 @@ enum AdultingBasicsStories {
         lessonID: "ab_05",
         episodeNumber: 5,
         title: "{Name} vs. The Fork in the Road",
-        tagline: "Campus or toolbox — the crew runs the real numbers.",
+        tagline: "Campus or toolbox: the crew runs the real numbers.",
         stateFact: .minimumWage,
         coldOpen: [
             StoryBeat(
@@ -641,7 +641,7 @@ enum AdultingBasicsStories {
                 text: StoryText(
                     "Jordan's apartment, finally furnished. Pizza boxes.\nThe whole crew. And one very big question.",
                     variants: [
-                        .money(.allowanceGifts): "Jordan's apartment, finally furnished — no payment\nplans harmed. Pizza boxes. The crew. One big question.",
+                        .money(.allowanceGifts): "Jordan's apartment, finally furnished, no payment\nplans harmed. Pizza boxes. The crew. One big question.",
                         .money(.partTimeJob):    "Jordan's apartment, finally furnished. Pizza you\nactually chipped in for. And one very big question."
                     ]
                 ),
@@ -671,7 +671,7 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Education ROI: what a path earns you, minus what\nit costs — including the years you're not working.\nA $15k trade cert adding $30k a year? Six-month payback.",
+                    "Education ROI: what a path earns you, minus what\nit costs, including the years you're not working.\nA $15k trade cert adding $30k a year? Six-month payback.",
                     variants: [
                         .age(.youngTeen): "Think of school like a purchase:\nwhat it costs vs. how much more it pays you.\nA $15k trade program can pay for itself in months.",
                         .age(.olderTeen): "ROI = lifetime earnings premium minus total cost\nplus opportunity cost. Some degrees are strongly positive.\nSome are negative NPV over an entire career. Major matters."
@@ -684,7 +684,7 @@ enum AdultingBasicsStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Here's the floor in {state}: {statefact}\nThat's roughly what no-training work pays.\nEvery path you pick should beat that — by a lot.",
+                text: "Here's the floor in {state}: {statefact}\nThat's roughly what no-training work pays.\nEvery path you pick should beat that, by a lot.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -693,9 +693,9 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .jordan,
                 text: StoryText(
-                    "Electrician apprentices EARN while they train —\n$20-25 an hour, licensed by 22, zero debt.\nMy friend's private-degree debt costs more than this building.",
+                    "Electrician apprentices EARN while they train.\n$20-25 an hour, licensed by 22, zero debt.\nMy friend's private-degree debt costs more than this building.",
                     variants: [
-                        .money(.partTimeJob): "You know what $20-25 an hour means — apprentices\nearn that WHILE training. Licensed by 22, zero debt.\nMy friend's degree debt costs more than this building."
+                        .money(.partTimeJob): "You know what $20-25 an hour means. Apprentices\nearn that WHILE training. Licensed by 22, zero debt.\nMy friend's degree debt costs more than this building."
                     ]
                 ),
                 mood: .tension,
@@ -705,7 +705,7 @@ enum AdultingBasicsStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "And if college IS your path: community college\nthen transfer saves $40-60k for the identical diploma.\nThe wage data's public — BLS Occupational Outlook.",
+                text: "And if college IS your path: community college\nthen transfer saves $40-60k for the identical diploma.\nThe wage data's public: BLS Occupational Outlook.",
                 mood: .calm,
                 cily: .happy,
                 haptic: .tick,
@@ -736,7 +736,7 @@ enum AdultingBasicsStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "A school isn't wrong because it's pricey —\nit's wrong when the math never recovers.\nRun the numbers FIRST, then choose with open eyes.",
+                        text: "A school isn't wrong because it's pricey.\nIt's wrong when the math never recovers.\nRun the numbers FIRST, then choose with open eyes.",
                         mood: .calm,
                         cily: .thinking,
                         haptic: .tap,
@@ -766,10 +766,10 @@ enum AdultingBasicsStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "And that's the season, {name}.\nLease read. Trap dodged. Credit started.\nAid claimed. Future calculated — by YOU.",
+                    "And that's the season, {name}.\nLease read. Trap dodged. Credit started.\nAid claimed. Future calculated, by YOU.",
                     variants: [
-                        .money(.noIncomeYet): "And that's the season, {name} — all of it banked\nbefore your first paycheck even exists.\nLease, traps, credit, aid, future: you're ready early.",
-                        .money(.partTimeJob): "And that's the season, {name} — and unlike most\npeople twice your age, you did it with real\nmoney already in motion. Lease to future: handled."
+                        .money(.noIncomeYet): "And that's the season, {name}, all of it banked\nbefore your first paycheck even exists.\nLease, traps, credit, aid, future: you're ready early.",
+                        .money(.partTimeJob): "And that's the season, {name}, and unlike most\npeople twice your age, you did it with real\nmoney already in motion. Lease to future: handled."
                     ]
                 ),
                 mood: .triumph,
@@ -789,7 +789,7 @@ enum AdultingBasicsStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Adulting 101: complete.\nBut past this city, new worlds are lighting up —\nand your money is finally ready to explore them.",
+            text: "Adulting 101: complete.\nBut past this city, new worlds are lighting up,\nand your money is finally ready to explore them.",
             mood: .mystery,
             cily: .hype,
             haptic: .medium,

@@ -2,7 +2,7 @@
 //  AuthButtonStack.swift
 //  ecily
 //
-//  Shared Apple + Google sign-in button stack — single source of truth for
+//  Shared Apple + Google sign-in button stack, single source of truth for
 //  WelcomeStep (OnboardingFlowView) and GuestPaywallView (GuestDemoView),
 //  which had drifted copies. Typography is the onboarding variant:
 //  Fonts.body(16, .semibold) labels. Both call sites are dark-first surfaces
@@ -93,7 +93,7 @@ struct AuthButtonStack: View {
 
 // MARK: - Google "G" Mark
 
-/// The four-color Google "G" drawn as vector arcs — proportions taken from the
+/// The four-color Google "G" drawn as vector arcs, proportions taken from the
 /// 48px brand asset: ring thickness ≈ 0.39× radius, blue crossbar from center
 /// to the outer right edge, opening between the red arc end (~320°) and the bar.
 /// Brand colors are exempt from the muted-accent rule (third-party mark).

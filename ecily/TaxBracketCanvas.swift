@@ -2,10 +2,10 @@
 //  TaxBracketCanvas.swift
 //  ecily
 //
-//  tt_01 "What Are Taxes?" — STACK THE SLICES.
+//  tt_01 "What Are Taxes?", STACK THE SLICES.
 //  Stage 1: stack $10,000 blocks of income into marginal bracket slices and
 //  physically discover that only the dollars ABOVE a threshold get the higher
-//  rate — the most expensive tax myth, killed by hand. Stage 2: predict the
+//  rate, the most expensive tax myth, killed by hand. Stage 2: predict the
 //  take-home on a raise that crosses a bracket line, then drag to verify a
 //  raise can never shrink a paycheck. Brackets come from FinancialFacts
 //  (2026 figures) and every tax number is computed live, slice by slice.
@@ -27,7 +27,7 @@ private struct TaxShakeEffect: GeometryEffect {
 struct TaxBracketCanvas: View {
     let context: BespokeCanvasContext
 
-    // MARK: Bracket model — 2026 single-filer figures (taxable income).
+    // MARK: Bracket model, 2026 single-filer figures (taxable income).
 
     private struct Bracket { let top: Double; let rate: Double }
     private static let brackets: [Bracket] = [
@@ -45,11 +45,11 @@ struct TaxBracketCanvas: View {
     @State private var stage1Landed = false
     @State private var stage2Landed = false
 
-    // Stage 1 — stack blocks
+    // Stage 1, stack blocks
     @State private var stacked: Double = 0
     @State private var blockStamp: String? = nil
 
-    // Stage 2 — predict, then verify
+    // Stage 2, predict, then verify
     @State private var predictionPicked: Int? = nil
     @State private var predictShake: CGFloat = 0
     @State private var predictHint: String? = nil
@@ -89,7 +89,7 @@ struct TaxBracketCanvas: View {
                         .id("tb-insight-\(insightIndex)")
                 }
 
-                Text("Taxable income, single filer, 2026 figures — bracket lines shift each year.")
+                Text("Taxable income, single filer, 2026 figures, bracket lines shift each year.")
                     .font(EcilyDesign.Fonts.display(11, weight: .medium))
                     .foregroundColor(fg.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ struct TaxBracketCanvas: View {
 
     private var instruction: String {
         if stage == 0 {
-            return "Most people think reaching the 22% bracket means paying 22% on everything — that would be $13,200. Stack all six $10,000 blocks and find the real bill."
+            return "Most people think reaching the 22% bracket means paying 22% on everything, that would be $13,200. Stack all six $10,000 blocks and find the real bill."
         }
         return predictionPicked == nil
             ? "You earn $50,000 and a $2,000 raise pushes you over the $50,400 line into the 22% bracket. How much MORE take-home do you get?"
@@ -127,9 +127,9 @@ struct TaxBracketCanvas: View {
     private var latestInsight: String? {
         switch insightIndex {
         case 2:
-            "Take-home went UP by $1,600 — only the $1,600 above the bracket line got taxed at 22%, and the $400 below it at 12%. A raise can never shrink your paycheck. That argument is now yours to win."
+            "Take-home went UP by $1,600, only the $1,600 above the bracket line got taxed at 22%, and the $400 below it at 12%. A raise can never shrink your paycheck. That argument is now yours to win."
         case 1:
-            "The whole $60,000 never touched 22% — only the last \(money(totalIncome - Self.brackets[1].top)) did. Total bill \(money(tax(on: totalIncome))): an effective \(effectiveRateString(totalIncome)), not 22%. \u{201C}In the 22% bracket\u{201D} never means \u{201C}pays 22%.\u{201D}"
+            "The whole $60,000 never touched 22%, only the last \(money(totalIncome - Self.brackets[1].top)) did. Total bill \(money(tax(on: totalIncome))): an effective \(effectiveRateString(totalIncome)), not 22%. \u{201C}In the 22% bracket\u{201D} never means \u{201C}pays 22%.\u{201D}"
         default: nil
         }
     }
@@ -252,7 +252,7 @@ struct TaxBracketCanvas: View {
         }
     }
 
-    /// "  $2,400 at 10% · $7,600 at 12%" — how one block split across slices.
+    /// "  $2,400 at 10% · $7,600 at 12%", how one block split across slices.
     private func sliceBreakdown(lo: Double, hi: Double) -> String {
         var parts: [String] = []
         var floorVal = 0.0
@@ -269,7 +269,7 @@ struct TaxBracketCanvas: View {
 
     // MARK: - Stage 2 · The Raise Test
 
-    private static let predictions = ["$0 — the bracket eats it", "+$1,600", "+$2,000"]
+    private static let predictions = ["$0, the bracket eats it", "+$1,600", "+$2,000"]
     private let correctPrediction = 1
 
     private var stageTwo: some View {
@@ -325,8 +325,8 @@ struct TaxBracketCanvas: View {
             }
             withAnimation(EcilyMotion.snap) {
                 predictHint = i == 0
-                    ? "That is the myth talking. Only dollars ABOVE $50,400 get the new rate — your old income does not get re-taxed."
-                    : "Close — the raise IS yours, but the new dollars do get taxed. $400 of it at 12%, $1,600 at 22%."
+                    ? "That is the myth talking. Only dollars ABOVE $50,400 get the new rate, your old income does not get re-taxed."
+                    : "Close, the raise IS yours, but the new dollars do get taxed. $400 of it at 12%, $1,600 at 22%."
             }
         }
     }
@@ -402,7 +402,7 @@ struct TaxBracketCanvas: View {
 
     // MARK: - Math
 
-    /// Marginal tax, slice by slice — the whole lesson in one function.
+    /// Marginal tax, slice by slice, the whole lesson in one function.
     private func tax(on income: Double) -> Double {
         var owed = 0.0
         var floorVal = 0.0

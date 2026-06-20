@@ -5,7 +5,7 @@ import SwiftUI
 import Charts
 
 // MARK: - Adaptive Chart Ink
-// These visuals render inside LearningPhaseView, which fully adapts to light mode —
+// These visuals render inside LearningPhaseView, which fully adapts to light mode, 
 // every label/track/border must resolve through these tiers, never hardcoded .white.
 
 private enum ChartInk {
@@ -168,7 +168,7 @@ struct AnimatedBudgetPieView: View {
                     _ = idx
                 }
 
-                // Inner circle cutout — matches the surface in both modes
+                // Inner circle cutout, matches the surface in both modes
                 var inner = Path()
                 inner.addEllipse(in: CGRect(x: center.x - radius * 0.5, y: center.y - radius * 0.5,
                                             width: radius, height: radius))
@@ -537,7 +537,7 @@ struct AnimatedDebtTrapView: View {
             }
             .frame(height: 150)
 
-            Text("$1,000 debt at 24% APR — minimum payments only")
+            Text("$1,000 debt at 24% APR, minimum payments only")
                 .font(EcilyDesign.Fonts.display(10, weight: .medium))
                 .foregroundColor(ChartInk.tertiary(isDark))
         }

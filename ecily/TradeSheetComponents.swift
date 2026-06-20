@@ -123,7 +123,7 @@ struct TradeQuoteCard: View {
 // MARK: - Quote Card Skeleton (holds quote-card geometry while fetching)
 
 /// Pulsing placeholder matching the quote card's shape so the layout doesn't
-/// jump when the quote arrives — same pattern as StockRowSkeleton.
+/// jump when the quote arrives, same pattern as StockRowSkeleton.
 struct TradeQuoteSkeleton: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -388,7 +388,7 @@ struct TradeConfirmBar: View {
 
 // MARK: - Popular Stock Row (discover-list row treatment)
 
-/// Row matching StockListRow's visual language — badge, name, mono price —
+/// Row matching StockListRow's visual language, badge, name, mono price, 
 /// minus the watchlist affordance (not applicable in competitive trading).
 struct PopularStockRow: View {
     let quote: StockQuote

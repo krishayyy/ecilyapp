@@ -23,7 +23,7 @@ struct SplashCinematicView: View {
     private let letters = ["E", "C", "I", "L", "Y"]
 
     /// Returning users see their picked accent (cached to UserDefaults by
-    /// onboarding — the splash runs pre-auth, before the Firestore user
+    /// onboarding, the splash runs pre-auth, before the Firestore user
     /// loads). First launch falls back to brand gold.
     private var splashAccent: Color {
         if let raw = UserDefaults.standard.string(forKey: "ecily_splash_accent"),
@@ -61,12 +61,12 @@ struct SplashCinematicView: View {
             VStack(spacing: 0) {
                 Spacer()
 
-                // Cily — the star of the show
+                // Cily, the star of the show
                 CilyMascotView(size: 118, expression: cilyExpression)
                     .scaleEffect(cilyScale)
                     .opacity(cilyOpacity)
                     .offset(y: cilyY)
-                    // Soft tinted shadow, not a neon halo — opacity ≤0.28.
+                    // Soft tinted shadow, not a neon halo, opacity ≤0.28.
                     .shadow(
                         color: splashAccent.opacity(glowOpacity * 0.28),
                         radius: glowRadius, x: 0, y: 8
@@ -103,7 +103,7 @@ struct SplashCinematicView: View {
     }
 
     private func runSequence() {
-        // Reduce Motion: opacity-only choreography — no drops, offsets or scaling.
+        // Reduce Motion: opacity-only choreography, no drops, offsets or scaling.
         if reduceMotion {
             cilyScale = 1.0
             cilyY = 0
@@ -173,7 +173,7 @@ struct SplashCinematicView: View {
             }
         }
 
-        // Exit choreography — letters/tagline fade and the mascot settles to 0.92
+        // Exit choreography, letters/tagline fade and the mascot settles to 0.92
         // so RootView's crossfade lands on a near-empty frame and the mascot can
         // carry through to EcilyLoadingView (same gold, same void, ~96pt scale).
         choreo.run(after: 2.3) {

@@ -5,9 +5,9 @@
 //  Unified cinematic motion language for Ecily.
 //
 //  Usage rule: pick the tier that matches the *moment*, not the component type.
-//    Fast tier   — taps, toggles, micro-feedback: feels instantaneous
-//    Flow tier   — element entry, screen transitions: feels deliberate
-//    Cinema tier — big reveals, splash, beat slams: feels like a film cut
+//    Fast tier, taps, toggles, micro-feedback: feels instantaneous
+//    Flow tier, element entry, screen transitions: feels deliberate
+//    Cinema tier, big reveals, splash, beat slams: feels like a film cut
 //
 //  Other agents: reference symbols as `EcilyMotion.<tokenName>`.
 //  Example: `.animation(EcilyMotion.flow, value: appeared)`
@@ -18,63 +18,63 @@ import SwiftUI
 // MARK: - EcilyMotion Namespace
 
 /// One shared motion language so all cinematic layers feel like ONE film.
-/// All values are `SwiftUI.Animation` — drop them anywhere `.animation()` is accepted.
+/// All values are `SwiftUI.Animation`, drop them anywhere `.animation()` is accepted.
 enum EcilyMotion {
 
     // -------------------------------------------------------------------------
-    // MARK: Fast Tier — 100–220ms — taps, toggles, micro-feedback
+    // MARK: Fast Tier, 100–220ms, taps, toggles, micro-feedback
     // -------------------------------------------------------------------------
 
     /// Button press / tap confirmation. Feels instantaneous. ~100ms.
     static let tap = SwiftUI.Animation
         .spring(response: 0.22, dampingFraction: 0.78)
 
-    /// Toggle / selection change — slightly longer than tap, still sub-perceptible. ~140ms.
+    /// Toggle / selection change, slightly longer than tap, still sub-perceptible. ~140ms.
     static let toggle = SwiftUI.Animation
         .spring(response: 0.28, dampingFraction: 0.80)
 
-    /// Snappy spring for immediate feedback — input fields, chips, badges. ~160ms.
+    /// Snappy spring for immediate feedback, input fields, chips, badges. ~160ms.
     static let snap = SwiftUI.Animation
         .spring(response: 0.25, dampingFraction: 0.72)
 
     // -------------------------------------------------------------------------
-    // MARK: Flow Tier — 300–480ms — element entry, screen transitions
+    // MARK: Flow Tier, 300–480ms, element entry, screen transitions
     // -------------------------------------------------------------------------
 
     /// Standard element entry: cards, rows, sections sliding/fading in. ~380ms.
     static let flow = SwiftUI.Animation
         .spring(response: 0.42, dampingFraction: 0.82)
 
-    /// Screen-level transition — full view push/replace. Slightly wider settle. ~450ms.
+    /// Screen-level transition, full view push/replace. Slightly wider settle. ~450ms.
     static let transition = SwiftUI.Animation
         .spring(response: 0.50, dampingFraction: 0.82)
 
-    /// Progress bar / score fill — slow and satisfying. ~780ms.
+    /// Progress bar / score fill, slow and satisfying. ~780ms.
     static let fill = SwiftUI.Animation
         .spring(response: 0.80, dampingFraction: 0.88)
 
-    /// Content reveal on scroll — opacity + offset settle. Gentle ease-out. ~400ms.
+    /// Content reveal on scroll, opacity + offset settle. Gentle ease-out. ~400ms.
     static let reveal = SwiftUI.Animation
         .easeOut(duration: 0.38)
 
     // -------------------------------------------------------------------------
-    // MARK: Cinema Tier — 480–800ms+ — big moments, mascot, splash, beat slams
+    // MARK: Cinema Tier, 480–800ms+, big moments, mascot, splash, beat slams
     // -------------------------------------------------------------------------
 
-    /// Cinematic hero entrance — element drops in with slight overshoot. Used for
+    /// Cinematic hero entrance, element drops in with slight overshoot. Used for
     /// splash mascot, world hero cards, lesson briefing cards. ~520ms.
     static let heroDrop = SwiftUI.Animation
         .spring(response: 0.52, dampingFraction: 0.68)
 
-    /// Big-moment reveal — celebration overlay, level-up card entrance. ~600ms.
+    /// Big-moment reveal, celebration overlay, level-up card entrance. ~600ms.
     static let cinematic = SwiftUI.Animation
         .spring(response: 0.60, dampingFraction: 0.78)
 
-    /// Beat slam entry — stat number crashes in from above. Short but punchy. ~380ms.
+    /// Beat slam entry, stat number crashes in from above. Short but punchy. ~380ms.
     static let slam = SwiftUI.Animation
         .spring(response: 0.38, dampingFraction: 0.75)
 
-    /// Stagger base — add `.delay(Double(i) * EcilyMotion.staggerStep)` per item.
+    /// Stagger base, add `.delay(Double(i) * EcilyMotion.staggerStep)` per item.
     /// Stagger delays: 0.06–0.08s per item (ecily-design rule).
     static let stagger = SwiftUI.Animation
         .spring(response: 0.42, dampingFraction: 0.80)
@@ -82,21 +82,21 @@ enum EcilyMotion {
     /// Standard stagger delay step: 0.07s between items. Use as a multiplier.
     static let staggerStep: Double = 0.07
 
-    /// Ambient loop — pulsing glows, idle mascot breathing. Runs indefinitely.
+    /// Ambient loop, pulsing glows, idle mascot breathing. Runs indefinitely.
     static let ambient = SwiftUI.Animation
         .easeInOut(duration: 1.8).repeatForever(autoreverses: true)
 
     // -------------------------------------------------------------------------
-    // MARK: Convenience Presets — composed timings for common patterns
+    // MARK: Convenience Presets, composed timings for common patterns
     // -------------------------------------------------------------------------
 
-    /// Entry animation preset — pairs `flow` with an index-based stagger delay.
+    /// Entry animation preset, pairs `flow` with an index-based stagger delay.
     /// - Parameter index: Position in a list (0-based). Pass 0 for single elements.
     static func entry(at index: Int = 0) -> SwiftUI.Animation {
         stagger.delay(Double(index) * staggerStep)
     }
 
-    /// Cinematic sequence delay helper — space out sequential beat reveals.
+    /// Cinematic sequence delay helper, space out sequential beat reveals.
     /// - Parameter step: Beat position in sequence (0 = first beat).
     static func beatDelay(_ step: Int) -> Double {
         Double(step) * 0.18
@@ -113,7 +113,7 @@ enum EcilyMotion {
     static let impactShakeDuration: Double = 0.29
 
     /// Peak flash opacity before decay. FlashOverlay should use this.
-    /// Capped well under half opacity (HIG photosensitivity guidance) —
+    /// Capped well under half opacity (HIG photosensitivity guidance), 
     /// the shake + haptic carry the weight; the flash is an accent, not a wash.
     static let impactFlashPeakOpacity: Double = 0.35
 
@@ -127,13 +127,13 @@ enum EcilyMotion {
     /// Caller: `Haptics.heavy()`
 
     // -------------------------------------------------------------------------
-    // MARK: Accessibility — Reduce Motion Support
+    // MARK: Accessibility, Reduce Motion Support
     // -------------------------------------------------------------------------
 
     /// Returns the appropriate animation for `@Environment(\.accessibilityReduceMotion)`.
     ///
     /// Cinema-tier and flow-tier animations are degraded to a fast opacity fade.
-    /// Fast-tier (tap/snap) passes through unchanged — they are micro-feedback,
+    /// Fast-tier (tap/snap) passes through unchanged, they are micro-feedback,
     /// not movement, so they remain even with reduce motion on.
     ///
     /// Usage:
@@ -146,7 +146,7 @@ enum EcilyMotion {
         reduceMotion: Bool
     ) -> SwiftUI.Animation {
         guard reduceMotion else { return animation }
-        // Reduced: fast opacity crossfade — spatial movement removed
+        // Reduced: fast opacity crossfade, spatial movement removed
         return .easeOut(duration: 0.18)
     }
 
@@ -167,7 +167,7 @@ enum EcilyMotion {
 
 // MARK: - View Modifier: ecilyImpact
 
-/// Composable `.ecilyImpact()` modifier — fires screen shake + flash on trigger.
+/// Composable `.ecilyImpact()` modifier, fires screen shake + flash on trigger.
 ///
 /// This provides shared timing constants so shake and flash always stay in sync.
 /// It delegates to ScreenShakeModifier and FlashOverlay from CinematicComponents.swift.
@@ -191,7 +191,7 @@ struct EcilyImpactModifier: ViewModifier {
             .overlay(
                 flashColor
                     .opacity(isFlashing ? EcilyMotion.impactFlashPeakOpacity : 0)
-                    // plusLighter brightens instead of washing — richer at low opacity
+                    // plusLighter brightens instead of washing, richer at low opacity
                     .blendMode(.plusLighter)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
@@ -205,7 +205,7 @@ struct EcilyImpactModifier: ViewModifier {
                 guard fired else { return }
                 // Fire haptic immediately
                 Haptics.impact(hapticStyle)
-                // Reduce motion: haptic only — no full-screen flash
+                // Reduce motion: haptic only, no full-screen flash
                 guard !reduceMotion else { return }
                 // Flash on
                 isFlashing = true
@@ -258,11 +258,11 @@ struct CinematicBeatValues {
 }
 
 extension EcilyMotion {
-    /// Standard cinematic beat keyframes — element punches in from below with
+    /// Standard cinematic beat keyframes, element punches in from below with
     /// a spring settle. Apply via `keyframeAnimator` as shown above.
     ///
     /// The `@KeyframesBuilder` attribute lets Swift compose the three
-    /// `KeyframeTrack` statements using the result-builder protocol —
+    /// `KeyframeTrack` statements using the result-builder protocol, 
     /// identical to how `keyframes:` closures work inline.
     @KeyframesBuilder<CinematicBeatValues>
     static func cinematicBeatKeyframes() -> some Keyframes<CinematicBeatValues> {

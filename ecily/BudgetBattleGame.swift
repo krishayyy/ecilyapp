@@ -34,7 +34,7 @@ private let scenarios: [BudgetScenario] = [
     BudgetScenario(
         id: "s1_no_rent",
         title: "No Rent Right Now",
-        subtitle: "$1,800/month after tax. Housing's covered for now — could be family, a relative, or a friend's place.",
+        subtitle: "$1,800/month after tax. Housing's covered for now, could be family, a relative, or a friend's place.",
         icon: "briefcase.fill",
         accent: EcilyDesign.Colors.wallStreetGreen,
         monthlyIncome: 1800,
@@ -46,7 +46,7 @@ private let scenarios: [BudgetScenario] = [
             fun: 0.43
         ),
         tips: [
-            "No rent right now? That's a window — save aggressively while you can.",
+            "No rent right now? That's a window, save aggressively while you can.",
             "Aim to save 20-30% to build a real cash buffer before life gets more expensive.",
             "Transport at this stage usually means gas, insurance, or a transit pass."
         ]
@@ -54,7 +54,7 @@ private let scenarios: [BudgetScenario] = [
     BudgetScenario(
         id: "s2_shared_rent",
         title: "Splitting Rent",
-        subtitle: "$1,200/month. Sharing a place — rent + utilities split with others.",
+        subtitle: "$1,200/month. Sharing a place, rent + utilities split with others.",
         icon: "person.2.fill",
         accent: EcilyDesign.Colors.mindsetViolet,
         monthlyIncome: 1200,
@@ -67,14 +67,14 @@ private let scenarios: [BudgetScenario] = [
         ),
         tips: [
             "Splitting housing is one of the biggest financial moves you can make at this stage.",
-            "Cooking instead of eating out can cut food costs in half — meal prep helps.",
+            "Cooking instead of eating out can cut food costs in half, meal prep helps.",
             "Even 15% to savings builds a real emergency cushion within a year."
         ]
     ),
     BudgetScenario(
         id: "s3_on_your_own",
         title: "On Your Own",
-        subtitle: "Full-time job, all bills are yours — $3,400/month take-home.",
+        subtitle: "Full-time job, all bills are yours, $3,400/month take-home.",
         icon: "building.2.fill",
         accent: EcilyDesign.Colors.gold,
         monthlyIncome: 3400,
@@ -87,14 +87,14 @@ private let scenarios: [BudgetScenario] = [
         ),
         tips: [
             "The 50/30/20 framework: 50% needs, 30% wants, 20% savings & debt.",
-            "If housing eats more than 30%, that's a signal — roommates or a smaller place can free up real money.",
-            "Automate your savings transfer on payday — pay yourself before you can spend it."
+            "If housing eats more than 30%, that's a signal, roommates or a smaller place can free up real money.",
+            "Automate your savings transfer on payday, pay yourself before you can spend it."
         ]
     ),
     BudgetScenario(
         id: "s4_supporting_family",
         title: "Helping Out at Home",
-        subtitle: "$2,000/month. Part of what you earn goes toward the household — bills, groceries, or family.",
+        subtitle: "$2,000/month. Part of what you earn goes toward the household, bills, groceries, or family.",
         icon: "heart.fill",
         accent: EcilyDesign.Colors.creditPink,
         monthlyIncome: 2000,
@@ -106,7 +106,7 @@ private let scenarios: [BudgetScenario] = [
             fun: 0.40
         ),
         tips: [
-            "Contributing to family is real — budget for it so it doesn't blow up your month.",
+            "Contributing to family is real, budget for it so it doesn't blow up your month.",
             "Aim to save SOMETHING even while supporting others. A small buffer protects you AND them.",
             "Set a fixed amount you give monthly. Open-ended generosity drains both wallets."
         ]
@@ -145,7 +145,7 @@ struct BudgetBattleView: View {
     @State private var coinRewardGiven = false
 
     /// Last haptic detent (5% steps) per slider, so drags only tick on
-    /// crossing meaningful boundaries — not on every 1% change.
+    /// crossing meaningful boundaries, not on every 1% change.
     @State private var sliderDetents: [String: Int] = [:]
 
     private var scenario: BudgetScenario { scenarios[currentScenarioIndex] }
@@ -215,7 +215,7 @@ struct BudgetBattleView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 28) {
-                    // Icon — flat accent-tinted circle
+                    // Icon, flat accent-tinted circle
                     ZStack {
                         Circle()
                             .fill(userAccent.opacity(isDark ? 0.16 : 0.12))
@@ -230,7 +230,7 @@ struct BudgetBattleView: View {
                         Text("Budget Battle")
                             .font(EcilyDesign.Fonts.display(30, weight: .black))
                             .foregroundColor(tp)
-                        Text("Pick the scenario closest to your life. Split your income across 5 categories. Match the ideal split to score — crush all \(scenarios.count) rounds to earn 200 EC.")
+                        Text("Pick the scenario closest to your life. Split your income across 5 categories. Match the ideal split to score, crush all \(scenarios.count) rounds to earn 200 EC.")
                             .font(EcilyDesign.Fonts.display(14))
                             .foregroundColor(ts)
                             .multilineTextAlignment(.center)
@@ -443,7 +443,7 @@ struct BudgetBattleView: View {
             Slider(value: value, in: 0...maxValue, step: 0.01)
                 .tint(color)
                 .onChange(of: value.wrappedValue) { _, newValue in
-                    // Tick only on crossing a 5% detent — not every 1% step.
+                    // Tick only on crossing a 5% detent, not every 1% step.
                     // Same pattern as UtilizationDialCanvas detent sliders.
                     let detent = Int((newValue * 20).rounded())
                     if sliderDetents[label] != detent {
@@ -595,7 +595,7 @@ struct BudgetBattleView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 28) {
-                    // Trophy — flat gold circle, no gradient
+                    // Trophy, flat gold circle, no gradient
                     ZStack {
                         Circle()
                             .fill(allPassed ? EcilyDesign.Colors.gold : cardFill)
@@ -869,7 +869,7 @@ private struct BudgetPieChart: View {
                 startAngle += sweep
             }
 
-            // Center cutout — punched out, so any background (dark, light,
+            // Center cutout, punched out, so any background (dark, light,
             // atmospheric gradient) shows through instead of a hardcoded color.
             var cutout = Path()
             cutout.addEllipse(in: CGRect(

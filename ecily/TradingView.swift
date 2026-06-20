@@ -2,18 +2,18 @@
 //  TradingView.swift
 //  ecily
 //
-//  Bloomberg Terminal x Robinhood — premium paper trading interface.
+//  Bloomberg Terminal x Robinhood, premium paper trading interface.
 //  Design: Emil Kowalski spring-first philosophy applied to SwiftUI.
 //
 //  This file is the tab shell only. The surface is split across:
-//    TradingComponents.swift   — shared card chrome, skeletons, indicators
-//    TradingRows.swift         — SymbolBadge + list row components
-//    TradingPortfolioTab.swift — Portfolio tab
-//    PortfolioChartCard.swift  — whole-account performance chart
-//    TradingDiscoverTab.swift  — Discover + Watchlist tabs
-//    StockDetailSheet.swift    — stock detail (+ Sections file)
-//    TradeOrderSheet.swift     — unified buy/sell order flow
-//    SymbolChartCard.swift     — single-symbol chart
+//    TradingComponents.swift, shared card chrome, skeletons, indicators
+//    TradingRows.swift, SymbolBadge + list row components
+//    TradingPortfolioTab.swift, Portfolio tab
+//    PortfolioChartCard.swift, whole-account performance chart
+//    TradingDiscoverTab.swift, Discover + Watchlist tabs
+//    StockDetailSheet.swift, stock detail (+ Sections file)
+//    TradeOrderSheet.swift, unified buy/sell order flow
+//    SymbolChartCard.swift, single-symbol chart
 
 import SwiftUI
 
@@ -84,7 +84,7 @@ struct TradingView: View {
         .task { await stockService.fetchPopular() }
     }
 
-    // MARK: Tab Bar — matchedGeometryEffect sliding indicator
+    // MARK: Tab Bar, matchedGeometryEffect sliding indicator
 
     private var terminalTabBar: some View {
         HStack(spacing: 0) {
@@ -107,9 +107,9 @@ struct TradingView: View {
                                 )
                                 .animation(EcilyMotion.toggle, value: isSelected)
 
-                            // Pending badge — only on League tab
+                            // Pending badge, only on League tab
                             if tab == .league && socialService.pendingCount > 0 {
-                                // Muted error tone (no neon on dark) — the bg-colored ring
+                                // Muted error tone (no neon on dark), the bg-colored ring
                                 // gives optical separation without raising saturation.
                                 Circle()
                                     .fill(EcilyDesign.Colors.error)

@@ -19,11 +19,11 @@ struct AICoachView: View {
     @State private var confirmClear = false
     @State private var showSaved = false
     @State private var emptyAppeared = false
-    /// True while the bottom sentinel is on screen — auto-scroll only follows
+    /// True while the bottom sentinel is on screen, auto-scroll only follows
     /// new messages when the user is already pinned near the bottom.
     @State private var isNearBottom = true
 
-    // Deferred work — all cancellable, all cancelled on disappear, so no
+    // Deferred work, all cancellable, all cancelled on disappear, so no
     // ghost haptics or ghost sends fire after the view is gone.
     @State private var deferredGreet: Task<Void, Never>?
     @State private var deferredFocusDismiss: Task<Void, Never>?
@@ -78,13 +78,13 @@ struct AICoachView: View {
             case .buildCredit:
                 prompts.append("How do I build credit as a teen in \(user.state.displayName)?")
             case .payForCollege:
-                prompts.append("FAFSA vs scholarships — which should I focus on?")
+                prompts.append("FAFSA vs scholarships, which should I focus on?")
             case .ownAHome:
                 prompts.append("How much do I need saved to buy a house in \(user.state.displayName)?")
             case .buyACar:
                 prompts.append("How long to save for a car on my income?")
             case .killDebt:
-                prompts.append("Avalanche vs snowball — which clears debt faster?")
+                prompts.append("Avalanche vs snowball, which clears debt faster?")
             }
         }
 
@@ -119,7 +119,7 @@ struct AICoachView: View {
 
     var body: some View {
         ZStack {
-            // Standard atmospheric accent gradient — every full-screen view
+            // Standard atmospheric accent gradient, every full-screen view
             // carries the diagonal accent wash so chrome can be translucent.
             ZStack {
                 bgColor
@@ -143,7 +143,7 @@ struct AICoachView: View {
             .padding(.bottom, bottomPad)
             .animation(Self.keyboardSpring, value: bottomPad)
         }
-        // Track real keyboard frame — needed because MainTabView ignores bottom safe area,
+        // Track real keyboard frame, needed because MainTabView ignores bottom safe area,
         // which disables SwiftUI's automatic keyboard avoidance.
         .onReceive(NotificationCenter.default.publisher(
             for: UIResponder.keyboardWillChangeFrameNotification)) { notif in
@@ -159,7 +159,7 @@ struct AICoachView: View {
         }
         .onAppear {
             if let msg = pendingMessage.wrappedValue, !msg.isEmpty {
-                // Arrived via "Ask Cily about [STOCK]" — skip generic greeting,
+                // Arrived via "Ask Cily about [STOCK]", skip generic greeting,
                 // fire the stock question directly after a short settle delay.
                 // Cancellable: dismissing before the delay elapses must not
                 // fire the send (and its haptic) into a dead view.
@@ -196,7 +196,7 @@ struct AICoachView: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 CilyMascotView(size: 38, expression: cilyExpression, animated: false)
-                    // Expression eases, never snaps — degraded to a crossfade
+                    // Expression eases, never snaps, degraded to a crossfade
                     // under Reduce Motion.
                     .animation(EcilyMotion.adapted(EcilyMotion.slam, reduceMotion: reduceMotion),
                                value: cilyExpression)
@@ -255,7 +255,7 @@ struct AICoachView: View {
                         Button("Clear chat", role: .destructive) {
                             withAnimation(.easeOut(duration: 0.22)) { groq.clearChat() }
                             Haptics.warning()
-                            // Cancellable re-greet — same 0.35s beat, but never
+                            // Cancellable re-greet, same 0.35s beat, but never
                             // fires into a dismissed view.
                             deferredGreet?.cancel()
                             deferredGreet = Task { @MainActor in
@@ -273,7 +273,7 @@ struct AICoachView: View {
             .padding(.horizontal, EcilyDesign.Spacing.md)
             .padding(.vertical, 12)
             .background {
-                // Material chrome — the accent gradient glows through (tab bar recipe)
+                // Material chrome, the accent gradient glows through (tab bar recipe)
                 ZStack {
                     Rectangle().fill(.ultraThinMaterial)
                     surfaceColor.opacity(0.55)
@@ -322,7 +322,7 @@ struct AICoachView: View {
                                     ? .opacity
                                     : .opacity.combined(with: .offset(y: 6)))
                         }
-                        // Starter suggestions persist through the greeting — the
+                        // Starter suggestions persist through the greeting, the
                         // guidance shouldn't vanish the instant Cily says hi. They
                         // clear the moment the user asks their first question.
                         if !hasUserMessage && !groq.isTyping {
@@ -332,7 +332,7 @@ struct AICoachView: View {
                                     ? .opacity
                                     : .opacity.combined(with: .offset(y: 8)))
                         }
-                        // Bottom sentinel — lazy container only mounts it while
+                        // Bottom sentinel, lazy container only mounts it while
                         // the user is near the bottom, so it doubles as the
                         // "is the user reading history?" signal.
                         Color.clear
@@ -343,7 +343,7 @@ struct AICoachView: View {
                 }
                 .padding(.bottom, 4)
                 // Value-keyed container animations make bubble/typing transitions
-                // actually play, and springs retarget mid-flight — rapid messages
+                // actually play, and springs retarget mid-flight, rapid messages
                 // re-aim one animation instead of queueing stale ones.
                 .animation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion),
                            value: groq.messages.count)
@@ -354,7 +354,7 @@ struct AICoachView: View {
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 // Chat resumes at the latest message, not the top of history.
-                // Instant — this is positioning, not motion.
+                // Instant, this is positioning, not motion.
                 if let lastID = groq.messages.last?.id {
                     proxy.scrollTo(lastID, anchor: .bottom)
                 }
@@ -362,7 +362,7 @@ struct AICoachView: View {
             .onChange(of: groq.messages.count) { _, _ in
                 guard let last = groq.messages.last else { return }
                 // Respect an in-progress read: only follow new messages when
-                // pinned near the bottom — unless the user sent it themselves.
+                // pinned near the bottom, unless the user sent it themselves.
                 guard isNearBottom || last.isUser else { return }
                 withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
                     proxy.scrollTo(last.id, anchor: .bottom)
@@ -376,7 +376,7 @@ struct AICoachView: View {
                 }
             }
             .onChange(of: keyboardHeight) { _, h in
-                // Keep the latest message visible when the keyboard rises —
+                // Keep the latest message visible when the keyboard rises, 
                 // but never yank a user who scrolled up to read.
                 if h > 0, isNearBottom, let lastID = groq.messages.last?.id {
                     withAnimation(.easeOut(duration: 0.22)) {
@@ -399,7 +399,7 @@ struct AICoachView: View {
                     Text("Ask me anything")
                         .font(EcilyDesign.Fonts.display(22, weight: .bold))
                         .foregroundColor(textPrimary)
-                    Text("Money, saving, investing — no dumb questions, I promise.")
+                    Text("Money, saving, investing, no dumb questions, I promise.")
                         .font(EcilyDesign.Fonts.body(14))
                         .foregroundColor(textSecondary)
                 }
@@ -415,7 +415,7 @@ struct AICoachView: View {
         .onAppear { emptyAppeared = true }
     }
 
-    /// True once the user has sent at least one message — starter suggestions
+    /// True once the user has sent at least one message, starter suggestions
     /// stay up until then, then retire so they don't clutter a real conversation.
     private var hasUserMessage: Bool { groq.messages.contains(where: { $0.isUser }) }
 
@@ -558,7 +558,7 @@ struct AICoachView: View {
         EcilyEvent.coachMessageSent()
         groq.send(text, user: userVM.user)
         // Defer dismiss so message animation leads, not trails, the keyboard
-        // collapse — cancellable so it can't poke focus state after dismissal.
+        // collapse, cancellable so it can't poke focus state after dismissal.
         deferredFocusDismiss?.cancel()
         deferredFocusDismiss = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 180_000_000)
@@ -632,7 +632,7 @@ struct MessageBubble: View {
     private var aiSurface: Color { isDark ? EcilyDesign.Colors.darkCard : Color(hex: "#EEECE9") }
     private var textPrimary: Color { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var timeColor: Color { isDark ? .white.opacity(0.22) : Color(hex: "#1A1A1A").opacity(0.24) }
-    /// The user's chosen accent — their bubble color
+    /// The user's chosen accent, their bubble color
     private var accent: Color { userVM.accentColor }
 
     private var isSaved: Bool {
@@ -681,7 +681,7 @@ struct MessageBubble: View {
                     .padding(.vertical, 10)
                     .background(userBubbleShape)
 
-                // Tail — only last in cluster
+                // Tail, only last in cluster
                 if isLastInCluster {
                     BubbleTail(isUser: true)
                         .fill(accent)
@@ -714,7 +714,7 @@ struct MessageBubble: View {
     private var aiBubble: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .bottom, spacing: 0) {
-                // Tail — only last in cluster
+                // Tail, only last in cluster
                 if isLastInCluster {
                     BubbleTail(isUser: false)
                         .fill(aiSurface)
@@ -841,7 +841,7 @@ struct TypingIndicator: View {
 
     var body: some View {
         // TimelineView-driven asymmetric hop: sin() clipped at zero means each
-        // dot hops, then RESTS at baseline — organic typing rhythm, not a
+        // dot hops, then RESTS at baseline, organic typing rhythm, not a
         // metronomic autoreversing bounce. The timeline also stops itself when
         // the indicator leaves the hierarchy (no orphaned repeatForever loops).
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in

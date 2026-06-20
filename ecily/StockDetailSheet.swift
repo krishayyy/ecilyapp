@@ -2,7 +2,7 @@
 //  StockDetailSheet.swift
 //  ecily
 //
-//  Stock detail — price hero, live chart, buy/sell actions, and stats.
+//  Stock detail, price hero, live chart, buy/sell actions, and stats.
 //  Section cards (information, about, risk, news disclosure) live in
 //  StockDetailSheetSections.swift. Extracted from TradingView.swift
 //  (mechanical split, no redesign).
@@ -39,7 +39,7 @@ struct StockDetailSheet: View {
         NavigationStack {
             ZStack {
                 (isDark ? TradingPalette.void : EcilyDesign.Colors.lightBase).ignoresSafeArea()
-                // Atmospheric direction tint — subtle emotional cue
+                // Atmospheric direction tint, subtle emotional cue
                 LinearGradient(
                     stops: [
                         .init(color: (quote.isUp ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error)
@@ -52,7 +52,7 @@ struct StockDetailSheet: View {
                 .allowsHitTesting(false)
                 ScrollView {
                     VStack(spacing: 0) {
-                        // Spine — the user's intent: understand it, then act on it.
+                        // Spine, the user's intent: understand it, then act on it.
                         Group {
                             priceHero
                                 .animation(EcilyMotion.stagger.delay(0.04), value: contentAppeared)
@@ -70,7 +70,7 @@ struct StockDetailSheet: View {
                         .opacity(contentAppeared ? 1 : 0)
                         .offset(y: contentAppeared ? 0 : 10)
 
-                        // Progressive disclosure — the deep dive is one tap away, not in the way.
+                        // Progressive disclosure, the deep dive is one tap away, not in the way.
                         moreDisclosure
                             .opacity(contentAppeared ? 1 : 0)
                             .animation(EcilyMotion.stagger.delay(0.24), value: contentAppeared)
@@ -114,7 +114,7 @@ struct StockDetailSheet: View {
             withAnimation { contentAppeared = true }
         }
         .task {
-            // Live-refresh stale quotes — the hero settles via .numericText().
+            // Live-refresh stale quotes, the hero settles via .numericText().
             guard Date().timeIntervalSince(quote.fetchedAt) > 30 else { return }
             if let fresh = try? await stockService.fetchQuote(symbol: quote.symbol) {
                 withAnimation(EcilyMotion.toggle) { quote = fresh }
@@ -174,7 +174,7 @@ struct StockDetailSheet: View {
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: Buy / Sell — prominent, directly under the hero
+    // MARK: Buy / Sell, prominent, directly under the hero
 
     private var actionRow: some View {
         HStack(spacing: 12) {

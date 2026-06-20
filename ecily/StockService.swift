@@ -63,7 +63,7 @@ class StockService: ObservableObject {
         "Consumer":  ["AMZN", "WMT", "TGT", "COST", "MCD", "SBUX", "NKE", "DIS", "HD"]
     ]
 
-    private static let stockNames: [String: String] = [
+    nonisolated private static let stockNames: [String: String] = [
         // popularSymbols (40)
         "AAPL":  "Apple",
         "MSFT":  "Microsoft",
@@ -180,9 +180,9 @@ class StockService: ObservableObject {
 
     /// Builds a fully-formed quote for a symbol. `nonisolated` so the network
     /// round-trip and JSON decode of the (large) v8 chart payload run off the
-    /// main actor — `StockService` itself is `@MainActor`.
+    /// main actor, `StockService` itself is `@MainActor`.
     /// Internal (not private) so SocialService can fetch an authoritative,
-    /// uncached price for competitive challenge trades — never trusting a
+    /// uncached price for competitive challenge trades, never trusting a
     /// client-supplied number for fills a peer's leaderboard depends on.
     nonisolated static func loadQuote(symbol: String) async throws -> StockQuote {
         let upper = symbol.uppercased()
@@ -237,7 +237,7 @@ class StockService: ObservableObject {
         )
     }
 
-    // Fetch multiple symbols concurrently — no rate-limit delays needed with Yahoo Finance
+    // Fetch multiple symbols concurrently, no rate-limit delays needed with Yahoo Finance
     func fetchMultiple(symbols: [String]) async {
         isLoading = true
         lastError = nil
@@ -335,7 +335,7 @@ class StockService: ObservableObject {
     }
 
     // Fetch all popular symbols in polite chunks of 8. Each wave collects its
-    // results in the task group and assigns the @Published dictionary ONCE —
+    // results in the task group and assigns the @Published dictionary ONCE, 
     // one objectWillChange per wave instead of ~40 separate bursts.
     func fetchPopular() async {
         isLoading = true
@@ -451,7 +451,7 @@ nonisolated struct ChartPoint: Identifiable {
 }
 
 nonisolated extension Array {
-    /// Bounds-checked access — returns nil instead of crashing.
+    /// Bounds-checked access, returns nil instead of crashing.
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
     }
@@ -501,7 +501,7 @@ extension StockService {
         return points
     }
 
-    /// Fetches and decodes a v8 chart payload off the main actor — these
+    /// Fetches and decodes a v8 chart payload off the main actor, these
     /// responses are large and `StockService` is `@MainActor`.
     nonisolated private static func loadChartPoints(url: URL) async throws -> [ChartPoint] {
         let data = try await validatedData(for: yahooRequest(url, timeout: 15))
@@ -534,7 +534,7 @@ extension StockService {
         for i in 0..<count {
             guard let close = closes[i] else { continue }
             let date = Date(timeIntervalSince1970: TimeInterval(timestamps[i]))
-            // Real OHLC from Yahoo — present for candlestick rendering.
+            // Real OHLC from Yahoo, present for candlestick rendering.
             points.append(ChartPoint(
                 timestamp: date,
                 close: close,
@@ -571,7 +571,7 @@ extension StockService {
             return points
         }
 
-        // ── No snapshot history yet — show flat line at current value ─────────
+        // ── No snapshot history yet, show flat line at current value ─────────
         let currentValue = cashBalance + holdings.reduce(0) { $0 + $1.currentValue }
         let start = now.addingTimeInterval(-range.seconds)
         return [
@@ -657,10 +657,10 @@ enum StockError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidURL:   return "Invalid stock symbol"
-        case .parseError:   return "Couldn't load quote — market may be closed"
-        case .rateLimited:  return "Too many requests — try again in a bit"
+        case .parseError:   return "Couldn't load quote, market may be closed"
+        case .rateLimited:  return "Too many requests, try again in a bit"
         case .serverError(let code):
-            return "Market data isn't available right now (error \(code)) — try again."
+            return "Market data isn't available right now (error \(code)), try again."
         }
     }
 }
@@ -686,7 +686,7 @@ enum TradeError: LocalizedError {
         if let te = error as? TradeError { return te.errorDescription ?? "Couldn't place your trade." }
         let ns = error as NSError
         if ns.domain == NSURLErrorDomain {
-            return "No internet connection — check your network and try again."
+            return "No internet connection, check your network and try again."
         }
         return "Couldn't place your trade right now. Please try again in a moment."
     }

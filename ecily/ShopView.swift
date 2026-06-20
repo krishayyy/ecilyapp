@@ -2,7 +2,7 @@
 //  ShopView.swift
 //  ecily
 //
-//  Coin Shop — knowledge packs, mini-games, boosters.
+//  Coin Shop, knowledge packs, mini-games, boosters.
 //  Students spend Ecily Coins (EC) earned from lessons + streaks.
 
 import SwiftUI
@@ -53,18 +53,18 @@ The down payment is the gate. Conventional loans want 20% to skip private mortga
 
 Cash-on-cash return is the metric serious investors track. If you put $50,000 into a rental property and the property nets $5,000 a year in cash flow after every expense, your cash-on-cash is 10%. That's separate from appreciation, which is the long-term wealth engine.
 
-REITs (Real Estate Investment Trusts) let you own real estate the same way you own stock. You buy shares of a company that owns hundreds of properties — apartments, malls, data centers, cell towers. They pay 90%+ of income as dividends by law. You get real estate exposure without ever fixing a toilet.
+REITs (Real Estate Investment Trusts) let you own real estate the same way you own stock. You buy shares of a company that owns hundreds of properties, apartments, malls, data centers, cell towers. They pay 90%+ of income as dividends by law. You get real estate exposure without ever fixing a toilet.
 
 The deepest mistake first-time buyers make is shopping by monthly payment instead of total cost. A 30-year mortgage at 7% on $300,000 costs $419,000 in interest alone. The 15-year version cuts that to $185,000. **The same house, different timeline, $234,000 difference.**
 
-Real estate isn't passive. It's leveraged, illiquid, and concentrated. But over 30 years, the math is hard to beat — especially when the bank pays for most of it.
+Real estate isn't passive. It's leveraged, illiquid, and concentrated. But over 30 years, the math is hard to beat, especially when the bank pays for most of it.
 """
         ),
         ShopItem(
             id: "kp_crypto",
             category: .knowledge,
             name: "Crypto Without the Hype",
-            description: "What it actually is — minus the guy in your DMs",
+            description: "What it actually is, minus the guy in your DMs",
             priceEC: 750,
             icon: "bitcoinsign.circle.fill",
             accent: EcilyDesign.Colors.periwinkle,
@@ -75,11 +75,11 @@ A blockchain is a public ledger that nobody owns. When you send Bitcoin, thousan
 
 Bitcoin is digital gold. Fixed supply (21 million ever), slow, secure, expensive to send. People hold it as a hedge against inflation and government instability.
 
-Ethereum is digital infrastructure. Programmable. You write code that runs on the blockchain — that's how stablecoins, NFTs, and DeFi work. Think of Bitcoin as a single-purpose tool and Ethereum as an operating system.
+Ethereum is digital infrastructure. Programmable. You write code that runs on the blockchain, that's how stablecoins, NFTs, and DeFi work. Think of Bitcoin as a single-purpose tool and Ethereum as an operating system.
 
-A cold wallet is a piece of hardware (Ledger, Trezor) that stores your private keys offline. If you keep crypto on an exchange (Coinbase, Binance), the exchange holds the keys — and exchanges have collapsed. **"Not your keys, not your coins"** is the oldest rule in crypto for a reason.
+A cold wallet is a piece of hardware (Ledger, Trezor) that stores your private keys offline. If you keep crypto on an exchange (Coinbase, Binance), the exchange holds the keys, and exchanges have collapsed. **"Not your keys, not your coins"** is the oldest rule in crypto for a reason.
 
-Dollar-cost averaging beats timing the market. Buying $25 a week of BTC for two years removes the emotional swings — you accumulate through both peaks and crashes.
+Dollar-cost averaging beats timing the market. Buying $25 a week of BTC for two years removes the emotional swings, you accumulate through both peaks and crashes.
 
 What to skip: meme coins, leverage, anything someone is DM'ing you to buy. The crypto graveyard has thousands of projects that promised the moon and went to zero. If you can't explain what a coin does in one sentence, don't buy it.
 
@@ -95,17 +95,17 @@ Crypto can be 1-5% of a portfolio for a teen with a 50-year horizon. More than t
             icon: "chart.pie.fill",
             accent: EcilyDesign.Colors.wallStreetGreen,
             bodyContent: """
-**Most budgets fail because they're a list of restrictions, not a plan.** A real budget is a forecast — a deliberate decision about where every dollar goes before the month starts.
+**Most budgets fail because they're a list of restrictions, not a plan.** A real budget is a forecast, a deliberate decision about where every dollar goes before the month starts.
 
 The 50/30/20 split (50% needs, 30% wants, 20% savings) is a starting point, not a rule. For a teen with no rent, the math flips: maybe 10% needs, 40% wants, 50% savings. For someone living independently, 60% needs is sometimes the only realistic option.
 
-Zero-based budgeting is what CFOs actually use. Every dollar of income is assigned a job before it arrives. Income minus all categories must equal zero. The discipline forces you to choose — you can't say "I'll figure it out later."
+Zero-based budgeting is what CFOs actually use. Every dollar of income is assigned a job before it arrives. Income minus all categories must equal zero. The discipline forces you to choose, you can't say "I'll figure it out later."
 
-Sinking funds are the trick most people miss. Annual expenses (car insurance, holiday gifts, the dentist) blow up budgets when treated as surprises. Divide them by 12 and save monthly. **A $1,200 insurance bill becomes $100/month — invisible.** This is how people stop living paycheck to paycheck without earning more.
+Sinking funds are the trick most people miss. Annual expenses (car insurance, holiday gifts, the dentist) blow up budgets when treated as surprises. Divide them by 12 and save monthly. **A $1,200 insurance bill becomes $100/month, invisible.** This is how people stop living paycheck to paycheck without earning more.
 
-Automation removes willpower from the equation. Direct deposit splits paychecks: rent goes to checking, savings goes to a high-yield account, investing goes to a brokerage — all on payday before you can spend it. Treat your savings account like a bill.
+Automation removes willpower from the equation. Direct deposit splits paychecks: rent goes to checking, savings goes to a high-yield account, investing goes to a brokerage, all on payday before you can spend it. Treat your savings account like a bill.
 
-Track for 30 days before adjusting. Most people are wrong about where their money goes — usually by more than they'd guess. Use a simple notes app or any free tool. The act of writing transactions down catches leaks no spreadsheet can — that $7-a-day coffee that's actually $200 a month.
+Track for 30 days before adjusting. Most people are wrong about where their money goes, usually by more than they'd guess. Use a simple notes app or any free tool. The act of writing transactions down catches leaks no spreadsheet can, that $7-a-day coffee that's actually $200 a month.
 
 The deepest budgeting insight: a good budget grows your wants over time. The goal isn't permanent scarcity. It's intentional spending so future-you has more options than past-you did.
 """
@@ -119,19 +119,19 @@ The deepest budgeting insight: a good budget grows your wants over time. The goa
             icon: "doc.text.fill",
             accent: EcilyDesign.Colors.taxBlue,
             bodyContent: """
-**Teens have the single biggest tax advantage in America: time.** A Roth IRA opened at 16 has 50 years to compound — and every dollar of growth is tax-free forever.
+**Teens have the single biggest tax advantage in America: time.** A Roth IRA opened at 16 has 50 years to compound, and every dollar of growth is tax-free forever.
 
 The catch: you need earned income to contribute to a Roth IRA. Allowance doesn't count. A part-time job, freelance gigs, even babysitting reported as self-employment counts. You can contribute up to your earned income or $7,000 (2024 limit), whichever is less.
 
-A custodial Roth IRA (parent opens it on your behalf) lets minors invest before age 18. Once you turn 18 or 21 (depends on the state), the account becomes yours. **$1,000 invested at 16 in an S&P 500 index fund becomes roughly $27,500 by 65 at a historical 7% annual return — and you owe zero tax on the $26,500 of growth.**
+A custodial Roth IRA (parent opens it on your behalf) lets minors invest before age 18. Once you turn 18 or 21 (depends on the state), the account becomes yours. **$1,000 invested at 16 in an S&P 500 index fund becomes roughly $27,500 by 65 at a historical 7% annual return, and you owe zero tax on the $26,500 of growth.**
 
 The kiddie tax kicks in if you have unearned income (interest, dividends, capital gains) over about $2,600. Above that threshold, the IRS taxes you at your parent's rate to prevent income shifting. Below it, your tax rate is essentially zero.
 
-UTMA/UGMA accounts are custodial brokerage accounts — different from Roth IRAs. They're more flexible (no contribution limit, no earned-income requirement) but less tax-advantaged. Good for general investing, not retirement.
+UTMA/UGMA accounts are custodial brokerage accounts, different from Roth IRAs. They're more flexible (no contribution limit, no earned-income requirement) but less tax-advantaged. Good for general investing, not retirement.
 
-If you do gig work — Instacart, DoorDash, freelance design — you'll get a 1099 instead of a W-2. That means no taxes are withheld, and you owe self-employment tax (15.3% for Social Security and Medicare) on top of regular income tax. Set aside 25-30% of every gig payment in a separate account. Quarterly estimated payments are required if you owe more than $1,000.
+If you do gig work, Instacart, DoorDash, freelance design, you'll get a 1099 instead of a W-2. That means no taxes are withheld, and you owe self-employment tax (15.3% for Social Security and Medicare) on top of regular income tax. Set aside 25-30% of every gig payment in a separate account. Quarterly estimated payments are required if you owe more than $1,000.
 
-A side benefit: as self-employed, you can deduct legitimate business expenses (mileage at 67¢/mile, supplies, a portion of phone/internet). Keep receipts. The standard deduction ($14,600 for singles in 2024) usually wipes out federal income tax for most teens — but self-employment tax still applies.
+A side benefit: as self-employed, you can deduct legitimate business expenses (mileage at 67¢/mile, supplies, a portion of phone/internet). Keep receipts. The standard deduction ($14,600 for singles in 2024) usually wipes out federal income tax for most teens, but self-employment tax still applies.
 """
         ),
         ShopItem(
@@ -143,9 +143,9 @@ A side benefit: as self-employed, you can deduct legitimate business expenses (m
             icon: "flame.fill",
             accent: EcilyDesign.Colors.streakFire,
             bodyContent: """
-**FIRE — Financial Independence, Retire Early — is a math problem, not a lifestyle.** The math is simple. The discipline is brutal.
+**FIRE, Financial Independence, Retire Early, is a math problem, not a lifestyle.** The math is simple. The discipline is brutal.
 
-The core insight: if you save 50% of your income, you can retire in 17 years regardless of what you earn. If you save 75%, it's under 8 years. Your savings rate is the only variable that actually matters — far more than salary, investment returns, or stock-picking skill.
+The core insight: if you save 50% of your income, you can retire in 17 years regardless of what you earn. If you save 75%, it's under 8 years. Your savings rate is the only variable that actually matters, far more than salary, investment returns, or stock-picking skill.
 
 The 4% rule comes from the Trinity Study. If your portfolio is 25 times your annual expenses, you can withdraw 4% per year forever (adjusted for inflation) and never run out. Spend $40,000 a year? You need $1,000,000. Spend $80,000 a year? You need $2,000,000. **The number you need to retire is determined by what you spend, not what you earn.**
 
@@ -155,9 +155,9 @@ Fat FIRE: live on $100K+ a year. Need $2.5M+. Standard upper-middle-class lifest
 
 Coast FIRE: invest enough early that you stop contributing and let compounding finish the job. Save $200K by 30, never invest another dollar, retire at 65 with ~$2M.
 
-The hidden lever in FIRE is reducing expenses, not increasing income. Cutting your spending by $1 has a bigger effect than earning $1 more — because the savings rate compounds and you also need less in retirement. **A $200/month subscription habit costs $60,000 over 20 years AND requires an extra $60,000 in your retirement portfolio. The same $200 invested becomes $340,000.**
+The hidden lever in FIRE is reducing expenses, not increasing income. Cutting your spending by $1 has a bigger effect than earning $1 more, because the savings rate compounds and you also need less in retirement. **A $200/month subscription habit costs $60,000 over 20 years AND requires an extra $60,000 in your retirement portfolio. The same $200 invested becomes $340,000.**
 
-The criticism of FIRE: it can be miserable to optimize every spending decision for a decade. The healthier version is "FI, optional RE" — build the financial independence, then choose whether to keep working. Most FIRE practitioners do keep working because the work feels different when it's optional.
+The criticism of FIRE: it can be miserable to optimize every spending decision for a decade. The healthier version is "FI, optional RE", build the financial independence, then choose whether to keep working. Most FIRE practitioners do keep working because the work feels different when it's optional.
 
 Index funds are the FIRE engine. VTI or VOO. Boring. Cheap. Diversified. You don't need to pick stocks. You need to keep buying through every recession until the math finishes.
 """
@@ -166,31 +166,31 @@ Index funds are the FIRE engine. VTI or VOO. Boring. Cheap. Diversified. You don
             id: "kp_stock_picking",
             category: .knowledge,
             name: "Stock Picking Frameworks",
-            description: "How the pros do it — and why they still lose",
+            description: "How the pros do it, and why they still lose",
             priceEC: 800,
             icon: "chart.line.uptrend.xyaxis",
             accent: EcilyDesign.Colors.infoBlue,
             bodyContent: """
-**Most professional stock pickers underperform a simple index fund.** Over 20 years, around 90% of actively managed funds lose to the S&P 500 — net of fees. That's the most important fact in investing.
+**Most professional stock pickers underperform a simple index fund.** Over 20 years, around 90% of actively managed funds lose to the S&P 500, net of fees. That's the most important fact in investing.
 
 Why? Markets are efficient enough that consistently finding mispriced stocks is incredibly hard. By the time a company looks great on the news, the price already reflects that. By the time it looks terrible, the price already reflects that too.
 
 That said, here's the framework if you want to try: look for a moat.
 
 A moat is a durable competitive advantage. Examples:
-- **Network effects** — Visa, Mastercard, Meta. The more users, the harder it is to leave.
-- **Switching costs** — Microsoft Office, Salesforce. Painful and expensive to migrate away.
-- **Brand power** — Apple, Coca-Cola, LVMH. Customers pay premium prices for the same underlying utility.
-- **Cost advantage** — Costco, Walmart. Volume lets them undercut everyone.
-- **Regulatory moat** — Lockheed Martin, utilities. Government effectively prevents competitors.
+- **Network effects**, Visa, Mastercard, Meta. The more users, the harder it is to leave.
+- **Switching costs**, Microsoft Office, Salesforce. Painful and expensive to migrate away.
+- **Brand power**, Apple, Coca-Cola, LVMH. Customers pay premium prices for the same underlying utility.
+- **Cost advantage**, Costco, Walmart. Volume lets them undercut everyone.
+- **Regulatory moat**, Lockheed Martin, utilities. Government effectively prevents competitors.
 
-P/E ratio (price divided by earnings) tells you how much you're paying for $1 of profit. The S&P 500 historically averages ~16. A P/E of 30 means it'll take 30 years of current profits to pay back your investment — only worth it if growth is high. A P/E of 10 might mean a bargain or a value trap.
+P/E ratio (price divided by earnings) tells you how much you're paying for $1 of profit. The S&P 500 historically averages ~16. A P/E of 30 means it'll take 30 years of current profits to pay back your investment, only worth it if growth is high. A P/E of 10 might mean a bargain or a value trap.
 
 PEG ratio adjusts P/E for growth: P/E divided by expected growth rate. A PEG under 1 is generally cheap relative to growth. Above 2 is expensive.
 
 Reading a 10-K (annual report) is where amateurs become better than amateurs. Skip the marketing pages. Read: revenue trend, operating margin trend, debt-to-equity, free cash flow, insider buying/selling. Five companies in the same industry, side by side, will reveal which one is winning.
 
-**The biggest mistake: falling in love with a stock.** Tesla, GameStop, Nvidia — all examples of stocks where conviction overrode discipline. Have a sell rule before you buy.
+**The biggest mistake: falling in love with a stock.** Tesla, GameStop, Nvidia, all examples of stocks where conviction overrode discipline. Have a sell rule before you buy.
 
 If you're under 25, here's the unsentimental truth: 90% of your portfolio in VTI or VOO, 10% in single stocks for fun and to learn. The 10% teaches you what the 90% protects you from.
 """
@@ -320,7 +320,7 @@ struct ShopView: View {
                     .padding(.bottom, 60)
                 }
 
-                // Toast — material + elevation so it floats instead of pasting on
+                // Toast, material + elevation so it floats instead of pasting on
                 if let msg = toastMessage {
                     VStack {
                         Spacer()
@@ -355,7 +355,7 @@ struct ShopView: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
-        // Purchase is a designed moment — custom sheet, not a system action sheet.
+        // Purchase is a designed moment, custom sheet, not a system action sheet.
         .sheet(item: $pendingItem) { item in
             PurchaseConfirmSheet(item: item, balance: coins) {
                 purchase(item)
@@ -442,10 +442,10 @@ struct ShopView: View {
         .accessibilityValue("\(coins) Ecily Coins")
     }
 
-    // Earn-hint lives below the card as one quiet full-width line — never a
+    // Earn-hint lives below the card as one quiet full-width line, never a
     // cramped right-column caption inside the hero.
     private var earnHint: some View {
-        Text("Lessons, streaks, quizzes — show up, coins show up.")
+        Text("Lessons, streaks, quizzes, show up, coins show up.")
             .font(EcilyDesign.Fonts.body(11))
             .foregroundColor(textTertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -464,7 +464,7 @@ struct ShopView: View {
                 ForEach(items) { item in
                     ShopItemRow(
                         item: item,
-                        // Knowledge packs: one calm accent across all six icons —
+                        // Knowledge packs: one calm accent across all six icons, 
                         // ownership state, not icon hue, differentiates the rows.
                         iconTint: cat == .knowledge ? userVM.accentColor : item.accent,
                         isKnowledge: cat == .knowledge,
@@ -484,7 +484,7 @@ struct ShopView: View {
         if owned.contains(item.id) {
             openOwnedItem(item)
         } else if item.priceEC == 0 {
-            // Free item — auto-mark as owned so it shows up that way in the shop UI
+            // Free item, auto-mark as owned so it shows up that way in the shop UI
             if var u = userVM.user, !u.ownedShopItemIDs.contains(item.id) {
                 u.ownedShopItemIDs.append(item.id)
                 Task { await userVM.saveUser(u) }
@@ -495,7 +495,7 @@ struct ShopView: View {
         } else {
             // shake + toast
             insufficientItemID = item.id
-            toast("So close — \(item.priceEC - coins) EC short. Go grab it.")
+            toast("So close, \(item.priceEC - coins) EC short. Go grab it.")
             choreo.run(after: 0.4) {
                 insufficientItemID = nil
             }
@@ -524,8 +524,8 @@ struct ShopView: View {
         }
 
         Task { await userVM.saveUser(u) }
-        toast("\(item.name) — yours now. Enjoy.")
-        // Success haptic already fired at the confirm tap in PurchaseConfirmSheet —
+        toast("\(item.name), yours now. Enjoy.")
+        // Success haptic already fired at the confirm tap in PurchaseConfirmSheet, 
         // a second one here would read as a stutter, not a celebration.
 
         // Auto-open knowledge packs after purchase
@@ -545,7 +545,7 @@ struct ShopView: View {
     }
 
     private func toast(_ msg: String) {
-        // Cancellable hold — back-to-back toasts restart cleanly mid-flight
+        // Cancellable hold, back-to-back toasts restart cleanly mid-flight
         toastTask?.cancel()
         withAnimation(EcilyMotion.snap) { toastMessage = msg }
         toastTask = Task { @MainActor in
@@ -558,7 +558,7 @@ struct ShopView: View {
 
 // MARK: - Purchase Confirm Sheet
 
-/// Custom commit-of-value moment — item art, price, balance delta, then a
+/// Custom commit-of-value moment, item art, price, balance delta, then a
 /// celebratory checkmark state. Replaces the system confirmation dialog.
 private struct PurchaseConfirmSheet: View {
     let item: ShopItem
@@ -578,7 +578,7 @@ private struct PurchaseConfirmSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Item art — 64pt accent-tinted chip
+            // Item art, 64pt accent-tinted chip
             ZStack {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(item.accent.opacity(0.15))
@@ -615,10 +615,10 @@ private struct PurchaseConfirmSheet: View {
 
             Spacer(minLength: 16)
 
-            // Primary CTA — Capsule per DESIGN spec, swaps to checkmark on confirm
+            // Primary CTA, Capsule per DESIGN spec, swaps to checkmark on confirm
             Button {
                 guard !confirmed else { return }
-                // Celebration lands at the moment of commitment — haptic fires
+                // Celebration lands at the moment of commitment, haptic fires
                 // with the checkmark morph, not 0.6s later with the toast.
                 Haptics.success()
                 withAnimation(EcilyMotion.reducedIfNeeded(EcilyMotion.snap, reduceMotion: reduceMotion)) {
@@ -723,7 +723,7 @@ private struct ShopItemRow: View {
                         .padding(.vertical, 4)
                         .background(Capsule().fill(EcilyDesign.Colors.success.opacity(0.12)))
                 } else if item.priceEC == 0 {
-                    // Free tier — deliberate PLAY chip, never "0 EC"
+                    // Free tier, deliberate PLAY chip, never "0 EC"
                     Text("PLAY")
                         .font(EcilyDesign.Fonts.display(10, weight: .black))
                         .tracking(1)
@@ -732,7 +732,7 @@ private struct ShopItemRow: View {
                         .padding(.vertical, 4)
                         .background(Capsule().fill(item.accent.opacity(0.12)))
                 } else if isKnowledge {
-                    // Knowledge packs carry their price in a bordered chip —
+                    // Knowledge packs carry their price in a bordered chip, 
                     // the structural tell that this row is a purchasable read.
                     HStack(spacing: 3) {
                         Text("\(item.priceEC)")
@@ -765,7 +765,7 @@ private struct ShopItemRow: View {
             .padding(EcilyDesign.Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: EcilyDesign.Radius.md)
-                    // Owned knowledge packs sit on an accent-tinted surface —
+                    // Owned knowledge packs sit on an accent-tinted surface, 
                     // the shelf reads "in your library" at a glance.
                     .fill(
                         (isKnowledge && isOwned)
@@ -883,7 +883,7 @@ struct KnowledgePackReader: View {
                         }
                         .padding(.horizontal, 4)
 
-                        // CTA — Capsule primary per DESIGN spec; de-emphasizes once read
+                        // CTA, Capsule primary per DESIGN spec; de-emphasizes once read
                         Button {
                             markAsRead()
                         } label: {
@@ -978,7 +978,7 @@ struct KnowledgePackReader: View {
                 result += bold
                 remaining = afterOpen[closeRange.upperBound...]
             } else {
-                // Unbalanced — append rest as-is
+                // Unbalanced, append rest as-is
                 result += AttributedString(String(afterOpen))
                 return result
             }
@@ -1025,7 +1025,7 @@ private struct MarketSprintGameView: View {
 
     /// A signal that the player can reason about. Each round bundles a 7-point
     /// price history, a news headline, and a "true" probability the price goes up.
-    /// The correct guess matches the dominant signal — so paying attention beats coin-flipping.
+    /// The correct guess matches the dominant signal, so paying attention beats coin-flipping.
     private struct MarketSignal {
         let ticker: String
         let companyName: String
@@ -1085,8 +1085,8 @@ private struct MarketSprintGameView: View {
     }
 
     /// Generate a fresh market signal with consistent (chart, headline, outcome).
-    /// 70% of rounds: trend and headline AGREE — observation wins.
-    /// 30% of rounds: they DISAGREE — sentiment vs fundamentals teaching moment.
+    /// 70% of rounds: trend and headline AGREE, observation wins.
+    /// 30% of rounds: they DISAGREE, sentiment vs fundamentals teaching moment.
     private func generateSignal() -> (MarketSignal, Bool) {
         let stock = stocks.randomElement() ?? ("AAPL", 189.50, "Apple")
         let isTrendingUp = Bool.random()
@@ -1124,8 +1124,8 @@ private struct MarketSprintGameView: View {
             ? (bullishHeadlines.randomElement() ?? "Q3 earnings beat estimates")
             : (bearishHeadlines.randomElement() ?? "Q3 earnings miss expectations")
 
-        // Outcome probability — when signals agree, ~80% in the direction of the
-        // trend. When they disagree, trend (the chart) wins ~60% — fundamentals
+        // Outcome probability, when signals agree, ~80% in the direction of the
+        // trend. When they disagree, trend (the chart) wins ~60%, fundamentals
         // beat sentiment more often than not.
         let prob: Double = headlineAgrees ? 0.80 : 0.60
         let outcome = Double.random(in: 0...1) < prob ? isTrendingUp : !isTrendingUp
@@ -1143,7 +1143,7 @@ private struct MarketSprintGameView: View {
     private var questionView: some View {
         VStack(spacing: 20) {
             if let s = signal {
-                // Question block — slides in like a card deal on each round
+                // Question block, slides in like a card deal on each round
                 VStack(spacing: 20) {
                     // Ticker + current price
                     VStack(spacing: 4) {
@@ -1161,7 +1161,7 @@ private struct MarketSprintGameView: View {
                     }
                     .padding(.top, 8)
 
-                    // Mini chart — 7 most-recent points. VoiceOver gets the
+                    // Mini chart, 7 most-recent points. VoiceOver gets the
                     // same signal sighted players read off the line: start,
                     // end, and direction.
                     MiniChart(points: s.priceHistory, isDark: isDark)
@@ -1203,7 +1203,7 @@ private struct MarketSprintGameView: View {
                 ))
             }
 
-            // Timer — ring drains continuously, not in discrete chunks
+            // Timer, ring drains continuously, not in discrete chunks
             ZStack {
                 Circle().stroke(textPrimary.opacity(0.1), lineWidth: 5).frame(width: 48, height: 48)
                 Circle()
@@ -1266,7 +1266,7 @@ private struct MarketSprintGameView: View {
                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
                     .foregroundColor(EcilyDesign.Colors.wallStreetGreen)
                     .padding(.top, 2)
-                Text("Real markets are nowhere near this readable. Even professionals guess wrong constantly — which is why most of your real money belongs in boring index funds, not predictions.")
+                Text("Real markets are nowhere near this readable. Even professionals guess wrong constantly, which is why most of your real money belongs in boring index funds, not predictions.")
                     .font(EcilyDesign.Fonts.body(13))
                     .foregroundColor(textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1297,7 +1297,7 @@ private struct MarketSprintGameView: View {
         }
     }
 
-    // VoiceOver users hear the ticker, chart summary, and headline serially —
+    // VoiceOver users hear the ticker, chart summary, and headline serially, 
     // give them double the clock so the game tests judgment, not screen-reader speed.
     private var roundSeconds: Int { UIAccessibility.isVoiceOverRunning ? 16 : 8 }
 
@@ -1314,7 +1314,7 @@ private struct MarketSprintGameView: View {
                 if timeLeft > 0 {
                     timeLeft -= 1
                 } else {
-                    // Time ran out — count it as a miss (no auto-correct hack)
+                    // Time ran out, count it as a miss (no auto-correct hack)
                     guess(up: !actualDirection)
                 }
             }
@@ -1325,7 +1325,7 @@ private struct MarketSprintGameView: View {
         guard let first = points.first, let last = points.last, first != 0 else { return "No data" }
         let pct = abs((last - first) / first * 100)
         let direction = last >= first ? "up" : "down"
-        return String(format: "Moved from $%.2f to $%.2f — trending %@ %.1f percent", first, last, direction, pct)
+        return String(format: "Moved from $%.2f to $%.2f, trending %@ %.1f percent", first, last, direction, pct)
     }
 
     private func guess(up: Bool) {
@@ -1515,7 +1515,7 @@ private struct CompoundQuestGameView: View {
                         .font(EcilyDesign.Fonts.display(32, weight: .black))
                         .foregroundColor(isClose ? EcilyDesign.Colors.success : textPrimary)
                     if isClose {
-                        Text("Nailed it — tap Submit").font(EcilyDesign.Fonts.body(13)).foregroundColor(EcilyDesign.Colors.success)
+                        Text("Nailed it, tap Submit").font(EcilyDesign.Fonts.body(13)).foregroundColor(EcilyDesign.Colors.success)
                     } else {
                         Text("\(Int(diff * 100))% off target").font(EcilyDesign.Fonts.body(12)).foregroundColor(textTertiary)
                     }
@@ -1567,7 +1567,7 @@ private struct CompoundQuestGameView: View {
                 .font(EcilyDesign.Fonts.display(52, weight: .semibold))
                 .foregroundColor(score >= 4 ? EcilyDesign.Colors.gold : EcilyDesign.Colors.wallStreetGreen)
                 .symbolRenderingMode(.hierarchical)
-            Text(score >= 4 ? "Compounding bows to you." : score >= 2 ? "You're getting the feel." : "The curve's tricky — run it back.")
+            Text(score >= 4 ? "Compounding bows to you." : score >= 2 ? "You're getting the feel." : "The curve's tricky, run it back.")
                 .font(EcilyDesign.Fonts.display(28, weight: .black)).foregroundColor(textPrimary)
             Text("\(score) of \(rounds.count) rounds correct")
                 .font(EcilyDesign.Fonts.body(16)).foregroundColor(textSecondary)

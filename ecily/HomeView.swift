@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// Session-scoped memory for the cold-open "welcome back" beat — HomeView is
+/// Session-scoped memory for the cold-open "welcome back" beat, HomeView is
 /// rebuilt on tab switches, so @State alone would replay it every visit.
 /// (Same pattern as ProfileEntryMemory in ProfileView.)
 private enum HomeSessionMemory {
@@ -24,23 +24,21 @@ struct HomeView: View {
     @State private var selectedWorld: World? = nil
     @State private var lockedWorldInfo: World? = nil
     @State private var celebrationKind: CelebrationKind? = nil
-    @State private var headerExpression: CilyExpression = .happy
     // Session-start moment: starts settled (1.0) on every appearance after the
     // cold open, so re-visits never replay the welcome-back beat.
     @State private var featuredSettle: CGFloat = HomeSessionMemory.hasPlayedColdOpen ? 1.0 : 1.02
-    // Structured replacement for the asyncAfter expression choreography —
-    // cancellable on dismissal, superseded by newer taps via generation.
-    @State private var expressionResetTask: Task<Void, Never>? = nil
-    @State private var expressionGeneration = 0
     @State private var reviewRingBreathe = false
     @State private var showBudgetTracker = false
     @State private var showQuickAdd = false
     @State private var selectedLesson: Lesson? = nil
     @State private var lessonWorld: World? = nil
-    @State private var showBudgetCity = false
     @State private var showProfile = false
     @State private var showReview = false
     @State private var showLeague = false
+    @State private var showTree = false
+    /// Live scroll offset (0 at rest, negative as content scrolls up), drives
+    /// the photoreal hero's parallax so content rises over a living scene.
+    @State private var scrollOffset: CGFloat = 0
 
     private var accent: Color  { userVM.accentColor }
     private var isDark: Bool   { colorScheme == .dark }
@@ -64,7 +62,7 @@ struct HomeView: View {
     private var xpToNext: Int    { AppConstants.xpPerLevel - xpIntoLevel }
 
     private var greeting: String {
-        // Streak-aware variants take the eyebrow once the run means something —
+        // Streak-aware variants take the eyebrow once the run means something, 
         // the app remembers, without a badge or a guilt trip. Kept short:
         // the eyebrow is uppercased + tracked and must stay one line.
         if streak >= 30 { return "Day \(streak). A lifestyle now." }
@@ -87,7 +85,7 @@ struct HomeView: View {
         if lessons == 0   { return "Your first lesson is right there. No pressure." }
         if streak == 1    { return "Day one in the bag. Don't ghost me tomorrow." }
         if xpToNext < 100 { return "\(xpToNext) XP off Level \(level + 1). So close." }
-        if streak == 0    { return "Streak's at zero — let's fix that today." }
+        if streak == 0    { return "Streak's at zero, let's fix that today." }
         return "\(streak) days straight. Kinda showing off, honestly."
     }
 
@@ -95,7 +93,7 @@ struct HomeView: View {
         CilyEchoEngine.echo(for: .homeReturn, memory: memory)
     }
 
-    /// The streak is already banked for today — a lesson (or world finish) was
+    /// The streak is already banked for today, a lesson (or world finish) was
     /// recorded since midnight. `lastActiveDate` can't carry this signal: it's
     /// stamped on every Home appearance, not on real work.
     private var didLessonToday: Bool {
@@ -105,22 +103,11 @@ struct HomeView: View {
         }
     }
 
-    private var naturalExpression: CilyExpression {
-        if streak >= 14 { return .hype }
-        if streak >= 3  { return .happy }
-        if streak == 0  { return .thinking }
-        return .happy
-    }
-
-    private var cilyOutfit: CilyOutfit {
-        continueWorld.map { CilyOutfit.forWorld($0.id) } ?? .none
-    }
-
     private var continueWorld: World? {
         guard let user = userVM.user else { return Curriculum.worlds.first }
-        // 1. Active mid-lesson world (grandfathered — always unlocked)
+        // 1. Active mid-lesson world (grandfathered, always unlocked)
         if let id = user.currentWorldID, let w = Curriculum.worlds.first(where: { $0.id == id }) { return w }
-        // 2. First *uncompleted, unlocked* world in recommended order — never
+        // 2. First *uncompleted, unlocked* world in recommended order, never
         //    feature a world the learner can't enter yet.
         for id in user.recommendedWorldOrder {
             if let w = Curriculum.worlds.first(where: { $0.id == id }) {
@@ -133,11 +120,11 @@ struct HomeView: View {
             let done = user.worldProgress[w.id]?.completedLessons.count ?? 0
             if done < w.lessons.count && !isWorldLocked(w) { return w }
         }
-        // 4. Everything done — show last world
+        // 4. Everything done, show last world
         return Curriculum.worlds.last ?? Curriculum.worlds.first
     }
 
-    /// Prerequisite gating — `isWorldUnlocked` honors the grandfather clause
+    /// Prerequisite gating, `isWorldUnlocked` honors the grandfather clause
     /// for worlds the learner already started.
     private func isWorldLocked(_ world: World) -> Bool {
         !Curriculum.isWorldUnlocked(world, completedLessonIDs: userVM.user?.completedLessons ?? [])
@@ -165,6 +152,17 @@ struct HomeView: View {
 
     private func isCompleted(for world: World) -> Bool {
         worldProgressFraction(for: world) >= 1.0
+    }
+
+    /// Accent colors of fully-completed worlds, in curriculum order, these
+    /// tint the sapling's branch tips, so its canopy literally is the worlds
+    /// the learner has finished.
+    private var completedWorldColors: [Color] {
+        Curriculum.worlds.filter { isCompleted(for: $0) }.map { $0.accentColor }
+    }
+
+    private var totalLessonCount: Int {
+        Curriculum.worlds.reduce(0) { $0 + $1.lessons.count }
     }
 
     /// Spaced-review questions due today (capped at one session).
@@ -217,33 +215,8 @@ struct HomeView: View {
         }
     }
 
-    /// Settles the mascot back to its natural expression after `seconds`.
-    /// Re-taps supersede the pending reset (each tap earns its full hype
-    /// window); dismissal cancels it and settles silently — no animation
-    /// or haptic can fire after the view is gone.
-    private func settleExpression(after seconds: Double) {
-        expressionGeneration += 1
-        let generation = expressionGeneration
-        expressionResetTask?.cancel()
-        expressionResetTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            guard generation == expressionGeneration else { return } // superseded by a newer tap
-            if Task.isCancelled {
-                headerExpression = naturalExpression // view dismissed — settle statically
-            } else {
-                withAnimation(EcilyMotion.slam) {
-                    headerExpression = naturalExpression
-                }
-            }
-        }
-    }
-
     private func openNextLesson(in world: World) {
         Haptics.medium()
-        if world.id == "budget_city" {
-            showBudgetCity = true
-            return
-        }
         if let lesson = nextLesson {
             lessonWorld = world
             selectedLesson = lesson
@@ -279,7 +252,7 @@ struct HomeView: View {
         ZStack {
             homeScroll
 
-            // Cinematic world portal — same in-hierarchy transition as WorldsView
+            // Cinematic world portal, same in-hierarchy transition as WorldsView
             // so the same object obeys the same physics everywhere.
             if let world = selectedWorld {
                 WorldDetailView(
@@ -316,10 +289,37 @@ struct HomeView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
 
-                headerSection
-                    .padding(.horizontal, 28)
-                    .padding(.top, 32)
-                    .padding(.bottom, 36)
+                // Scroll-offset probe, top of the content, in scroll space.
+                // A negative minY means content has scrolled up; the hero reads
+                // this to parallax beneath it.
+                GeometryReader { proxy in
+                    Color.clear
+                        .preference(
+                            key: HomeScrollOffsetKey.self,
+                            value: proxy.frame(in: .named(HomeScrollSpace.name)).minY
+                        )
+                }
+                .frame(height: 0)
+
+                // PHOTOREAL CARRIED-SEED HERO, the same seed they planted at the
+                // end of onboarding, now growing in the same world. Full-bleed
+                // cinematic band: dark void rises behind the greeting + name,
+                // photoreal soil/seed at the base. Tapping it waters it (next
+                // lesson). Replaces the flat vector sapling as Home's hero.
+                HomeGrowthHero(
+                    greeting: greeting,
+                    firstName: firstName,
+                    streak: streak,
+                    xp: xp,
+                    aliveToday: didLessonToday,
+                    completedLessons: lessons,
+                    accent: accent,
+                    isDark: isDark,
+                    scrollOffset: scrollOffset,
+                    onWater: { if let world = continueWorld { openNextLesson(in: world) } },
+                    onProfile: { showProfile = true }
+                )
+                .padding(.bottom, 28)
 
                 if let echo = homeEcho {
                     CilyEchoBanner(echo: echo)
@@ -385,50 +385,36 @@ struct HomeView: View {
                 Spacer(minLength: 120)
             }
         }
-        .background(
-            ZStack {
-                isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase
-                LinearGradient(
-                    colors: [
-                        accent.opacity(isDark ? 0.30 : 0.22),
-                        accent.opacity(isDark ? 0.12 : 0.09),
-                        accent.opacity(isDark ? 0.03 : 0.02),
-                        .clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: UnitPoint(x: 0.9, y: 0.75)
-                )
-            }
-            .ignoresSafeArea()
-        )
+        .coordinateSpace(name: HomeScrollSpace.name)
+        .onPreferenceChange(HomeScrollOffsetKey.self) { value in
+            scrollOffset = value
+        }
+        // The hero band fills behind the status bar / Dynamic Island, the
+        // floating text uses the window inset to clear it. The atmosphere sits
+        // behind everything and seams into the band's void.
+        .ignoresSafeArea(edges: .top)
+        .background(EcilyAtmosphere(accent: accent, isDark: isDark))
         .onAppear {
             // 0.7/0.85 literal → fill (0.80/0.88): within tolerance, and every
             // consumer of progressAppeared carries its own explicit .animation.
             withAnimation(EcilyMotion.fill.delay(0.1)) {
                 progressAppeared = true
             }
-            // The welcome-back beat — once per app session, not per tab visit:
-            // Cily waves hello and the featured card settles into place.
-            // Reduce-motion: skip entirely (card starts at 1.02 and lands
-            // statically at 1.0 before first paint).
+            // The welcome-back beat, once per app session, not per tab visit:
+            // the featured card settles into place (1.02 → 1.0).
+            // Reduce-motion: skip entirely (card lands statically at 1.0 before
+            // first paint).
             if !HomeSessionMemory.hasPlayedColdOpen {
                 HomeSessionMemory.hasPlayedColdOpen = true
                 if reduceMotion {
                     featuredSettle = 1.0
                 } else {
-                    withAnimation(EcilyMotion.snap.delay(0.3)) {
-                        headerExpression = .celebrating
-                    }
-                    settleExpression(after: 1.5)
                     withAnimation(EcilyMotion.flow.delay(0.20)) {
                         featuredSettle = 1.0
                     }
                 }
             }
             Task { await userVM.updateStreak() }
-        }
-        .onDisappear {
-            expressionResetTask?.cancel()
         }
         .fullScreenCover(item: $selectedLesson) { lesson in
             if let world = lessonWorld {
@@ -458,13 +444,12 @@ struct HomeView: View {
                 .presentationCornerRadius(32)
                 .presentationBackground(isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase)
         }
-        .fullScreenCover(isPresented: $showBudgetCity) {
-            BudgetCityTrailView()
-                .environmentObject(userVM)
-                .environmentObject(groq)
-        }
         .fullScreenCover(isPresented: $showReview) {
             ReviewView()
+                .environmentObject(userVM)
+        }
+        .fullScreenCover(isPresented: $showTree) {
+            LearningTreeMapView(onDismiss: { showTree = false })
                 .environmentObject(userVM)
         }
         .sheet(isPresented: $showProfile) {
@@ -485,70 +470,6 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Header
-
-    private var headerSection: some View {
-        HStack(alignment: .top, spacing: 18) {
-            Button {
-                withAnimation(EcilyMotion.snap) {
-                    headerExpression = .hype
-                }
-                Haptics.medium()
-                settleExpression(after: 1.4)
-            } label: {
-                CilyMascotView(size: 82, expression: headerExpression, outfit: cilyOutfit)
-                    .frame(width: 82, height: 82)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel("Cily, your money coach")
-            .accessibilityHint("Gives Cily a hype boost")
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(greeting.uppercased())
-                    .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                    .foregroundStyle(textSecondary)
-                    .tracking(1.5)
-                    // Streak variants run longer than "GOOD MORNING" — keep
-                    // the eyebrow one line, scaling slightly before wrapping.
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-
-                Text(firstName)
-                    .font(EcilyDesign.Fonts.display(38, weight: .bold))
-                    .foregroundStyle(textPrimary)
-                    .tracking(-0.5)
-
-                Text(userVM.user?.learningArc ?? motivationLine)
-                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
-                    .foregroundStyle(accent)
-                    .tracking(0.05)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-
-            Spacer(minLength: 0)
-
-            // Profile button — top-right corner
-            Button {
-                Haptics.medium() // sheet present — EcilyFeel convention
-                showProfile = true
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#1A1A1A").opacity(0.06))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: "person.fill")
-                        .font(EcilyDesign.Fonts.sans(16, weight: .semibold))
-                        .foregroundStyle(textSecondary)
-                }
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel("Profile")
-            .padding(.top, 4)
-        }
-    }
-
     // MARK: - Featured world card
 
     private func featuredWorldCard(world: World) -> some View {
@@ -557,7 +478,7 @@ struct HomeView: View {
         let completed  = completedCount(for: world)
         let total      = world.lessons.count
         let ctaLabel   = hasStarted ? "CONTINUE" : "START HERE"
-        // One more lesson levels you up — give the card a distinct treatment.
+        // One more lesson levels you up, give the card a distinct treatment.
         let levelsUp   = lesson != nil && xpToNext <= AppConstants.xpPerLesson
 
         return Button {
@@ -579,7 +500,7 @@ struct HomeView: View {
                         )
                     )
 
-                // ── Ghost icon — atmospheric backdrop ────────────────
+                // ── Ghost icon, atmospheric backdrop ────────────────
                 Image(systemName: world.icon)
                     .font(EcilyDesign.Fonts.sans(96, weight: .black))
                     .foregroundStyle(world.accentColor.opacity(isDark ? 0.08 : 0.06))
@@ -591,10 +512,10 @@ struct HomeView: View {
                 // ── Content ──────────────────────────────────────────
                 VStack(alignment: .leading, spacing: 0) {
 
-                    // CTA chip — flips to level-up urgency when one lesson
+                    // CTA chip, flips to level-up urgency when one lesson
                     // is all that stands between the user and the next level.
                     if levelsUp {
-                        // World accent filled capsule — urgency without
+                        // World accent filled capsule, urgency without
                         // introducing a second accent color to the card.
                         HStack(spacing: 5) {
                             Image(systemName: "bolt.fill")
@@ -708,7 +629,7 @@ struct HomeView: View {
             // Clip BEFORE the shadows: clipping after them erased both (the
             // intended accent/gold glow never rendered). Clipping first also
             // flattens the card once, so the shadows are computed on a single
-            // opaque composite instead of every internal layer — no scroll cost.
+            // opaque composite instead of every internal layer, no scroll cost.
             .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
             .shadow(
                 color: world.accentColor.opacity(
@@ -745,7 +666,7 @@ struct HomeView: View {
         userVM.user.flatMap { MilestoneEngine.next(for: $0) }
     }
 
-    // Values stay in textPrimary — color lives on the semantic glyphs only
+    // Values stay in textPrimary, color lives on the semantic glyphs only
     // (flame = streakFire, coin = gold). The next milestone folds in as a
     // one-line footer so stats + trajectory share a single block.
     private var statsRow: some View {
@@ -787,7 +708,7 @@ struct HomeView: View {
                             .foregroundStyle(textPrimary)
                             .contentTransition(.numericText())
                             .animation(EcilyMotion.toggle, value: coins)
-                        // Two-layer coin mark — reads as currency, not a placeholder dot.
+                        // Two-layer coin mark, reads as currency, not a placeholder dot.
                         ZStack {
                             Circle()
                                 .fill(EcilyDesign.Colors.gold.opacity(0.18))
@@ -945,11 +866,11 @@ struct HomeView: View {
     // MARK: - Daily review card
 
     // The ONE card on this screen that keeps the full anatomy (eyebrow +
-    // title + subline + icon) — and only when reviews are actually due.
+    // title + subline + icon), and only when reviews are actually due.
     private var dailyReviewCard: some View {
         let due = reviewDueCount
         let title = due == 1 ? "1 quick question ready" : "\(due) quick questions ready"
-        // Streak-protecting framing — the review is part of keeping the run
+        // Streak-protecting framing, the review is part of keeping the run
         // alive, not homework.
         let subline = due == 1
             ? "1 quick review keeps your streak math sharp."
@@ -1006,7 +927,7 @@ struct HomeView: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 20)
             .background(card(radius: 24))
-            // Due reviews get an accent ring with a slow breathing pulse —
+            // Due reviews get an accent ring with a slow breathing pulse, 
             // quiet urgency, no badge, no red dot. Reduce-motion: static at 0.8.
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -1030,7 +951,7 @@ struct HomeView: View {
         .animation(EcilyMotion.flow.delay(0.10), value: progressAppeared)
     }
 
-    // Caught-up state — a single quiet line, not a card. Still tappable so
+    // Caught-up state, a single quiet line, not a card. Still tappable so
     // the review surface is always one tap away.
     private var reviewCaughtUpLine: some View {
         Button {
@@ -1041,7 +962,7 @@ struct HomeView: View {
                 Image(systemName: "checkmark")
                     .font(EcilyDesign.Fonts.display(11, weight: .semibold))
                     .foregroundStyle(textSecondary)
-                Text("Reviews all caught up — your brain's doing the filing.")
+                Text("Reviews all caught up, your brain's doing the filing.")
                     .font(EcilyDesign.Fonts.display(13, weight: .medium))
                     .foregroundStyle(textSecondary)
                     .lineLimit(1)
@@ -1065,7 +986,7 @@ struct HomeView: View {
 
     // MARK: - Utility strip surface
 
-    // Lighter elevation tier than card() — the portfolio and spending strips
+    // Lighter elevation tier than card(), the portfolio and spending strips
     // are utilities, not destinations, and their surface says so.
     private var stripSurface: some View {
         RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1079,7 +1000,7 @@ struct HomeView: View {
     // MARK: - Portfolio strip
 
     // Slim single-row strip: mono value + delta chip. No eyebrow, no circle
-    // icon — the dollar value is the identity.
+    // icon, the dollar value is the identity.
     private var portfolioCard: some View {
         Button {
             // Same grammar as a tab-bar press (MainTabView): haptic + animated
@@ -1137,7 +1058,7 @@ struct HomeView: View {
     // MARK: - Spending strip
 
     // Progress-bar-led row: the bar is the message, the numbers support it.
-    // Two independent gesture zones — no nested Button conflict.
+    // Two independent gesture zones, no nested Button conflict.
     // Left zone: bar + figures → opens BudgetTrackerView.
     // Right zone: inline plus → opens QuickAddSheet.
     private var spendingWidget: some View {
@@ -1204,7 +1125,7 @@ struct HomeView: View {
 // MARK: - StreakFlameView (extracted to help type-checker)
 
 /// The statsRow flame, alive. Two incommensurate sine waves give an organic
-/// candle flicker (scale 0.96–1.04, opacity 0.85–1.0) — never a metronome.
+/// candle flicker (scale 0.96–1.04, opacity 0.85–1.0), never a metronome.
 /// When the streak is already banked today, one small celebratory pulse +
 /// Haptics.tap() on appear. Reduce-motion: fully static.
 private struct StreakFlameView: View {
@@ -1222,7 +1143,7 @@ private struct StreakFlameView: View {
             } else {
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
-                    // Two frequencies that never sync — the wobble stays organic.
+                    // Two frequencies that never sync, the wobble stays organic.
                     let wobble = sin(t * 2.1) * 0.6 + sin(t * 3.7 + 1.3) * 0.4
                     flame(
                         scale: 1.0 + wobble * 0.04,       // 0.96 … 1.04
@@ -1299,7 +1220,7 @@ private struct WorldCardView: View {
     }
     private var cardFill: Color {
         if isActive { return world.accentColor.opacity(isDark ? 0.14 : 0.08) }
-        // Unstarted: quieter surface at FULL alpha — content tones carry the
+        // Unstarted: quieter surface at FULL alpha, content tones carry the
         // hierarchy; dimming the whole card reads as "disabled."
         if !isStarted && !isCompleted {
             return Color.white.opacity(isDark ? 0.04 : 0.80)
@@ -1431,5 +1352,21 @@ private struct WorldCardView: View {
                         : "Not started, \(world.lessons.count) lessons"
         )
         .accessibilityHint(isLocked ? "Shows why \(world.name) is locked" : "Opens this world")
+    }
+}
+
+// MARK: - Scroll parallax plumbing
+
+/// Named coordinate space for measuring scroll offset inside the Home scroll.
+private enum HomeScrollSpace {
+    static let name = "homeScroll"
+}
+
+/// Carries the top-of-content Y position (in scroll space) up to HomeView, which
+/// feeds it to the photoreal hero for parallax. 0 at rest; negative on scroll-up.
+private struct HomeScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }

@@ -1,5 +1,5 @@
 // CompetitiveTradeAPI.swift
-// ecily — Client for the executeTrade Cloud Function.
+// ecily, Client for the executeTrade Cloud Function.
 //
 // Competitive (challenge & league) trades execute SERVER-SIDE: the client
 // sends only symbol + shares, and the function resolves the live market price
@@ -37,7 +37,7 @@ enum CompetitiveTradeAPI {
     /// Executes a competitive trade (or mark-to-market refresh) on the server.
     /// Errors carry teen-readable messages: server-sent messages are written
     /// for the app's audience, and transport failures map to a friendly
-    /// fallback — the trade sheet surfaces `localizedDescription` directly.
+    /// fallback, the trade sheet surfaces `localizedDescription` directly.
     @discardableResult
     static func call(
         _ action: Action,
@@ -94,7 +94,7 @@ enum CompetitiveTradeAPI {
 }
 
 enum CompetitiveTradeError: LocalizedError {
-    /// Transport / unexpected-shape failures — friendly, teen-readable.
+    /// Transport / unexpected-shape failures, friendly, teen-readable.
     case network
     /// Server-sent message (already written for the app's audience).
     case server(String)

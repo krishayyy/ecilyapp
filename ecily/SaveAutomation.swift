@@ -4,7 +4,7 @@
 //
 //  Real savings-app mechanics: recurring auto-save rules, round-ups, and a
 //  contribution ledger. Stored alongside (not inside) SavingsGoal so existing
-//  saved goals keep decoding cleanly — new keys simply default to empty.
+//  saved goals keep decoding cleanly, new keys simply default to empty.
 //
 
 import Foundation

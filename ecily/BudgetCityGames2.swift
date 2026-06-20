@@ -1,12 +1,12 @@
 // BudgetCityGames2.swift
-// ecily — Handcrafted games for Budget City episodes 5–7 and fallback.
+// ecily, Handcrafted games for Budget City episodes 5–7 and fallback.
 
 import SwiftUI
 
 // MARK: - Game Layout
 
 /// The episode shell (`BudgetCityEpisodeView`) renders edge-to-edge with
-/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding` — the inset is
+/// `.ignoresSafeArea()`, so games can't use `.safeAreaPadding`, the inset is
 /// zeroed in this subtree. Instead, read the device's real top inset from the
 /// key window and add modest breathing room, so headers sit correctly on both
 /// an SE (small inset) and Dynamic Island devices (59pt inset).
@@ -21,14 +21,14 @@ private enum GameLayout {
     }
 }
 
-// MARK: - Game 5: Subscription Audit — Subscriptions Stack Silently (bc_coffeeshop)
+// MARK: - Game 5: Subscription Audit, Subscriptions Stack Silently (bc_coffeeshop)
 
 private struct SubItem: Identifiable {
     let id = UUID()
     let icon: String
     let name: String
     let monthly: Double
-    var on: Bool = true  // start opted-in — lesson is to CUT, not to add
+    var on: Bool = true  // start opted-in, lesson is to CUT, not to add
 }
 
 struct SubscriptionAuditGame: View {
@@ -175,7 +175,6 @@ struct SubscriptionAuditGame: View {
     @ViewBuilder
     private func subCell(sub: Binding<SubItem>) -> some View {
         let isOn = sub.wrappedValue.on
-        let col: Color = isOn ? EcilyDesign.Colors.error : (isDark ? Color.white.opacity(0.55) : Color.black.opacity(0.40))
 
         Button {
             if isOn { Haptics.medium() } else { Haptics.tap() }
@@ -236,7 +235,7 @@ struct SubscriptionAuditGame: View {
             onMoment?(BudgetMomentDraft(
                 tag: .subscriptionKept,
                 headline: "You kept \(priciest?.name ?? "your subscriptions")",
-                detail: "\(priciest?.name ?? "your subscriptions") — $\(Int(monthly))/mo, $\(Int(monthly * 12)) a year, draining quietly.",
+                detail: "\(priciest?.name ?? "your subscriptions"), $\(Int(monthly))/mo, $\(Int(monthly * 12)) a year, draining quietly.",
                 dollarsMonthly: monthly,
                 dollarsOnce: 0
             ))
@@ -258,8 +257,8 @@ struct SubscriptionAuditGame: View {
     }
 }
 
-// MARK: - Game 6: The Mall Pull — Opportunity Cost (bc_mall)
-// Two futures. One choice. No slider — because real life doesn't have a slider.
+// MARK: - Game 6: The Mall Pull, Opportunity Cost (bc_mall)
+// Two futures. One choice. No slider, because real life doesn't have a slider.
 
 private struct MallItem {
     let name: String
@@ -492,7 +491,7 @@ struct MallPullGame: View {
                         )
                 }
                 .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel("Buy it — $\(price) gone today")
+                .accessibilityLabel("Buy it, $\(price) gone today")
 
                 Button {
                     Haptics.heavy()
@@ -520,7 +519,7 @@ struct MallPullGame: View {
                         )
                 }
                 .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel("Walk away — keep the $\(price), worth $\(tenYearValue) in 10 years")
+                .accessibilityLabel("Walk away, keep the $\(price), worth $\(tenYearValue) in 10 years")
             }
             .padding(.horizontal, 24)
             .opacity(appeared ? 1 : 0)
@@ -582,7 +581,7 @@ struct MallPullGame: View {
     }
 }
 
-// MARK: - Game 7: Shock Absorber — Emergency Fund (bc_hospital)
+// MARK: - Game 7: Shock Absorber, Emergency Fund (bc_hospital)
 
 private struct EmergencyScenario {
     let icon: String
@@ -646,7 +645,7 @@ struct ShockAbsorberGame: View {
                     Text("Something's about to go wrong.")
                         .font(EcilyDesign.Typography.title(.black))
                         .foregroundStyle(tp).multilineTextAlignment(.center).padding(.horizontal, 32)
-                    Text("Before it hits — this is what you have.")
+                    Text("Before it hits, this is what you have.")
                         .font(EcilyDesign.Fonts.display(14, weight: .medium))
                         .foregroundStyle(ts).multilineTextAlignment(.center)
                 }
@@ -842,7 +841,7 @@ struct ShockAbsorberGame: View {
                                             .foregroundStyle(EcilyDesign.Colors.error)
                                     }
                                     .padding(.horizontal, 36)
-                                    Text("Saved $\(Int(effectiveSavings)) cushioned the blow. The rest goes on a credit card at 24% APR — +$\(Int(creditInterest)) in interest.")
+                                    Text("Saved $\(Int(effectiveSavings)) cushioned the blow. The rest goes on a credit card at 24% APR, +$\(Int(creditInterest)) in interest.")
                                         .font(EcilyDesign.Fonts.display(12, weight: .medium))
                                         .foregroundStyle(ts).multilineTextAlignment(.center)
                                         .padding(.horizontal, 36)

@@ -1,7 +1,7 @@
 // BudgetCityMemory.swift
-// ecily — The thing that turns Budget City from a mini-game sequence into a story.
+// ecily, The thing that turns Budget City from a mini-game sequence into a story.
 // Every choice leaves a mark. Later chapters remember it, by name, and confront you with it.
-// This is the "Previously, on your money…" layer — the soul of the season.
+// This is the "Previously, on your money…" layer, the soul of the season.
 
 import SwiftUI
 import Combine
@@ -9,16 +9,16 @@ import Combine
 // MARK: - Moment Tag
 
 enum MomentTag: String, Codable {
-    case needsSorted        // ch1 — wants vs needs
-    case savedRate          // ch2 — pay yourself first
-    case frugal             // ch3 — stretched the grocery budget
-    case overspent          // ch3 — blew it
-    case paycheckSeen       // ch4 — gross vs net
-    case subscriptionKept   // ch5 — kept the drain on
-    case subscriptionCut    // ch5 — killed the drain
-    case splurge            // ch6 — bought the thing
-    case walkedAway         // ch6 — walked away
-    case emergency          // ch7 — the ER
+    case needsSorted        // ch1, wants vs needs
+    case savedRate          // ch2, pay yourself first
+    case frugal             // ch3, stretched the grocery budget
+    case overspent          // ch3, blew it
+    case paycheckSeen       // ch4, gross vs net
+    case subscriptionKept   // ch5, kept the drain on
+    case subscriptionCut    // ch5, killed the drain
+    case splurge            // ch6, bought the thing
+    case walkedAway         // ch6, walked away
+    case emergency          // ch7, the ER
 }
 
 // MARK: - Budget Moment (persisted)
@@ -119,7 +119,7 @@ struct Echo {
     }
 }
 
-// MARK: - Echo Engine — picks the most emotionally relevant past choice
+// MARK: - Echo Engine, picks the most emotionally relevant past choice
 
 @MainActor
 enum EchoEngine {
@@ -128,34 +128,34 @@ enum EchoEngine {
     static func briefingEcho(for episode: BudgetEpisode, memory: BudgetCityMemory, savings: Double) -> Echo? {
         switch episode.id {
 
-        case "bc_bank": // ch2 — references the apartment
+        case "bc_bank": // ch2, references the apartment
             guard let m = memory.moment(for: "bc_apartment") else { return nil }
             return m.correct
-                ? Echo(line: "You sorted needs from wants clean last chapter. Now the move nobody teaches you — pay yourself before anyone else.",
+                ? Echo(line: "You sorted needs from wants clean last chapter. Now the move nobody teaches you, pay yourself before anyone else.",
                        chip: nil, tone: .good, expression: .happy)
                 : Echo(line: "Those rent slip-ups cost you. Here's how you claw it back: save first, spend what's left.",
                        chip: nil, tone: .neutral, expression: .thinking)
 
-        case "bc_grocery": // ch3 — references savings rate
+        case "bc_grocery": // ch3, references savings rate
             guard let m = memory.moment(tag: .savedRate) else { return nil }
             let pct = Int(m.quality * 100)
             return Echo(line: "You're putting \(pct)% of every check away now. Don't let a grocery run quietly undo it.",
                         chip: "\(pct)% saved", tone: pct >= 20 ? .good : .neutral, expression: pct >= 20 ? .happy : .thinking)
 
-        case "bc_jobcenter": // ch4 — references grocery
+        case "bc_jobcenter": // ch4, references grocery
             guard let m = memory.moment(for: "bc_grocery") else { return nil }
             return m.correct
-                ? Echo(line: "$40 stretched to Friday — that's real. Now let's see what a real paycheck actually hands you.",
+                ? Echo(line: "$40 stretched to Friday, that's real. Now let's see what a real paycheck actually hands you.",
                        chip: nil, tone: .good, expression: .happy)
-                : Echo(line: "The grocery run got away from you. Money does that — let's find out where yours actually goes.",
+                : Echo(line: "The grocery run got away from you. Money does that, let's find out where yours actually goes.",
                        chip: nil, tone: .neutral, expression: .thinking)
 
-        case "bc_coffeeshop": // ch5 — references paycheck
+        case "bc_coffeeshop": // ch5, references paycheck
             guard memory.moment(for: "bc_jobcenter") != nil else { return nil }
             return Echo(line: "Now you know what you actually take home. Watch how fast a stack of subscriptions eats it.",
                         chip: nil, tone: .neutral, expression: .thinking)
 
-        case "bc_mall": // ch6 — references subscriptions
+        case "bc_mall": // ch6, references subscriptions
             if let kept = memory.moment(tag: .subscriptionKept) {
                 return Echo(line: "You're already bleeding $\(Int(kept.dollarsMonthly))/mo on subscriptions. A $200 splurge on top of that?",
                             chip: "−$\(Int(kept.dollarsMonthly))/mo", tone: .bad, expression: .worried)
@@ -166,7 +166,7 @@ enum EchoEngine {
             }
             return nil
 
-        case "bc_hospital": // ch7 — the season's reckoning
+        case "bc_hospital": // ch7, the season's reckoning
             if savings > 0 {
                 return Echo(line: "You've got \(EcilyFormat.currency(savings)) tucked away from six chapters of choices. Hope it's enough for what's coming.",
                             chip: "\(EcilyFormat.currency(savings)) saved", tone: .neutral, expression: .worried)
@@ -179,13 +179,13 @@ enum EchoEngine {
         }
     }
 
-    /// Shown on the ER consequence — the past, by name, explaining the present.
+    /// Shown on the ER consequence, the past, by name, explaining the present.
     static func emergencyEcho(savings: Double, bill: Double, memory: BudgetCityMemory) -> Echo? {
         let covered = savings >= bill * 0.9
         let shortfall = max(0, bill - savings)
 
         if !covered {
-            // The regret lines — make the past hurt, specifically.
+            // The regret lines, make the past hurt, specifically.
             if let splurge = memory.moment(tag: .splurge), splurge.dollarsOnce > 0 {
                 return Echo(
                     line: "Remember the \(splurge.detail) you bought last chapter? That \(EcilyFormat.currency(splurge.dollarsOnce)) was the exact buffer you needed right now.",
@@ -197,14 +197,14 @@ enum EchoEngine {
                 let total = kept.dollarsMonthly * Double(months)
                 let lead = kept.detail.isEmpty ? "those subscriptions you kept" : "that \(kept.detail) you kept"
                 return Echo(
-                    line: "Remember \(lead)? Three months of that is \(EcilyFormat.currency(total)) — most of what you're short tonight.",
+                    line: "Remember \(lead)? Three months of that is \(EcilyFormat.currency(total)), most of what you're short tonight.",
                     chip: "\(EcilyFormat.currency(kept.dollarsMonthly))/mo × 3",
                     tone: .bad, expression: .worried)
             }
-            return Echo(line: "No cushion. Every dollar of this goes on a credit card — and the interest follows you for months.",
+            return Echo(line: "No cushion. Every dollar of this goes on a credit card, and the interest follows you for months.",
                         chip: "\(EcilyFormat.currency(shortfall)) on credit", tone: .bad, expression: .worried)
         } else {
-            // The payoff lines — make the discipline feel earned, specifically.
+            // The payoff lines, make the discipline feel earned, specifically.
             if let walked = memory.moment(tag: .walkedAway), walked.dollarsOnce > 0 {
                 return Echo(
                     line: "Walking away from the \(walked.detail) last chapter kept \(EcilyFormat.currency(walked.dollarsOnce)) in your pocket. That's what just absorbed this.",
@@ -219,7 +219,7 @@ enum EchoEngine {
             }
             if let saved = memory.moment(tag: .savedRate) {
                 let pct = Int(saved.quality * 100)
-                return Echo(line: "Paying yourself first — \(pct)% a check since Chapter 2 — is the only reason tonight didn't wreck you.",
+                return Echo(line: "Paying yourself first, \(pct)% a check since Chapter 2, is the only reason tonight didn't wreck you.",
                             chip: "\(pct)%/check", tone: .good, expression: .celebrating)
             }
             return Echo(line: "Your emergency fund just did the one job it exists for. This is why it's worth the boredom.",
@@ -228,7 +228,7 @@ enum EchoEngine {
     }
 }
 
-// MARK: - Money Translator — dollars in terms a teen actually feels
+// MARK: - Money Translator, dollars in terms a teen actually feels
 
 enum MoneyTranslator {
     private static let anchors: [(Double, String)] = [

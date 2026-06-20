@@ -2,7 +2,7 @@
 //  BudgetBuilderCanvas.swift
 //  ecily
 //
-//  bc_03 "Your First Budget (50/30/20)" — BUILD THE BUDGET.
+//  bc_03 "Your First Budget (50/30/20)", BUILD THE BUDGET.
 //  Stage 1 sorts real expenses into buckets, stage 2 drags the $500 bar into
 //  the 50/30/20 shape, stage 3 routes surprise expenses to the right pocket.
 //
@@ -11,7 +11,7 @@ import SwiftUI
 
 // MARK: - Shake Effect
 
-/// Horizontal wrong-answer wobble — each wrong tap replays the full sine sweep.
+/// Horizontal wrong-answer wobble, each wrong tap replays the full sine sweep.
 private struct BudgetShakeEffect: GeometryEffect {
     var animatableData: CGFloat
     func effectValue(size: CGSize) -> ProjectionTransform {
@@ -42,37 +42,37 @@ struct BudgetBuilderCanvas: View {
 
     private static let sortItems: [SortItem] = [
         .init(name: "Phone bill", icon: "iphone", amount: 40, bucket: .needs, wrongHint: "No phone, no boss texting you shifts. This one keeps tomorrow working."),
-        .init(name: "Bus pass", icon: "bus.fill", amount: 45, bucket: .needs, wrongHint: "It gets you to school and work — tomorrow breaks without it."),
+        .init(name: "Bus pass", icon: "bus.fill", amount: 45, bucket: .needs, wrongHint: "It gets you to school and work, tomorrow breaks without it."),
         .init(name: "Streaming", icon: "play.tv.fill", amount: 15, bucket: .wants, wrongHint: "Fun, not survival. Cancel it and life still runs."),
         .init(name: "Eating out", icon: "fork.knife", amount: 60, bucket: .wants, wrongHint: "Tasty, but the kitchen exists. This is today-fun money."),
-        .init(name: "Concert fund", icon: "music.mic", amount: 50, bucket: .wants, wrongHint: "Pure joy — and 100% optional. That's the definition of a want.")
+        .init(name: "Concert fund", icon: "music.mic", amount: 50, bucket: .wants, wrongHint: "Pure joy, and 100% optional. That's the definition of a want.")
     ]
 
     private static let surprises: [Surprise] = [
         .init(title: "Phone screen cracks", icon: "iphone.slash", amount: 90, answer: .savings,
-              whyNot: [.needs: "Needs money is already promised to the phone bill and bus pass — it doesn't flex.", .wants: "A cracked screen isn't fun money. A true emergency is exactly what savings is for."]),
+              whyNot: [.needs: "Needs money is already promised to the phone bill and bus pass, it doesn't flex.", .wants: "A cracked screen isn't fun money. A true emergency is exactly what savings is for."]),
         .init(title: "Friend's birthday", icon: "gift.fill", amount: 25, answer: .wants,
-              whyNot: [.needs: "Needs money is spoken for — rent-level stuff only.", .savings: "Don't raid the emergency pocket for cake. Social life lives in wants."]),
+              whyNot: [.needs: "Needs money is spoken for, rent-level stuff only.", .savings: "Don't raid the emergency pocket for cake. Social life lives in wants."]),
         .init(title: "Shoes die", icon: "shoeprints.fill", amount: 55, answer: .wants,
-              whyNot: [.needs: "Needs is budgeted to the dollar — it can't absorb surprises.", .savings: "Worn-out shoes are lifestyle, not catastrophe. Bend the wants pocket instead."])
+              whyNot: [.needs: "Needs is budgeted to the dollar, it can't absorb surprises.", .savings: "Worn-out shoes are lifestyle, not catastrophe. Bend the wants pocket instead."])
     ]
 
-    private static let insight1 = "Needs keep tomorrow working. Wants make today fun. Both are fine — the trap is not knowing which is which."
-    private static let insight2 = "50/30/20 is a shape, not a law. Your needs are small now — that's the one time in life saving 20% is EASY. Lock the habit while it's cheap."
-    private static let insight3 = "A budget isn't a cage — it's knowing which pocket pays when life happens. The wants pocket bends so the savings pocket doesn't break."
+    private static let insight1 = "Needs keep tomorrow working. Wants make today fun. Both are fine, the trap is not knowing which is which."
+    private static let insight2 = "50/30/20 is a shape, not a law. Your needs are small now, that's the one time in life saving 20% is EASY. Lock the habit while it's cheap."
+    private static let insight3 = "A budget isn't a cage, it's knowing which pocket pays when life happens. The wants pocket bends so the savings pocket doesn't break."
 
     // MARK: State
 
     @State private var stage = 0                      // 0,1,2 active · 3 = all done
-    // Stage 1 — sort (sortIndex: 0..4 tappable, 5 = savings card)
+    // Stage 1, sort (sortIndex: 0..4 tappable, 5 = savings card)
     @State private var sortIndex = 0; @State private var sortedAmounts: [Int] = [0, 0, 0]
     @State private var savingsRevealed = false; @State private var sortShake: CGFloat = 0
     @State private var sortHint: String? = nil; @State private var stage1Fired = false
-    // Stage 2 — shape
+    // Stage 2, shape
     @State private var needsEnd: Double = 0.17; @State private var wantsEnd: Double = 0.42
     @State private var detentA = 1; @State private var detentB = 4
     @State private var activeDivider: Int? = nil; @State private var stage2Fired = false
-    // Stage 3 — survive
+    // Stage 3, survive
     @State private var eventIndex = 0; @State private var pockets: [Int] = [250, 150, 100]
     @State private var eventShake: CGFloat = 0; @State private var eventHint: String? = nil
     @State private var allFired = false
@@ -166,7 +166,7 @@ struct BudgetBuilderCanvas: View {
                 .foregroundColor(context.fg)
                 .contentTransition(.numericText())
         }
-        // Cards behind are silhouettes — upcoming titles stay hidden so the
+        // Cards behind are silhouettes, upcoming titles stay hidden so the
         // stack reads as depth, not as colliding text.
         .opacity(depth == 0 ? 1 : 0)
         .padding(.horizontal, 14)
@@ -214,7 +214,7 @@ struct BudgetBuilderCanvas: View {
         .accessibilityLabel("\(bucket.label) bucket, \(value)")
     }
 
-    // MARK: Stage 1 — Sort the Life
+    // MARK: Stage 1, Sort the Life
 
     private var sortStage: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -288,11 +288,11 @@ struct BudgetBuilderCanvas: View {
         context.onStageComplete(0)
     }
 
-    // MARK: Stage 2 — Hit the Shape
+    // MARK: Stage 2, Hit the Shape
 
     private var shapeStage: some View {
         VStack(alignment: .leading, spacing: 14) {
-            instruction("Drag the two dividers until your bar matches the classic 50/30/20 shape — see what it allocates.")
+            instruction("Drag the two dividers until your bar matches the classic 50/30/20 shape, see what it allocates.")
             shapeReference
             budgetBar
             HStack(spacing: 8) {
@@ -308,7 +308,7 @@ struct BudgetBuilderCanvas: View {
 
     private var shapeReference: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("THE SHAPE — 50 / 30 / 20")
+            Text("THE SHAPE, 50 / 30 / 20")
                 .font(EcilyDesign.Fonts.mono(9, weight: .black))
                 .tracking(1.4).foregroundColor(context.fg.opacity(0.4))
             GeometryReader { geo in
@@ -432,7 +432,7 @@ struct BudgetBuilderCanvas: View {
         }
     }
 
-    // MARK: Stage 3 — Survive the Month
+    // MARK: Stage 3, Survive the Month
 
     private var surviveStage: some View {
         VStack(alignment: .leading, spacing: 14) {

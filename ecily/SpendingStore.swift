@@ -30,7 +30,7 @@ extension Notification.Name {
 //   are preserved).
 // - Accessibility is `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`:
 //   readable in the background after first unlock (needed since the store loads
-//   at launch) and never migrated to a new device via backup — appropriate for
+//   at launch) and never migrated to a new device via backup, appropriate for
 //   a minor's private financial data.
 // - No new dependencies; only the system `Security` framework.
 //
@@ -190,9 +190,9 @@ enum BudgetBucket: String, CaseIterable, Codable {
 
     var color: Color {
         switch self {
-        case .needs:   return EcilyDesign.Colors.taxBlue  // blue — essentials
-        case .wants:   return EcilyDesign.Colors.creditPink  // pink — fun
-        case .savings: return EcilyDesign.Colors.wallStreetGreen  // green — future
+        case .needs:   return EcilyDesign.Colors.taxBlue  // blue, essentials
+        case .wants:   return EcilyDesign.Colors.creditPink  // pink, fun
+        case .savings: return EcilyDesign.Colors.wallStreetGreen  // green, future
         }
     }
 
@@ -208,7 +208,7 @@ enum BudgetBucket: String, CaseIterable, Codable {
         switch self {
         case .needs:   return "Rent, food, transport, bills"
         case .wants:   return "Shopping, fun, entertainment"
-        case .savings: return "Future you — investments, goals"
+        case .savings: return "Future you, investments, goals"
         }
     }
 }
@@ -307,7 +307,7 @@ enum BudgetFramework: String, CaseIterable, Codable {
 
     var tagline: String {
         switch self {
-        case .rule503020: return "The classic — balanced and proven"
+        case .rule503020: return "The classic, balanced and proven"
         case .rule8020:   return "Simple: spend 80, save 20"
         case .zeroBased:  return "Every dollar has a job"
         case .teenSplit:  return "Built for school life"
@@ -317,11 +317,11 @@ enum BudgetFramework: String, CaseIterable, Codable {
     var description: String {
         switch self {
         case .rule503020:
-            return "Spend 50% on needs (food, transport, bills), 30% on wants (fun, shopping), and save 20%. Used by millions — it just works."
+            return "Spend 50% on needs (food, transport, bills), 30% on wants (fun, shopping), and save 20%. Used by millions, it just works."
         case .rule8020:
             return "Keep it simple. Set aside 20% the moment income arrives, then spend the remaining 80% freely. Less decisions, same result."
         case .zeroBased:
-            return "Assign every dollar a purpose before the month starts. Your budget = $0 leftover. Forces intentionality — favored by serious savers."
+            return "Assign every dollar a purpose before the month starts. Your budget = $0 leftover. Forces intentionality, favored by serious savers."
         case .teenSplit:
             return "Designed for irregular teen income. 10% giving, 30% saving, 60% spending. Builds habits early without feeling restrictive."
         }
@@ -509,13 +509,13 @@ class SpendingStore: ObservableObject {
 
     func setBudget(_ amount: Double) {
         monthlyBudget = max(1, amount)
-        // Sensitive figure — stored encrypted in the Keychain, not UserDefaults.
+        // Sensitive figure, stored encrypted in the Keychain, not UserDefaults.
         KeychainStore.setDouble(monthlyBudget, for: budgetKey)
     }
 
     func setIncome(_ amount: Double) {
         monthlyIncome = max(0, amount)
-        // Sensitive figure — stored encrypted in the Keychain, not UserDefaults.
+        // Sensitive figure, stored encrypted in the Keychain, not UserDefaults.
         KeychainStore.setDouble(monthlyIncome, for: incomeKey)
         // Sync overall budget = needs + wants (savings is separate goal)
         let spendableShare = (bucketAllocations[.needs] ?? 0) + (bucketAllocations[.wants] ?? 0)
@@ -547,7 +547,7 @@ class SpendingStore: ObservableObject {
     }
 
     func apply603010Preset() {
-        // Lean version — high savers
+        // Lean version, high savers
         setAllocations(needs: 0.60, wants: 0.10, savings: 0.30)
     }
 
@@ -762,7 +762,7 @@ class SpendingStore: ObservableObject {
 
     var budgetFraction: Double { min(thisMonthTotal / max(monthlyBudget, 1), 1.0) }
 
-    /// Budget headroom left this month (≥ 0) — "found money" to nudge toward goals.
+    /// Budget headroom left this month (≥ 0), "found money" to nudge toward goals.
     var unspentThisMonth: Double { max(monthlyBudget - thisMonthTotal, 0) }
 
     var categoryTotals: [(SpendingCategory, Double)] {
@@ -815,14 +815,14 @@ class SpendingStore: ObservableObject {
     // MARK: - Persistence
 
     private func save() {
-        // Spending entries embed dollar amounts — sensitive, Keychain-backed.
+        // Spending entries embed dollar amounts, sensitive, Keychain-backed.
         if let data = try? JSONEncoder().encode(entries) {
             KeychainStore.setData(data, for: entriesKey)
         }
     }
 
     private func saveGoals() {
-        // Savings goals embed target/saved dollar balances — sensitive, Keychain-backed.
+        // Savings goals embed target/saved dollar balances, sensitive, Keychain-backed.
         if let data = try? JSONEncoder().encode(savingsGoals) {
             KeychainStore.setData(data, for: goalsKey)
         }
@@ -835,7 +835,7 @@ class SpendingStore: ObservableObject {
     }
 
     private func saveLimits() {
-        // Per-category dollar limits — sensitive, Keychain-backed.
+        // Per-category dollar limits, sensitive, Keychain-backed.
         let dict: [String: Double] = Dictionary(uniqueKeysWithValues:
             categoryLimits.map { ($0.key.rawValue, $0.value) })
         if let data = try? JSONEncoder().encode(dict) {
@@ -852,14 +852,14 @@ class SpendingStore: ObservableObject {
     }
 
     private func saveContributions() {
-        // Contributions embed dollar amounts — sensitive, Keychain-backed.
+        // Contributions embed dollar amounts, sensitive, Keychain-backed.
         if let data = try? JSONEncoder().encode(contributions) {
             KeychainStore.setData(data, for: contributionsKey)
         }
     }
 
     private func saveAutoSave() {
-        // Auto-save rules embed dollar amounts — sensitive, Keychain-backed.
+        // Auto-save rules embed dollar amounts, sensitive, Keychain-backed.
         if let data = try? JSONEncoder().encode(autoSaveRules) {
             KeychainStore.setData(data, for: autoSaveKey)
         }
@@ -921,7 +921,7 @@ class SpendingStore: ObservableObject {
         }
         hasSetupBudget = UserDefaults.standard.bool(forKey: setupKey)
 
-        // Savings goals (embed dollar balances) — Keychain-backed, with migration.
+        // Savings goals (embed dollar balances), Keychain-backed, with migration.
         if let data = KeychainStore.data(for: goalsKey),
            let decoded = try? JSONDecoder().decode([SavingsGoal].self, from: data) {
             savingsGoals = decoded
@@ -932,13 +932,13 @@ class SpendingStore: ObservableObject {
             UserDefaults.standard.removeObject(forKey: goalsKey)
         }
 
-        // Custom category names — non-sensitive, UserDefaults.
+        // Custom category names, non-sensitive, UserDefaults.
         if let data = UserDefaults.standard.data(forKey: customNamesKey),
            let dict = try? JSONDecoder().decode([String: String].self, from: data) {
             customCategoryNames = dict
         }
 
-        // Per-category dollar limits — Keychain-backed, with migration.
+        // Per-category dollar limits, Keychain-backed, with migration.
         var limitsData = KeychainStore.data(for: limitsKey)
         if limitsData == nil, let legacy = UserDefaults.standard.data(forKey: limitsKey) {
             limitsData = legacy
@@ -962,7 +962,7 @@ class SpendingStore: ObservableObject {
             lifeStage = ls
         }
 
-        // Savings automation (new keys — absent on older installs, default to empty).
+        // Savings automation (new keys, absent on older installs, default to empty).
         if let data = KeychainStore.data(for: contributionsKey),
            let decoded = try? JSONDecoder().decode([Contribution].self, from: data) {
             contributions = decoded

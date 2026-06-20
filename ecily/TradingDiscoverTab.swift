@@ -2,7 +2,7 @@
 //  TradingDiscoverTab.swift
 //  ecily
 //
-//  Discover and Watchlist tabs of the trading surface — search, category
+//  Discover and Watchlist tabs of the trading surface, search, category
 //  browsing, trending playlists, market news, and the starred-symbols list.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -83,7 +83,7 @@ struct DiscoverTab: View {
     }
 
     private var browseList: some View {
-        // Three deliberate zones — stocks, playlists, news — each with a
+        // Three deliberate zones, stocks, playlists, news, each with a
         // matching section header and a generous 32pt gap between them.
         ScrollView {
             VStack(spacing: EcilyDesign.Spacing.xl) {
@@ -103,7 +103,7 @@ struct DiscoverTab: View {
                 .padding(.horizontal, EcilyDesign.Spacing.md)
                 .padding(.top, EcilyDesign.Spacing.sm)
 
-            // Category pills — teen opened this to browse stocks
+            // Category pills, teen opened this to browse stocks
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(discoverCategories, id: \.name) { cat in
@@ -123,13 +123,13 @@ struct DiscoverTab: View {
             let symbols = discoverCategories.first(where: { $0.name == selectedCategory })?.symbols ?? []
             let quotes  = symbols.compactMap { stockService.quotes[$0] }
             if stockService.isLoading && quotes.isEmpty {
-                // Row-shaped skeletons — rows replace placeholders in place.
+                // Row-shaped skeletons, rows replace placeholders in place.
                 ForEach(0..<6, id: \.self) { i in
                     StockRowSkeleton(index: i)
                         .transition(.opacity)
                 }
             } else if quotes.isEmpty, let error = stockService.lastError {
-                // Load failed — inline error with retry, never a blank list.
+                // Load failed, inline error with retry, never a blank list.
                 TradingErrorCard(message: error) {
                     Task { await stockService.fetchPopular() }
                 }
@@ -167,7 +167,7 @@ struct DiscoverTab: View {
                             .font(EcilyDesign.Fonts.mono(11, weight: .semibold))
                             .foregroundColor(textSecondary)
                             .tracking(1.4)
-                        Text("Try the ticker symbol — like AAPL for Apple")
+                        Text("Try the ticker symbol, like AAPL for Apple")
                             .font(EcilyDesign.Fonts.display(12, weight: .regular))
                             .foregroundColor(isDark ? Color.white.opacity(0.25) : Color(hex: "#1A1A1A").opacity(0.30))
                             .multilineTextAlignment(.center)
@@ -203,7 +203,7 @@ struct DiscoverTab: View {
                     Capsule()
                         .fill(isDark ? TradingPalette.surface : Color(hex: "#F0EFEA"))
                 }
-                // Sentence case — allcaps+tracking is reserved for section labels.
+                // Sentence case, allcaps+tracking is reserved for section labels.
                 Text(name)
                     .font(EcilyDesign.Typography.caption(isSel ? .bold : .semibold))
                     .foregroundColor(
@@ -236,7 +236,7 @@ struct DiscoverTab: View {
 // MARK: - Watchlist Tab
 
 struct WatchlistTab: View {
-    /// Hands the empty state a real way forward — switches to the Discover tab.
+    /// Hands the empty state a real way forward, switches to the Discover tab.
     var onGoToDiscover: () -> Void = {}
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var stockService: StockService
@@ -286,7 +286,7 @@ struct WatchlistTab: View {
                 .font(EcilyDesign.Fonts.display(12, weight: .regular))
                 .foregroundColor(isDark ? Color.white.opacity(0.2) : Color(hex: "#1A1A1A").opacity(0.28))
                 .multilineTextAlignment(.center)
-            // Clear way forward — same standard as the empty-portfolio CTA.
+            // Clear way forward, same standard as the empty-portfolio CTA.
             Button {
                 Haptics.tap()
                 onGoToDiscover()

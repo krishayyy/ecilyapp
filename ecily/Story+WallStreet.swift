@@ -6,7 +6,7 @@
 //
 //  Season arc: Maya gets $500 of gift money and wants to get rich by Friday.
 //  Dev runs the numbers, Jordan has the scars and the proof, Cily lands every
-//  lesson — and it all builds to the $10K paper-trading showdown (ws_10) and
+//  lesson, and it all builds to the $10K paper-trading showdown (ws_10) and
 //  the market-dip finale where Grandma's bonds save the season (ws_11).
 //
 
@@ -29,7 +29,7 @@ enum WallStreetStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — ws_01 "What Is a Stock?"
+    // EPISODE 1: ws_01 "What Is a Stock?"
     // A freshman owns part of Nike. The crew discovers ownership.
     // ─────────────────────────────────────────────────────────────────────
     private static let secretOwners = StoryEpisode(
@@ -43,7 +43,7 @@ enum WallStreetStories {
                 text: StoryText(
                     "Monday. Lunch table.\nMaya slams her tray down with breaking news.",
                     variants: [
-                        .money(.allowanceGifts): "Monday. Lunch table.\nMaya — $500 of birthday money burning in her pocket —\nslams her tray down with breaking news.",
+                        .money(.allowanceGifts): "Monday. Lunch table.\nMaya, with $500 of birthday money burning in her pocket,\nslams her tray down with breaking news.",
                         .money(.partTimeJob):    "Monday. Lunch table.\nYou're still tired from your weekend shift\nwhen Maya slams her tray down with breaking news."
                     ]
                 ),
@@ -66,7 +66,7 @@ enum WallStreetStories {
                     "Companies get sliced into millions of pieces.\nEach piece is a stock. Buy one, you own that slice.",
                     variants: [
                         .age(.youngTeen): "Picture Nike cut into a billion tiny pieces.\nBuy one piece = you own a tiny bit of Nike.\nThat's a stock. That's the whole trick.",
-                        .age(.olderTeen): "Equity is fractional ownership — a claim on earnings.\nThe company grows, your slice grows with it."
+                        .age(.olderTeen): "Equity is fractional ownership, a claim on earnings.\nThe company grows, your slice grows with it."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -96,7 +96,7 @@ enum WallStreetStories {
                 ]
             ),
             optionB: StoryChoiceOption(
-                icon: "chart.pie", label: "\"$40 can make you an owner.\"", sublabel: "Fractional shares — ownership starts small", isWise: true,
+                icon: "chart.pie", label: "\"$40 can make you an owner.\"", sublabel: "Fractional shares, ownership starts small", isWise: true,
                 consequence: [
                     StoryBeat(
                         speaker: .maya, text: "wait. WAIT.\nI can own a piece of the brands I already love??\nthis changes everything.",
@@ -110,10 +110,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You just crossed a line most people never do, {name} —\nfrom buying what companies sell\nto owning a piece of the companies.",
+                    "You just crossed a line most people never do, {name}.\nYou went from buying what companies sell\nto owning a piece of the companies.",
                     variants: [
                         .money(.noIncomeYet):    "No income yet, {name}? Doesn't matter.\nYou now know the secret most adults learn at 40:\nownership is a door, and it opens small.",
-                        .money(.partTimeJob):    "Every shift you work earns dollars, {name}.\nNow you know dollars can buy ownership —\nand ownership can work shifts for YOU."
+                        .money(.partTimeJob):    "Every shift you work earns dollars, {name}.\nNow you know dollars can buy ownership,\nand ownership can work shifts for YOU."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -125,13 +125,13 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the place where billions trade hands\nevery single day — and why prices never sit still.",
+            speaker: .narrator, text: "Next episode: the place where billions trade hands\nevery single day, and why prices never sit still.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — ws_02 "The Stock Market"
+    // EPISODE 2: ws_02 "The Stock Market"
     // Maya's first red day. Supply, demand, and not panicking.
     // ─────────────────────────────────────────────────────────────────────
     private static let redTuesday = StoryEpisode(
@@ -145,7 +145,7 @@ enum WallStreetStories {
                 text: StoryText(
                     "Tuesday. 10:02 AM.\nMaya's brand-new share opens the day... red.",
                     variants: [
-                        .money(.noIncomeYet):    "Tuesday. 10:02 AM.\nMaya's brand-new share — her whole birthday-money bet —\nopens the day... red.",
+                        .money(.noIncomeYet):    "Tuesday. 10:02 AM.\nMaya's brand-new share, her whole birthday-money bet,\nopens the day... red.",
                         .money(.partTimeJob):    "Tuesday. 10:02 AM.\nThe share you and Maya both bought\nopens the day... red."
                     ]
                 ),
@@ -161,7 +161,7 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Nobody set that price. Everybody did.\nThe market is one giant auction —\nmore buyers push up, more sellers push down.",
+                    "Nobody set that price. Everybody did.\nThe market is one giant auction.\nMore buyers push up, more sellers push down.",
                     variants: [
                         .age(.youngTeen): "Think of the school store.\nIf everyone wants the last cookie, the price climbs.\nIf nobody does, it drops. The market is that, with companies.",
                         .age(.olderTeen): "Exchanges like the NYSE run a continuous auction.\nEvery tick is buyers and sellers finding a price.\nNo villain. Just supply and demand."
@@ -184,11 +184,11 @@ enum WallStreetStories {
                 icon: "figure.run", label: "\"Sell before it hits zero!\"", sublabel: "Trust the panic", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "Maya sells. The dip was just noise —\nsellers outnumbered buyers for a few hours.\nHer loss is now the only thing that's locked in.",
+                        speaker: .narrator, text: "Maya sells. The dip was just noise.\nSellers outnumbered buyers for a few hours.\nHer loss is now the only thing that's locked in.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "That's the panic-sell trap.\nA falling price isn't an emergency —\nit's a question: did anything REAL change?",
+                        speaker: .cily, text: "That's the panic-sell trap.\nA falling price isn't an emergency.\nIt's a question: did anything REAL change?",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -210,7 +210,7 @@ enum WallStreetStories {
                 text: StoryText(
                     "The market is a crowd, not a casino, {name}.\nOnce you know WHY prices move,\nred days lose their teeth.",
                     variants: [
-                        .money(.allowanceGifts): "Gift money feels extra precious, {name} —\nbut now you know a dip isn't a theft.\nIt's just the crowd changing its mind for an afternoon.",
+                        .money(.allowanceGifts): "Gift money feels extra precious, {name}.\nBut now you know a dip isn't a theft.\nIt's just the crowd changing its mind for an afternoon.",
                         .money(.partTimeJob):    "You worked real shifts for that money, {name}.\nThat's exactly why this matters:\nknowing why prices move protects what you earned."
                     ]
                 ),
@@ -218,18 +218,18 @@ enum WallStreetStories {
                 celebration: .confetti
             ),
             StoryBeat(
-                speaker: .dev, text: "Real talk though — picking WHICH company wins?\nEven the pros get that wrong constantly.\nWhat if you just... didn't have to pick?",
+                speaker: .dev, text: "Real talk though. Picking WHICH company wins?\nEven the pros get that wrong constantly.\nWhat if you just... didn't have to pick?",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the lazy-genius move —\nowning 500 companies with a single purchase.",
+            speaker: .narrator, text: "Next episode: the lazy-genius move,\nowning 500 companies with a single purchase.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — ws_03 "Index Funds"
+    // EPISODE 3: ws_03 "Index Funds"
     // Maya's "sure thing" vs. owning the whole market.
     // ─────────────────────────────────────────────────────────────────────
     private static let oneStockBet = StoryEpisode(
@@ -262,7 +262,7 @@ enum WallStreetStories {
                     "Counter-offer: an index fund.\nOne purchase, you own ~500 companies at once.\nApple, Microsoft, Amazon... plus 497 backups.",
                     variants: [
                         .age(.youngTeen): "Counter-offer: an index fund.\nInstead of betting $100 on one horse,\nyou bet $1 on a hundred horses. Way safer.",
-                        .age(.olderTeen): "Counter-offer: an S&P 500 index fund.\nInstant diversification, expense ratios near 0.04% —\nversus ~1% for the average stock-picking fund."
+                        .age(.olderTeen): "Counter-offer: an S&P 500 index fund.\nInstant diversification, expense ratios near 0.04%,\nversus about 1% for the average stock-picking fund."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -293,7 +293,7 @@ enum WallStreetStories {
                 ]
             ),
             optionB: StoryChoiceOption(
-                icon: "square.grid.3x3.fill", label: "\"Own all 500 instead.\"", sublabel: "Diversify — no single company sinks you", isWise: true,
+                icon: "square.grid.3x3.fill", label: "\"Own all 500 instead.\"", sublabel: "Diversify, no single company sinks you", isWise: true,
                 consequence: [
                     StoryBeat(
                         speaker: .maya, text: "so I own Apple AND Microsoft AND Amazon\nAND like 497 other companies??\nwith ONE purchase?? why was I gambling.",
@@ -307,7 +307,7 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You don't have to find the needle, {name}.\nBuy the whole haystack —\nthat's the move billionaires tell their families to make.",
+                    "You don't have to find the needle, {name}.\nBuy the whole haystack.\nThat's the move billionaires tell their families to make.",
                     variants: [
                         .money(.noIncomeYet):    "First dollar you ever invest, {name},\nnow has a destination: the whole haystack.\nNo lucky guesses required.",
                         .money(.allowanceGifts): "Gift money doesn't come often, {name}.\nThe haystack move means you never\nhave to gamble it on one lucky guess."
@@ -321,13 +321,13 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the time machine hiding in the math —\nwhy starting at {age} is a superpower.",
+            speaker: .narrator, text: "Next episode: the time machine hiding in the math,\nwhy starting at {age} is a superpower.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — ws_04 "Compound Interest"
+    // EPISODE 4: ws_04 "Compound Interest"
     // The snowball. Time is the ingredient you can't buy back.
     // ─────────────────────────────────────────────────────────────────────
     private static let timeMachine = StoryEpisode(
@@ -385,7 +385,7 @@ enum WallStreetStories {
                 icon: "clock.arrow.circlepath", label: "\"Yeah, wait for real money.\"", sublabel: "Small amounts can't matter... right?", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "Fast-forward. \"Real money\" keeps moving the goalposts.\nEvery year of waiting deletes the snowball's\nBIGGEST years — the last ones.",
+                        speaker: .narrator, text: "Fast-forward. \"Real money\" keeps moving the goalposts.\nEvery year of waiting deletes the snowball's\nBIGGEST years, the last ones.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
@@ -411,8 +411,8 @@ enum WallStreetStories {
                 text: StoryText(
                     "{Name}, you own the one thing\nbillionaires would pay anything for: decades.\nCompound interest turns your age into an unfair advantage.",
                     variants: [
-                        .money(.noIncomeYet):    "{Name}, you don't even have income yet —\nwhich means your snowball gets the longest hill\nof anyone you know. That's the whole edge.",
-                        .money(.partTimeJob):    "Every hour you work, {name}, you're not just earning —\nyou're buying snowball fuel\nwith the longest hill it will ever have."
+                        .money(.noIncomeYet):    "{Name}, you don't even have income yet,\nwhich means your snowball gets the longest hill\nof anyone you know. That's the whole edge.",
+                        .money(.partTimeJob):    "Every hour you work, {name}, you're not just earning.\nYou're buying snowball fuel\nwith the longest hill it will ever have."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -424,13 +424,13 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the vault the tax man can't open —\nand yes, teens qualify.",
+            speaker: .narrator, text: "Next episode: the vault the tax man can't open,\nand yes, teens qualify.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — ws_05 "Roth IRA"
+    // EPISODE 5: ws_05 "Roth IRA"
     // Jordan discovers tax-free growth. The teen wealth cheat code.
     // ─────────────────────────────────────────────────────────────────────
     private static let taxFreeVault = StoryEpisode(
@@ -446,7 +446,7 @@ enum WallStreetStories {
                     "Sunday. Jordan shows up holding tax paperwork\nlike it personally insulted him.",
                     variants: [
                         .money(.noIncomeYet):    "Sunday. Jordan shows up holding tax paperwork\nlike it personally insulted him.\nYou haven't met taxes yet. Today you meet their nemesis.",
-                        .money(.partTimeJob):    "Sunday. Jordan shows up holding tax paperwork —\nand you've seen those deduction lines\non your own pay stub."
+                        .money(.partTimeJob):    "Sunday. Jordan shows up holding tax paperwork,\nand you've seen those deduction lines\non your own pay stub."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .medium, animation: .reveal
@@ -465,10 +465,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "It's called a Roth IRA.\nYou put in money you already paid taxes on —\nand it grows tax-free for the rest of your life.",
+                    "It's called a Roth IRA.\nYou put in money you already paid taxes on,\nand it grows tax-free for the rest of your life.",
                     variants: [
-                        .money(.noIncomeYet):    "It's called a Roth IRA.\nIt needs EARNED income — so it unlocks with your first job.\nKnowing about it now puts you years ahead.",
-                        .money(.partTimeJob):    "It's called a Roth IRA — and your job income\nis literally the key. Earned income is the requirement,\nand you already have it."
+                        .money(.noIncomeYet):    "It's called a Roth IRA.\nIt needs EARNED income, so it unlocks with your first job.\nKnowing about it now puts you years ahead.",
+                        .money(.partTimeJob):    "It's called a Roth IRA, and your job income\nis literally the key. Earned income is the requirement,\nand you already have it."
                     ]
                 ),
                 mood: .hype, cily: .hype, haptic: .tap, animation: .drift
@@ -476,15 +476,15 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "The math is rude. $1,000 in at 15,\ngrows to roughly $50,000 by retirement —\nand the tax man's share of that growth is zero.",
+                    "The math is rude. $1,000 in at 15\ngrows to roughly $50,000 by retirement,\nand the tax man's share of that growth is zero.",
                     variants: [
-                        .age(.olderTeen): "There's an annual contribution cap — IRS.gov has\nthe current number. And your contributions\ncan come back out penalty-free. It's not a money jail."
+                        .age(.olderTeen): "There's an annual contribution cap, and IRS.gov has\nthe current number. Your contributions\ncan come back out penalty-free. It's not a money jail."
                     ]
                 ),
                 mood: .hype, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
-                speaker: .cily, text: "Meanwhile, in {state}: {statefact}\nA Roth can't fix your paycheck —\nbut it makes your GROWTH untouchable.",
+                speaker: .cily, text: "Meanwhile, in {state}: {statefact}\nA Roth can't fix your paycheck,\nbut it makes your GROWTH untouchable.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             )
         ],
@@ -498,7 +498,7 @@ enum WallStreetStories {
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "Nothing broke — regular accounts are fine tools.\nBut with earned income and decades of runway,\nskipping the tax-free vault leaves real money behind.",
+                        speaker: .cily, text: "Nothing broke, regular accounts are fine tools.\nBut with earned income and decades of runway,\nskipping the tax-free vault leaves real money behind.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -521,25 +521,25 @@ enum WallStreetStories {
                     "Most adults discover the Roth at 35, {name}.\nYou found it at {age}.\nThat head start is worth more than any stock tip.",
                     variants: [
                         .money(.noIncomeYet):    "The day you earn your first dollar, {name},\nyou'll know exactly where it can live.\nMost adults take decades to learn that.",
-                        .money(.allowanceGifts): "Allowance can't go in yet, {name} — earned income only.\nBut the day you get your first job,\nyou'll be ready before your first paycheck clears."
+                        .money(.allowanceGifts): "Allowance can't go in yet, {name}, earned income only.\nBut the day you get your first job,\nyou'll be ready before your first paycheck clears."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
                 celebration: .confetti
             ),
             StoryBeat(
-                speaker: .jordan, text: "Oh — weird thing. My new job keeps emailing me\nabout a '401k match.' Sounds fake.\nNothing in life is free, right?",
+                speaker: .jordan, text: "Oh, weird thing. My new job keeps emailing me\nabout a '401k match.' Sounds fake.\nNothing in life is free, right?",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the email Jordan almost deleted —\nand the free money hiding inside it.",
+            speaker: .narrator, text: "Next episode: the email Jordan almost deleted,\nand the free money hiding inside it.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — ws_06 "401k & Employer Match"
+    // EPISODE 6: ws_06 "401k & Employer Match"
     // Jordan almost deletes a 100% return.
     // ─────────────────────────────────────────────────────────────────────
     private static let freeMoneyEmail = StoryEpisode(
@@ -551,10 +551,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Wednesday. Jordan's phone buzzes.\nSubject line: \"Enroll in your 401k — we match 4%.\"",
+                    "Wednesday. Jordan's phone buzzes.\nSubject line: \"Enroll in your 401k, we match 4%.\"",
                     variants: [
-                        .money(.noIncomeYet):    "Wednesday. Jordan's phone buzzes.\nSubject: \"Enroll in your 401k — we match 4%.\"\nOne day this email lands in YOUR inbox. Watch closely.",
-                        .money(.partTimeJob):    "Wednesday. Jordan's phone buzzes.\nSubject: \"Enroll in your 401k — we match 4%.\"\nFull-time jobs come with fine print. Some of it pays YOU."
+                        .money(.noIncomeYet):    "Wednesday. Jordan's phone buzzes.\nSubject: \"Enroll in your 401k, we match 4%.\"\nOne day this email lands in YOUR inbox. Watch closely.",
+                        .money(.partTimeJob):    "Wednesday. Jordan's phone buzzes.\nSubject: \"Enroll in your 401k, we match 4%.\"\nFull-time jobs come with fine print. Some of it pays YOU."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .medium, animation: .alert
@@ -564,7 +564,7 @@ enum WallStreetStories {
                 mood: .tension, cily: .worried, haptic: .warning, animation: .push
             ),
             StoryBeat(
-                speaker: .dev, text: "DON'T. Jordan makes $40k.\nA 4% match is the company adding $1,600 a year —\nfree — just for him saving his own money.",
+                speaker: .dev, text: "DON'T. Jordan makes $40k.\nA 4% match is the company adding $1,600 a year,\nfree, just for him saving his own money.",
                 mood: .hype, cily: .hype, haptic: .heavy, animation: .slam,
                 stat: StoryStat(value: "$1,600", label: "free money per year, almost deleted")
             )
@@ -573,10 +573,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "A 401k is investing through your job —\nmoney goes in before taxes, grows for decades.\nAnd the match? That's part of your pay. Unclaimed.",
+                    "A 401k is investing through your job.\nMoney goes in before taxes, grows for decades.\nAnd the match? That's part of your pay. Unclaimed.",
                     variants: [
                         .age(.youngTeen): "A 401k is a savings account through your job\nwhere the boss adds extra money for free.\nThe only rule: you have to save first.",
-                        .age(.olderTeen): "Pre-tax contributions lower your taxable income now.\nThe match is a 100% instant return —\nno investment on Earth guarantees that."
+                        .age(.olderTeen): "Pre-tax contributions lower your taxable income now.\nThe match is a 100% instant return.\nNo investment on Earth guarantees that."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -596,11 +596,11 @@ enum WallStreetStories {
                 icon: "dollarsign.circle", label: "\"Skip it. Bigger paycheck now.\"", sublabel: "Take-home today beats retirement someday", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "Jordan keeps a little more each month.\nAnd quietly leaves $1,600 a year on the table —\nplus every dollar it would've compounded into.",
+                        speaker: .narrator, text: "Jordan keeps a little more each month.\nAnd quietly leaves $1,600 a year on the table,\nplus every dollar it would've compounded into.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "That's the match trap — invisible money is easy to skip.\nRule of thumb: ALWAYS grab the full match first.\nIt's a 100% return before the market even moves.",
+                        speaker: .cily, text: "That's the match trap. Invisible money is easy to skip.\nRule of thumb: ALWAYS grab the full match first.\nIt's a 100% return before the market even moves.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -623,7 +623,7 @@ enum WallStreetStories {
                     "File this one away, {name}:\nwhen your job offer comes, read the benefits page\nbefore the salary line. The match is hidden pay.",
                     variants: [
                         .money(.noIncomeYet):    "Your first job offer is coming someday, {name}.\nNow you'll read it like an investor:\nsalary PLUS match. Most people only see the salary.",
-                        .money(.partTimeJob):    "Part-time gigs rarely match, {name} —\nbut your first full-time offer will.\nNow you'll spot the hidden pay on page two."
+                        .money(.partTimeJob):    "Part-time gigs rarely match, {name},\nbut your first full-time offer will.\nNow you'll spot the hidden pay on page two."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -635,13 +635,13 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: two baskets, the same stocks inside —\nand a price difference that costs thousands.",
+            speaker: .narrator, text: "Next episode: two baskets, the same stocks inside,\nand a price difference that costs thousands.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — ws_07 "ETFs vs Mutual Funds"
+    // EPISODE 7: ws_07 "ETFs vs Mutual Funds"
     // The fund menu. Same stocks, wildly different price tags.
     // ─────────────────────────────────────────────────────────────────────
     private static let fundMenu = StoryEpisode(
@@ -659,12 +659,12 @@ enum WallStreetStories {
                 text: StoryText(
                     "Dev finds two funds holding the SAME 500 companies.\nIdentical stocks. One charges 22 times more to hold them.",
                     variants: [
-                        .money(.noIncomeYet):    "Dev finds two funds holding the SAME 500 companies.\nIdentical stocks — one charges 22x more.\nThis is the test every future investor faces.",
-                        .money(.partTimeJob):    "Dev finds two funds holding the SAME 500 companies.\nIdentical stocks — one charges 22x more.\nThat difference comes out of YOUR shift money."
+                        .money(.noIncomeYet):    "Dev finds two funds holding the SAME 500 companies.\nIdentical stocks, but one charges 22x more.\nThis is the test every future investor faces.",
+                        .money(.partTimeJob):    "Dev finds two funds holding the SAME 500 companies.\nIdentical stocks, but one charges 22x more.\nThat difference comes out of YOUR shift money."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "0.03% vs 0.68%", label: "yearly fees — same stocks inside")
+                stat: StoryStat(value: "0.03% vs 0.68%", label: "yearly fees, same stocks inside")
             )
         ],
         rising: [
@@ -684,7 +684,7 @@ enum WallStreetStories {
                 mood: .tension, cily: .worried, haptic: .tap, animation: .drift
             ),
             StoryBeat(
-                speaker: .cily, text: "Fees compound exactly like returns do —\njust against you. A 1% fee sounds tiny.\nOver 30 years it can eat a chunk of your snowball.",
+                speaker: .cily, text: "Fees compound exactly like returns do,\njust against you. A 1% fee sounds tiny.\nOver 30 years it can eat a chunk of your snowball.",
                 mood: .tension, cily: .worried, haptic: .tick, animation: .push
             )
         ],
@@ -694,11 +694,11 @@ enum WallStreetStories {
                 icon: "star.circle", label: "\"The 5-star manager fund.\"", sublabel: "Pay for the famous name", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "The manager is brilliant. The fee doesn't care.\nAfter costs, most active funds trail the index —\nand the 1% toll collects every single year, win or lose.",
+                        speaker: .narrator, text: "The manager is brilliant. The fee doesn't care.\nAfter costs, most active funds trail the index,\nand the 1% toll collects every single year, win or lose.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "That's the star-manager trap.\nYou can't control returns — you CAN control fees.\nCheck the expense ratio before the star rating.",
+                        speaker: .cily, text: "That's the star-manager trap.\nYou can't control returns, but you CAN control fees.\nCheck the expense ratio before the star rating.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -718,10 +718,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Now you can read a fund menu, {name} —\nlook INSIDE the basket, then check the price tag.\nMost adults never learn to do either.",
+                    "Now you can read a fund menu, {name}.\nLook INSIDE the basket, then check the price tag.\nMost adults never learn to do either.",
                     variants: [
-                        .money(.allowanceGifts): "Small money deserves low fees most of all, {name} —\na toll booth on $50 hurts more than on $50,000.\nYou now shop for funds like a pro.",
-                        .money(.partTimeJob):    "You compare prices on everything else, {name} —\nshoes, tickets, food. Funds work the same way.\nSame stocks? Take the cheaper basket. Every time."
+                        .money(.allowanceGifts): "Small money deserves low fees most of all, {name}.\nA toll booth on $50 hurts more than on $50,000.\nYou now shop for funds like a pro.",
+                        .money(.partTimeJob):    "You compare prices on everything else, {name}:\nshoes, tickets, food. Funds work the same way.\nSame stocks? Take the cheaper basket. Every time."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift
@@ -732,13 +732,13 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the trick that beats waiting\nfor the \"perfect moment\" — because it never texts first.",
+            speaker: .narrator, text: "Next episode: the trick that beats waiting\nfor the \"perfect moment,\" because it never texts first.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 8 — ws_08 "Dollar Cost Averaging"
+    // EPISODE 8: ws_08 "Dollar Cost Averaging"
     // Everyone's waiting for the dip. The dip doesn't text first.
     // ─────────────────────────────────────────────────────────────────────
     private static let perfectMoment = StoryEpisode(
@@ -771,7 +771,7 @@ enum WallStreetStories {
                     "The fix is dollar cost averaging.\nSame amount, every month, no matter the price.\nPrices low? You buy MORE shares. High? Fewer. Automatic.",
                     variants: [
                         .age(.youngTeen): "The fix: invest the same small amount every month.\nWhen prices drop, your $20 buys more shares.\nWhen they rise, it buys fewer. The math averages out.",
-                        .age(.olderTeen): "DCA removes timing risk entirely.\nFixed amount, fixed schedule — you automatically buy\nmore shares when cheap. No forecasting required."
+                        .age(.olderTeen): "DCA removes timing risk entirely.\nFixed amount, fixed schedule, and you automatically buy\nmore shares when cheap. No forecasting required."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -781,7 +781,7 @@ enum WallStreetStories {
                 mood: .tension, cily: .worried, haptic: .tap, animation: .push
             ),
             StoryBeat(
-                speaker: .cily, text: "Here's the secret: DCA isn't really math strategy.\nIt's FEELINGS strategy. It deletes the scariest question\nin investing — \"is now a good time?\"",
+                speaker: .cily, text: "Here's the secret: DCA isn't really math strategy.\nIt's FEELINGS strategy. It deletes the scariest question\nin investing: \"is now a good time?\"",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .reveal
             )
         ],
@@ -791,11 +791,11 @@ enum WallStreetStories {
                 icon: "pause.circle", label: "\"Pause until it feels safe.\"", sublabel: "Wait out the scary part", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "\"Safe\" never sends a notification.\nMaya skips the months when shares were cheapest —\nthe exact months her plan was built for.",
+                        speaker: .narrator, text: "\"Safe\" never sends a notification.\nMaya skips the months when shares were cheapest,\nthe exact months her plan was built for.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "That's the timing trap — even pros fail at it.\nA dip is when your fixed $50 buys MORE.\nThe plan only works if it runs through the weather.",
+                        speaker: .cily, text: "That's the timing trap, and even pros fail at it.\nA dip is when your fixed $50 buys MORE.\nThe plan only works if it runs through the weather.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -815,10 +815,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You just retired the worst question in investing, {name}.\nNot \"when do I buy?\" — just \"did my auto-invest run?\"\nBoring. Repeatable. Unbeatable for regular humans.",
+                    "You just retired the worst question in investing, {name}.\nNot \"when do I buy?\" Just \"did my auto-invest run?\"\nBoring. Repeatable. Unbeatable for regular humans.",
                     variants: [
-                        .money(.allowanceGifts): "Even allowance works on autopilot, {name} —\na fixed slice, every time, rain or shine.\nThe habit matters more than the amount.",
-                        .money(.partTimeJob):    "Your paycheck already arrives on a schedule, {name}.\nNow your investing matches it — every payday,\na fixed slice goes in before you can overthink it."
+                        .money(.allowanceGifts): "Even allowance works on autopilot, {name}:\na fixed slice, every time, rain or shine.\nThe habit matters more than the amount.",
+                        .money(.partTimeJob):    "Your paycheck already arrives on a schedule, {name}.\nNow your investing matches it. Every payday,\na fixed slice goes in before you can overthink it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -832,7 +832,7 @@ enum WallStreetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 9 — ws_09 "Risk vs Reward"
+    // EPISODE 9: ws_09 "Risk vs Reward"
     // The "guaranteed win" DM. Risk and reward are glued together.
     // ─────────────────────────────────────────────────────────────────────
     private static let guaranteedWin = StoryEpisode(
@@ -850,8 +850,8 @@ enum WallStreetStories {
                 text: StoryText(
                     "For scale: the S&P 500 averages about 10%...\nper YEAR. This stranger promises double that monthly.\nGuaranteed. To a teenager. In her DMs.",
                     variants: [
-                        .money(.noIncomeYet):    "For scale: the S&P 500 averages ~10% per YEAR.\nThis stranger promises double that monthly —\nto teens who haven't even gotten their first paycheck.",
-                        .money(.partTimeJob):    "For scale: the S&P 500 averages ~10% per YEAR.\nThis stranger wants your actual shift money —\nand promises double the market's yearly return, monthly."
+                        .money(.noIncomeYet):    "For scale: the S&P 500 averages about 10% per YEAR.\nThis stranger promises double that monthly,\nto teens who haven't even gotten their first paycheck.",
+                        .money(.partTimeJob):    "For scale: the S&P 500 averages about 10% per YEAR.\nThis stranger wants your actual shift money,\nand promises double the market's yearly return, monthly."
                     ]
                 ),
                 mood: .mystery, cily: .worried, haptic: .heavy, animation: .slam,
@@ -869,7 +869,7 @@ enum WallStreetStories {
                     "Here's the iron rule of money:\nrisk and reward are glued together.\nBig possible reward ALWAYS means big possible loss.",
                     variants: [
                         .age(.youngTeen): "The iron rule: safe money grows slow.\nFast money can vanish fast.\nAnyone promising fast AND safe is selling a story.",
-                        .age(.olderTeen): "Risk and return are correlated — always.\nSavings: safe, slow. Stocks: volatile, ~10%/yr long-term.\n\"High return, zero risk\" violates the laws of finance."
+                        .age(.olderTeen): "Risk and return are correlated, always.\nSavings: safe, slow. Stocks: volatile, about 10% a year long-term.\n\"High return, zero risk\" violates the laws of finance."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -879,12 +879,12 @@ enum WallStreetStories {
                 mood: .dread, cily: .worried, haptic: .tap, animation: .push
             ),
             StoryBeat(
-                speaker: .dev, text: "Real risk isn't bad, by the way. At {age},\ntime is on your side — you can ride out stock dips.\nThe ladder is real: cash, bonds, stocks. Pick your rung.",
+                speaker: .dev, text: "Real risk isn't bad, by the way. At {age},\ntime is on your side, so you can ride out stock dips.\nThe ladder is real: cash, bonds, stocks. Pick your rung.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             )
         ],
         choice: StoryChoice(
-            prompt: "Maya's torn. Send $50 to \"test it out\" — or reply with one question first?",
+            prompt: "Maya's torn. Send $50 to \"test it out,\" or reply with one question first?",
             optionA: StoryChoiceOption(
                 icon: "paperplane", label: "\"Send $50. Just a test.\"", sublabel: "Small enough to risk... right?", isWise: false,
                 consequence: [
@@ -893,7 +893,7 @@ enum WallStreetStories {
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "No shame — these scams fool adults every day.\nThe tell was there from word one:\nguaranteed + huge return = the math of a lie.",
+                        speaker: .cily, text: "No shame, these scams fool adults every day.\nThe tell was there from word one:\nguaranteed plus huge return is the math of a lie.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -915,7 +915,7 @@ enum WallStreetStories {
                 text: StoryText(
                     "That one question is armor for life, {name}.\nEvery real investment can explain its risk.\nEvery scam changes the subject.",
                     variants: [
-                        .money(.allowanceGifts): "Scammers love teens with gift money, {name} —\nsmall amounts, big dreams, no paper trail.\nNow you've got the one question they can't survive.",
+                        .money(.allowanceGifts): "Scammers love teens with gift money, {name}:\nsmall amounts, big dreams, no paper trail.\nNow you've got the one question they can't survive.",
                         .money(.partTimeJob):    "You trade real hours for that money, {name}.\nAnyone asking for it owes you a real answer\nabout risk. No answer? No money. Ever."
                     ]
                 ),
@@ -923,33 +923,33 @@ enum WallStreetStories {
                 celebration: .confetti
             ),
             StoryBeat(
-                speaker: .dev, text: "Okay. Nine episodes of theory.\nTalk is cheap — Ecily's handing us each\n$10,000 in paper money. Portfolio battle. You in?",
+                speaker: .dev, text: "Okay. Nine episodes of theory.\nTalk is cheap, and Ecily's handing us each\n$10,000 in paper money. Portfolio battle. You in?",
                 mood: .hype, cily: .hype, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Next episode: the $10K showdown.\nEverything you've learned — one portfolio. No mercy.",
+            speaker: .narrator, text: "Next episode: the $10K showdown.\nEverything you've learned, one portfolio. No mercy.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 10 — ws_10 "Paper Trading Challenge"
+    // EPISODE 10: ws_10 "Paper Trading Challenge"
     // The season's showdown. Everything learned, one portfolio.
     // ─────────────────────────────────────────────────────────────────────
     private static let tenKShowdown = StoryEpisode(
         lessonID: "ws_10",
         episodeNumber: 10,
         title: "{Name} vs. The $10K Showdown",
-        tagline: "Everything you've learned. One portfolio. No real losses — yet.",
+        tagline: "Everything you've learned. One portfolio. No real losses, yet.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
                     "Saturday. The group chat is ON FIRE.\nThe challenge is live: build a portfolio. Beat the crew.",
                     variants: [
-                        .money(.noIncomeYet):    "Saturday. The group chat is ON FIRE.\nNo job required for this one — everyone gets\nthe same paper $10K. Pure skill. Pure bragging rights.",
-                        .money(.partTimeJob):    "Saturday. The group chat is ON FIRE.\nFor once your shift money stays safe —\nthis battle runs on paper. Skill only."
+                        .money(.noIncomeYet):    "Saturday. The group chat is ON FIRE.\nNo job required for this one. Everyone gets\nthe same paper $10K. Pure skill. Pure bragging rights.",
+                        .money(.partTimeJob):    "Saturday. The group chat is ON FIRE.\nFor once your shift money stays safe,\nthis battle runs on paper. Skill only."
                     ]
                 ),
                 mood: .hype, cily: .hype, haptic: .medium, animation: .reveal
@@ -957,7 +957,7 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .dev, text: "Ten. Thousand. Paper. Dollars. Each.\nSame rules, same market, zero excuses.\nMay the best allocation win.",
                 mood: .hype, cily: .hype, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "$10,000", label: "paper money — your moves, real prices")
+                stat: StoryStat(value: "$10,000", label: "paper money, your moves, real prices")
             ),
             StoryBeat(
                 speaker: .maya, text: "I've already picked my strategy:\nALL TEN THOUSAND on one rocket stock 🚀\nsee you all from my yacht (paper yacht)",
@@ -982,7 +982,7 @@ enum WallStreetStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Your $10K is loaded. Follow Maya all-in on the rocket stock — or build the boring, diversified machine?",
+            prompt: "Your $10K is loaded. Follow Maya all-in on the rocket stock, or build the boring, diversified machine?",
             optionA: StoryChoiceOption(
                 icon: "flame.fill", label: "\"All-in on the rocket.\"", sublabel: "One bet, maximum drama", isWise: false,
                 consequence: [
@@ -992,7 +992,7 @@ enum WallStreetStories {
                         stat: StoryStat(value: "-18%", label: "one stock = your entire scoreboard")
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "Feel that whiplash? That's concentration risk —\nin a game, it costs sleep. With real money, it costs futures.\nGood thing you got to feel it on paper first.",
+                        speaker: .cily, text: "Feel that whiplash? That's concentration risk.\nIn a game, it costs sleep. With real money, it costs futures.\nGood thing you got to feel it on paper first.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -1001,7 +1001,7 @@ enum WallStreetStories {
                 icon: "square.grid.3x3.fill", label: "\"Build the boring machine.\"", sublabel: "Index core, small picks, real risk math", isWise: true,
                 consequence: [
                     StoryBeat(
-                        speaker: .dev, text: "Index fund core, a couple of small picks on top.\nThe market wobbles all week — your portfolio shrugs.\nBoring is undefeated. ANNOYINGLY undefeated.",
+                        speaker: .dev, text: "Index fund core, a couple of small picks on top.\nThe market wobbles all week, your portfolio shrugs.\nBoring is undefeated. ANNOYINGLY undefeated.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -1012,9 +1012,9 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Look at what just happened, {name} —\nyou built a real portfolio with a real strategy.\nThis is the investor version of you. It fits.",
+                    "Look at what just happened, {name}.\nYou built a real portfolio with a real strategy.\nThis is the investor version of you. It fits.",
                     variants: [
-                        .money(.noIncomeYet):    "No income yet, {name} — and you just out-built\nhalf the adults on the internet.\nWhen real money arrives, the skills are already here.",
+                        .money(.noIncomeYet):    "No income yet, {name}, and you just out-built\nhalf the adults on the internet.\nWhen real money arrives, the skills are already here.",
                         .money(.allowanceGifts): "Today it's paper, {name}. But the strategy you built\nworks at $50 just like it works at $10,000.\nScale changes. Skill doesn't."
                     ]
                 ),
@@ -1022,7 +1022,7 @@ enum WallStreetStories {
                 celebration: .confetti
             ),
             StoryBeat(
-                speaker: .narrator, text: "Then — week two. The WHOLE market drops 3% in a day.\nEvery portfolio in the chat bleeds red.\nEveryone's... except Jordan's grandma's?",
+                speaker: .narrator, text: "Then, week two. The WHOLE market drops 3% in a day.\nEvery portfolio in the chat bleeds red.\nEveryone's... except Jordan's grandma's?",
                 mood: .mystery, cily: .worried, haptic: .tap, animation: .reveal
             )
         ],
@@ -1033,7 +1033,7 @@ enum WallStreetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 11 — ws_11 "Bonds" — SEASON FINALE
+    // EPISODE 11: ws_11 "Bonds" (SEASON FINALE)
     // The market shook. Grandma's bonds barely flinched.
     // ─────────────────────────────────────────────────────────────────────
     private static let calmMoney = StoryEpisode(
@@ -1057,7 +1057,7 @@ enum WallStreetStories {
                     "One question hangs over the season finale:\nwhat does Grandma know that the group chat doesn't?",
                     variants: [
                         .money(.noIncomeYet):    "One question hangs over the season finale:\nhow is the calmest investor in this story\nthe one who's never opened a trading app?",
-                        .money(.partTimeJob):    "One question hangs over the season finale:\nyou work for every dollar — so why does Grandma's\nmoney sleep better than yours?"
+                        .money(.partTimeJob):    "One question hangs over the season finale:\nyou work for every dollar, so why does Grandma's\nmoney sleep better than yours?"
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
@@ -1067,10 +1067,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Bonds flip the script: instead of OWNING a company,\nyou LEND money — to a government or a business.\nThey pay you interest, then pay you back. That's the deal.",
+                    "Bonds flip the script: instead of OWNING a company,\nyou LEND money to a government or a business.\nThey pay you interest, then pay you back. That's the deal.",
                     variants: [
                         .age(.youngTeen): "A bond is an IOU you get PAID for.\nLend the US government $1,000 for ten years,\ncollect interest every year, get your $1,000 back.",
-                        .age(.olderTeen): "Bond mechanics: face value, coupon rate, maturity.\nTreasuries are the safest asset on Earth.\nCredit ratings — AAA down to junk — price the default risk."
+                        .age(.olderTeen): "Bond mechanics: face value, coupon rate, maturity.\nTreasuries are the safest asset on Earth.\nCredit ratings, AAA down to junk, price the default risk."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -1085,16 +1085,16 @@ enum WallStreetStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Grandma asks the crew: she has savings she'll need in just 3 years. Stocks for growth — or keep it mostly in bonds?",
+            prompt: "Grandma asks the crew: she has savings she'll need in just 3 years. Stocks for growth, or keep it mostly in bonds?",
             optionA: StoryChoiceOption(
                 icon: "chart.line.uptrend.xyaxis", label: "\"Stocks! Growth always wins.\"", sublabel: "More return is always better", isWise: false,
                 consequence: [
                     StoryBeat(
-                        speaker: .narrator, text: "Stocks CAN drop 20% in a bad year —\nand stay down for a few more.\nGrandma's 3-year clock doesn't have \"a few more.\"",
+                        speaker: .narrator, text: "Stocks CAN drop 20% in a bad year\nand stay down for a few more.\nGrandma's 3-year clock doesn't have \"a few more.\"",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
-                        speaker: .cily, text: "That's the timeline trap. Risk isn't one-size-fits-all —\nit depends on WHEN you need the money.\nAt {age}, decades absorb dips. At 70, bonds do.",
+                        speaker: .cily, text: "That's the timeline trap. Risk isn't one-size-fits-all.\nIt depends on WHEN you need the money.\nAt {age}, decades absorb dips. At 70, bonds do.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -1103,7 +1103,7 @@ enum WallStreetStories {
                 icon: "shield.checkered", label: "\"Bonds. Her clock is short.\"", sublabel: "Match the investment to the timeline", isWise: true,
                 consequence: [
                     StoryBeat(
-                        speaker: .jordan, text: "Grandma approves. Steady interest, money there\nthe exact year she needs it. Meanwhile we stay in stocks —\nbecause our clock runs for decades. Everybody wins.",
+                        speaker: .jordan, text: "Grandma approves. Steady interest, money there\nthe exact year she needs it. Meanwhile we stay in stocks,\nbecause our clock runs for decades. Everybody wins.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -1114,10 +1114,10 @@ enum WallStreetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Season finale, {name}. Look how far you came —\nyou walked in asking what a stock even is.\nYou're walking out with a portfolio brain.",
+                    "Season finale, {name}. Look how far you came.\nYou walked in asking what a stock even is.\nYou're walking out with a portfolio brain.",
                     variants: [
-                        .money(.noIncomeYet):    "Season finale, {name} — and you did it all\nbefore your first paycheck even exists.\nWhen it arrives, it's joining a trained mind.",
-                        .money(.partTimeJob):    "Season finale, {name}. Every shift you work now\nfeeds a system you actually understand —\nstocks for the long game, calm money for the short."
+                        .money(.noIncomeYet):    "Season finale, {name}, and you did it all\nbefore your first paycheck even exists.\nWhen it arrives, it's joining a trained mind.",
+                        .money(.partTimeJob):    "Season finale, {name}. Every shift you work now\nfeeds a system you actually understand:\nstocks for the long game, calm money for the short."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -1129,7 +1129,7 @@ enum WallStreetStories {
             )
         ],
         cliffhanger: StoryBeat(
-            speaker: .narrator, text: "Wall Street is conquered. But money has more worlds —\nand the next one is already loading...",
+            speaker: .narrator, text: "Wall Street is conquered. But money has more worlds,\nand the next one is already loading...",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )

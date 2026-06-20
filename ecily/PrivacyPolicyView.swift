@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Covers: what data is collected, why, how long it's kept,
-//  and full Terms of Service — effective May 2026.
+//  and full Terms of Service, effective May 2026.
 
 import SwiftUI
 

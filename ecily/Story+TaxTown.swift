@@ -4,12 +4,12 @@
 //
 //  Story episodes for Tax Town. Keys must match Lesson.id values in World.swift.
 //
-//  Season arc: a government envelope sits unopened on Jordan's desk — he never
+//  Season arc: a government envelope sits unopened on Jordan's desk. He never
 //  filed last year's return, and it turns out the IRS owes HIM money. Across
 //  eight episodes the crew learns the system beat by beat (Maya gets her first
 //  job and a W-4, the W-2s land in January, FICA gets unmasked, April arrives),
-//  until the finale where YOU file a complete return and Jordan's refund —
-//  one year late — finally comes home.
+//  until the finale where YOU file a complete return and Jordan's refund,
+//  one year late, finally comes home.
 //
 
 import SwiftUI
@@ -28,7 +28,7 @@ enum TaxTownStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — tt_01 "What Are Taxes?"
+    // EPISODE 1, tt_01 "What Are Taxes?"
     // Season hook: Jordan's unopened IRS envelope. Concept: taxes fund the
     // world you use; fear costs money, knowledge refunds it.
     // ─────────────────────────────────────────────────────────────────────
@@ -60,10 +60,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Taxes aren't a monster — they're a membership fee.\nRoads, schools, fire trucks: somebody pays.\nThat somebody is everyone.",
+                    "Taxes aren't a monster. They're a membership fee.\nRoads, schools, fire trucks: somebody pays.\nThat somebody is everyone.",
                     variants: [
-                        .money(.partTimeJob): "You already pay them — check your pay stub.\nRoads, schools, fire trucks: somebody pays.\nYou're officially a member now.",
-                        .money(.allowanceGifts): "You don't pay them yet — but every road\nyou rode today? Somebody's taxes built it.\nSoon that somebody includes you."
+                        .money(.partTimeJob): "You already pay them. Check your pay stub.\nRoads, schools, fire trucks: somebody pays.\nYou're officially a member now.",
+                        .money(.allowanceGifts): "You don't pay them yet. But every road\nyou rode today? Somebody's taxes built it.\nSoon that somebody includes you."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -71,7 +71,7 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "And no — a raise can't shrink your take-home.\nOnly the top slice of your money\never gets the top rate.",
+                    "And no, a raise can't shrink your take-home.\nOnly the top slice of your money\never gets the top rate.",
                     variants: [
                         .age(.youngTeen): "Quick myth check: earning more\nnever means keeping less.\nThe math doesn't work that way.",
                         .age(.olderTeen): "Brackets work in slices: only the dollars\nINSIDE a slice get that slice's rate.\nMarginal rate ≠ effective rate. Big difference."
@@ -100,7 +100,7 @@ enum TaxTownStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Tax fear feeds on mystery.\nOpen the letter — it's almost never\nas bad as the dark makes it.",
+                        text: "Tax fear feeds on mystery.\nOpen the letter. It's almost never\nas bad as the dark makes it.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -134,7 +134,7 @@ enum TaxTownStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "One catch: to claim that refund,\nJordan has to actually FILE.\nAlso — Maya, didn't you get the job?",
+                text: "One catch: to claim that refund,\nJordan has to actually FILE.\nAlso, Maya, didn't you get the job?",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
@@ -146,7 +146,7 @@ enum TaxTownStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — tt_02 "Your First W-4"
+    // EPISODE 2, tt_02 "Your First W-4"
     // Maya's first shift at the smoothie bar. Concept: the W-4 is a dial for
     // withholding; "exempt" is a loan from April-you.
     // ─────────────────────────────────────────────────────────────────────
@@ -162,8 +162,8 @@ enum TaxTownStories {
                 text: StoryText(
                     "Monday. 3:58 PM. Smooth Moves smoothie bar.\nMaya's first shift starts in two minutes.",
                     variants: [
-                        .money(.noIncomeYet): "Monday. 3:58 PM. Smooth Moves smoothie bar.\nMaya's first shift — and your preview\nof what day one looks like.",
-                        .money(.partTimeJob): "Monday. 3:58 PM. Smooth Moves smoothie bar.\nYou remember this feeling — first shift, new badge.\nMaya's about to live it."
+                        .money(.noIncomeYet): "Monday. 3:58 PM. Smooth Moves smoothie bar.\nMaya's first shift, and your preview\nof what day one looks like.",
+                        .money(.partTimeJob): "Monday. 3:58 PM. Smooth Moves smoothie bar.\nYou remember this feeling: first shift, new badge.\nMaya's about to live it."
                     ]
                 ),
                 mood: .hype, cily: .hype, haptic: .medium, animation: .reveal
@@ -183,10 +183,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "The W-4 isn't a test — it's a dial.\nIt tells payroll how much tax to hold back\nfrom every single check.",
+                    "The W-4 isn't a test. It's a dial.\nIt tells payroll how much tax to hold back\nfrom every single check.",
                     variants: [
-                        .money(.partTimeJob): "You filled one of these too, remember?\nIt's a dial — it sets how much tax\ncomes out of every check you get.",
-                        .age(.olderTeen): "No more 'allowances' — the form changed in 2020.\nStep 1 is filing status; for one simple job,\nfill it, sign it, and the default dial works."
+                        .money(.partTimeJob): "You filled one of these too, remember?\nIt's a dial. It sets how much tax\ncomes out of every check you get.",
+                        .age(.olderTeen): "No more 'allowances.' The form changed in 2020.\nStep 1 is filing status; for one simple job,\nfill it, sign it, and the default dial works."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -214,11 +214,11 @@ enum TaxTownStories {
                         speaker: .narrator,
                         text: "The checks DO feel bigger. For months.\nThen April does the real math.",
                         mood: .dread, cily: .worried, haptic: .heavy, animation: .slam,
-                        stat: StoryStat(value: "$412", label: "owed next April — all at once")
+                        stat: StoryStat(value: "$412", label: "owed next April, all at once")
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "\"Exempt\" isn't a cheat code — it's a loan\nfrom April-you. If you don't truly qualify,\nApril-you pays it back with interest in stress.",
+                        text: "\"Exempt\" isn't a cheat code. It's a loan\nfrom April-you. If you don't truly qualify,\nApril-you pays it back with interest in stress.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -265,9 +265,9 @@ enum TaxTownStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — tt_03 "Reading a W-2"
+    // EPISODE 3, tt_03 "Reading a W-2"
     // January: W-2s land. Jordan's old W-2 is the key to his missing refund.
-    // Concept: Box 1 earned, Box 2 already paid — and guard the SSN on it.
+    // Concept: Box 1 earned, Box 2 already paid, and guard the SSN on it.
     // ─────────────────────────────────────────────────────────────────────
     private static let januaryCode = StoryEpisode(
         lessonID: "tt_03",
@@ -282,7 +282,7 @@ enum TaxTownStories {
                     "January 28th. Group chat, 7:14 PM.\nThree W-2s land in three inboxes.",
                     variants: [
                         .money(.noIncomeYet): "January 28th. Group chat, 7:14 PM.\nMaya, Dev and Jordan all just received\nthe same mysterious document: a W-2.",
-                        .money(.partTimeJob): "January 28th. 7:14 PM.\nYour W-2 just hit your inbox.\nSo did Maya's — and hers is causing problems."
+                        .money(.partTimeJob): "January 28th. 7:14 PM.\nYour W-2 just hit your inbox.\nSo did Maya's, and hers is causing problems."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
@@ -314,8 +314,8 @@ enum TaxTownStories {
                 text: StoryText(
                     "Box 2 is money you ALREADY paid.\nIf it's more than you owe, the difference\ncomes back to you. That's all a refund is.",
                     variants: [
-                        .money(.partTimeJob): "Go check your own Box 2 — that's money\nYOU already paid in. If it beats what you owe,\nthe difference comes back. That's a refund.",
-                        .money(.allowanceGifts): "Box 2 is money Maya already paid.\nIf it's more than she owes, it comes back.\nA refund isn't a prize — it's change."
+                        .money(.partTimeJob): "Go check your own Box 2. That's money\nYOU already paid in. If it beats what you owe,\nthe difference comes back. That's a refund.",
+                        .money(.allowanceGifts): "Box 2 is money Maya already paid.\nIf it's more than she owes, it comes back.\nA refund isn't a prize. It's change."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
@@ -341,7 +341,7 @@ enum TaxTownStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "A W-2 carries your SSN — guard it like cash.\nBesides, you don't need the internet.\nYou can read it yourself. Watch.",
+                        text: "A W-2 carries your SSN. Guard it like cash.\nBesides, you don't need the internet.\nYou can read it yourself. Watch.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -357,7 +357,7 @@ enum TaxTownStories {
                         text: "wait. box 2 says $512 and I'll owe way less...\nso the difference comes BACK to me?\nthis box is my favorite box",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle,
-                        stat: StoryStat(value: "$512", label: "Box 2 — already paid in for Maya")
+                        stat: StoryStat(value: "$512", label: "Box 2, already paid in for Maya")
                     )
                 ]
             )
@@ -388,7 +388,7 @@ enum TaxTownStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — tt_04 "FICA Taxes"
+    // EPISODE 4, tt_04 "FICA Taxes"
     // Dev unmasks the 7.65%. Concept: Social Security + Medicare, employer
     // match, and why "off the books" costs more than it saves.
     // ─────────────────────────────────────────────────────────────────────
@@ -407,9 +407,9 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Every check. EXACTLY 7.65% gone.\nNot income tax — that's a separate line.\nThis is something else.",
+                    "Every check. EXACTLY 7.65% gone.\nNot income tax, that's a separate line.\nThis is something else.",
                     variants: [
-                        .money(.partTimeJob): "Check your own stub — it's there too.\nEXACTLY 7.65%, every check.\nNot income tax. Something else."
+                        .money(.partTimeJob): "Check your own stub, it's there too.\nEXACTLY 7.65%, every check.\nNot income tax. Something else."
                     ]
                 ),
                 mood: .tension, cily: .thinking, haptic: .heavy, animation: .slam,
@@ -425,7 +425,7 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Meet FICA: 6.2% Social Security, 1.45% Medicare.\nIt's not a fee — it's retirement checks and\nhealth care for people who clocked in before you.",
+                    "Meet FICA: 6.2% Social Security, 1.45% Medicare.\nIt's not a fee. It's retirement checks and\nhealth care for people who clocked in before you.",
                     variants: [
                         .age(.youngTeen): "It's called FICA. It pays for grandparents'\nretirement checks and doctor visits.\nOne day it pays for yours too."
                     ]
@@ -444,11 +444,11 @@ enum TaxTownStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Maya's coworker says the manager will pay \"off the books — cash, no FICA, keep it all.\" Maya's tempted. Your call?",
+            prompt: "Maya's coworker says the manager will pay \"off the books, cash, no FICA, keep it all.\" Maya's tempted. Your call?",
             optionA: StoryChoiceOption(
                 icon: "dollarsign.circle",
                 label: "\"Cash. Skip the cut.\"",
-                sublabel: "Keep the 7.65% — what could go wrong",
+                sublabel: "Keep the 7.65%, what could go wrong",
                 isWise: false,
                 consequence: [
                     StoryBeat(
@@ -458,7 +458,7 @@ enum TaxTownStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Off the books means off the record.\nThe 7.65% buys you a paper trail —\nand a retirement check with your name on it.",
+                        text: "Off the books means off the record.\nThe 7.65% buys you a paper trail,\nand a retirement check with your name on it.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -471,7 +471,7 @@ enum TaxTownStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Real talk — my pay stubs got me approved\nfor my apartment. Proof of income is power.\nThe 7.65% is the price of being legit.",
+                        text: "Real talk: my pay stubs got me approved\nfor my apartment. Proof of income is power.\nThe 7.65% is the price of being legit.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push,
                         celebration: .sparkle
                     )
@@ -482,10 +482,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Now nothing on a pay stub can ambush you, {name}.\nYou know every line by name —\nand which ones are working for future-you.",
+                    "Now nothing on a pay stub can ambush you, {name}.\nYou know every line by name,\nand which ones are working for future-you.",
                     variants: [
-                        .money(.noIncomeYet): "Your first stub won't ambush you, {name}.\nYou already know every line by name —\nincluding the one working for future-you.",
-                        .money(.partTimeJob): "Your stub has no secrets left, {name}.\nEvery line, named and explained —\nincluding the one working for future-you."
+                        .money(.noIncomeYet): "Your first stub won't ambush you, {name}.\nYou already know every line by name,\nincluding the one working for future-you.",
+                        .money(.partTimeJob): "Your stub has no secrets left, {name}.\nEvery line, named and explained,\nincluding the one working for future-you."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -500,7 +500,7 @@ enum TaxTownStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — tt_05 "Filing Your First Return"
+    // EPISODE 5, tt_05 "Filing Your First Return"
     // April crunch: Jordan files the missed return AND this year's. Concept:
     // filing is checking the math on money already paid; free tools exist.
     // ─────────────────────────────────────────────────────────────────────
@@ -516,7 +516,7 @@ enum TaxTownStories {
                 text: StoryText(
                     "April 12th. 8:02 PM.\nThree days until the filing deadline.\nJordan has never filed a return in his life.",
                     variants: [
-                        .money(.partTimeJob): "April 12th. 8:02 PM.\nThree days until the deadline — and your own\nW-2 is sitting right there too.",
+                        .money(.partTimeJob): "April 12th. 8:02 PM.\nThree days until the deadline, and your own\nW-2 is sitting right there too.",
                         .money(.noIncomeYet): "April 12th. 8:02 PM.\nThree days until the deadline.\nTonight you watch Jordan face the form."
                     ]
                 ),
@@ -539,7 +539,7 @@ enum TaxTownStories {
                 text: StoryText(
                     "Filing is just telling the IRS what you earned\nand checking the math on what you already paid.\nMost first-timers get money BACK.",
                     variants: [
-                        .age(.olderTeen): "The 1040 flow: income, minus deduction,\nequals taxable income. Tax on that,\nminus Box 2 — the leftover is yours or theirs."
+                        .age(.olderTeen): "The 1040 flow: income, minus deduction,\nequals taxable income. Tax on that,\nminus Box 2. The leftover is yours or theirs."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -561,7 +561,7 @@ enum TaxTownStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "A storefront sign glows: \"WE FILE FOR YOU — $129. INSTANT REFUND ADVANCE.\" Jordan reaches for his wallet.",
+            prompt: "A storefront sign glows: \"WE FILE FOR YOU, $129. INSTANT REFUND ADVANCE.\" Jordan reaches for his wallet.",
             optionA: StoryChoiceOption(
                 icon: "creditcard.fill",
                 label: "\"$129? Worth it. Pay.\"",
@@ -616,15 +616,15 @@ enum TaxTownStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: the standard deduction —\nthe legal cheat code\nmost teens don't know they're holding.",
+            text: "Next episode: the standard deduction,\nthe legal cheat code\nmost teens don't know they're holding.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — tt_06 "Tax Deductions 101"
+    // EPISODE 6, tt_06 "Tax Deductions 101"
     // A $149 "Tax Guru" ad vs the free shield everyone already has. Concept:
-    // standard deduction wipes out most teen income — that's why refunds land.
+    // standard deduction wipes out most teen income, which is why refunds land.
     // ─────────────────────────────────────────────────────────────────────
     private static let legalCheatCode = StoryEpisode(
         lessonID: "tt_06",
@@ -634,7 +634,7 @@ enum TaxTownStories {
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
-                text: "Thursday night. Maya's feed.\nAn ad: \"TAX GURU PRO — unlock the SECRET\ndeductions they hide from you. $149.\"",
+                text: "Thursday night. Maya's feed.\nAn ad: \"TAX GURU PRO. Unlock the SECRET\ndeductions they hide from you. $149.\"",
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
             ),
             StoryBeat(
@@ -651,7 +651,7 @@ enum TaxTownStories {
         rising: [
             StoryBeat(
                 speaker: .cily,
-                text: "Here's the real \"secret\": the standard deduction.\nAround $15,000 of income the feds don't tax —\nit adjusts every year. Everyone gets it. Free.",
+                text: "Here's the real \"secret\": the standard deduction.\nAround $15,000 of income the feds don't tax,\nand it adjusts every year. Everyone gets it. Free.",
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
@@ -659,7 +659,7 @@ enum TaxTownStories {
                 text: StoryText(
                     "Maya made $6,400 this year.\nThat's UNDER the deduction.\nHer federal income tax is literally zero.",
                     variants: [
-                        .money(.partTimeJob): "Most teen paychecks land under the deduction —\nyours probably does too. Federal income tax: zero.\nThat's why filing gets your withholding BACK.",
+                        .money(.partTimeJob): "Most teen paychecks land under the deduction,\nyours probably does too. Federal income tax: zero.\nThat's why filing gets your withholding BACK.",
                         .age(.youngTeen): "Maya earned $6,400. The shield covers way more.\nSo the tax on her income? Zero.\nEvery dollar Box 2 held gets returned."
                     ]
                 ),
@@ -667,7 +667,7 @@ enum TaxTownStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "That's why my refund was big.\nEverything Box 2 held back came home.\nThe shield did the work — FICA stays, though.",
+                text: "That's why my refund was big.\nEverything Box 2 held back came home.\nThe shield did the work. FICA stays, though.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .push
             )
         ],
@@ -694,7 +694,7 @@ enum TaxTownStories {
             optionB: StoryChoiceOption(
                 icon: "shield.fill",
                 label: "\"Trust the shield.\"",
-                sublabel: "Standard deduction — automatic, free, huge",
+                sublabel: "Standard deduction: automatic, free, huge",
                 isWise: true,
                 consequence: [
                     StoryBeat(
@@ -710,10 +710,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Less taxable income means less tax —\nthat's the whole game, {name}.\nAnd your opening move is always free.",
+                    "Less taxable income means less tax.\nThat's the whole game, {name}.\nAnd your opening move is always free.",
                     variants: [
-                        .money(.noIncomeYet): "When you start earning, {name},\nthe shield's already up — automatically.\nYour opening move is always free.",
-                        .money(.allowanceGifts): "When real paychecks start, {name},\nthe shield's already up — automatically.\nYour opening move is always free."
+                        .money(.noIncomeYet): "When you start earning, {name},\nthe shield's already up, automatically.\nYour opening move is always free.",
+                        .money(.allowanceGifts): "When real paychecks start, {name},\nthe shield's already up, automatically.\nYour opening move is always free."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -721,19 +721,19 @@ enum TaxTownStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "Federal's settled, then. But —\nhas anyone actually looked at\nthe STATE line on their stub?",
+                text: "Federal's settled, then. But wait,\nhas anyone actually looked at\nthe STATE line on their stub?",
                 mood: .mystery, cily: .thinking, haptic: .tap, animation: .reveal
             )
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Next episode: fifty states, fifty rulebooks.\nWhat does {state} take —\nand what do the zero-tax states know?",
+            text: "Next episode: fifty states, fifty rulebooks.\nWhat does {state} take,\nand what do the zero-tax states know?",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — tt_07 "State Taxes Deep Dive"
+    // EPISODE 7, tt_07 "State Taxes Deep Dive"
     // Jordan weighs two identical job offers in different states. Concept:
     // salary is the headline, take-home is the story.
     // ─────────────────────────────────────────────────────────────────────
@@ -777,7 +777,7 @@ enum TaxTownStories {
                 text: StoryText(
                     "So what about home?\n{statefact}\nThat's YOUR rulebook.",
                     variants: [
-                        .money(.partTimeJob): "Your own stub already answers this —\nfind the state line. {statefact}\nThat's YOUR rulebook.",
+                        .money(.partTimeJob): "Your own stub already answers this.\nFind the state line. {statefact}\nThat's YOUR rulebook.",
                         .money(.allowanceGifts): "You'll meet this on your first stub.\n{statefact}\nThat's YOUR rulebook."
                     ]
                 ),
@@ -790,7 +790,7 @@ enum TaxTownStories {
             )
         ],
         choice: StoryChoice(
-            prompt: "Jordan's thumb hovers over ACCEPT on the offer with the cooler city — zero math done. One sentence before he taps?",
+            prompt: "Jordan's thumb hovers over ACCEPT on the offer with the cooler city, zero math done. One sentence before he taps?",
             optionA: StoryChoiceOption(
                 icon: "hand.thumbsup.fill",
                 label: "\"Vibes. Take the cool city.\"",
@@ -799,7 +799,7 @@ enum TaxTownStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Month one: the state line bites his check.\nSame salary as the other offer —\nhundreds less actually landing each year.",
+                        text: "Month one: the state line bites his check.\nSame salary as the other offer,\nhundreds less actually landing each year.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
@@ -830,7 +830,7 @@ enum TaxTownStories {
                 text: StoryText(
                     "You can price a paycheck in any state now, {name}.\nThat one skill follows you for fifty years.",
                     variants: [
-                        .money(.noIncomeYet): "One day a recruiter quotes you a number, {name} —\nand you'll know exactly which question to ask.\nThat skill follows you for fifty years.",
+                        .money(.noIncomeYet): "One day a recruiter quotes you a number, {name},\nand you'll know exactly which question to ask.\nThat skill follows you for fifty years.",
                         .money(.partTimeJob): "Every offer you ever get, {name},\nyou'll price in take-home, not headline.\nThat skill follows you for fifty years."
                     ]
                 ),
@@ -846,7 +846,7 @@ enum TaxTownStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 8 — tt_08 "Tax Master Challenge" — SEASON FINALE
+    // EPISODE 8, tt_08 "Tax Master Challenge", SEASON FINALE
     // You file a complete mock return while the crew watches. Jordan's
     // year-late refund lands. The kid who feared the envelope runs Tax Town.
     // ─────────────────────────────────────────────────────────────────────
@@ -862,8 +862,8 @@ enum TaxTownStories {
                 text: StoryText(
                     "Season finale. Cily's place.\nOne mock W-2 with your name on it.\nOne blank return. The whole crew watching.",
                     variants: [
-                        .money(.noIncomeYet): "Season finale. Cily's place.\nA practice W-2 with YOUR name on it —\nyour first return, before your first paycheck.",
-                        .money(.partTimeJob): "Season finale. Cily's place.\nA mock W-2 with your name on it —\nand this time, you know every box on sight."
+                        .money(.noIncomeYet): "Season finale. Cily's place.\nA practice W-2 with YOUR name on it:\nyour first return, before your first paycheck.",
+                        .money(.partTimeJob): "Season finale. Cily's place.\nA mock W-2 with your name on it,\nand this time, you know every box on sight."
                     ]
                 ),
                 mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
@@ -875,16 +875,16 @@ enum TaxTownStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "My refund hit yesterday, by the way.\nOne year late. Don't be me — be you.",
+                text: "My refund hit yesterday, by the way.\nOne year late. Don't be me. Be you.",
                 mood: .triumph, cily: .happy, haptic: .medium, animation: .push,
-                stat: StoryStat(value: "$738", label: "Jordan's refund — claimed, finally")
+                stat: StoryStat(value: "$738", label: "Jordan's refund, claimed at last")
             )
         ],
         rising: [
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Run the flow: wages from Box 1,\nsubtract the standard deduction,\ntax the rest — minus Box 2 already paid.",
+                    "Run the flow: wages from Box 1,\nsubtract the standard deduction,\ntax the rest, then minus Box 2 already paid.",
                     variants: [
                         .age(.olderTeen): "Full flow: income to AGI, minus the standard\ndeduction, tax the taxable income,\nsubtract withholding. The remainder settles it."
                     ]
@@ -899,10 +899,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .maya,
                 text: StoryText(
-                    "and boxes 4 and 6 just sit there for info —\nFICA doesn't come back. i KNOW things now.",
+                    "and boxes 4 and 6 just sit there for info.\nFICA doesn't come back. i KNOW things now.",
                     variants: [
-                        .money(.partTimeJob): "and boxes 4 and 6 just sit there for info —\nyour FICA doesn't come back. we KNOW things now.",
-                        .money(.allowanceGifts): "and boxes 4 and 6 just sit there for info —\nFICA never comes back. we KNOW things now."
+                        .money(.partTimeJob): "and boxes 4 and 6 just sit there for info.\nyour FICA doesn't come back. we KNOW things now.",
+                        .money(.allowanceGifts): "and boxes 4 and 6 just sit there for info.\nFICA never comes back. we KNOW things now."
                     ]
                 ),
                 mood: .hype, cily: .happy, haptic: .tick, animation: .drift
@@ -947,10 +947,10 @@ enum TaxTownStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Filed. Refund secured. Season complete.\n{Name} — the kid who feared the envelope\nis now who the group chat calls in April.",
+                    "Filed. Refund secured. Season complete.\n{Name}, the kid who feared the envelope,\nis now who the group chat calls in April.",
                     variants: [
-                        .money(.noIncomeYet): "Filed — before your first real paycheck even exists.\nWhen it finally lands, {name},\nTax Town will already live in your head.",
-                        .money(.allowanceGifts): "Filed. Season complete.\n{Name} — the kid on allowance just out-taxed\nevery adult who pays $129 in a strip mall."
+                        .money(.noIncomeYet): "Filed, before your first real paycheck even exists.\nWhen it finally lands, {name},\nTax Town will already live in your head.",
+                        .money(.allowanceGifts): "Filed. Season complete.\n{Name}, the kid on allowance, just out-taxed\nevery adult who pays $129 in a strip mall."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift,
@@ -959,7 +959,7 @@ enum TaxTownStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Tax Town goes quiet behind you.\nBut across the river, a new city glows —\nand it's been keeping a score on you all along.",
+            text: "Tax Town goes quiet behind you.\nBut across the river, a new city glows,\nand it's been keeping a score on you all along.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )

@@ -1,5 +1,5 @@
 //
-//  PaycheckTearCanvas.swift — tt_04 "FICA & Paycheck Deductions" — TEAR IT OPEN.
+//  PaycheckTearCanvas.swift, tt_04 "FICA & Paycheck Deductions", TEAR IT OPEN.
 //  Stage 1 tear deductions off a pay stub · Stage 2 flip pieces to see where
 //  the money goes · Stage 3 scale gross pay until deductions pass $100.
 //
@@ -9,7 +9,7 @@ import SwiftUI
 struct PaycheckTearCanvas: View {
     let context: BespokeCanvasContext
 
-    // MARK: Fixed lesson data (no Date, no random — fully scripted)
+    // MARK: Fixed lesson data (no Date, no random, fully scripted)
 
     private struct Deduction: Identifiable {
         let id: Int
@@ -23,7 +23,7 @@ struct PaycheckTearCanvas: View {
     private let deductions: [Deduction] = [
         .init(id: 0, name: "SOCIAL SECURITY", rate: "6.2%", amount: 37.20,
               icon: "person.2.fill",
-              destination: "Pays today's retirees' checks right now — and every dollar earns you credits toward your own check someday."),
+              destination: "Pays today's retirees' checks right now, and every dollar earns you credits toward your own check someday."),
         .init(id: 1, name: "MEDICARE", rate: "1.45%", amount: 8.70,
               icon: "cross.case.fill",
               destination: "Hospital insurance waiting for you at 65. You're pre-paying the premium with every check."),
@@ -80,19 +80,19 @@ struct PaycheckTearCanvas: View {
 
                 if stage1Done {
                     StageInsight(
-                        text: "You never saw that $99.90. It was gone before the money touched your account — that's why it's called withholding.",
+                        text: "You never saw that $99.90. It was gone before the money touched your account, that's why it's called withholding.",
                         fg: context.fg)
                 }
                 if showStage2 { stageTwo.transition(reveal) }
                 if stage2Done {
                     StageInsight(
-                        text: "FICA is 7.65% of every check for life. Withholding is just an estimate — file in April and the extra comes back.",
+                        text: "FICA is 7.65% of every check for life. Withholding is just an estimate, file in April and the extra comes back.",
                         fg: context.fg)
                 }
                 if showStage3 { stageThree.transition(reveal) }
                 if allDone {
                     StageInsight(
-                        text: "FICA never sleeps and never changes — 7.65% from your first dollar to your last. The income tax is the only part you control.",
+                        text: "FICA never sleeps and never changes, 7.65% from your first dollar to your last. The income tax is the only part you control.",
                         fg: context.fg)
                 }
             }
@@ -108,7 +108,7 @@ struct PaycheckTearCanvas: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Allcaps mono label — the document voice of the stub.
+    /// Allcaps mono label, the document voice of the stub.
     private func tag(_ text: String, size: CGFloat = 10, tracking: Double = 1.5,
                      color: Color) -> some View {
         Text(text)
@@ -139,7 +139,7 @@ struct PaycheckTearCanvas: View {
             .frame(height: 1)
     }
 
-    // MARK: - Stage 1 — the pay stub
+    // MARK: - Stage 1, the pay stub
 
     private var stubCard: some View {
         VStack(spacing: 0) {
@@ -259,7 +259,7 @@ struct PaycheckTearCanvas: View {
         context.onStageComplete(0)
     }
 
-    // MARK: - Stage 2 — who gets it
+    // MARK: - Stage 2, who gets it
 
     private var stageTwo: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -346,7 +346,7 @@ struct PaycheckTearCanvas: View {
         context.onStageComplete(1)
     }
 
-    // MARK: - Stage 3 — scale it
+    // MARK: - Stage 3, scale it
 
     private var stageThree: some View {
         let deducted = totalDeductions(gross)
@@ -488,7 +488,7 @@ struct PaycheckTearCanvas: View {
     }
 }
 
-/// A straight horizontal line — dashed, it reads as the stub's perforation.
+/// A straight horizontal line, dashed, it reads as the stub's perforation.
 private struct PaycheckPerfLine: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()

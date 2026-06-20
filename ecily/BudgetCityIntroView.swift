@@ -1,5 +1,5 @@
 // BudgetCityIntroView.swift
-// ecily — First-visit cinematic for Budget City.
+// ecily, First-visit cinematic for Budget City.
 // Two slides: premise → stakes → "BEGIN SEASON 1"
 
 import SwiftUI
@@ -23,7 +23,7 @@ struct BudgetCityIntroView: View {
         ),
         (
             headline: "Seven chapters.\nOne season.",
-            body: "Every choice you make — rent, groceries, subscriptions, a mall temptation, an ER bill — affects the same balance. The decisions compound.",
+            body: "Every choice you make, rent, groceries, subscriptions, a mall temptation, an ER bill, affects the same balance. The decisions compound.",
             icon: "chart.line.uptrend.xyaxis"
         ),
     ]

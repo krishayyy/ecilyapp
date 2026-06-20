@@ -1,5 +1,5 @@
 // SocialModels.swift
-// ecily — Social layer: challenges, leaderboard, friends
+// ecily, Social layer: challenges, leaderboard, friends
 
 import Foundation
 import SwiftUI
@@ -30,7 +30,7 @@ struct StockChallenge: Codable, Identifiable {
     var opponentPortfolio: ChallengePortfolio
     var winnerID: String?
 
-    // Computed — not stored
+    // Computed, not stored
     var creatorReturnPct: Double {
         startingAmount > 0
             ? ((creatorPortfolio.totalValue - startingAmount) / startingAmount) * 100
@@ -118,7 +118,7 @@ struct LeaderboardEntry: Identifiable {
         String(format: "%@%.2f%%", returnPct >= 0 ? "+" : "", returnPct)
     }
 
-    /// SF Symbol for podium ranks (1–3); nil for everyone else —
+    /// SF Symbol for podium ranks (1–3); nil for everyone else, 
     /// call sites render `Image(systemName:)` tinted with `rankBadgeColor`,
     /// falling back to `Text("\(rank)")` when nil.
     var rankBadgeSymbol: String? {
@@ -203,7 +203,7 @@ struct TradingLeague: Codable, Identifiable {
     var seasonStartValue: Double = 0   // portfolio totalValue when the season began
     var maxMembers: Int               // 4–8
     var createdAt: Date
-    var isSettling: Bool?             // transient lock — set atomically during week settlement
+    var isSettling: Bool?             // transient lock, set atomically during week settlement
     var settlingStartedAt: Date?      // used to reclaim stale locks (crash recovery)
 
     enum LeagueStatus: String, Codable {
@@ -261,7 +261,7 @@ struct LeagueMemberStats: Codable, Identifiable {
 // MARK: - League Matchup
 
 struct LeagueMatchup: Codable, Identifiable {
-    var id: String            // "w{week}_{uid1}_{uid2}" — uid1 < uid2 alphabetically
+    var id: String            // "w{week}_{uid1}_{uid2}", uid1 < uid2 alphabetically
     var leagueID: String
     var week: Int
     var player1UID: String
@@ -343,7 +343,7 @@ struct ChallengeTip {
         ),
         ChallengeTip(
             headline: "Pick a sector you know",
-            body: "Invest in what you understand. Tech, gaming, food — if you use it, you can judge it.",
+            body: "Invest in what you understand. Tech, gaming, food, if you use it, you can judge it.",
             icon: "lightbulb.fill"
         ),
         ChallengeTip(

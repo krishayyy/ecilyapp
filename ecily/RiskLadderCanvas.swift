@@ -2,10 +2,10 @@
 //  RiskLadderCanvas.swift
 //  ecily
 //
-//  ws_09 "Risk vs Reward" — MATCH THE MONEY.
+//  ws_09 "Risk vs Reward", MATCH THE MONEY.
 //  Savings goals come off a card stack and the learner places each on a rung
 //  of the risk ladder: checking, HYSA, index funds. Mismatches teach through
-//  consequences — concert money in stocks meets a 20% dip the week of the
+//  consequences, concert money in stocks meets a 20% dip the week of the
 //  show. Stage 2 reruns the ladder with harder horizons. Tap-to-place keeps
 //  every placement fully accessible; no drag-only paths.
 //
@@ -57,7 +57,7 @@ struct RiskLadderCanvas: View {
     private static let round1: [Goal] = [
         .init(title: "Concert next month", icon: "music.mic", amount: "$150", answer: .checking,
               whyNot: [
-                .hysa: "One month is too short even for a HYSA — a transfer delay or hold and you're buying tickets with hope. Next-month money lives in checking.",
+                .hysa: "One month is too short even for a HYSA, a transfer delay or hold and you're buying tickets with hope. Next-month money lives in checking.",
                 .index: "A normal 20% dip turns $150 into $120 the week of the show. The market does not care about your tickets."
               ]),
         .init(title: "Car in 2 years", icon: "car.fill", amount: "$6,000", answer: .hysa,
@@ -67,7 +67,7 @@ struct RiskLadderCanvas: View {
               ]),
         .init(title: "Retirement in 50 years", icon: "sunrise.fill", amount: "$100/mo", answer: .index,
               whyNot: [
-                .checking: "Fifty years at 0% is a slow-motion disaster — 3% inflation cuts buying power by more than three quarters.",
+                .checking: "Fifty years at 0% is a slow-motion disaster, 3% inflation cuts buying power by more than three quarters.",
                 .hysa: "Safe, but at 4% vs 7%, $100 a month for 50 years lands near $190,000 instead of roughly $545,000. Decades-long money can afford the dips."
               ])
     ]
@@ -75,23 +75,23 @@ struct RiskLadderCanvas: View {
     private static let round2: [Goal] = [
         .init(title: "Emergency fund", icon: "cross.case.fill", amount: "3 months", answer: .hysa,
               whyNot: [
-                .checking: "Close — it must stay liquid. But emergencies are rare, and a HYSA stays reachable in days while paying ~4% the whole time it waits.",
-                .index: "Emergencies and crashes love arriving together — that's selling at the bottom, the one move that locks losses in."
+                .checking: "Close, it must stay liquid. But emergencies are rare, and a HYSA stays reachable in days while paying ~4% the whole time it waits.",
+                .index: "Emergencies and crashes love arriving together, that's selling at the bottom, the one move that locks losses in."
               ]),
         .init(title: "Spring break in 6 months", icon: "sun.max.fill", amount: "$400", answer: .hysa,
               whyNot: [
-                .checking: "Six months is long enough to get paid for the patience — a HYSA earns while it waits and a transfer takes days, not weeks.",
+                .checking: "Six months is long enough to get paid for the patience, a HYSA earns while it waits and a transfer takes days, not weeks.",
                 .index: "Six months is one bad headline away from a smaller trip. Too short for stocks."
               ]),
         .init(title: "House fund in 12+ years", icon: "house.fill", amount: "$40,000 goal", answer: .index,
               whyNot: [
                 .checking: "Twelve years at 0% means inflation quietly shrinks the fund every single year.",
-                .hysa: "Safe, but twelve years is long enough to ride out the dips — at 4% instead of 7% you leave tens of thousands of growth behind."
+                .hysa: "Safe, but twelve years is long enough to ride out the dips, at 4% instead of 7% you leave tens of thousands of growth behind."
               ])
     ]
 
-    private static let insight1 = "The ladder rule: match the rung to the deadline. Months away → checking. A few years → HYSA. Decades → index funds. Risk isn't good or bad — it's a tool with a time requirement."
-    private static let insight2 = "Harder calls, same rule — and you made them. When the money and the deadline match, a market crash is an inconvenience, not a catastrophe."
+    private static let insight1 = "The ladder rule: match the rung to the deadline. Months away → checking. A few years → HYSA. Decades → index funds. Risk isn't good or bad, it's a tool with a time requirement."
+    private static let insight2 = "Harder calls, same rule, and you made them. When the money and the deadline match, a market crash is an inconvenience, not a catastrophe."
 
     // MARK: State
 
@@ -125,7 +125,7 @@ struct RiskLadderCanvas: View {
                 if stage < 2 {
                     Text(stage == 0
                          ? "Tap the rung where each goal's money should live. Wrong rung, real consequence."
-                         : "Round two — trickier deadlines. Same rule: the deadline picks the rung.")
+                         : "Round two, trickier deadlines. Same rule: the deadline picks the rung.")
                         .font(EcilyDesign.Fonts.display(14, weight: .medium))
                         .foregroundColor(fg.opacity(0.7))
                         .lineSpacing(2)

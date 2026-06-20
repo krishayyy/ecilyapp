@@ -13,7 +13,7 @@
 //    Refactoring source is out of bounds for this suite, so each formula is
 //    re-implemented here from the canvases' documented parameters and the
 //    on-screen claims are asserted against the recomputation. The one shared
-//    INTERNAL surface — FinancialFacts bracket constants in World.swift —
+//    INTERNAL surface, FinancialFacts bracket constants in World.swift, 
 //    is consumed directly, so a bracket-table update breaks these tests
 //    exactly when it would change the canvas numbers.
 //  - Debt fixtures mirror InterestSnowballCanvas.debts verbatim:
@@ -29,7 +29,7 @@ import Foundation
 
 struct AnnuityMathTests {
 
-    /// Future value of a monthly annuity: PMT × ((1 + i)^n − 1) / i, i = r/12 —
+    /// Future value of a monthly annuity: PMT × ((1 + i)^n − 1) / i, i = r/12, 
     /// the exact formula CompoundCurveCanvas.annuityFV draws every curve from.
     private func annuityFV(months: Int, monthly: Double, annualRatePct: Double = 7) -> Double {
         let i = annualRatePct / 100 / 12
@@ -50,7 +50,7 @@ struct AnnuityMathTests {
 
     @Test func startAgeGapSixteenVersusTwentySix() {
         // Stage 2: $12,000 more in deposits (10 extra years × $100/mo), but the
-        // gap at 66 is enormous — and must exceed the extra deposits many-fold.
+        // gap at 66 is enormous, and must exceed the extra deposits many-fold.
         let early = annuityFV(months: (66 - 16) * 12, monthly: 100)   // 600 months
         let late = annuityFV(months: (66 - 26) * 12, monthly: 100)    // 480 months
         let gap = early - late
@@ -60,7 +60,7 @@ struct AnnuityMathTests {
 
     @Test func stageThreeGoalIsReachableInsideTheSliderRange() {
         // Stage 3 asks for the monthly that crosses $1M by 66 starting at 18
-        // (576 months) on a $25-$400 slider — the answer must live inside it.
+        // (576 months) on a $25-$400 slider, the answer must live inside it.
         let i = 0.07 / 12
         let factor = (pow(1 + i, 576.0) - 1) / i
         let needed = (1_000_000 / factor).rounded(.up)
@@ -109,7 +109,7 @@ struct MarginalTaxMathTests {
     }
 
     @Test func theMythNumberIsNotTheRealBill() {
-        // "22% on everything" would be $13,200 — the whole lesson is that the
+        // "22% on everything" would be $13,200, the whole lesson is that the
         // marginal bill comes in far below the flat-rate myth.
         let real = tax(on: 60_000)
         #expect(real < 60_000 * 0.22)
@@ -119,7 +119,7 @@ struct MarginalTaxMathTests {
 
     @Test func aRaiseAcrossTheBracketLineNeverShrinksTakeHome() {
         // Stage 2's raise test: $50,000 → $52,000 crosses the $50,400 line.
-        // Only $1,600 gets the 22% rate, $400 the 12% — extra tax is exactly
+        // Only $1,600 gets the 22% rate, $400 the 12%, extra tax is exactly
         // $400, so extra take-home is exactly $1,600.
         let extraTax = tax(on: 52_000) - tax(on: 50_000)
         let below = FinancialFacts.bracket12Top - 50_000          // $400 at 12%
@@ -229,7 +229,7 @@ struct DebtStrategyMathTests {
     }
 
     @Test func strategyInterestTotalsMatchTheCanvasNumbers() {
-        // Pinned values from the amortization sim — these are the figures the
+        // Pinned values from the amortization sim, these are the figures the
         // ValuePills display, so a drifting sim shows up here first.
         #expect(abs(avalanche.totalInterest - 1_060.20) < 1.0)
         #expect(abs(even.totalInterest - 1_355.94) < 1.0)
@@ -245,7 +245,7 @@ struct DebtStrategyMathTests {
 
     @Test func everyStrategyActuallyKillsAllDebtWithinTheSimCap() {
         for (name, result) in [("even", even), ("snowball", snowball), ("avalanche", avalanche)] {
-            #expect(result.months < 600, "\(name) never paid off — sim hit the cap")
+            #expect(result.months < 600, "\(name) never paid off, sim hit the cap")
             #expect(result.months <= 30, "\(name) took \(result.months) months; expected ≈ 27-28")
             #expect(result.totalInterest > 0)
         }

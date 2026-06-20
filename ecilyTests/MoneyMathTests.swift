@@ -7,11 +7,11 @@
 //
 //  NOTE on scope (intentional, not an oversight):
 //  - EcilyMoneyKit.swift contains only visual components and a *private*
-//    currency formatter — it has no testable math API. The model-level
+//    currency formatter, it has no testable math API. The model-level
 //    compound-interest API in the codebase is
 //    MoneyRaceChallenge.Account.balance(startAmount:after:), tested here.
 //  - A monthly-contribution annuity ("$100/mo at 7% for 10 years") does not
-//    exist as a model API anywhere in the app — the only pow()-based
+//    exist as a model API anywhere in the app, the only pow()-based
 //    projections outside LessonGameModels live in private computed properties
 //    inside views (ShopView, SaveView, TimeMachineCanvas) and cannot be
 //    tested without refactoring source, which this suite must not do.
@@ -151,7 +151,7 @@ struct PortfolioMathTests {
         let avg = ((lot1Price * lot1Shares) + (lot2Price * lot2Shares)) / totalShares
         #expect(avg == 60)   // weighted average cost
 
-        // Sell 5 @ $80 — same realized-P&L formula as portfolioSell.
+        // Sell 5 @ $80, same realized-P&L formula as portfolioSell.
         let sellShares = 5.0, sellPrice = 80.0
         let realized = (sellPrice - avg) * sellShares
         #expect(realized == 100)   // (80 - 60) * 5

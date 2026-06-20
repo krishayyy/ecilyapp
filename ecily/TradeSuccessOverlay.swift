@@ -2,7 +2,7 @@
 //  TradeSuccessOverlay.swift
 //  ecily
 //
-//  Calm "order filled" confirmation shown by TradeOrderSheet — identical
+//  Calm "order filled" confirmation shown by TradeOrderSheet, identical
 //  ring/badge/rolling numbers for both sides; the sell moment is not a
 //  cheaper sibling of the buy moment. Copy is parameterized per side.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
@@ -13,9 +13,9 @@ struct TradeSuccessOverlay: View {
     let side: TradeOrderSheet.Side
     let quote: StockQuote
     let shares: Double
-    /// Total invested on a buy, proceeds on a sell — both shares × price.
+    /// Total invested on a buy, proceeds on a sell, both shares × price.
     let amount: Double
-    /// Drives the entrance choreography — pass the presenting sheet's
+    /// Drives the entrance choreography, pass the presenting sheet's
     /// `tradeSuccess` state so the spring fires on reveal.
     let shown: Bool
 
@@ -30,7 +30,7 @@ struct TradeSuccessOverlay: View {
         let green = EcilyDesign.Colors.wallStreetGreen
         return VStack(spacing: EcilyDesign.Spacing.lg) {
             Spacer()
-            // Check ring — springs in from small, with a pulsing halo
+            // Check ring, springs in from small, with a pulsing halo
             ZStack {
                 Circle().fill(green.opacity(0.10)).frame(width: 116, height: 116)
                 Circle().stroke(green.opacity(0.28), lineWidth: 2).frame(width: 116, height: 116)
@@ -63,7 +63,7 @@ struct TradeSuccessOverlay: View {
             }
             .padding(.horizontal, EcilyDesign.Spacing.xl)
 
-            // Position / proceeds summary — numbers roll up into place
+            // Position / proceeds summary, numbers roll up into place
             HStack(spacing: 0) {
                 VStack(spacing: 5) {
                     Text(isBuy ? "SHARES" : "SHARES SOLD")
@@ -95,7 +95,7 @@ struct TradeSuccessOverlay: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        // Subtle confirmation blip — money landed, not a jackpot.
+        // Subtle confirmation blip, money landed, not a jackpot.
         .onAppear { EcilySound.play(.correct) }
         .transition(.asymmetric(
             insertion: .opacity.combined(with: .offset(y: 10)),

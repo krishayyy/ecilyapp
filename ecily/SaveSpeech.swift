@@ -14,7 +14,7 @@ import AVFoundation
 // MARK: - Speech Recognizer
 
 /// Wraps SFSpeechRecognizer + AVAudioEngine for live, on-device dictation.
-/// Not @MainActor on purpose — the audio tap runs off the main thread, so we
+/// Not @MainActor on purpose, the audio tap runs off the main thread, so we
 /// hop back to main explicitly for all @Published mutations.
 final class SpeechRecognizer: ObservableObject {
     @Published var transcript: String = ""

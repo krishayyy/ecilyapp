@@ -3,7 +3,7 @@
 //  ecily
 //
 //  Story episodes for Money Mindset. Keys must match Lesson.id values in
-//  World.swift (Curriculum.mindset). Season arc: "Mind Games" — Maya's raise,
+//  World.swift (Curriculum.mindset). Season arc: "Mind Games". Maya's raise,
 //  the drop, the someday car, the scam, the guru, and the plan that ties it
 //  all together. Episode order follows the world's lesson order:
 //  mm_01…mm_05, mm_07, mm_08, mm_09, mm_10, then mm_06 (the finale).
@@ -27,7 +27,7 @@ enum MoneyMindsetStories {
     ]
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 1 — mm_01 "Behavioral Finance"
+    // EPISODE 1: mm_01 "Behavioral Finance"
     // Loss aversion: Maya's practice portfolio dips and her brain screams
     // SELL. The concept that resolves it: losses feel 2x worse than gains.
     // ─────────────────────────────────────────────────────────────────────
@@ -68,14 +68,14 @@ enum MoneyMindsetStories {
                     "It's called loss aversion.\nLosing $20 hurts about twice as much\nas finding $20 feels good.",
                     variants: [
                         .age(.youngTeen): "It's called loss aversion.\nLosing $20 stings way harder\nthan finding $20 feels good.",
-                        .age(.olderTeen): "Loss aversion — Kahneman and Tversky.\nLosses register roughly 2x stronger than gains.\nYour portfolio app exploits that daily."
+                        .age(.olderTeen): "Loss aversion, from Kahneman and Tversky.\nLosses register roughly 2x stronger than gains.\nYour portfolio app exploits that daily."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "My first year investing, I sold the first dip.\nWatched it recover the next month — without me.\nThe fear was real. The emergency wasn't.",
+                text: "My first year investing, I sold the first dip.\nWatched it recover the next month, without me.\nThe fear was real. The emergency wasn't.",
                 mood: .tension, cily: .worried, haptic: .tap, animation: .push
             ),
             StoryBeat(
@@ -125,7 +125,7 @@ enum MoneyMindsetStories {
                     "You just caught your brain mid-glitch, {name}.\nMost adults never learn that move.",
                     variants: [
                         .money(.noIncomeYet):    "You spotted the glitch before Maya did, {name}.\nWhen real money shows up, you'll already be immune.",
-                        .money(.partTimeJob):    "You earn real money, {name} — which means\nyour brain will run this exact glitch on you. Now you'll see it coming."
+                        .money(.partTimeJob):    "You earn real money, {name}, which means\nyour brain will run this exact glitch on you. Now you'll see it coming."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift, celebration: .confetti
@@ -139,7 +139,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 2 — mm_02 "Lifestyle Inflation"
+    // EPISODE 2: mm_02 "Lifestyle Inflation"
     // Maya's raise from $12 to $15/hr evaporates into upgrades. The 50%
     // rule resolves it: save half of every raise automatically.
     // ─────────────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ enum MoneyMindsetStories {
                 text: StoryText(
                     "GUESS WHO GOT A RAISE.\n$12 to $15 an hour. I'm basically rich.\nFirst stop: better everything.",
                     variants: [
-                        .money(.partTimeJob): "GUESS WHO GOT A RAISE.\n$12 to $15 an hour — same week as your bump.\nFirst stop: better everything."
+                        .money(.partTimeJob): "GUESS WHO GOT A RAISE.\n$12 to $15 an hour, same week as your bump.\nFirst stop: better everything."
                     ]
                 ),
                 mood: .hype, cily: .hype, haptic: .medium, animation: .reveal
@@ -176,7 +176,7 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Lifestyle inflation. Expenses rise to meet income.\nNew phone plan, daily boba, premium everything —\nthe raise got spent before she noticed.",
+                    "Lifestyle inflation. Expenses rise to meet income.\nNew phone plan, daily boba, premium everything.\nThe raise got spent before she noticed.",
                     variants: [
                         .age(.youngTeen): "It's called lifestyle inflation.\nMore money came in, so more money went out.\nThe raise got eaten by tiny upgrades.",
                         .age(.olderTeen): "Parkinson's Law, income edition:\nexpenses expand to fill the paycheck.\nHigher income, identical net worth."
@@ -186,7 +186,7 @@ enum MoneyMindsetStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Quick {state} check: {statefact}\nRaises above that floor are where wealth starts —\nif they don't evaporate.",
+                text: "Quick {state} check: {statefact}\nRaises above that floor are where wealth starts,\nif they don't evaporate.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             ),
             StoryBeat(
@@ -210,7 +210,7 @@ enum MoneyMindsetStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Upgrades feel amazing for about two weeks —\nthen they're just the new normal.\nThat's hedonic adaptation. The raise deserved better.",
+                        text: "Upgrades feel amazing for about two weeks,\nthen they're just the new normal.\nThat's hedonic adaptation. The raise deserved better.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -233,10 +233,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You lived without the raise yesterday, {name}.\nKeep living without half of it — forever.\nThat's the whole trick.",
+                    "You lived without the raise yesterday, {name}.\nKeep living without half of it, forever.\nThat's the whole trick.",
                     variants: [
-                        .money(.noIncomeYet):    "Your first raise hasn't happened yet, {name} —\nwhich means you get to set the rule before the money arrives.\nHalf saved, automatically. Forever.",
-                        .money(.allowanceGifts): "Allowance bump, birthday cash, first paycheck —\nsame rule works for all of it, {name}.\nHalf saved before you feel it."
+                        .money(.noIncomeYet):    "Your first raise hasn't happened yet, {name},\nso you get to set the rule before the money arrives.\nHalf saved, automatically. Forever.",
+                        .money(.allowanceGifts): "Allowance bump, birthday cash, first paycheck.\nSame rule works for all of it, {name}.\nHalf saved before you feel it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift, celebration: .confetti
@@ -250,9 +250,9 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 3 — mm_03 "Delayed Gratification"
-    // The sneaker drop vs. the $100 that could become $2,500. Waiting —
-    // made automatic, not willpower-based — resolves the tension.
+    // EPISODE 3: mm_03 "Delayed Gratification"
+    // The sneaker drop vs. the $100 that could become $2,500. Waiting,
+    // made automatic, not willpower-based, resolves the tension.
     // ─────────────────────────────────────────────────────────────────────
     private static let theDrop = StoryEpisode(
         lessonID: "mm_03",
@@ -283,17 +283,17 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "That $2,500 number isn't a trick.\nIt's the same $100 — you just let time work on it.\nWaiting is the one skill that predicts wealth.",
+                    "That $2,500 number isn't a trick.\nIt's the same $100, you just let time work on it.\nWaiting is the one skill that predicts wealth.",
                     variants: [
                         .age(.youngTeen): "Same $100, two endings:\nspent today, or grown 25x by the time you retire.\nThe only difference is waiting.",
-                        .age(.olderTeen): "Hyperbolic discounting — your brain overprices NOW.\nThe marshmallow study tracked it for decades:\nthe kids who could wait kept winning."
+                        .age(.olderTeen): "Hyperbolic discounting: your brain overprices NOW.\nThe marshmallow study tracked it for decades.\nThe kids who could wait kept winning."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Waiting isn't suffering.\nIt's deciding on purpose instead of on impulse.\nYou can still buy the shoes — consciously.",
+                text: "Waiting isn't suffering.\nIt's deciding on purpose instead of on impulse.\nYou can still buy the shoes, just consciously.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             ),
             StoryBeat(
@@ -317,7 +317,7 @@ enum MoneyMindsetStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "No shame — your brain is built to want NOW.\nThat's exactly why the 48-hour rule exists:\nit makes waiting automatic instead of heroic.",
+                        text: "No shame. Your brain is built to want NOW.\nThat's exactly why the 48-hour rule exists:\nit makes waiting automatic instead of heroic.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -357,7 +357,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 4 — mm_04 "Financial Goal Setting"
+    // EPISODE 4: mm_04 "Financial Goal Setting"
     // "Saving for a car" vs. a number, a deadline, and a monthly target.
     // Reverse-engineering the goal resolves the episode.
     // ─────────────────────────────────────────────────────────────────────
@@ -388,10 +388,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "'Save money' isn't a goal — it's a mood.\nA goal has a number, a deadline,\nand a monthly target you can actually hit.",
+                    "'Save money' isn't a goal, it's a mood.\nA goal has a number, a deadline,\nand a monthly target you can actually hit.",
                     variants: [
-                        .money(.noIncomeYet):    "'Save money' isn't a goal — it's a mood.\nA real goal has a number and a deadline,\neven before the income shows up.",
-                        .money(.allowanceGifts): "'Save money' isn't a goal — it's a mood.\nA real goal turns allowance and birthday cash\ninto a number with a deadline."
+                        .money(.noIncomeYet):    "'Save money' isn't a goal, it's a mood.\nA real goal has a number and a deadline,\neven before the income shows up.",
+                        .money(.allowanceGifts): "'Save money' isn't a goal, it's a mood.\nA real goal turns allowance and birthday cash\ninto a number with a deadline."
                     ]
                 ),
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
@@ -399,7 +399,7 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "Reverse-engineer it.\n$2,400 car in 12 months = $200 a month.\nCan't hit $200? Change the car or the timeline — not the math.",
+                    "Reverse-engineer it.\n$2,400 car in 12 months = $200 a month.\nCan't hit $200? Change the car or the timeline, not the math.",
                     variants: [
                         .age(.youngTeen): "Work backwards.\n$240 AirPods by Christmas = $30 a month for 8 months.\nSuddenly the dream has instructions.",
                         .age(.olderTeen): "Reverse-engineer with the horizon in mind:\nunder a year, it lives in a high-yield savings account.\nDivide the target by the months. That's the whole plan."
@@ -409,7 +409,7 @@ enum MoneyMindsetStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "My car took 14 months to buy.\nI knew it would — month one, I did the division.\nA deadline you chose never feels like a punishment.",
+                text: "My car took 14 months to buy.\nI knew it would. Month one, I did the division.\nA deadline you chose never feels like a punishment.",
                 mood: .calm, cily: .happy, haptic: .tap, animation: .push
             )
         ],
@@ -428,7 +428,7 @@ enum MoneyMindsetStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's not a Maya problem — it's a design problem.\nPay the goal first, on a schedule,\nand 'left over' becomes the fun money instead.",
+                        text: "That's not a Maya problem, it's a design problem.\nPay the goal first, on a schedule,\nand 'left over' becomes the fun money instead.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -453,7 +453,7 @@ enum MoneyMindsetStories {
                 text: StoryText(
                     "Dreams need numbers, {name}.\nThe moment you divide by months,\na wish turns into a schedule.",
                     variants: [
-                        .money(.noIncomeYet): "Dreams need numbers, {name} —\nand you can run the math before the income exists.\nThat's how you'll know exactly what your first job buys.",
+                        .money(.noIncomeYet): "Dreams need numbers, {name},\nand you can run the math before the income exists.\nThat's how you'll know exactly what your first job buys.",
                         .money(.partTimeJob): "Your paycheck already shows up on a schedule, {name}.\nGive your goals one too,\nand the two schedules do the work for you."
                     ]
                 ),
@@ -468,9 +468,9 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 5 — mm_05 "Scarcity vs Abundance"
-    // The "never enough" voice. The reframe — money is a learnable skill,
-    // not a fixed sentence — resolves the episode.
+    // EPISODE 5: mm_05 "Scarcity vs Abundance"
+    // The "never enough" voice. The reframe (money is a learnable skill,
+    // not a fixed sentence) resolves the episode.
     // ─────────────────────────────────────────────────────────────────────
     private static let neverEnoughVoice = StoryEpisode(
         lessonID: "mm_05",
@@ -489,7 +489,7 @@ enum MoneyMindsetStories {
                     "You've heard that voice before.\nMaybe in a kitchen. Maybe in your own head.",
                     variants: [
                         .money(.noIncomeYet):    "You've heard that voice before.\nIt sounds reasonable. It's also a trap with good manners.",
-                        .money(.partTimeJob):    "You've heard that voice before —\nusually right after a paycheck that vanished too fast."
+                        .money(.partTimeJob):    "You've heard that voice before,\nusually right after a paycheck that vanished too fast."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .heavy, animation: .slam
@@ -499,10 +499,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "That's scarcity mindset — and it's not a character flaw.\nResearch shows money stress eats the very brainpower\nyou'd use to fix the money stress.",
+                    "That's scarcity mindset, and it's not a character flaw.\nResearch shows money stress eats the very brainpower\nyou'd use to fix the money stress.",
                     variants: [
                         .age(.youngTeen): "That's called scarcity mindset.\nWorrying about money actually uses up the brainpower\nyou'd need to fix the money problem. It's a loop.",
-                        .age(.olderTeen): "Mullainathan and Shafir measured it:\nfinancial scarcity consumes cognitive bandwidth,\nwhich degrades every decision after it. The loop is real — and breakable."
+                        .age(.olderTeen): "Mullainathan and Shafir measured it:\nfinancial scarcity consumes cognitive bandwidth,\nwhich degrades every decision after it. The loop is real, and breakable."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -533,7 +533,7 @@ enum MoneyMindsetStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Scarcity isn't wrong about today —\nit's wrong about tomorrow.\nOne is a fact. The other is a choice.",
+                        text: "Scarcity isn't wrong about today.\nIt's wrong about tomorrow.\nOne is a fact. The other is a choice.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -558,7 +558,7 @@ enum MoneyMindsetStories {
                 text: StoryText(
                     "Every lesson you finish here, {name},\nhands brainpower back to you.\n'Not yet' is a plan. 'Never' is a prison. You picked the plan.",
                     variants: [
-                        .money(.noIncomeYet):    "No income yet, {name} — and it doesn't matter.\nThe mindset gets built before the money arrives.\n'Not yet' is a plan. 'Never' is a prison.",
+                        .money(.noIncomeYet):    "No income yet, {name}, and it doesn't matter.\nThe mindset gets built before the money arrives.\n'Not yet' is a plan. 'Never' is a prison.",
                         .money(.allowanceGifts): "Small money plus the right mindset, {name},\nbeats big money plus the wrong one.\n'Not yet' is a plan. 'Never' is a prison."
                     ]
                 ),
@@ -573,7 +573,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 6 — mm_07 "Know Your Consumer Rights"
+    // EPISODE 6: mm_07 "Know Your Consumer Rights"
     // A sketchy 'free trial' charges Maya $59.99 and refuses a refund.
     // The chargeback + CFPB complaint resolve it.
     // ─────────────────────────────────────────────────────────────────────
@@ -613,7 +613,7 @@ enum MoneyMindsetStories {
                     "And there's a faster weapon: the chargeback.\nCall the card issuer, dispute the charge,\nand suddenly the company has to prove its case.",
                     variants: [
                         .age(.youngTeen): "And there's a faster move: the chargeback.\nThe card company can pull the money back\nand make the merchant explain itself.",
-                        .age(.olderTeen): "Faster weapon: the chargeback.\nFile with the issuer, merchant gets 45 days to respond.\nFor clear fraud, the win rate is very high — it's a right, not a favor."
+                        .age(.olderTeen): "Faster weapon: the chargeback.\nFile with the issuer, merchant gets 45 days to respond.\nFor clear fraud, the win rate is very high. It's a right, not a favor."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -634,7 +634,7 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "The review gets four likes.\nThe company keeps the $59.99 —\nand keeps running the same trial on the next kid.",
+                        text: "The review gets four likes.\nThe company keeps the $59.99,\nand keeps running the same trial on the next kid.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .push
                     ),
                     StoryBeat(
@@ -652,9 +652,9 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .maya,
-                        text: "UPDATE: chargeback filed in ten minutes.\nTwo weeks later — $59.99 back in the car fund.\nI feel like a federal agent.",
+                        text: "UPDATE: chargeback filed in ten minutes.\nTwo weeks later, $59.99 back in the car fund.\nI feel like a federal agent.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push, celebration: .sparkle,
-                        stat: StoryStat(value: "+$59.99", label: "recovered — for free")
+                        stat: StoryStat(value: "+$59.99", label: "recovered, for free")
                     )
                 ]
             )
@@ -665,7 +665,7 @@ enum MoneyMindsetStories {
                 text: StoryText(
                     "Companies count on people not knowing the rules, {name}.\nYou know them now. That changes every fight you'll ever have.",
                     variants: [
-                        .money(.noIncomeYet): "You haven't been charged wrongly yet, {name} —\nbut the day it happens, you'll already know the playbook.\nThat's ten minutes that protects you for life.",
+                        .money(.noIncomeYet): "You haven't been charged wrongly yet, {name},\nbut the day it happens, you'll already know the playbook.\nThat's ten minutes that protects you for life.",
                         .money(.partTimeJob): "You work real hours for that money, {name}.\nNobody gets to take it with a fake 'no refunds' policy.\nNow you know exactly who to call."
                     ]
                 ),
@@ -680,7 +680,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 7 — mm_08 "How the Economy Affects Your Money"
+    // EPISODE 7: mm_08 "How the Economy Affects Your Money"
     // Inflation hits the boba budget; a scary recession headline tempts a
     // panic move. The Fed/inflation playbook resolves the episode.
     // ─────────────────────────────────────────────────────────────────────
@@ -699,10 +699,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Nobody at the shop raised the price. Not really.\nSomething much bigger reached into the menu —\nand into every wallet in the country at once.",
+                    "Nobody at the shop raised the price. Not really.\nSomething much bigger reached into the menu,\nand into every wallet in the country at once.",
                     variants: [
-                        .money(.allowanceGifts): "Your allowance didn't shrink. It buys less anyway.\nSomething much bigger reached into the menu —\nand into every wallet in the country at once.",
-                        .money(.partTimeJob):    "Your wage didn't drop. It buys less anyway.\nSomething much bigger reached into the menu —\nand into every paycheck in the country at once."
+                        .money(.allowanceGifts): "Your allowance didn't shrink. It buys less anyway.\nSomething much bigger reached into the menu,\nand into every wallet in the country at once.",
+                        .money(.partTimeJob):    "Your wage didn't drop. It buys less anyway.\nSomething much bigger reached into the menu,\nand into every paycheck in the country at once."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .heavy, animation: .slam,
@@ -713,10 +713,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "That's inflation — the silent tax.\nWhen it runs hot, the Federal Reserve raises rates:\nborrowing gets pricier, spending cools, prices calm down.",
+                    "That's inflation, the silent tax.\nWhen it runs hot, the Federal Reserve raises rates:\nborrowing gets pricier, spending cools, prices calm down.",
                     variants: [
-                        .age(.youngTeen): "That's inflation — the silent tax.\nPrices creep up, so the same money buys less.\nThe Federal Reserve raises rates to cool it down.",
-                        .age(.olderTeen): "Inflation — the silent tax.\nThe Fed hikes rates to fight it, and everything moves:\nsavings APY up, mortgage rates up, stock valuations squeezed."
+                        .age(.youngTeen): "That's inflation, the silent tax.\nPrices creep up, so the same money buys less.\nThe Federal Reserve raises rates to cool it down.",
+                        .age(.olderTeen): "Inflation, the silent tax.\nThe Fed hikes rates to fight it, and everything moves:\nsavings APY up, mortgage rates up, stock valuations squeezed."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -728,7 +728,7 @@ enum MoneyMindsetStories {
             ),
             StoryBeat(
                 speaker: .jordan,
-                text: "When rates jumped, my friend's dream-house payment\nwent up $600 a month. Same house, same loan size.\nThe economy is personal — it just doesn't text first.",
+                text: "When rates jumped, my friend's dream-house payment\nwent up $600 a month. Same house, same loan size.\nThe economy is personal. It just doesn't text first.",
                 mood: .tension, cily: .worried, haptic: .tap, animation: .push
             )
         ],
@@ -742,7 +742,7 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "She sells low and goes full mattress-mode.\nThe recovery comes — they always have —\nand inflation quietly eats the hidden cash the whole time.",
+                        text: "She sells low and goes full mattress-mode.\nThe recovery comes, like it always has,\nand inflation quietly eats the hidden cash the whole time.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
@@ -770,10 +770,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "The economy was never background noise, {name} —\nit was always in your cup, your wage, your savings rate.\nNow you can read it instead of just paying it.",
+                    "The economy was never background noise, {name}.\nIt was always in your cup, your wage, your savings rate.\nNow you can read it instead of just paying it.",
                     variants: [
-                        .money(.noIncomeYet): "The economy already touches you, {name} —\nthe cup, the prices, the family budget.\nNow you can read it instead of just feeling it.",
-                        .money(.partTimeJob): "Every shift you work, the economy sets the terms, {name} —\nyour wage, your prices, your savings APY.\nNow you can read the field instead of just playing on it."
+                        .money(.noIncomeYet): "The economy already touches you, {name}:\nthe cup, the prices, the family budget.\nNow you can read it instead of just feeling it.",
+                        .money(.partTimeJob): "Every shift you work, the economy sets the terms, {name}:\nyour wage, your prices, your savings APY.\nNow you can read the field instead of just playing on it."
                     ]
                 ),
                 mood: .triumph, cily: .celebrating, haptic: .success, animation: .drift, celebration: .confetti
@@ -787,7 +787,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 8 — mm_09 "Build Your Financial Plan"
+    // EPISODE 8: mm_09 "Build Your Financial Plan"
     // Jordan's kitchen-table reckoning. The financial order of operations
     // turns scattered pieces into one working plan.
     // ─────────────────────────────────────────────────────────────────────
@@ -800,10 +800,10 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .narrator,
                 text: StoryText(
-                    "Sunday night. Jordan's kitchen table.\nPay stubs. A credit card statement. The goal list.\nEverything you've all learned — in a pile, not a plan.",
+                    "Sunday night. Jordan's kitchen table.\nPay stubs. A credit card statement. The goal list.\nEverything you've all learned, in a pile, not a plan.",
                     variants: [
                         .money(.noIncomeYet):    "Sunday night. Jordan's kitchen table.\nPay stubs, a card statement, the goal list.\nJordan called you over because you 'know this stuff now.'",
-                        .money(.partTimeJob):    "Sunday night. Jordan's kitchen table.\nJordan's pile — and next to it, your own pay stubs.\nEverything you've learned, in a pile. Not yet a plan."
+                        .money(.partTimeJob):    "Sunday night. Jordan's kitchen table.\nJordan's pile, and next to it, your own pay stubs.\nEverything you've learned, in a pile. Not yet a plan."
                     ]
                 ),
                 mood: .mystery, cily: .thinking, haptic: .medium, animation: .reveal
@@ -829,12 +829,12 @@ enum MoneyMindsetStories {
             ),
             StoryBeat(
                 speaker: .dev,
-                text: "The order isn't a vibe — it's math.\nThe emergency fund is what stops one cracked phone screen\nfrom torching the whole investment plan.",
+                text: "The order isn't a vibe, it's math.\nThe emergency fund is what stops one cracked phone screen\nfrom torching the whole investment plan.",
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             )
         ],
         choice: StoryChoice(
-            prompt: "Jordan wants to skip straight to investing — \"that's where the growth is.\" Emergency fund: $0. What do you say?",
+            prompt: "Jordan wants to skip straight to investing, \"that's where the growth is.\" Emergency fund: $0. What do you say?",
             optionA: StoryChoiceOption(
                 icon: "chart.line.uptrend.xyaxis",
                 label: "\"Skip ahead. Invest it all.\"",
@@ -843,12 +843,12 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Month two: Jordan's phone screen shatters.\nNo cushion — so the repair goes on the card at 24%,\nand the shiny new investments get sold at a loss to cover it.",
+                        text: "Month two: Jordan's phone screen shatters.\nNo cushion, so the repair goes on the card at 24%,\nand the shiny new investments get sold at a loss to cover it.",
                         mood: .dread, cily: .worried, haptic: .error, animation: .slam
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "That's why the order exists.\nEach step is armor for the one after it.\nBoring steps first — so the exciting ones survive.",
+                        text: "That's why the order exists.\nEach step is armor for the one after it.\nBoring steps first, so the exciting ones survive.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -861,7 +861,7 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .jordan,
-                        text: "Cushion funded by month three.\nThen the screen cracked — and it was an errand, not a crisis.\nPaid cash. Plan didn't even flinch.",
+                        text: "Cushion funded by month three.\nThen the screen cracked, and it was an errand, not a crisis.\nPaid cash. Plan didn't even flinch.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push, celebration: .sparkle
                     )
                 ]
@@ -871,9 +871,9 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Look at the table now, {name}.\nSame pieces — but they're connected, in order, automatic.\nThat's not a pile anymore. That's a machine.",
+                    "Look at the table now, {name}.\nSame pieces, but they're connected, in order, automatic.\nThat's not a pile anymore. That's a machine.",
                     variants: [
-                        .money(.noIncomeYet):    "You just helped build a real plan, {name} —\nbefore you've earned your first paycheck.\nWhen the income starts, the machine is already waiting.",
+                        .money(.noIncomeYet):    "You just helped build a real plan, {name},\nbefore you've earned your first paycheck.\nWhen the income starts, the machine is already waiting.",
                         .money(.allowanceGifts): "Your money may be small today, {name},\nbut the machine you just learned scales with it.\nSame order of operations at $20 a month or $2,000."
                     ]
                 ),
@@ -888,7 +888,7 @@ enum MoneyMindsetStories {
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 9 — mm_10 "Finding Trustworthy Financial Info"
+    // EPISODE 9: mm_10 "Finding Trustworthy Financial Info"
     // The FinTok guru. The conflict-of-interest check and primary sources
     // resolve the episode.
     // ─────────────────────────────────────────────────────────────────────
@@ -920,17 +920,17 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .dev,
                 text: StoryText(
-                    "One question kills most of these:\ndoes this person make money when YOU follow the advice?\nAffiliate links, referral codes, course sales — that's marketing, not advice.",
+                    "One question kills most of these:\ndoes this person make money when YOU follow the advice?\nAffiliate links, referral codes, course sales: that's marketing, not advice.",
                     variants: [
                         .age(.youngTeen): "One question kills most of these:\ndoes he get paid when YOU click?\nIf yes, that's an ad wearing an advice costume.",
-                        .age(.olderTeen): "Run the conflict-of-interest audit:\naffiliate links, paid placements, commissions on referrals.\nThen check FINRA BrokerCheck — real advisors have a paper trail."
+                        .age(.olderTeen): "Run the conflict-of-interest audit:\naffiliate links, paid placements, commissions on referrals.\nThen check FINRA BrokerCheck. Real advisors have a paper trail."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "Real sources don't need countdown timers.\nIRS.gov, CFPB, SEC.gov — boring, free, and accountable.\nCredentials you can verify: CFP, CPA, CFA.",
+                text: "Real sources don't need countdown timers.\nIRS.gov, CFPB, SEC.gov: boring, free, and accountable.\nCredentials you can verify: CFP, CPA, CFA.",
                 mood: .calm, cily: .happy, haptic: .tick, animation: .drift
             ),
             StoryBeat(
@@ -954,7 +954,7 @@ enum MoneyMindsetStories {
                     ),
                     StoryBeat(
                         speaker: .cily,
-                        text: "Urgency is a sales tool, not a fact.\nReal knowledge doesn't expire at midnight —\nand the $97 lesson is one you only need once.",
+                        text: "Urgency is a sales tool, not a fact.\nReal knowledge doesn't expire at midnight,\nand the $97 lesson is one you only need once.",
                         mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
                     )
                 ]
@@ -977,9 +977,9 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "Three questions, {name} — who profits, what credentials,\nwhere's the primary source. Ask them every time,\nand no guru on any app can touch your money.",
+                    "Three questions, {name}: who profits, what credentials,\nwhere's the primary source. Ask them every time,\nand no guru on any app can touch your money.",
                     variants: [
-                        .money(.noIncomeYet): "Your money is coming, {name} — and the gurus know it.\nThree questions: who profits, what credentials, where's the source.\nArmor up before the income arrives.",
+                        .money(.noIncomeYet): "Your money is coming, {name}, and the gurus know it.\nThree questions: who profits, what credentials, where's the source.\nArmor up before the income arrives.",
                         .money(.partTimeJob): "You work real shifts for that money, {name}.\nThree questions protect every dollar of it:\nwho profits, what credentials, where's the primary source."
                     ]
                 ),
@@ -988,13 +988,13 @@ enum MoneyMindsetStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "One episode left this season.\nTime to lay out everything you've learned —\nand see exactly how far ahead you really are.",
+            text: "One episode left this season.\nTime to lay out everything you've learned,\nand see exactly how far ahead you really are.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )
 
     // ─────────────────────────────────────────────────────────────────────
-    // EPISODE 10 — mm_06 "The Full Picture" (season finale, special lesson)
+    // EPISODE 10: mm_06 "The Full Picture" (season finale, special lesson)
     // The crew looks back at the whole arc. Knowledge → action resolves
     // the season; the cliffhanger teases the next world generically.
     // ─────────────────────────────────────────────────────────────────────
@@ -1002,7 +1002,7 @@ enum MoneyMindsetStories {
         lessonID: "mm_06",
         episodeNumber: 10,
         title: "{Name} vs. The Full Picture",
-        tagline: "Season finale. No villain left — except the gap between knowing and doing.",
+        tagline: "Season finale. No villain left, except the gap between knowing and doing.",
         coldOpen: [
             StoryBeat(
                 speaker: .narrator,
@@ -1014,7 +1014,7 @@ enum MoneyMindsetStories {
                 text: StoryText(
                     "Status report: car fund ON schedule.\nI caught my own brain glitch at a flash sale yesterday.\nCaught it. Named it. Walked away. WHO AM I.",
                     variants: [
-                        .money(.noIncomeYet):    "Status report: car fund ON schedule —\nand you called every play this season before I saw it.\nYou don't even have income yet. That's actually scary.",
+                        .money(.noIncomeYet):    "Status report: car fund ON schedule,\nand you called every play this season before I saw it.\nYou don't even have income yet. That's actually scary.",
                         .money(.partTimeJob):    "Status report: car fund ON schedule.\nAnd your auto-save has been running since episode two.\nWe're both catching brain glitches now. WHO ARE WE."
                     ]
                 ),
@@ -1024,7 +1024,7 @@ enum MoneyMindsetStories {
                 speaker: .narrator,
                 text: "Most adults never get taught any of this.\nYou just finished all of it.",
                 mood: .triumph, cily: .celebrating, haptic: .heavy, animation: .slam,
-                stat: StoryStat(value: "10/10", label: "Money Mindset episodes — the whole season")
+                stat: StoryStat(value: "10/10", label: "Money Mindset episodes, the whole season")
             )
         ],
         rising: [
@@ -1034,7 +1034,7 @@ enum MoneyMindsetStories {
                     "Biases, lifestyle creep, real goals, your rights,\nthe economy, the plan, the guru filter.\nThat's the full stack. Most adults have maybe two pieces.",
                     variants: [
                         .age(.youngTeen): "Brain glitches, the raise trap, real goals,\nyour rights, the economy, the plan, the guru check.\nYou know things most adults were never taught.",
-                        .age(.olderTeen): "Behavioral biases through fiduciary standards —\nthe complete stack, behavioral to structural.\nThe remaining variable is execution."
+                        .age(.olderTeen): "Behavioral biases through fiduciary standards:\nthe complete stack, behavioral to structural.\nThe remaining variable is execution."
                     ]
                 ),
                 mood: .calm, cily: .thinking, haptic: .tap, animation: .drift
@@ -1046,7 +1046,7 @@ enum MoneyMindsetStories {
             ),
             StoryBeat(
                 speaker: .cily,
-                text: "One warning before the credits:\nknowing and doing are different muscles.\nThe gap between them is where wealth is built — or lost.",
+                text: "One warning before the credits:\nknowing and doing are different muscles.\nThe gap between them is where wealth is built, or lost.",
                 mood: .tension, cily: .thinking, haptic: .tap, animation: .drift
             )
         ],
@@ -1060,7 +1060,7 @@ enum MoneyMindsetStories {
                 consequence: [
                     StoryBeat(
                         speaker: .narrator,
-                        text: "Knowledge with no reps fades like an unused password.\nMarkets shift, rules change, new traps launch weekly —\nand 'I learned that once' quietly stops being true.",
+                        text: "Knowledge with no reps fades like an unused password.\nMarkets shift, rules change, new traps launch weekly,\nand 'I learned that once' quietly stops being true.",
                         mood: .dread, cily: .worried, haptic: .warning, animation: .push
                     ),
                     StoryBeat(
@@ -1073,12 +1073,12 @@ enum MoneyMindsetStories {
             optionB: StoryChoiceOption(
                 icon: "person.2.wave.2",
                 label: "\"Act on one. Teach one.\"",
-                sublabel: "Turn knowledge into motion — and pass it on",
+                sublabel: "Turn knowledge into motion, and pass it on",
                 isWise: true,
                 consequence: [
                     StoryBeat(
                         speaker: .maya,
-                        text: "You set up one automatic move TONIGHT —\nthen explained the 48-hour rule to your group chat.\nTwo people set it up on the spot. It's spreading.",
+                        text: "You set up one automatic move TONIGHT,\nthen explained the 48-hour rule to your group chat.\nTwo people set it up on the spot. It's spreading.",
                         mood: .triumph, cily: .celebrating, haptic: .success, animation: .push, celebration: .sparkle
                     )
                 ]
@@ -1088,9 +1088,9 @@ enum MoneyMindsetStories {
             StoryBeat(
                 speaker: .cily,
                 text: StoryText(
-                    "You came in with questions, {name}.\nYou're leaving with a system — and people who learned from you.\nThat's the full picture. Roll credits.",
+                    "You came in with questions, {name}.\nYou're leaving with a system, and people who learned from you.\nThat's the full picture. Roll credits.",
                     variants: [
-                        .money(.noIncomeYet):    "No income yet, {name} — and you're already ahead\nof most adults who've worked for decades.\nWhen the money comes, the mindset will be waiting. Roll credits.",
+                        .money(.noIncomeYet):    "No income yet, {name}, and you're already ahead\nof most adults who've worked for decades.\nWhen the money comes, the mindset will be waiting. Roll credits.",
                         .money(.allowanceGifts): "You turned allowance-sized money into adult-sized skills, {name}.\nThe amounts will grow. The system already works.\nRoll credits."
                     ]
                 ),
@@ -1099,7 +1099,7 @@ enum MoneyMindsetStories {
         ],
         cliffhanger: StoryBeat(
             speaker: .narrator,
-            text: "Somewhere past the credits, a new world is loading —\nnew streets, new stakes, new things nobody taught the adults.\nSee you there.",
+            text: "Somewhere past the credits, a new world is loading:\nnew streets, new stakes, new things nobody taught the adults.\nSee you there.",
             mood: .mystery, cily: .hype, haptic: .medium, animation: .reveal
         )
     )

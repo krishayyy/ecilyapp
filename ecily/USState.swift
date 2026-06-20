@@ -134,7 +134,7 @@ enum USState: String, Codable, CaseIterable, Identifiable {
     
     // Financial data per state
     // Figures verified as of StatePFLData.verifiedAsOf (June 2026).
-    // Indexed states change every January (Oregon: July) — keep in sync
+    // Indexed states change every January (Oregon: July), keep in sync
     // with the fact strings in StatePFLData.swift.
     var minimumWage: Double {
         switch self {

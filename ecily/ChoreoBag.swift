@@ -18,7 +18,7 @@
 //
 //  Happy-path behavior is identical to asyncAfter (same delays, same
 //  ordering, main-actor execution). The difference is the good one: once the
-//  view disappears — or the bag is deallocated — pending steps are cancelled,
+//  view disappears, or the bag is deallocated, pending steps are cancelled,
 //  so haptics, sounds, and state mutations can no longer fire after dismissal.
 //
 

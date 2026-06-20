@@ -8,7 +8,7 @@
 //  (median open time, ~30 min early, clamped 08:00-21:30).
 //
 //  NOTE on scope:
-//  - NotificationPlanner.plan is pure (now/calendar injected) — tested with a
+//  - NotificationPlanner.plan is pure (now/calendar injected), tested with a
 //    fixed UTC gregorian calendar and mid-year dates so day-of-year rotation
 //    never crosses the Dec 31 → Jan 1 ordinality reset.
 //  - NotificationManager.reminderTime / recordAppOpen read and write
@@ -25,7 +25,7 @@ import Foundation
 // MARK: - Fixed-clock helpers
 
 private enum Clock {
-    /// Gregorian UTC — deterministic regardless of simulator locale.
+    /// Gregorian UTC, deterministic regardless of simulator locale.
     static var calendar: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(identifier: "UTC")!
@@ -66,7 +66,7 @@ struct StreakMilestoneTests {
 
 struct DayOfCopyTierTests {
 
-    /// Each tier carries at least one static title that no other tier has —
+    /// Each tier carries at least one static title that no other tier has, 
     /// the cheapest unambiguous tier fingerprint.
     private func titles(_ streak: Int) -> [String] {
         NotificationPlanner.dayOfCopy(streak: streak).map(\.0)
@@ -211,7 +211,7 @@ struct EscalationLadderTests {
     @Test func milestoneOverrideNeedsAStreakOfAtLeastThree() throws {
         let now = Clock.june(15)
         // Streak 2 is "close" to nothing yet (7 is 5 away) AND below the
-        // streak >= 3 floor — must read as plain tier-one day-of copy.
+        // streak >= 3 floor, must read as plain tier-one day-of copy.
         let it = try #require(item("ecily.daily.1", in: plan(streak: 2, now: now)))
         let expected = expectedDayPlusOne(NotificationPlanner.dayOfCopy(streak: 2), now: now)
         #expect(it.title == expected.0)
@@ -285,7 +285,7 @@ struct CopyVariantRotationTests {
             sets.append(("league(rank \(rank))", NotificationPlanner.leagueCopy(snap)))
         }
         for set in sets {
-            #expect(set.copies.count >= 4, "\(set.name) has \(set.copies.count) variants — contract is 4-5")
+            #expect(set.copies.count >= 4, "\(set.name) has \(set.copies.count) variants, contract is 4-5")
         }
     }
 
@@ -326,7 +326,7 @@ struct LeagueCopyFramingTests {
     @Test func ranksTwoAndThreeGetPromotionFraming() {
         for rank in [2, 3] {
             #expect(NotificationPlanner.leagueCopy(snap(rank: rank)).map(\.0).contains("Promotion watch"),
-                    "Rank \(rank) is striking distance — must use promotion framing")
+                    "Rank \(rank) is striking distance, must use promotion framing")
         }
     }
 
@@ -401,7 +401,7 @@ struct AdaptiveReminderTimeTests {
         try body()
     }
 
-    /// A concrete Date at hour:minute in the current calendar — recordAppOpen
+    /// A concrete Date at hour:minute in the current calendar, recordAppOpen
     /// extracts hour/minute via Calendar.current, so this stays deterministic.
     private func date(hour: Int, minute: Int) -> Date {
         Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 10,
@@ -424,7 +424,7 @@ struct AdaptiveReminderTimeTests {
             let t = NotificationManager.shared.reminderTime
             #expect(t.hour == 9 && t.minute == 30)
         }
-        // Order must not matter — the median is over the SORTED samples.
+        // Order must not matter, the median is over the SORTED samples.
         withSamples([11 * 60, 9 * 60, 10 * 60]) {
             let t = NotificationManager.shared.reminderTime
             #expect(t.hour == 9 && t.minute == 30)
@@ -470,7 +470,7 @@ struct AdaptiveReminderTimeTests {
             }
             let samples = UserDefaults.standard.array(forKey: Self.key) as? [Int] ?? []
             #expect(samples.count == 14)
-            // Oldest six dropped — window starts at 10:06 and ends at 10:19.
+            // Oldest six dropped, window starts at 10:06 and ends at 10:19.
             #expect(samples.first == 10 * 60 + 6)
             #expect(samples.last == 10 * 60 + 19)
         }

@@ -2,7 +2,7 @@
 //  ExploreCanvasStyle.swift
 //  ecily
 //
-//  The shared visual language for explore canvases — chrome, area fills,
+//  The shared visual language for explore canvases, chrome, area fills,
 //  success bursts, stage dots. Every interactive (generic archetype or
 //  bespoke flagship) draws from this kit so the whole lesson layer feels
 //  like one hand made it.
@@ -22,7 +22,7 @@ struct BespokeCanvasContext {
     let reduceMotion: Bool
     /// Fire after EACH stage goal lands (drives haptics + dots upstream).
     let onStageComplete: (Int) -> Void
-    /// Fire once when the final stage lands — unlocks Continue.
+    /// Fire once when the final stage lands, unlocks Continue.
     let onAllComplete: () -> Void
 }
 
@@ -30,7 +30,7 @@ struct BespokeCanvasContext {
 
 /// The standard housing: layered surface (vertical depth gradient, not flat),
 /// hairline top highlight, border that warms to success. One chrome for all
-/// canvases — the variation lives inside.
+/// canvases, the variation lives inside.
 struct ExploreCanvasChrome<Content: View>: View {
     let accent: Color
     let fg: Color
@@ -61,7 +61,7 @@ struct ExploreCanvasChrome<Content: View>: View {
                                 startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.55)
                             )
                         )
-                    // Hairline top highlight — the "glass edge"
+                    // Hairline top highlight, the "glass edge"
                     RoundedRectangle(cornerRadius: 24)
                         .strokeBorder(
                             LinearGradient(
@@ -132,7 +132,7 @@ struct ExploreStageDots: View {
 
 // MARK: - Area Fill
 
-/// The gradient pooled under a curve — what separates "chart" from "alive."
+/// The gradient pooled under a curve, what separates "chart" from "alive."
 /// Pass the same path points used for the stroke; this closes them to the
 /// baseline and fills with a vertical accent fade.
 struct CurveAreaFill: View {
@@ -194,7 +194,7 @@ struct SuccessBurst: View {
 
     var body: some View {
         ZStack {
-            // Invisible until first triggered — motes start at the center the
+            // Invisible until first triggered, motes start at the center the
             // instant a burst fires, then fly out and fade.
             if reduceMotion {
                 Circle()
@@ -232,7 +232,7 @@ struct SuccessBurst: View {
 
 // MARK: - Insight Reveal
 
-/// The payoff line that lands when a stage completes — slides up under the
+/// The payoff line that lands when a stage completes, slides up under the
 /// canvas with the success check. Shared so every interactive's "aha" reads
 /// identically.
 struct StageInsight: View {
@@ -259,7 +259,7 @@ struct StageInsight: View {
 
 // MARK: - Draggable Value Pill
 
-/// A grabbable readout used across canvases — mono value, accent border,
+/// A grabbable readout used across canvases, mono value, accent border,
 /// scales slightly while dragging so the finger knows it owns it.
 struct ValuePill: View {
     let label: String

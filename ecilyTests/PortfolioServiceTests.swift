@@ -4,7 +4,7 @@
 //
 //  Trade math extracted from UserViewModel's Firestore transactions into
 //  PortfolioTradeMath (see PortfolioService.swift). These are the formulas the
-//  live buy/sell path applies inside its transaction — now pure and testable:
+//  live buy/sell path applies inside its transaction, now pure and testable:
 //  cost/proceeds, weighted-average cost basis, realized P&L, dust removal,
 //  and the insufficient-funds / insufficient-shares / not-owned guards.
 //  Firestore stays behind the PortfolioService seam; nothing here touches it.
@@ -85,7 +85,7 @@ struct PortfolioTradeMathBuyTests {
 
 struct PortfolioTradeMathSellTests {
 
-    /// 15 shares @ $60 basis with $300 cash — the canonical fixture.
+    /// 15 shares @ $60 basis with $300 cash, the canonical fixture.
     private func heldPortfolio(shares: Double = 15, avg: Double = 60, cash: Double = 300) -> Portfolio {
         Portfolio(
             balance: cash,
@@ -95,7 +95,7 @@ struct PortfolioTradeMathSellTests {
     }
 
     @Test func partialSellCreditsProceedsAndRealizesPnL() throws {
-        // Sell 5 @ $80 against a $60 basis — same formula the live path uses.
+        // Sell 5 @ $80 against a $60 basis, same formula the live path uses.
         let out = try PortfolioTradeMath.applyingSell(
             to: heldPortfolio(), symbol: "T", shares: 5, price: 80
         )

@@ -4,7 +4,7 @@
 //
 //  Income integrity for "Cashflow: 30 Days": 4 paydays (days 7/14/21/28) of
 //  monthlyIncome/4 must hand the player exactly the monthly income the
-//  scenario promises — no 4.33-weeks rounding leak.
+//  scenario promises, no 4.33-weeks rounding leak.
 //
 
 import Testing
@@ -43,7 +43,7 @@ struct CashflowIncomeTests {
 
     @Test func fourPaydaysPayExactlyMonthlyIncome() {
         // $1,200/mo over a 30-day month: paydays on 7/14/21/28 at $300 each
-        // must land on EXACTLY $1,200 — strict equality, no float dust.
+        // must land on EXACTLY $1,200, strict equality, no float dust.
         let state = playFullMonth(scenario(startingCash: 0, monthlyIncome: 1200))
         #expect(state.phase == .finale)
         #expect(state.currentDay == 30)
@@ -53,7 +53,7 @@ struct CashflowIncomeTests {
     }
 
     @Test func thirtyDayMonthContainsExactlyFourPaydays() {
-        // The engine pays on day % 7 == 0 — a 30-day month must contain
+        // The engine pays on day % 7 == 0, a 30-day month must contain
         // exactly 4 such days (7, 14, 21, 28). 29 days would silently
         // underpay; 35 would overpay.
         let paydays = (1...30).filter { $0 % 7 == 0 }

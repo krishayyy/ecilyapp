@@ -11,7 +11,7 @@ import SwiftUI
 // MARK: - Dial
 
 /// One input slider drives an arc gauge. Pushing the output into the goal
-/// zone — finding where it cracks — completes the beat. Internal so the
+/// zone, finding where it cracks, completes the beat. Internal so the
 /// canvas router in ExploreBeatVisuals can reach it.
 struct DialCanvas: View {
     let spec: ExploreChallenge.DialSpec
@@ -131,7 +131,7 @@ struct GuessSliderView: View {
     let isDark: Bool
     let reduceMotion: Bool
     @Binding var committed: Bool
-    /// One-shot: the learner moved the slider — the parent keeps "Lock it in"
+    /// One-shot: the learner moved the slider, the parent keeps "Lock it in"
     /// disabled until then so the midpoint default can't be mailed in.
     let onEngaged: () -> Void
 
@@ -239,7 +239,7 @@ struct GuessSliderView: View {
 
     private var revealPanel: some View {
         let off = abs(guess - config.answer) / (range.upperBound - range.lowerBound)
-        let verdict = off < 0.08 ? "Dead on." : (off < 0.25 ? "Close." : "Way off — most people are.")
+        let verdict = off < 0.08 ? "Dead on." : (off < 0.25 ? "Close." : "Way off, most people are.")
         return VStack(alignment: .leading, spacing: 6) {
             Text(verdict)
                 .font(EcilyDesign.Fonts.display(13, weight: .black))

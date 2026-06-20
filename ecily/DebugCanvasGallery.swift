@@ -19,7 +19,7 @@ import SwiftUI
 
 enum DebugCanvasCatalog {
 
-    /// Bespoke flagship canvases — key → lessonID in BespokeCanvasRegistry.
+    /// Bespoke flagship canvases, key → lessonID in BespokeCanvasRegistry.
     static let bespoke: [(key: String, lessonID: String, title: String)] = [
         ("timeMachine",        "ws_04", "Time Machine · compound interest"),
         ("marketTiming",       "ws_08", "Market Timing · timing vs DCA"),
@@ -265,7 +265,7 @@ struct DebugGameHost: View {
             TacticSpotterGameView(challenge: c, accentColor: scenario.accentColor) { result = $0 }
         case .decision:
             DebugHarnessMessage(
-                text: "Decision challenge — open via -open-screen lesson:\(scenarioLessonID)"
+                text: "Decision challenge, open via -open-screen lesson:\(scenarioLessonID)"
             )
         }
     }

@@ -2,7 +2,7 @@
 //  ReviewView.swift
 //  ecily
 //
-//  Daily Review — Leitner spaced repetition (1/3/7/14/30-day ladder, see
+//  Daily Review, Leitner spaced repetition (1/3/7/14/30-day ladder, see
 //  UserViewModel.reviewIntervalDays) over quiz questions from completed
 //  lessons, interleaved across worlds. Presented from Home as a fullScreenCover.
 //
@@ -21,7 +21,7 @@ enum ReviewQueue {
         let lessonID: String
         let due: Date
         var id: String { question.id }
-        /// World prefix of the lesson ID — "bc", "ws", "tt"… Drives interleaving.
+        /// World prefix of the lesson ID, "bc", "ws", "tt"… Drives interleaving.
         var worldPrefix: String { lessonID.components(separatedBy: "_").first ?? lessonID }
     }
 
@@ -35,7 +35,7 @@ enum ReviewQueue {
         }
     }
 
-    /// Due count shown on the Home card — capped at one session's worth.
+    /// Due count shown on the Home card, capped at one session's worth.
     static func dueCount(for user: EcilyUser, now: Date = Date()) -> Int {
         min(allCards(for: user, now: now).filter { $0.due <= now }.count, sessionCap)
     }
@@ -45,7 +45,7 @@ enum ReviewQueue {
         allCards(for: user, now: now).map(\.due).filter { $0 > now }.min()
     }
 
-    /// Everything due now — topped up to `minSession` with the soonest-due upcoming items.
+    /// Everything due now, topped up to `minSession` with the soonest-due upcoming items.
     static func buildSession(for user: EcilyUser, now: Date = Date()) -> [Card] {
         let cards = allCards(for: user, now: now)
         var pool = cards.filter { $0.due <= now }
@@ -107,7 +107,7 @@ struct ReviewView: View {
         Curriculum.worlds.first { w in w.lessons.contains { $0.id == card.lessonID } }
     }
 
-    /// Accent follows the current question's world — reinforces the interleave.
+    /// Accent follows the current question's world, reinforces the interleave.
     private var accent: Color {
         currentCard.flatMap { world(for: $0)?.accentColor } ?? userVM.accentColor
     }
@@ -158,7 +158,7 @@ struct ReviewView: View {
 
     private var topBar: some View {
         HStack(spacing: 14) {
-            // Answers persist as they land, so leaving loses nothing — no exit confirmation.
+            // Answers persist as they land, so leaving loses nothing, no exit confirmation.
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(EcilyDesign.Fonts.display(14, weight: .bold))
@@ -210,7 +210,7 @@ struct ReviewView: View {
 
     private var bottomButton: some View {
         let needsAnswer = !checked
-        // CTA inherits the verdict — green after a correct check, same as lessons.
+        // CTA inherits the verdict, green after a correct check, same as lessons.
         let ctaAccent = (checked && wasCorrect) ? EcilyDesign.Colors.success : accent
         let title = needsAnswer ? "Check" : (index == session.count - 1 ? "Finish" : "Continue")
 
@@ -259,8 +259,8 @@ struct ReviewView: View {
     private var encouragement: String {
         let total = session.count
         if correctCount == total { return "Perfect recall. That's how it sticks for good." }
-        if correctCount >= (total * 7) / 10 { return "Solid. The ones you missed come back tomorrow — that's the system working." }
-        return "Tough round. Missing is literally how this works — those come back tomorrow, easier."
+        if correctCount >= (total * 7) / 10 { return "Solid. The ones you missed come back tomorrow, that's the system working." }
+        return "Tough round. Missing is literally how this works, those come back tomorrow, easier."
     }
 
     private var endView: some View {
@@ -508,7 +508,7 @@ private struct ReviewQuestionBeat: View {
     private var explanationPanel: some View {
         let correct = selected == question.correctIndex
         return VStack(alignment: .leading, spacing: 6) {
-            Text(correct ? "Still got it." : "Not quite —")
+            Text(correct ? "Still got it." : "Not quite, ")
                 .font(EcilyDesign.Fonts.display(13, weight: .black))
                 .foregroundColor(correct ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
             Text(explanationText)

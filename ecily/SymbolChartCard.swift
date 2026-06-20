@@ -2,7 +2,7 @@
 //  SymbolChartCard.swift
 //  ecily
 //
-//  Single-symbol price chart used in StockDetailSheet — line/candle styles,
+//  Single-symbol price chart used in StockDetailSheet, line/candle styles,
 //  scrubbing, range picker, and inline error retry.
 //  Extracted from TradingView.swift (mechanical split, no redesign).
 
@@ -47,8 +47,8 @@ struct SymbolChartCard: View {
         (pt.close >= (pt.open ?? pt.close)) ? EcilyDesign.Colors.wallStreetGreen : EcilyDesign.Colors.error
     }
 
-    // Y-axis domain — spans the full move; uses high/low extremes in candle mode.
-    // Frame the price action tightly — pad relative to the actual range, not the
+    // Y-axis domain, spans the full move; uses high/low extremes in candle mode.
+    // Frame the price action tightly, pad relative to the actual range, not the
     // absolute price, so a $5 day on a $200 stock fills the card instead of squishing.
     private var dataLo: Double {
         showCandles ? (chartPoints.compactMap(\.low).min() ?? lastClose)
@@ -95,7 +95,7 @@ struct SymbolChartCard: View {
             }
             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 4)), removal: .opacity))
         } else if chartPoints.count >= 2 {
-            // No duplicate price — the hero already owns that. Just the range move + toggle.
+            // No duplicate price, the hero already owns that. Just the range move + toggle.
             HStack {
                 HStack(spacing: 5) {
                     Image(systemName: rangeIsUp ? "arrow.up.right" : "arrow.down.right")
@@ -115,7 +115,7 @@ struct SymbolChartCard: View {
         }
     }
 
-    // Line / candle toggle — both render the same real Yahoo OHLC data.
+    // Line / candle toggle, both render the same real Yahoo OHLC data.
     private var styleToggle: some View {
         HStack(spacing: 0) {
             ForEach([(ChartStyle.line, "chart.xyaxis.line"), (ChartStyle.candle, "chart.bar.fill")], id: \.1) { style, icon in
@@ -209,7 +209,7 @@ struct SymbolChartCard: View {
                 .chartPlotStyle { $0.background(Color.clear) }
                 .chartOverlay { proxy in
                     GeometryReader { geo in
-                        // Glowing current-price dot — line mode only (candles have their own marks)
+                        // Glowing current-price dot, line mode only (candles have their own marks)
                         if draggedPoint == nil, !showCandles, let last = chartPoints.last,
                            let plotFrame = proxy.plotFrame,
                            let xPos = proxy.position(forX: last.timestamp),
@@ -231,7 +231,7 @@ struct SymbolChartCard: View {
                 .animation(.easeInOut(duration: 0.25), value: isChartLoading)
             } else if !isChartLoading {
                 if let error = chartError {
-                    // Failed load — inline error, tap anywhere to retry.
+                    // Failed load, inline error, tap anywhere to retry.
                     Button {
                         Haptics.tap()
                         triggerLoad()
@@ -273,7 +273,7 @@ struct SymbolChartCard: View {
                 }
             }
             if isChartLoading {
-                // Quiet pulse bar after 600ms — never a spinner over a live chart.
+                // Quiet pulse bar after 600ms, never a spinner over a live chart.
                 VStack {
                     Spacer()
                     ChartLoadingBar(color: lineColor)
@@ -332,7 +332,7 @@ struct SymbolChartCard: View {
             withAnimation(EcilyMotion.tap) {
                 draggedPoint = nearest
             }
-            // Selection feedback — the Taptic Engine rate-limits it into discrete
+            // Selection feedback, the Taptic Engine rate-limits it into discrete
             // ticks. Skip ticks when points sit closer than 4pt so dense ranges
             // tick at a perceivable cadence instead of a continuous buzz.
             if let prev = previous {
@@ -373,12 +373,12 @@ struct SymbolChartCard: View {
                 }
             }
         } catch {
-            // Surface the failure inline with tap-to-retry — never a silent blank chart.
+            // Surface the failure inline with tap-to-retry, never a silent blank chart.
             await MainActor.run {
                 withAnimation(.easeInOut(duration: 0.25)) {
                     chartPoints = []
                     chartError = (error as? StockError)?.errorDescription
-                        ?? "Couldn't load the chart — check your connection."
+                        ?? "Couldn't load the chart, check your connection."
                 }
             }
         }
