@@ -1,0 +1,26 @@
+[
+  {
+    "lessonID": "ws_09",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. The critical finding required gating the concert 20% dip on the high rung ONLY (picks[0] == 2). Line 663 still reads `if picks.indices.contains(0), picks[0] != 0 { let loss = 150.0 * 0.20 }`, so placing the 1-month concert money in HYSA (index 1) still triggers a full -$30 (-20%) 'market dip' loss, and line 667's copy still tells the teen 'The $150 concert money on a high rung met a normal 20% dip the week of the show.' An FDIC-insured ~4% HYSA cannot fall 20% in a month \u2014 factually false finance, and it punishes a defensible/ideal answer for short-deadline cash. Winnable: picks=[0,1,2] -> totalCost 0 -> met:true. Losable: picks=[2,2,0] -> $30 concert + $360 car + ~$485k retire forgone -> met:false with real felt cost. FIX: change the concert guard to `if picks[0] == 2 { loss = 150*0.20 }`; rewrite line-667 copy so HYSA reads as safe (only the Index rung carries the dip)."
+  },
+  {
+    "lessonID": "ws_10",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. The critical finding required the 'index' bucket (subtitle 'owns 500 companies' = the S&P) to track or beat the benchmark; the fix was `\"index\": 0.93` (or 0.94). Line 731 still reads `\"index\": 0.88` (-12%) while benchFactor (line 733) is 0.93 (-7%). So a learner who applies the world's core teaching and anchors on the index (40% index = 1500 each others -> $9,190) FINISHES BELOW the $9,300 bench and LOSES the capstone for doing the right thing \u2014 internally contradictory (the index loses 12% in a month the S&P loses 7%) and inverts the lesson. The world's final exam still punishes index-anchoring. (Also still open from the low finding: line 764 `domShare > 0.50` lets a 2-asset 50/50 split pass \u2014 e.g. bonds+consumer = $10,300, neither >50% \u2014 and `usedAssets >= 4` is never enforced despite bestLabel 'Spread across 4+ assets'.) Winnable: consumer/healthcare/bonds 30% + tech 10% -> $9,940, domShare 0.30, met:true. Losable: all-in tech -> $7,000, concentrated, met:false. FIX: set `\"index\": 0.93` (or 0.94) so it equals/edges the bench, re-verify a diversified index-anchored split clears bench with margin, and add a `usedAssets >= 4` requirement to the pass condition."
+  },
+  {
+    "lessonID": "ws_11",
+    "pass": false,
+    "winnable": true,
+    "losable": false,
+    "financeOk": false,
+    "reason": "NOT FIXED. The high finding required (a) restoring a genuinely losable committed choice and (b) stopping a price GAIN from being reported as feltCost. Neither was done. The Stage-1 car-money fork was not restored \u2014 the lesson is still only the rate dial. Line 846 still returns `feltCost: abs(change)`, so dragging rates DOWN to 1% produces a +$29.70 price GAIN that is reported as a $29.70 'cost' (green money flagged as a loss \u2014 verdict dishonesty). The only met:false paths are flat (change 0, feltCost 0 -> no felt cost) or rate-down (a GAIN). No reachable committed input returns met:false WITH a real felt FINANCIAL loss, so the lesson is NOT losable. Winnable: dial rate up to 8% -> raisedRates && change<0 -> met:true. FIX: restore the Stage-1 stocks-vs-1yr-Treasury car-money fork (5000*0.80 vs 5000*(1+0.04*1.5)) for a real losable dollar shortfall, and for the dial set `feltCost = 0` when change > 0 (never report a gain as a cost)."
+  }
+]

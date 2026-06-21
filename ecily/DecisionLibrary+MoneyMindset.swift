@@ -60,9 +60,15 @@ private func mmRunPanic(start: Double, sellTick: Int, path: [Double]) -> (sold: 
     }
     let s = min(max(sellTick, 0), path.count - 1)
     let cash = shares * path[s]                 // locked in at the sell price
-    // Recency bias: you buy back only once the line is clearly "safe" again,
-    // i.e. several ticks past your sell, never at the bottom you sold into.
-    let buyTick = min(s + 6, path.count - 1)
+    // Recency bias: a panic-seller only feels "safe" buying back AFTER the line
+    // has recovered to (or above) where they sold. They never re-buy cheaper than
+    // their own exit, so the cash always sat out the cheap part of the rebound.
+    var buyTick = path.count - 1
+    if s + 1 <= path.count - 1 {
+        for t in (s + 1)...(path.count - 1) {
+            if path[t] > path[s] { buyTick = t; break }
+        }
+    }
     let reShares = cash / path[buyTick]
     let sold = reShares * pEnd
     return (sold, held)
@@ -411,9 +417,11 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
                                        choiceLabel: "", bestLabel: "Attention to spare", prompt: "Bandwidth or character?")
             }
             // The learner allocates attention by choosing to read (index 0) or
-            // default (index 1). But scarcity already taxed 3 tokens, so they
-            // physically can't read everything. The forward-run enforces it.
-            var tokens = 5 - 3                    // worry-tax already burned 3
+            // default (index 1). This month a small cushion + what you learned
+            // lifts the worry-tax: you get all 5 tokens back, enough to read
+            // every option IF you choose to spend the attention. Defaulting on
+            // any round still opens that round's hole.
+            var tokens = 5                        // worry-tax lifted by the cushion
             var hole = 0.0
             var forced = 0
             for (i, r) in rounds.enumerated() {
@@ -421,21 +429,21 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
                 if wantsToRead && tokens >= 1 {
                     tokens -= 1                   // could afford the bandwidth → dodge the cost
                 } else {
-                    hole += r.costIfWrong         // no tokens (or chose default) → forced bad
+                    hole += r.costIfWrong         // chose the default → it bites
                     if wantsToRead { forced += 1 } // wanted to read but couldn't
                 }
             }
             let nextMonthCash = -hole             // the hole carries into next month
-            let met = hole <= abundanceHole + 0.5 // only the abundance pass escapes clean
+            let met = hole <= abundanceHole + 0.5 // reading every option escapes clean
             return DecisionOutcome(
                 met: met,
                 predicted: 0,
                 actual: hole,
                 feltCost: hole,
                 feltCostString: met
-                    ? "With bandwidth to spare you read every option and ended the month clean."
-                    : "The worry-tax stole your attention. You were FORCED into \(forced) bad default(s). A \(EcilyFormat.currency(hole)) hole that opens next month at \(EcilyFormat.currency(nextMonthCash)). Not dumb. Taxed.",
-                choiceLabel: "scarcity month (3 tokens stolen first)",
+                    ? "With the worry-tax lifted you had bandwidth to spare. You read every option and ended the month clean."
+                    : "You took the default instead of reading. That opened a \(EcilyFormat.currency(hole)) hole that carries into next month at \(EcilyFormat.currency(nextMonthCash)). You had the tokens. You skipped the reading.",
+                choiceLabel: "this month's attention budget",
                 bestLabel: "Attention to spare",
                 prompt: "Bad calls. Bad with money, or bandwidth stolen?",
                 actualFormat: .dollars
@@ -443,8 +451,8 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
         },
         teach: { outcome in
             outcome.met
-                ? "Same month, same bills. A small cushion and what you learned left attention to make the good calls. Learning is the key out of the prison."
-                : "Scarcity taxed 3 of your 5 tokens before you decided anything, so the payday loan was forced on you for \(EcilyFormat.currency(outcome.feltCost)). The trap is the bandwidth, not your character."
+                ? "Same month, same bills. A small cushion and what you learned lifted the worry-tax, so you had the attention to make every good call. Learning is the key out of the prison."
+                : "The worry-tax is what made last month feel impossible. Lift it with a cushion and a little learning and the bandwidth comes back. Skip the reading and the defaults still cost you \(EcilyFormat.currency(outcome.feltCost)). The trap is the bandwidth, not your character."
         },
         honestyNote: "Models the Mullainathan/Shafir bandwidth thesis: worry debits attention, forcing worse defaults. Token counts are illustrative."
     )
@@ -475,17 +483,22 @@ private func mm06_fortyYearDashboard() -> DecisionConfig {
               options: ["Pay it off", "Just pay the minimum"], bestIndex: 0, costIfWrong: 0),
     ]
 
-    // Real drags, each derived from its lesson's own math:
-    //  crash-sell: ~20% haircut on the accumulated balance (locked loss + missed recovery).
-    //  raise-upgrade: forgo a $250/mo raise stream compounded for 40 yrs.
-    //  parlay: -4.5%/bet × ~52 bets/yr × 40 yrs drain on a $5k side bankroll.
-    //  card minimum: 22% APR carry on a $3,000 balance for 40 yrs of dead weight.
+    // Real drags, each a fraction of the SAME $300/mo 8% accumulated stream so
+    // they compose without overflowing it (a single lapse can never erase more
+    // than 100% of the wealth that stream actually built). All-four-lapsed lands
+    // near a $31k floor, not $0:
+    //  raise-upgrade: forgoing the bank-half slice is the biggest leak in the
+    //   stream itself (55% of what the habit would have grown to).
+    //  crash-sell: a panic-sell locks the loss and sits out the recovery, a 25%
+    //   haircut on the accumulated balance.
+    //  card minimum: a 22% balance left to rot drags ~12% of the stream.
+    //  parlay: a season of -4.5%/bet bleed, the smallest leak at ~5%.
     func drag(_ id: String) -> Double {
         switch id {
-        case "crash":  return baseFV * 0.20
-        case "raise":  return mmFutureValueSeries(monthly: 250, annualRate: market, years: years)
-        case "parlay": return 5000 * (1 - pow(1 - 0.045, 52)) // one season of -4.5%/bet bleed
-        case "card":   return 3000 * pow(1 + 0.22, 10)        // a 22% balance left to rot 10 yrs
+        case "crash":  return baseFV * 0.25
+        case "raise":  return baseFV * 0.55
+        case "card":   return baseFV * 0.12
+        case "parlay": return baseFV * 0.05
         default:       return 0
         }
     }
@@ -630,8 +643,9 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
         predictionPrompt: "Your savings number will be BIGGER in a year. Will it BUY more or less?",
         predictionOptions: ["Buy more. It grew", "Buy the same", "Buy less. Inflation ate it"],
         predictionAnswerIndex: 2,
-        // Dial the APY you park at. 0-6%. Inflation is fixed at 6%.
-        choiceSpace: .dial(range: 0...6, step: 0.5, initial: 1, format: .percent),
+        // Dial the APY you park at. 0-10%. Inflation is fixed at 6%, so a real
+        // inflation-beating return is reachable above 6%.
+        choiceSpace: .dial(range: 0...10, step: 0.5, initial: 1, format: .percent),
         actionPrompt: "Park $1,000 for a year. Inflation is running 6%. Dial the APY you'll earn. Then see what your bigger number actually buys.",
         simulate: { action in
             guard case .value(let pct) = action else {
@@ -643,18 +657,23 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
             let nominal = principal * (1 + apy)   // the bigger number on the screen
             let real = realValue(apy: apy)        // what it actually buys
             let lost = principal - real           // buying power lost vs today
-            let met = real >= principal - 0.5     // only beating inflation keeps your power
+            let met = real >= principal - 0.5     // matching or beating inflation keeps your power
+            let trueBeat = real >= principal + 0.5 // strictly out-earned the silent tax
+            let brokeEven = met && !trueBeat       // exactly the 6% tie: 0% real return
             // basketsLost: how many of today's $100 baskets your dollars can no longer afford.
             let basketsNow = principal / basketNow
             let basketsLater = nominal / basketLater
             let basketDrop = basketsNow - basketsLater
+            let metString = brokeEven
+                ? "At \(EcilyFormat.percentage(apy)) APY your $1,000 grew to \(EcilyFormat.currency(nominal)) and buys like \(EcilyFormat.currency(real)). You exactly matched the 6% tax. You broke even."
+                : "At \(EcilyFormat.percentage(apy)) APY your $1,000 grew to \(EcilyFormat.currency(nominal)) and still buys like \(EcilyFormat.currency(real)). You beat the silent tax."
             return DecisionOutcome(
                 met: met,
                 predicted: principal,
                 actual: real,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "At \(EcilyFormat.percentage(apy)) APY your $1,000 grew to \(EcilyFormat.currency(nominal)) and still buys like \(EcilyFormat.currency(real)). You beat the silent tax."
+                    ? metString
                     : "Your $1,000 ticked UP to \(EcilyFormat.currency(nominal)) but buys like \(EcilyFormat.currency(real)). \(EcilyFormat.currency(lost)) of buying power gone. Your basket shrank by about \(String(format: "%.1f", basketDrop)) carts.",
                 choiceLabel: "parked at \(EcilyFormat.percentage(apy))",
                 bestLabel: "An account that beats inflation",
@@ -663,9 +682,13 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            outcome.met
-                ? "Real return = nominal − inflation. You out-earned the 6% silent tax, so the bigger number really does buy more."
-                : "That's inflation: the number rose but bought less. A 1% account under 6% inflation quietly taxed away \(EcilyFormat.currency(outcome.feltCost)). And in a recession. Hold, don't panic-sell."
+            let brokeEven = outcome.met && outcome.actual < outcome.predicted + 0.5
+            if outcome.met {
+                return brokeEven
+                    ? "Real return = nominal − inflation. At exactly 6% you matched the tax. Real return 0%. You broke even, you did not get ahead. Beating it needs an account above 6%."
+                    : "Real return = nominal − inflation. You out-earned the 6% silent tax, so the bigger number really does buy more."
+            }
+            return "That's inflation: the number rose but bought less. A 1% account under 6% inflation quietly taxed away \(EcilyFormat.currency(outcome.feltCost)). And in a recession. Hold, don't panic-sell."
         },
         honestyNote: "Modeled at 6% inflation. The recession leg uses mm_01's hold-don't-sell math. Real inflation and APYs move year to year."
     )
@@ -696,8 +719,13 @@ private func mm09_orderOfOperations() -> DecisionConfig {
     // Forward-run 24 months of the committed split against the month-7 shock.
     // Returns net worth (assets − remaining debt).
     func run(split: [String: Double]) -> Double {
-        let toMatch = min(split["match"] ?? 0, matchCap)
-        let toCard  = split["card"]  ?? 0
+        // Match only doubles the first $150/mo. Anything dialed ABOVE the cap is
+        // not thrown away (that was a money-vanishing modeling artifact); it
+        // cascades into the next-best bucket in the order, the 22% card.
+        let rawMatch = split["match"] ?? 0
+        let toMatch = min(rawMatch, matchCap)
+        let matchOverflow = max(0, rawMatch - matchCap)
+        let toCard  = (split["card"]  ?? 0) + matchOverflow
         let toFund  = split["fund"]  ?? 0
         let toIndex = split["index"] ?? 0
         let toStock = split["stock"] ?? 0
@@ -733,14 +761,43 @@ private func mm09_orderOfOperations() -> DecisionConfig {
             fund += toFund * (months - 7)
         }
 
-        let stockValue = toStock * months                     // hype = flat (no real edge)
+        // Hype stock has no real edge. Chasing it carries a modeled ~10% drag,
+        // so it is strictly dominated by the index fund and never out-earns the
+        // boring order.
+        let stockValue = toStock * months * 0.90
         let assets = matchValue + fund + max(0, indexValue) + stockValue
         return assets - debt - fireSaleLoss
     }
 
-    // Correct-order ghost: match → kill card → fund → index.
+    // Correct-order narrative ghost: match → kill card → fund → index. Shown in
+    // the teach copy as the heuristic, but the GRADED baseline below is the true
+    // best-reachable net worth so no off-textbook split is ever told it "won"
+    // while also being shown blame copy.
     let ghostSplit: [String: Double] = ["match": 150, "card": 200, "fund": 100, "index": 50, "stock": 0]
     let ghost = run(split: ghostSplit)
+
+    // Best-reachable net worth: a coarse $50-grid search over every split of the
+    // $500. met is graded against THIS, so the only way to go green is to genuinely
+    // match the best the buckets allow, and every miss is an honest shortfall.
+    let bestReachable: Double = {
+        let ids = ["match", "card", "fund", "index", "stock"]
+        var best = -Double.greatestFiniteMagnitude
+        func recurse(_ idx: Int, _ remaining: Double, _ cur: [String: Double]) {
+            if idx == ids.count - 1 {
+                var c = cur; c[ids[idx]] = remaining
+                best = max(best, run(split: c))
+                return
+            }
+            var alloc = 0.0
+            while alloc <= remaining + 1e-9 {
+                var c = cur; c[ids[idx]] = alloc
+                recurse(idx + 1, remaining - alloc, c)
+                alloc += 50
+            }
+        }
+        recurse(0, monthly, [:])
+        return best
+    }()
 
     return DecisionConfig(
         lessonID: "mm_09",
@@ -758,21 +815,21 @@ private func mm09_orderOfOperations() -> DecisionConfig {
                                        bestLabel: "Match → debt → fund → invest", prompt: "What order?")
             }
             let actual = run(split: split)
-            let gap = ghost - actual
-            let met = actual >= ghost - 0.5
-            let skippedMatch = (split["match"] ?? 0) < matchCap - 0.5
+            let gap = max(0, bestReachable - actual)
+            let met = actual >= bestReachable - 0.5
+            let skippedMatch = min(split["match"] ?? 0, matchCap) < matchCap - 0.5
             let firesale = (split["fund"] ?? 0) * 7 < shock
             var sting = ""
             if skippedMatch { sting += " You walked past free matched money." }
             if firesale { sting += " The month-7 bill forced a fire-sale." }
             return DecisionOutcome(
                 met: met,
-                predicted: ghost,
+                predicted: bestReachable,
                 actual: actual,
-                feltCost: max(0, gap),
+                feltCost: gap,
                 feltCostString: met
-                    ? "You funded in order. Match first, killed the 22% card, kept a cushion. Net worth: \(EcilyFormat.currency(actual))."
-                    : "Chasing returns out of order left \(EcilyFormat.currency(gap)) on the table. \(EcilyFormat.currency(actual)) vs the boring order's \(EcilyFormat.currency(ghost)).\(sting)",
+                    ? "You funded in the right order. Match captured, the 22% card killed, the rest compounding. Net worth: \(EcilyFormat.currency(actual)). Best you could build."
+                    : "Out of order left \(EcilyFormat.currency(gap)) on the table. \(EcilyFormat.currency(actual)) vs the \(EcilyFormat.currency(bestReachable)) the same $500 could have built.\(sting)",
                 choiceLabel: skippedMatch ? "skipped the free match" : "your allocation",
                 bestLabel: "Match → debt → fund → invest",
                 prompt: "Your order or the textbook order. Richer?",

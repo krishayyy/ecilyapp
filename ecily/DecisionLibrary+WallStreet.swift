@@ -659,12 +659,13 @@ private func ws09_matchTheMoney() -> DecisionConfig {
             var totalCost = 0.0
             var firstMiss: String? = nil
 
-            // Concert: $150, 1 month. Index → a 20% dip the week of the show.
-            if picks.indices.contains(0), picks[0] != 0 {
+            // Concert: $150, 1 month. Only the Index rung (2) carries the 20% dip.
+            // An FDIC-insured HYSA can't fall 20% in a month, so HYSA stays safe.
+            if picks.indices.contains(0), picks[0] == 2 {
                 let loss = 150.0 * 0.20      // $30 vaporized right when needed
                 totalCost += loss
                 if firstMiss == nil {
-                    firstMiss = "The $150 concert money on a high rung met a normal 20% dip the week of the show. $150 became \(EcilyFormat.currency(150 - loss)). You can't afford the tickets."
+                    firstMiss = "The $150 concert money sat in index funds and met a normal 20% dip the week of the show. $150 became \(EcilyFormat.currency(150 - loss)). You can't afford the tickets. A savings account would have held the line."
                 }
             }
             // Car: $2,000, 2 years. Index → exposed to a bad year right at the deadline.
@@ -727,7 +728,7 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
         "tech":       0.70,   // -30% on bad news
         "healthcare": 1.02,
         "consumer":   1.05,
-        "index":      0.88,
+        "index":      0.93,   // tracks the S&P that month, the diversified anchor
         "bonds":      1.01,
     ]
     let benchFactor = 0.93                  // S&P that month: -7%
@@ -762,9 +763,12 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
             let dominant = split.max(by: { $0.value < $1.value })
             let domShare = (dominant?.value ?? 0) / total
             let concentrated = domShare > 0.50
+            let usedAssets = split.filter { $0.value > 0.5 }.count
+            let spreadWide = usedAssets >= 4
             let beatBenchmark = portfolioEnd > benchmarkEnd
-            // Capstone pass: beat the index AND not be over-concentrated.
-            let met = beatBenchmark && !concentrated
+            // Capstone pass: beat the index, not over-concentrated, AND truly
+            // spread (4+ assets) so a 2-asset 50/50 split can't sneak through.
+            let met = beatBenchmark && !concentrated && spreadWide
             let cost = max(0, benchmarkEnd - portfolioEnd)
             let domLabel = buckets.first(where: { $0.id == dominant?.key })?.label ?? "one name"
 
@@ -775,6 +779,8 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
                 costString = "Over half on \(domLabel). Too much riding on one story. You ended \(EcilyFormat.currency(portfolioEnd)) vs the index's \(EcilyFormat.currency(benchmarkEnd)). Spread it out so no single week can take you down."
             } else if !beatBenchmark {
                 costString = "Your spread landed at \(EcilyFormat.currency(portfolioEnd)), just under the index's \(EcilyFormat.currency(benchmarkEnd)). Lean a bit more on the defensive names that held the line."
+            } else if !spreadWide {
+                costString = "You beat the index at \(EcilyFormat.currency(portfolioEnd)), but only \(usedAssets) names carried it. That worked this month. Spread across 4+ so no single week can take you down."
             } else {
                 costString = "Spread wide, you ended \(EcilyFormat.currency(portfolioEnd)). Above the S&P's \(EcilyFormat.currency(benchmarkEnd)). The tech name tanked and the rest of your portfolio held the line."
             }
@@ -794,64 +800,68 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
     )
 }
 
-// MARK: - ws_11 "Lend It Out" (dial). LEND IT OUT
+// MARK: - ws_11 "Lend It Out" (fork). LEND IT OUT
 //
-// Bonds are a rate machine, not a company story. You DIAL where interest rates
-// settle and watch a bond you ALREADY own re-price via present value:
-// price = (face + coupon) / (1 + r). Rates UP → your old bond's price FALLS,
-// because nobody overpays for your stale, lower-coupon bond when new ones pay
-// more. Losable move: raising rates and expecting your old bond to GAIN.
+// Car money you need in 18 months. Park it in a 1-year Treasury that pays a
+// guaranteed 4% (matures right at your deadline), or chase stocks that can drop
+// the week you have to sell. The scripted year takes stocks DOWN 20% right at
+// the deadline. Losable move: putting a hard-deadline car fund in stocks. The
+// guaranteed-bond path can't fall, so a real winning path exists; the stock
+// path produces a real dollar shortfall.
 private func ws11_lendItOut() -> DecisionConfig {
-    let face = 1000.0
-    let coupon = 0.04           // your bond's fixed coupon (4%)
-    let r0 = 0.04               // the rate when you bought it → priced at par
-    // 1-period present value of (face + final coupon).
-    func bondPrice(at r: Double) -> Double { (face + face * coupon) / (1 + r) }
-    let parPrice = bondPrice(at: r0)   // ~$1,000 at issue
+    let carMoney = 5000.0
+    let bondRate = 0.04         // 1-year Treasury, held to maturity
+    let bondTerm = 1.5          // 18 months to the deadline
+    let stockDrop = 0.20        // a normal down year lands right at the deadline
+
+    // Guaranteed: simple interest to the deadline, can't fall (held to maturity).
+    let bondEnd = carMoney * (1 + bondRate * bondTerm)   // 5000 * 1.06 = 5300
+    // Stocks: a -20% year lands exactly when you must sell.
+    let stockEnd = carMoney * (1 - stockDrop)            // 5000 * 0.80 = 4000
+
+    let choices = [
+        Choice(id: "bond",  label: "1-year Treasury",  subtitle: "guaranteed 4%, matures at your deadline", icon: "lock.shield.fill"),
+        Choice(id: "stock", label: "Stock index fund",  subtitle: "could be up, could be down on sale day",  icon: "chart.line.uptrend.xyaxis"),
+    ]
 
     return DecisionConfig(
         lessonID: "ws_11",
-        archetype: .dial,
+        archetype: .fork,
         eyebrow: "LEND IT OUT",
-        predictionPrompt: "Interest rates just JUMPED. The bond you already own. What happens to its price?",
-        predictionOptions: ["Goes up", "Goes down", "Stays the same"],
-        predictionAnswerIndex: 1,
-        choiceSpace: .dial(range: 1...8, step: 0.5, initial: 4, format: .percent),
-        actionPrompt: "You hold a $1,000 bond paying a fixed 4%. Drag where market rates settle and watch its price.",
+        predictionPrompt: "You need your $5,000 car money in 18 months, no wiggle room. Where does a hard deadline belong?",
+        predictionOptions: ["A guaranteed bond that matures on time", "Stocks, for the higher return", "It doesn't matter"],
+        predictionAnswerIndex: 0,
+        choiceSpace: .fork(choices),
+        actionPrompt: "Park your $5,000 car fund. You're buying the car in 18 months. Pick the home, then run the year.",
         simulate: { action in
-            guard case .value(let ratePct) = action else {
-                return DecisionOutcome(met: false, predicted: parPrice, actual: 0, feltCost: 0,
-                                       feltCostString: "", choiceLabel: "", bestLabel: "Rates up → price falls",
-                                       prompt: "Rates jump. Your old bond's price goes up, down, or flat?")
+            guard case .pick(let choice) = action else {
+                return DecisionOutcome(met: false, predicted: bondEnd, actual: 0, feltCost: 0,
+                                       feltCostString: "", choiceLabel: "", bestLabel: "1-year Treasury",
+                                       prompt: "Where does hard-deadline car money belong?")
             }
-            let r1 = ratePct / 100.0
-            let newPrice = bondPrice(at: r1)
-            let change = newPrice - parPrice
-            // The lesson lands when you raise rates and see the price FALL.
-            // "Met" = you moved rates UP and correctly produced a price drop,
-            // i.e. you stress-tested the seesaw the right way.
-            let raisedRates = r1 > r0 + 0.0001
-            let met = raisedRates && change < 0
+            let isBond = choice.id == "bond"
+            let finalValue = isBond ? bondEnd : stockEnd
+            let met = isBond                       // only the guaranteed path clears the deadline
+            let cost = max(0, bondEnd - finalValue)
 
             let costString: String
-            if abs(change) < 0.5 {
-                costString = "Rates unchanged at 4%. Your bond still prices at \(EcilyFormat.currency(newPrice)), right at par."
-            } else if change < 0 {
-                costString = "Rates rose to \(String(format: "%.1f", ratePct))% and your old 4% bond fell to \(EcilyFormat.currency(newPrice)). Down \(EcilyFormat.currency(abs(change))). New bonds pay more, so nobody overpays for your stale one."
+            if isBond {
+                costString = "The 1-year Treasury matured right at your deadline. Your $5,000 grew to \(EcilyFormat.currency(bondEnd)), guaranteed. You drove off the lot with money to spare."
             } else {
-                costString = "Rates dropped to \(String(format: "%.1f", ratePct))% and your 4% bond rose to \(EcilyFormat.currency(newPrice)). Up \(EcilyFormat.currency(change)). Your above-market coupon is now worth a premium."
+                costString = "Stocks dropped \(String(format: "%.0f", stockDrop * 100))% the month you had to sell. Your $5,000 became \(EcilyFormat.currency(stockEnd)). \(EcilyFormat.currency(cost)) short of the guaranteed bond, and short of the car. A hard deadline can't wait for a recovery."
             }
 
             return DecisionOutcome(
-                met: met, predicted: parPrice, actual: newPrice, feltCost: abs(change),
+                met: met, predicted: bondEnd, actual: finalValue, feltCost: cost,
                 feltCostString: costString,
-                choiceLabel: "rates at \(String(format: "%.1f", ratePct))%", bestLabel: "Rates up → price falls",
-                prompt: "Rates jump. Your old bond's price goes up, down, or flat?",
+                choiceLabel: isBond ? "1-year Treasury" : "Stock index fund",
+                bestLabel: "1-year Treasury",
+                prompt: "Where does hard-deadline car money belong?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "A bond is a loan, and its price is a rate machine, not a company story. When rates rise, your old lower-coupon bond loses price on the seesaw. And money you need soon (a car fund) belongs in a guaranteed bond or CD, not stocks that can drop right when your deadline lands."
+            "A bond is a loan with a maturity date you can aim at a deadline. Money you need on a fixed date belongs in something guaranteed to be there, not in stocks that can drop \(String(format: "%.0f", stockDrop * 100))% the week you have to sell. The guaranteed \(EcilyFormat.currency(bondEnd)) beats a coin-flip \(EcilyFormat.currency(stockEnd))."
         },
-        honestyNote: "Modeled as a 1-period present value to show the rate-price seesaw cleanly. Real bonds discount many coupons, but the inverse relationship is exactly this."
+        honestyNote: "Modeled with a guaranteed 4% Treasury held to maturity vs a scripted -20% stock year at the deadline. Real returns vary, but a hard deadline can't ride out a drawdown."
     )
 }

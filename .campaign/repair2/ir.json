@@ -1,0 +1,10 @@
+[
+  {
+    "lessonID": "ir_05",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT financeOk: the original CRITICAL verdict-honesty defect is UNCHANGED in the code. WIN: pick 'Buy Nothing' -> needed=false, met = (!false && id=='none') = true, feltCost=0, actual=indexValue=$36,152. LOSE: pick 'Buy Whole Life' -> met=false, actual=wholeCash=$16,132, feltCost=wealthGap=$20,020 (a real felt cost). But the TERM branch is still green-on-a-loss: line 436 sets actual = (choice.id=='whole' ? wholeCash : indexValue) and line 437 sets feltCost = (choice.id=='whole' ? wealthGap : 0). So a teen who picks 'Buy Term' is marked met=false (amber miss) yet sees actual=$36,152 (the invest-everything BEST number, unrelated to buying term) and feltCost=$0 -- a miss with no felt consequence. FIX (still required, not applied): in the return, special-case term too, e.g. actual = choice.id=='term' ? (indexValue - termMonthly*Double(n)) : (choice.id=='whole' ? wholeCash : indexValue), and feltCost = choice.id=='term' ? termMonthly*Double(n) (=$1,728) : (choice.id=='whole' ? wealthGap : 0). Secondary (medium real-math, also not applied): wholeContrib = wholePremium - termMonthly = $282 is identical to investDifference, and wholeCash = FV($282,2%)*0.55 uses a bare 0.55 'commission drag' magic literal; the same $282 is used for both the index fund and the whole-life internal account, which is inconsistent (the index investor only has $282 because they bought cheap term; the whole-life buyer paid the full $300). Fix: derive whole-life cash value from (wholePremium - explicit cost-of-insurance) with a stated year-1 commission load, drop the 0.55 magic number or document it in honestyNote, and give the two funds separately-derived contributions."
+  }
+]

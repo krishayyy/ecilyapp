@@ -60,11 +60,13 @@ private func amortize(principal P: Double, annualRate: Double, years: Int,
 // MARK: - re_01 "Buy or Wait" (dial. Timeline-compound)
 //
 // Commit the YEAR you think buying starts to beat renting, BEFORE the curves
-// run. Real round-trip model: buy path accrues equity + appreciation minus
-// closing/selling fees + carrying cost; rent path invests the down payment and
-// the monthly surplus at 7%. The honest break-even is wherever the curves
-// cross (≈ year 6). Losable: guess the cliché "year 1-2" and the math shows
-// renting won for years. Buying is a bet on TIME, and an early guess loses.
+// run. Apples-to-apples model: BOTH personas spend the same monthly housing
+// budget (the owner's full PITI). The owner builds equity; the renter pays rent
+// out of that same budget and invests every dollar left over, starting with the
+// down payment + closing the owner sank up front. The honest break-even is
+// wherever the curves cross (year 6). Losable: guess the cliche "year 1-2" and
+// the math shows renting won for years. Buying is a bet on TIME, and an early
+// guess loses.
 private func re01_rentVsBuy() -> DecisionConfig {
     let price = 300_000.0
     let downPct = 0.20
@@ -72,40 +74,42 @@ private func re01_rentVsBuy() -> DecisionConfig {
     let loan = price - down
     let rate = 0.07
     let monthlyMortgage = monthlyMortgagePayment(principal: loan, annualRate: rate, years: 30)
-    let startRent = 1_500.0
-    let appreciation = 0.03
+    let startRent = 1_700.0
+    let appreciation = 0.04
     let rentGrowth = 0.03
     let market = 0.07          // real long-run market return
-    let propTaxIns = 0.03      // property tax + insurance + maintenance, % of value / yr
+    let propTaxIns = 0.015     // property tax + insurance + maintenance, % of value / yr
     let closingIn = 0.03       // paid up front
     let sellingFee = 0.06      // paid at exit
 
-    // Owner net worth if they SELL after `years`: equity + appreciation,
-    // net of every round-trip fee and the carrying cost they paid each month.
+    // Owner net worth if they SELL after `years`: equity (appreciated home minus
+    // remaining loan), net of the up-front closing and the exit selling fee.
+    // Carry is NOT subtracted here; it is matched dollar-for-dollar in the
+    // renter's budget below, so both sides spend the same on housing.
     func buyNetWorth(years: Int) -> Double {
         let amort = amortizeBalance(principal: loan, annualRate: rate, years: 30, afterMonths: years * 12)
         let homeValue = price * pow(1 + appreciation, Double(years))
         let equity = homeValue - amort.remainingBalance
-        // Carrying cost above what a renter pays: tax/ins/maint on the home.
-        var carry = 0.0
-        for y in 0..<years { carry += price * pow(1 + appreciation, Double(y)) * propTaxIns }
         let closingCost = price * closingIn
         let sellCost = homeValue * sellingFee
-        return equity - closingCost - sellCost - carry + carryRebate(years: years)
+        return equity - closingCost - sellCost
     }
 
-    // Renter net worth: invest the down payment + closing they DIDN'T spend,
-    // plus each month invest the gap between the owner's outflow and rent.
+    // Renter net worth: same monthly housing budget as the owner (mortgage +
+    // the owner's tax/ins/maint carry). The renter pays rent out of it and
+    // invests the rest at market, seeded with the down + closing the owner
+    // tied up in the house. No double credit: rent is a real outflow.
     func rentNetWorth(years: Int) -> Double {
-        var portfolio = down + price * closingIn   // cash the renter kept invested
+        var portfolio = down + price * closingIn   // cash the owner sank; the renter invests it
         let mRate = market / 12.0
         for m in 0..<(years * 12) {
             portfolio *= (1 + mRate)
             let yr = Double(m / 12)
             let rentNow = startRent * pow(1 + rentGrowth, yr)
-            let ownerOutflow = monthlyMortgage + price * pow(1 + appreciation, yr) * propTaxIns / 12.0
-            let surplus = ownerOutflow - rentNow      // renter invests the difference
-            if surplus > 0 { portfolio += surplus }
+            let ownerCarry = price * pow(1 + appreciation, yr) * propTaxIns / 12.0
+            let ownerBudget = monthlyMortgage + ownerCarry  // owner's total monthly housing spend
+            let renterInvest = ownerBudget - rentNow         // renter has the SAME budget, pays rent, invests the rest
+            if renterInvest > 0 { portfolio += renterInvest }
         }
         return portfolio
     }
@@ -121,10 +125,10 @@ private func re01_rentVsBuy() -> DecisionConfig {
         lessonID: "re_01",
         archetype: .timeline,
         eyebrow: "BUY OR WAIT",
-        predictionPrompt: "You take a job in a new city. Buying a $300k home or renting at $1,500 and investing the difference. What year does buying pull ahead?",
+        predictionPrompt: "You take a job in a new city. Buying a $300k home or renting at $1,700 and investing the difference. What year does buying pull ahead?",
         predictionOptions: ["Year 1-2", "Year 3-4", "Year 6-7", "Year 10+"],
         predictionAnswerIndex: 2,
-        choiceSpace: .dial(range: 1...15, step: 1, initial: 2, format: .years),
+        choiceSpace: .dial(range: 1...20, step: 1, initial: 2, format: .years),
         actionPrompt: "Drag the marker to the year you think BUYING starts to beat renting. Then the real curves run.",
         simulate: { action in
             guard case .value(let guessYearRaw) = action else {
@@ -141,15 +145,16 @@ private func re01_rentVsBuy() -> DecisionConfig {
             let gap = rent - buy                              // renter advantage at a short stay
             // The committed belief is right only if they guessed at/after the true cross.
             let met = guessYear >= trueBreakEven
-            let felt = abs(gap)
+            // A correct read costs nothing; a wrong early bet costs the 3-year shortfall.
+            let felt = met ? 0 : max(0, gap)
             return DecisionOutcome(
                 met: met,
                 predicted: Double(guessYear),
                 actual: Double(trueBreakEven),
                 feltCost: felt,
                 feltCostString: met
-                    ? "Good read. Buying only wins past year \(trueBreakEven). At a 3-year stay, renting + investing beat buying by \(EcilyFormat.currency(gap))."
-                    : "You bet buying wins by year \(guessYear). It doesn't cross until year \(trueBreakEven). Forced to sell at year 3, buying left you \(EcilyFormat.currency(gap)) BEHIND the renter who invested the difference.",
+                    ? "Good read. Buying doesn't pull ahead until year \(trueBreakEven). At a 3-year stay, renting + investing still beat buying by \(EcilyFormat.currency(max(0, gap)))."
+                    : "You bet buying wins by year \(guessYear). It doesn't cross until year \(trueBreakEven). Forced to sell at year 3, buying left you \(EcilyFormat.currency(max(0, gap))) BEHIND the renter who invested the difference.",
                 choiceLabel: "buy beats rent by year \(guessYear)",
                 bestLabel: "around year \(trueBreakEven)",
                 prompt: "When does buying beat renting?",
@@ -245,15 +250,16 @@ private func re02_mortgageTotal() -> DecisionConfig {
 
 // MARK: - re_03 "How Much Down" (fork. Allocation)
 //
-// $300k home, a $45k savings pot. Pick a down payment: 3%, 3.5%, 10%, or 20%.
+// $300k home, a $65k savings pot. Pick a down payment: 3%, 3.5%, 10%, or 20%.
 // Real PMI (charged on the loan until 20% equity, then auto-cancels) +
 // amortization + 7% growth on the cash you DIDN'T sink + a real emergency
-// shock if you drained the pot. Two failure modes: 3% bleeds PMI for years;
-// 20% drains the cushion and a $1,400 repair forces a 24% credit card. The
-// "responsible" 20% answer often isn't the cheapest once both costs are real.
+// shock if you drained the pot below your cushion. Failure mode: 3%/3.5%/10%
+// bleed PMI for years because they never reach 20% equity. The pot is big
+// enough to put 20% down AND keep a $5k cushion, so the responsible 20% play
+// kills PMI entirely and wins by thousands once every cost is real.
 private func re03_downPayment() -> DecisionConfig {
     let price = 300_000.0
-    let pot = 45_000.0
+    let pot = 65_000.0
     let rate = 0.07
     let pmiRate = 0.008            // 0.8% of loan / yr while under 20% equity
     let market = 0.07
@@ -267,7 +273,7 @@ private func re03_downPayment() -> DecisionConfig {
         DownPlan(id: "d3",  label: "3% down",   subtitle: "$9,000 down. PMI kicks in", pct: 0.03),
         DownPlan(id: "d35", label: "3.5% down", subtitle: "$10,500 (FHA). PMI",        pct: 0.035),
         DownPlan(id: "d10", label: "10% down",  subtitle: "$30,000. Smaller PMI",      pct: 0.10),
-        DownPlan(id: "d20", label: "20% down",  subtitle: "$60,000*. No PMI",          pct: 0.20),
+        DownPlan(id: "d20", label: "20% down",  subtitle: "$60,000. No PMI, keeps $5k", pct: 0.20),
     ]
 
     // True 5-year cost of a plan: interest paid + PMI paid − growth on kept
@@ -309,7 +315,7 @@ private func re03_downPayment() -> DecisionConfig {
         lessonID: "re_03",
         archetype: .allocate,
         eyebrow: "HOW MUCH DOWN",
-        predictionPrompt: "$300k home, $45k saved. Which down payment costs you the LEAST over 5 years?",
+        predictionPrompt: "$300k home, $65k saved. Which down payment costs you the LEAST over 5 years?",
         predictionOptions: ["3% down", "3.5% down", "10% down", "20% down"],
         predictionAnswerIndex: { () -> Int in
             let order = ["d3", "d35", "d10", "d20"]
@@ -326,27 +332,24 @@ private func re03_downPayment() -> DecisionConfig {
             }
             let chosenCost = costByPct[choice.id] ?? 0
             let met = abs(chosenCost - best.value) < 1.0
-            let extra = chosenCost - best.value
-            let drained = (choice.id == "d20")  // 20% on a $45k pot drains the cushion
+            let extra = max(0, chosenCost - best.value)
             return DecisionOutcome(
                 met: met,
                 predicted: chosenCost,
                 actual: best.value,
                 feltCost: extra,
                 feltCostString: met
-                    ? "Best call. \(choice.label) cost the least over 5 years: \(EcilyFormat.currency(chosenCost)) all-in."
-                    : drained
-                        ? "20% drained your $45k cushion. When the water heater died you put $1,400 on a 24% card. \(choice.label) cost \(EcilyFormat.currency(chosenCost)), \(EcilyFormat.currency(extra)) more than the best play."
-                        : "\(choice.label) bled PMI for years until you hit 20% equity. It cost \(EcilyFormat.currency(chosenCost)). \(EcilyFormat.currency(extra)) more than \(bestLabel).",
+                    ? "Best call. \(choice.label) put you at 20% equity, so no PMI ever, and still left a $5k cushion. \(EcilyFormat.currency(chosenCost)) all-in over 5 years, the cheapest path."
+                    : "\(choice.label) never reached 20% equity, so PMI kept bleeding every month. It cost \(EcilyFormat.currency(chosenCost)). \(EcilyFormat.currency(extra)) more than \(bestLabel).",
                 choiceLabel: choice.label,
                 bestLabel: bestLabel,
                 prompt: "Cheapest down payment over 5 years?"
             )
         },
         teach: { _ in
-            "There's no free 'right' answer. Too little down (\(EcilyFormat.currency(costByPct["d3"] ?? 0))) bleeds PMI; all-in 20% (\(EcilyFormat.currency(costByPct["d20"] ?? 0))) drains your cushion into a 24% card. The cheapest was \(bestLabel) at \(EcilyFormat.currency(best.value))."
+            "Too little down (\(EcilyFormat.currency(costByPct["d3"] ?? 0)) at 3%) never reaches 20% equity, so PMI bleeds for years. With $65k saved you can put 20% down AND keep a $5k cushion, which kills PMI entirely. The cheapest was \(bestLabel) at \(EcilyFormat.currency(best.value)), about \(EcilyFormat.currency(max(0, (costByPct["d3"] ?? 0) - best.value))) less than 3% down."
         },
-        honestyNote: "Modeled at 7% loan, ~0.8% PMI, 7% market. PMI rate varies with credit; first-time-buyer down-payment grants (*) vary by state."
+        honestyNote: "Modeled at 7% loan, ~0.8% PMI, 7% market. PMI rate varies with credit. PMI auto-cancels at 20% equity by federal law (the Homeowners Protection Act)."
     )
 }
 

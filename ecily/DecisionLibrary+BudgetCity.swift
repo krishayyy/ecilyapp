@@ -429,26 +429,23 @@ private func bc05_whereItSleeps() -> DecisionConfig {
 // $5"). The fast-forward shows the un-bought timeline holding ~$31,000 while
 // your timeline holds a cold coffee.
 private func bc06_twoTimelines() -> DecisionConfig {
-    let dailyCost = 5.0
-    let weeksPerYear = 52.0
     let annualReturn = 0.10          // teen tier
     let horizonYears = 30.0
 
-    // Future value of investing `annual` every year for `years` at `rate`,
-    // compounded monthly with the year's spend split into 12 monthly deposits.
+    // Future value of investing ONE year of saved money as a single lump, left
+    // to grow for `years` at `rate`, compounded monthly. This is a one-time
+    // deposit (not a recurring every-year contribution), so the headline number
+    // is the honest "what one year of this habit, invested once, becomes."
     func futureValue(annual: Double, years: Double, rate: Double) -> Double {
-        let monthly = annual / 12
         let months = Int(years * 12)
         let r = rate / 12
-        var fv = 0.0
-        for _ in 0..<months {
-            fv = (fv + monthly) * (1 + r)
-        }
-        return fv
+        return annual * pow(1 + r, Double(months))
     }
 
-    // Anchor: the FULL 7-day habit's forfeited fund, for the teach line.
-    let fullAnnual = dailyCost * 7 * weeksPerYear        // 1825/yr
+    // Anchor: the FULL 7-day habit's one-year savings, grown 30 years, for the
+    // teach line. $5 a day x 365 days = $1,825/year, matching the "$1,825"
+    // prediction option exactly. The simulate derives its per-day rate from this.
+    let fullAnnual = 1825.0                               // $5 x 365 = $1,825/yr
     let fullFV = futureValue(annual: fullAnnual, years: horizonYears, rate: annualReturn)
 
     return DecisionConfig(
@@ -463,23 +460,26 @@ private func bc06_twoTimelines() -> DecisionConfig {
         actionPrompt: "How many days a week do you buy the $5 coffee? The rest auto-invests for 30 years.",
         simulate: { action in
             guard case .value(let days) = action else {
-                return DecisionOutcome(met: false, predicted: fullFV, actual: 0,
+                return DecisionOutcome(met: false, predicted: fullAnnual, actual: 0,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Invest all 7 days",
                                        prompt: "Two timelines")
             }
-            // Money spent on coffee vs money that goes to the fund.
+            // Money spent on coffee vs money that goes to the fund. Per-day rate
+            // is derived from fullAnnual ($1,825) so days=7 forfeits EXACTLY the
+            // $1,825-a-year figure the prediction option and teach line quote.
+            let perDayAnnual = fullAnnual / 7        // 1825/7 per coffee-day
             let daysInvested = 7 - days
-            let investedAnnual = dailyCost * daysInvested * weeksPerYear
+            let investedAnnual = perDayAnnual * daysInvested
             let yourFund = futureValue(annual: investedAnnual, years: horizonYears, rate: annualReturn)
             // The forfeited timeline: what the coffee days would have grown to.
-            let spentAnnual = dailyCost * days * weeksPerYear
+            let spentAnnual = perDayAnnual * days
             let forfeited = futureValue(annual: spentAnnual, years: horizonYears, rate: annualReturn)
 
             // "Met" = you invested most of it (forfeited under ~$5k).
             let met = forfeited < 5000
             return DecisionOutcome(
                 met: met,
-                predicted: fullFV,
+                predicted: fullAnnual,
                 actual: yourFund,
                 feltCost: forfeited,
                 feltCostString: met
@@ -594,12 +594,15 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
         Bucket(id: "fun",     label: "Fun",         subtitle: "flexible",             rate: 0, icon: "gamecontroller.fill"),
         Bucket(id: "savings", label: "Savings",     subtitle: "give it a real job",   rate: 0, icon: "lock.fill"),
     ]
-    // The "exact average" each variable category will actually need this month
-    // once the swings hit. Budgeting AT these means zero pad → guaranteed short.
-    let baseNeed: [String: Double] = ["rent": 200, "phone": 45]
-    let gasSpike = 1.20              // gas +20%
-    let foodOverrun = 30.0          // food +$30
-    let slowWeekIncomeCut = 0.15    // income -15% (a slow-tips week)
+    // The fixed lines, plus the average each variable category ran last month.
+    // Sized so a PADDED plan (full gas + food + a savings buffer for the slow
+    // week) fits inside the REAL $510 a slow week pays out, while budgeting at
+    // the exact average leaves no buffer and overdrafts.
+    let gasBase = 70.0              // last month's gas average
+    let foodBase = 110.0           // last month's food average
+    let gasSpike = 1.20            // gas +20%
+    let foodOverrun = 20.0         // food +$20
+    let slowWeekIncomeCut = 0.15   // income -15% (a slow-tips week)
     let overdraftFee = 35.0
 
     return DecisionConfig(
@@ -614,7 +617,7 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Pad gas + food",
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Pad gas + food, fund the buffer",
                                        prompt: "Every dollar a job")
             }
             let assignedGas  = split["gas"]  ?? 0
@@ -622,49 +625,58 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
             let assignedSave = split["savings"] ?? 0
 
             // Live-month variance: the real cost each variable category demands.
-            // The learner assigned a number; reality is a swing above a sane base.
-            let gasBase = 100.0
-            let foodBase = 150.0
-            let realGas  = gasBase * gasSpike            // 120. Needs $120
-            let realFood = foodBase + foodOverrun        // 180. Needs $180
+            // The learner assigned a number; reality is a swing above the average.
+            let realGas  = gasBase * gasSpike            // 84. Needs $84
+            let realFood = foodBase + foodOverrun        // 130. Needs $130
             // A slow-tips week also cut income, so the actual paycheck was less.
             let realIncome = income * (1 - slowWeekIncomeCut)   // 510
+            // The slow week is a KNOWN risk. A savings buffer is meant to absorb it.
+            let incomeShort = max(0, income - realIncome)       // 90
 
-            // Shortfall in each variable category = what reality demanded over
-            // what you assigned. Cascade: pull from savings, then overdraft.
+            // Self-inflicted shortfall: budgeting a variable line BELOW what it
+            // actually ran. Padding gas and food makes these zero.
             let gasShort  = max(0, realGas  - assignedGas)
             let foodShort = max(0, realFood - assignedFood)
-            // Income shortfall hits the whole plan (you assigned $600 of a $510 month).
-            let incomeShort = max(0, income - realIncome)
-            var totalShort = gasShort + foodShort + incomeShort
+            let variableShort = gasShort + foodShort
 
-            // Savings absorbs first.
+            // The month's total demand on the buffer: the variable lines you
+            // under-budgeted, plus the slow-week income cut every plan took.
+            var totalShort = variableShort + incomeShort
+            // Savings is the buffer. Absorbing the known income risk is its JOB.
             let fromSavings = min(assignedSave, totalShort)
             totalShort -= fromSavings
             let savingsLeft = assignedSave - fromSavings
-            // Whatever's left overdrafts.
+            // Whatever the buffer couldn't cover overdrafts.
             let overdraft = totalShort > 0 ? overdraftFee : 0
-            let finalShort = totalShort + overdraft
 
-            let met = finalShort == 0 && fromSavings == 0
+            // WIN: the month was fully covered (no overdraft) AND you padded both
+            // variable lines (no self-inflicted short). A buffer that quietly
+            // absorbs the slow week is the plan WORKING, not a raid.
+            let met = overdraft == 0 && variableShort == 0
+            // Felt cost: the overdraft is always felt, plus any savings burned
+            // beyond the $90 buffer the slow week was always going to claim. On a
+            // win both terms are zero.
+            let feltCost = overdraft + max(0, fromSavings - incomeShort)
             return DecisionOutcome(
                 met: met,
                 predicted: 0,
                 actual: savingsLeft - overdraft,
-                feltCost: fromSavings + overdraft,
+                feltCost: feltCost,
                 feltCostString: met
-                    ? "You padded the variable lines. Gas spiked, food ran over, a slow week hit. And the plan still held."
-                    : "It summed to zero on paper but gas spiked and food ran over. You raided \(EcilyFormat.currency(fromSavings)) of savings\(overdraft > 0 ? " and ate a \(EcilyFormat.currency(overdraft)) overdraft" : "").",
-                choiceLabel: met ? "padded the variables" : "budgeted at the average",
-                bestLabel: "Pad gas + food",
+                    ? "You padded gas and food and gave savings a real job. Gas spiked, food ran over, a slow week hit. The buffer ate it and the plan held."
+                    : (overdraft > 0
+                        ? "It summed to zero on paper, but gas and food ran past the average and the slow week cut your pay. You ate a \(EcilyFormat.currency(overdraftFee)) overdraft."
+                        : "Close. The buffer held off an overdraft, but you raided \(EcilyFormat.currency(fromSavings)) of savings the slow week and the swings drained."),
+                choiceLabel: met ? "padded and kept a buffer" : "budgeted at the average",
+                bestLabel: "Pad gas + food, fund the buffer",
                 prompt: "Average or pad the variable lines?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "A plan isn't a padded plan. Variable expenses move, so average = guaranteed shortfall. And leftover dollars need a deliberate job or they leak."
+            "A real plan pads the lines that move and keeps a buffer for the week that goes wrong. Budget at the exact average with nothing held back and one swing overdrafts you."
         },
-        honestyNote: "Variance swings (gas +20%, food +$30, a -15% slow week) are modeled to mirror how real variable months drift."
+        honestyNote: "Variance swings (gas +20%, food +$20, a -15% slow week) are modeled to mirror how real variable months drift."
     )
 }
 

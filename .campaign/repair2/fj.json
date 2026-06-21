@@ -1,0 +1,42 @@
+[
+  {
+    "lessonID": "fj_03",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. (1) Critical 'losable' defect persists: plan = $175, net = 500 - 38.25(FICA) - 45(fed 9%) - 20(state 4%) = $396.75, and canAfford = (net >= plan) = (396.75 >= 175) = true ALWAYS, so the marquee 'headphones get declined' branch (line 286) is dead code and can never fire. Dial range is still 350...500, so no committable number ever overcommits the plan. (2) Finance defect persists: inline comment line 253 still says '// \u2248 $408.25' but the real net is $396.75; honestyNote still claims '~9% fed' which is materially wrong for a teen at ~$26k/yr (real federal \u2248 $0 after the standard deduction). FIX: raise plan above net (e.g. ~$430) so a gross-budgeter triggers a real decline, OR re-base feltCost on prediction-error vs a gross-sized plan; correct the $408.25 comment to $396.75; drop fedWithholding to ~0-3% and amend the '~9% fed' note. NOTE: the met channel IS both winnable (commit 400 \u2192 |400-396.75|<=15 \u2192 met:true) and losable (commit 350 \u2192 error 46.75 \u2192 met:false, felt cost $103.25), but the named critical consequence is still unreachable, so this lesson fails."
+  },
+  {
+    "lessonID": "fj_04",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. Case index 2 (line 321) is still 'week 12 ... $4.25 youth wage' with theft:true. Week 12 = 84 days, which is INSIDE the federal 90-day youth-minimum window, so $4.25 is LEGAL federally; grading it WAGE THEFT (bestIndex 1, costIfWrong = (16.90-4.25)*20*4 = $1,012) teaches teens the wrong day count and falsely brands a legal wage as theft. The inline comment even now asserts 'Past the 90-day youth window' which contradicts 84 < 90. FIX: change the scenario to 'week 14' (98 days, genuinely past the window) so the rule legitimately flips it to theft, OR set this case theft:false and add a separate clearly-past-90-days theft case. predictionAnswerIndex=1 is correct. Mechanics are fine (winnable: verdicts [0,1,1,1,0] \u2192 perfect \u2192 met:true; losable: [0,0,0,0,0] waves real stolen wages \u2192 met:false), but the mis-graded legal case fails financeOk."
+  },
+  {
+    "lessonID": "fj_05",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. taxOwed = 730 * 0.153 + 0 = $111.69 and covered = (jar >= taxOwed) with jar = 730*(pct/100), so the dial WINS at pct=16 (15.3% exactly covers). But bestLabel still says 'set aside ~25-30%' (lines 416, 432) and honestyNote still says 'Set aside 25-30% to be safe' (line 440). A learner who correctly sets 16% gets a green 'covered' verdict while the prescribed answer reads 25-30% (~2x the model's truth). The teach line uses safeRate*100 (~15%) and is honest, which makes the bestLabel contradiction sharper. FIX: change bestLabel/honestyNote to '~15-16% (SE tax)', OR if a 25-30% buffer is intended, actually add the extra income/state tax into taxOwed so the winning dial and the advice agree. Winnable: pct=16 \u2192 jar=$116.80 >= $111.69 \u2192 met:true. Losable: pct=5 \u2192 jar=$36.50 \u2192 shortfall $75.19 \u2192 met:false."
+  },
+  {
+    "lessonID": "fj_07",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. Same winning-vs-prescribed contradiction. deduction = 1700*0.70 = $1,190; billWithLog = (3000-1190)*0.153 = $276.93; covered = (jar >= billWithLog) with jar = 3000*(pct/100), so the dial WINS at pct=10 (9.23% covers). But bestLabel still says 'log miles + set aside ~28%' (lines 575, 592). 28% of $3,000 = $840 \u2248 3x the actual $276.93 bill. A learner who sets 10% sees a green 'April is calm' verdict yet is told the right answer was 28%. FIX: set bestLabel to the real safe rate (~10%) against the logged bill, OR add income/state tax terms to the bill so 28% becomes the true winning rate. Keep SE 15.3% and $0.70/mi (both correct). Winnable: pct=10 \u2192 jar=$300 >= $276.93 \u2192 met:true. Losable: pct=5 \u2192 jar=$150 \u2192 shortfall $126.93 \u2192 met:false."
+  },
+  {
+    "lessonID": "fj_08",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED. yearTally still double-counts and mis-taxes the 401k contribution: line 629 net = annualGross * (1-0.0765-0.09-0.04) is computed on the FULL gross (which already contains the contributed dollars), then line 634 returns net + yourContribution + employerMatch, adding the contribution a second time AND on a base that already taxed it (real 401k is pre-tax). This yields optimalTally = $12,611.15 and gap = $3,089.15 (exactly the overstated headline the finding flagged); the feltCostString and teach line both report this inflated gap. Correct math: net = (annualGross - yourContribution)*0.7935 \u2192 optimal position $12,152.85, coast $9,522 (unchanged), gap $2,630.85 \u2014 the current headline overstates the gap by ~$458. FIX: net = (annualGross - yourContribution) * netRate; position = net + yourContribution + employerMatch; recompute coast/optimal/gap and update teach/honestyNote/feltCost numbers. Mechanics fine (winnable: pick 'optimize' \u2192 met:true; losable: pick 'coast' \u2192 met:false, felt cost = gap; predictionAnswerIndex=2 holds even after correction), but the inflated gap fails financeOk."
+  }
+]

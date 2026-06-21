@@ -1,0 +1,18 @@
+[
+  {
+    "lessonID": "bc_06",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT REPAIRED. Winnable (days=0 -> forfeited $0 < $5000 -> met:true) and losable (days=7 -> forfeited $345,697.67 -> met:false), but both finance findings remain. (1) CRITICAL ~11x overstatement still ships: futureValue still deposits investedAnnual EVERY year for 30 years, so fullFV = $345,697.67 and the teach line still prints 'skip one $5 coffee for a year ... about $345,697.67' for what design promised as ~$31k of one-year savings. Fix: model the one-year-savings lump as 1820 * pow(1+0.10/12, 360) (~$36.2k monthly / ~$31,845 annual) and drop the recurring loop, OR relabel the teach line honestly as 'keep investing this every year for 30 years.' (2) fullAnnual = 5*7*52 = 1820 still contradicts option index 2 'About $1,825' and the // 1825/yr comment; fix fullAnnual to 1825 or change the option to $1,820. (3) HIGH prediction-honesty: DecisionOutcome.predicted is still fullFV (~$345,698) while predictionPrompt elicits the one-year (~$1,825) amount; set predicted to the one-year figure (or change the prompt to ask the 30-year figure)."
+  },
+  {
+    "lessonID": "bc_08",
+    "pass": false,
+    "winnable": false,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT REPAIRED. Still UNWINNABLE -> met can never be true. incomeShort = max(0, 600 - 510) = 90 fires unconditionally (the -15% slow week always hits), so totalShort >= 90 before the cascade. met requires finalShort==0 AND fromSavings==0: if assignedSave==0 the residual $90 triggers the $35 overdraft so finalShort=$125>0; if assignedSave>0 then fromSavings>0, breaking fromSavings==0. Brute search over all gas/food/savings splits summing to $600 returns zero met:true cases. The green branch ('You padded the variable lines ... the plan still held') is dead code and predictionAnswerIndex 1 ('Pad them above average') points at an option that still loses (green-on-loss in spirit). Fix (per original finding): make the $90 income cut absorbable by the plan, e.g. size rent+phone+gas+food so a padded plan fits within the $510 actual income, OR draw the income cut only against a fundable slack/buffer category. Re-test that at least one $600 split summing to income yields met:true and that budgeting at the exact average still loses."
+  }
+]

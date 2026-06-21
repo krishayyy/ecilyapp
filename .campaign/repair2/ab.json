@@ -1,0 +1,26 @@
+[
+  {
+    "lessonID": "ab_02",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "STILL BROKEN (prediction-honesty, high). winnable: .value(0) or .value(1) -> missed=0, retro=0 -> met=true. losable: .value(3) -> peak 112.50, 4 missed periods, lateFees $28 + retro $27 = $55 felt cost -> met=false. BUT financeOk fails: predictionAnswerIndex=2 ('About $150 or more') still does NOT match the math. Splitting all three (the prompt's exact scenario) loads prices/4 = 50+37.50+25 = $112.50 into EVERY one of the 4 periods (flat, no week-4 spike), so the true worst pay-period bill is $112.50 -- which is option index 1 ('About $110'). teach() even prints prices.reduce/4 = $112.50 on screen while the committed 'correct' answer says $150+. The repair was not applied. FIX: set predictionAnswerIndex=1 (and keep options as-is, $112.50 rounds to 'About $110'); OR if you want the $150+ answer to be true, raise the stacked principal / collide two installments in one period so peak actually exceeds $150 (current calendar puts equal installments in all 4 periods, so peak can never beat the flat average)."
+  },
+  {
+    "lessonID": "ab_04",
+    "pass": false,
+    "winnable": true,
+    "losable": false,
+    "financeOk": false,
+    "reason": "STILL BROKEN (losable, critical + prediction-honesty, high). The grant cap is STILL never enforced: totalRepaid() only does min(subsidized, subsidizedCap); grant is read raw and ChoiceSpace.allocate carries no per-bucket cap. So .split([\"grant\":14000]) -> totalRepaid = $0 <= bestRepaid($12,839.63)+1 -> met=TRUE and the green 'you repay $0 total -- the floor' branch fires. That is a financially impossible play (Pell max $5,000 per the bucket's own subtitle) being rewarded as the win, so the optimal/best path is NOT losable to it (you can always tie-or-beat best with the illegal all-grant route) and it teaches a false fact. losable=FALSE for this reason. financeOk also fails twice: (1) uncapped grant lets met go green on a $0 fantasy; (2) the lesson thesis 'the lower-rate private loan repays MORE' is false vs unsubsidized -- all-private repays $21,568.93 < all-unsubsidized $22,707.57 because private's 4.9% < unsubsidized's 5.5%; private only loses to SUBSIDIZED (which capitalizes $0 in school). FIX: clamp grant = min(split[grant], grantCap=5000) inside totalRepaid and reborrow the overflow as unsubsidized need (recompute bestRepaid from the capped fn), OR enforce the $5,000 cap in the allocate engine; AND give the private loan a HIGHER rate than federal (real thin-file private ~8-14%) so 'private repays more' is actually true, then attribute the loss to type+lost-IDR, not just capitalization."
+  },
+  {
+    "lessonID": "ab_05",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "STILL BROKEN (prediction-honesty, critical). netWorthAtHorizon: trade=$463,000, stateEng=$325,000, private=-$65,000. met uses max(all three)=trade($463k) and paybackYear(trade)=1. winnable: pick 'trade' -> net=463k=bestNet -> met=true. losable: pick 'private' -> net=-65k, $528k behind -> met=false (real felt cost). BUT financeOk fails: predictionAnswerIndex=1 ('In-state engineering') and bestLabel='In-state engineering (best ROI)' BOTH point at the wrong path. The sim's own verdict crowns the electrician apprenticeship (index 2), and teach() celebrates the trade path too. So a learner who CORRECTLY picks the apprenticeship gets met=true while being told engineering was right, and one who 'follows the prediction' to engineering gets met=false ($138k behind). Prediction, bestLabel, met, and teach do not agree on one winner. The repair was not applied. FIX: set predictionAnswerIndex=2 and bestLabel='Electrician apprenticeship (best 15-yr net)' to match the math (one-line change each); OR if engineering is meant to win, re-tune path numbers (lower trade premium/training wage or extend horizon) so netWorthAtHorizon ranks stateEng first -- but all four (prediction, bestLabel, met, teach) must agree."
+  }
+]

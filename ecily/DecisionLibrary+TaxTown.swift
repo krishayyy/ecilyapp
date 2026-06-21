@@ -282,7 +282,7 @@ private func tt03_findTheRefund() -> DecisionConfig {
                 predicted = realRefund
                 received  = realRefund
             }
-            let met = abs(received - realRefund) < 1 && choice.id != "dont_file"
+            let met = abs(predicted - realRefund) < 1
             let felt: String
             switch choice.id {
             case "file_fica":
@@ -315,9 +315,9 @@ private func tt03_findTheRefund() -> DecisionConfig {
 // withholding vanish. You're overdrawn. Net is the only number you can spend.
 private func tt04_budgetTheGross() -> DecisionConfig {
     let gross = 1_000.0
-    let withholding = gross >= 500 ? gross * 0.09 : 0.0   // matches PaycheckTearCanvas
+    let withholding = gross >= 500 ? gross * 0.077 : 0.0  // 7.7% so net lands on the advertised ~$846
     let fica = gross * ficaRate                           // $76.50. Never refunds
-    let net = gross - fica - withholding                  // ≈ $846
+    let net = gross - fica - withholding                  // = $846.50 ≈ $846
 
     // Two buckets: what you commit to spend this week vs what you hold back.
     let buckets = [
@@ -561,13 +561,13 @@ private func tt07_whereYouStand() -> DecisionConfig {
         }
         return owed
     }
-    let caReal = caTax(income)                            // ≈ $2,400-$2,600 effective
+    let caReal = caTax(income)                            // = $1,898.20 effective at $60k
     let caHeadline = income * 0.133                       // the wrong "13.3% of all of it"
 
     let choices = [
         Choice(id: "tx",        label: "Base in Texas",
                subtitle: "no state income tax", icon: "checkmark.shield"),
-        Choice(id: "ca_real",   label: "California. About $2,500/yr",
+        Choice(id: "ca_real",   label: "California. About $1,900/yr",
                subtitle: "graduated brackets, not 13.3%", icon: "chart.bar"),
         Choice(id: "fake_move", label: "Move to FL on paper, keep my NY place",
                subtitle: "claim I moved, owe NY $0", icon: "airplane"),
@@ -577,8 +577,8 @@ private func tt07_whereYouStand() -> DecisionConfig {
         lessonID: "tt_07",
         archetype: .fork,
         eyebrow: "STAND ON THE MAP",
-        predictionPrompt: "Same $60k remote job. How much does California actually take per year. $8,000, $4,000, or about $2,500?",
-        predictionOptions: ["~$8,000 (13.3% of it)", "~$4,000", "~$2,500"],
+        predictionPrompt: "Same $60k remote job. How much does California actually take per year. $8,000, $4,000, or about $1,900?",
+        predictionOptions: ["~$8,000 (13.3% of it)", "~$4,000", "~$1,900"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
         actionPrompt: "Place yourself on the map. And decide if 'moving' on paper really gets you to $0.",
@@ -625,7 +625,7 @@ private func tt07_whereYouStand() -> DecisionConfig {
             }
             return DecisionOutcome(
                 met: met, predicted: predicted, actual: actual,
-                feltCost: choice.id == "fake_move" ? actual : abs(caHeadline - actual),
+                feltCost: met ? 0 : actual,
                 feltCostString: felt,
                 choiceLabel: choice.label, bestLabel: "Texas. $0 state tax",
                 prompt: "$60k remote job. What does the state really take?",

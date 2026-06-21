@@ -1,0 +1,50 @@
+[
+  {
+    "lessonID": "mm_01",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (prediction-honesty defect intact). predictionAnswerIndex=0 ('Hold. Never touch it') and bestLabel='Held through the crash', but the forward-run rewards market timing: selling at dial ticks 0-4 returns met:true (green) and BEATS holding. Traced: tick0 sold=$1602.94, tick1=$1601.97, tick2=$1519.39, tick3=$1308.00, tick4=$1134.19 all >= held=$1090.00 (met = actual >= held-0.5). So a learner who sells early is told they were right and out-earned the holder \u2014 the opposite of the loss-aversion lesson. Root cause unchanged: buyTick = min(s+6, count-1) lets an early panic-seller re-buy at a LOWER price during the dip and ride the recovery. FIX: lock the committed sell space to the trough region (only ticks ~5-12 selectable) OR change the buy-back rule so a panic-seller never re-buys below their own sell price (recency bias = buy back higher), so met is never true for any sell tick. As-is, winnable (tick 23 = hold -> $1090 met:true) and losable (tick 8 = $808.31 met:false, real $282 gap) but the math greens a market-timing win that contradicts the graded prediction."
+  },
+  {
+    "lessonID": "mm_05",
+    "pass": false,
+    "winnable": false,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (still UNWINNABLE). simulate hardcodes 'var tokens = 5 - 3' (worry-tax always burns 3), evalCost 1 each, and met = hole <= abundanceHole+0.5 where abundanceHole = runScarcity(attention:5, worryTax:0)=0, so met requires hole <= 0.5. Exhaustive trace of all 8 pick combos: best reachable hole = 20.0 (picks [0,1,0]: read phone, default grocery, default shortfall \u2014 wait, actually read phone+grocery defaults shortfall = hole 60; read phone+shortfall=picks[0,1,0] hole 20). No committed input ever returns met:true; the green abundance feltCostString is dead code and the two-pass abundance run is never executed. Losable (e.g. picks [0,0,0] -> hole $60, met:false, real $60 next-month carry). FIX: make the abundance pass reachable \u2014 detect a cushion/learned state and run with worryTax 0 (tokens=5) so reading all three rounds dodges every cost and hole=0=met, OR lower worryTax so the committed reads can clear all three. At least one committed path must return hole <= abundanceHole."
+  },
+  {
+    "lessonID": "mm_06",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (real-math overflow intact). baseFV = mmFutureValueSeries(300, 8%, 40y) = $1,047,302.35. Drags traced: crash=$209,460 (20%), raise=mmFutureValueSeries(250,8%,40y)=$872,751.96 (=83.3% of baseFV \u2014 a single lapse erases 83% of net worth from an unrelated $250/mo parallel annuity), parlay=$4,543.81, card=3000*1.22^10=$21,913.89. totalDrag=$1,108,670.13 > baseFV, so lapsing all four clamps actual = max(0, perfectFV - totalDrag) = $0.00. Design intended ~$30k-$400k spread; build yields $0 to $1.05M. Winnable (all index 0 -> lapses=0 -> met:true, $1,047,302) and losable (any lapse -> met:false). FIX: derive each drag as a fraction of (or genuinely from) the same $300/mo 8% base stream so totalDrag < baseFV and the all-lapsed floor lands near $30k not $0 \u2014 e.g. apply the raise drag as the compounded FORGONE incremental contribution into the same 8% stream, not a parallel $250/mo annuity."
+  },
+  {
+    "lessonID": "mm_08",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (verdict-honesty / mislabeled break-even intact). Dial range still 0...6% APY, inflation fixed 0.06, met = real >= principal-0.5 where real = principal*(1+apy)/1.06. Swept across the whole dial, met is true ONLY at apy=6.0% exactly, where real = $1000.00 \u2014 i.e. real return = 0.00%, a TIE, not a beat. Every other dial value loses buying power (e.g. 1% -> real $952.83, met:false, $47.17 lost). The met feltCostString still says 'You beat the silent tax' and teach still says 'You out-earned the 6% silent tax' for a 0% real return. So the single 'win' lies about a break-even being a beat, and the lesson is effectively unwinnable as a genuine inflation-beating outcome. FIX: extend the dial above inflation (e.g. 0...10%) or add an above-6% option so a real inflation-beating return is reachable, AND change the 6%-APY copy to read 'you broke even' not 'you beat it.'"
+  },
+  {
+    "lessonID": "mm_09",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (both defects intact). (1) Dishonest met baseline: ghostSplit {match150,card200,fund100,index50} = $10,722.13 is NOT optimal. Traced {match150,fund350} = $12,338.76 BEATS it and returns met:true (met = actual >= ghost-0.5); a grid search finds the true optimum $13,654.50 at {match150,card100,stock250}. So off-textbook splits silently 'win' while the loss copy ('Chasing returns out of order left $X vs the boring order') fires against a non-best baseline. (2) Allocate buckets still silently destroy money: toMatch = min(split.match, 150), so dumping all $500 into match uses only $150 and the other $350 vanishes from net worth (run -> $4,618.76). A learner maxing the 'free double' loses ~70% of the pot to a modeling artifact. Winnable (textbook split met:true) and losable (e.g. all-stock under-funds the fund -> fire-sale, met:false). FIX: (1) set met against the true optimal/best-reachable net worth so no off-textbook split wins under blame copy; (2) redirect match-bucket overflow above $150 into the next-best bucket OR cap the slider at $150."
+  },
+  {
+    "lessonID": "mm_11",
+    "pass": false,
+    "winnable": false,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED (finance-accuracy intact) AND not winnable. With payoutShave=0.80, appPayout(legs)=0.8*(1/p) so EV/$ = p*0.8/p - 1 = -0.20 (-20.0% via EcilyFormat.percentage) for EVERY leg count 1-6 (verified flat). The lesson teaches '-110 pricing means you bleed ~4.5c/$' (a ~4.5% hold, 0.955 shave), so the displayed -20% is ~4.4x the taught edge and, being constant, undercuts 'adding legs makes the math worse.' Worse, the Monte-Carlo mean ending bankroll RISES with legs (traced seed: 1 leg meanEnd=$7.08, 2=$9.35, 3=$11.96, 4=$13.15, 5=$13.36, 6=$14.30 \u2014 monotonically up) because high-variance parlays strand the bankroll above-$5-but-not-bet, so the on-screen 'you ended at $X' rewards MORE legs, opposite the lesson. Also met = r.meanEnd >= budget-0.01 is never reachable (negative EV averages below $20), so the committed beat is UNWINNABLE. Losable (any leg -> met:false, real loss). FIX: use a per-leg vig matching -110 (~0.955 shave per leg: appPayout = (0.909)^legs * fairMultiple) so EV worsens with legs and single-leg ~= -4.5%; surface ruin/'% of seasons that hit $0' as the headline (which DOES worsen with legs) instead of mean ending bankroll; and provide a committed path that can return met:true (or redefine 'win' as lowest ruin = passing/1-leg) so the beat is winnable."
+  }
+]

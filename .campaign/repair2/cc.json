@@ -1,0 +1,26 @@
+[
+  {
+    "lessonID": "cc_03",
+    "pass": false,
+    "winnable": false,
+    "losable": true,
+    "financeOk": false,
+    "reason": "UNFIXED critical: win path still unreachable. bestScore (line 249) = 720 - utilPenalty(0.0667=0) + historyBonus(24)=+20 = 740, but simulate hardcodes lateStartMonths=0.0 (line 267) so the learner's historyBonus is always 0. Best reachable learner score = pay >=$250 early -> reportedUtil 6.7% -> utilPenalty 0 -> score = 720 - 0 + 0 = 720. lost = 740-720 = 20, and met requires lost<=5.0 (line 272), so met is ALWAYS false. Concrete: paidBefore=250 (a valid step in 0...270) gives util 6.7%, score 720, lost 20, met=false. No dial value can return met:true. Losable holds (paidBefore=0 -> util 90% -> penalty 110 -> score 610, lost 130, met=false, real felt cost). financeOk fails: never green on a flawless play. FIX: remove the +historyBonus(historyBonusMonthsSince16) term from bestScore so bestScore=720 (grade the dial against the same lateStartMonths=0 the learner gets), OR make 'started at 16 vs 18' a real second committed input so the learner can actually earn the +20. As written the dial alone tops out 20 points below the ghost."
+  },
+  {
+    "lessonID": "cc_05",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "Winnable: pick 'aggressive' ($340/mo) -> runCard = 4 months / $41.09 interest <= best($41.09)+0.5 -> met:true. Losable: pick 'minimum' -> 82 months / $1,031.90 interest > $41.59 -> met:false, feltCost $990.81 (real). predictionAnswerIndex=2 ('About 5 years') is the closest of the three time options to the true 6.8 years, acceptable. BUT financeOk fails on the teach line (line 454): 'The percent-of-balance minimum SHRINKS as the balance drops' is FALSE for this balance. 2% of the $1,000 start is $20, below the $25 floor, so max($25, 2%*balance) stays pinned at a flat $25 for the entire 82-month payoff; the percent-of-balance mechanism never engages. A teen internalizes a false rule. FIX: raise the minimum to 3% (3% of $1,000 = $30 > $25, so it visibly decays) or use a higher starting balance where 2% exceeds $25, otherwise drop the 'minimum shrinks' framing. Secondary: the docstring (line 380) still says '~5 years and ~$800+ interest' vs the real 6.8 yr / $1,031.90 (user-facing feltCostString is computed live and is correct, so this is comment-only but should be corrected)."
+  },
+  {
+    "lessonID": "cc_08",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "UNFIXED critical, numbers identical to the original finding. The graded baseline avalanche = runPayoff(store-first) = 56 months / $1,948.76 is NOT the model's true minimum. all-extra-to-the-22%-card = 55 months / $1,861.16 \u2014 $87.60 cheaper and 1 month sooner than the labeled 'best' store-first path. Root cause confirmed by trace: store is only $300 so store-first clears it in month 2 then redistributes, leaving the $2,000/22% card compounding; attacking the larger 22% balance directly is genuinely cheaper, so highest-rate-first is not optimal on these balances. Winnable: split all-to-store -> $1,948.76 <= avalanche+1.0 -> met:true (also all-to-card wins at $1,861.16, which IS the bug). Losable: all-to-car(7%) -> 54 months / $2,624.70 > $1,949.76 -> met:false, feltCost $675.94. financeOk fails on two counts: (1) the teach line (line 731) 'Avalanche (highest rate first) minimizes interest' is false here; (2) a learner who aims all at the 22% card \u2014 which predictionAnswerIndex=0 ('All at the 26% store card') frames as not-the-best \u2014 gets met:true and feltCost $0, i.e. green while the pinned prediction says they were wrong. FIX: make the graded baseline the model's TRUE minimum-interest run (search all single-target plus genuine highest-rate-first-with-rollover order and take the min), or raise the store balance so store-first really is optimal; then confirm predictionAnswerIndex matches that optimum. Do not assert avalanche minimizes interest unless the computed baseline proves it on these numbers."
+  }
+]

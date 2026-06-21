@@ -98,15 +98,19 @@ private func cz01_irreversibleSend() -> DecisionConfig {
             let best = startBalance + friendCredit                 // report both scams, accept the friend
             let met = balance >= best - 0.5
             let shortfall = best - balance
-            let blockedFriend = (picks.count > 2 && picks[2] != 0)
+            // Maya is index 0 = Accept. Either non-accept verdict (Block OR Report)
+            // forfeits her real $200; the recap must not claim you "blocked" her if
+            // you in fact reported her.
+            let missedFriend = (picks.count > 2 && picks[2] != 0)
+            let mayaVerb = (picks.count > 2 && picks[2] == 1) ? "blocked" : "reported"
             let feltString: String
             if met {
                 feltString = "Wallet held at \(EcilyFormat.currency(balance)). You reported the scams and kept Maya's $200."
             } else if lostToScams > 0 {
                 feltString = "Confirmed sends can't be recalled. \(EcilyFormat.currency(lostToScams)) left your wallet for good"
-                    + (blockedFriend ? ", and you blocked Maya, so her real $200 never landed." : ".")
+                    + (missedFriend ? ", and you didn't accept Maya's $200, so her real repayment never landed." : ".")
             } else {
-                feltString = "You blocked Maya as a scam. Her real \(EcilyFormat.currency(friendCredit)) repayment never landed."
+                feltString = "You \(mayaVerb) Maya instead of accepting. Her real \(EcilyFormat.currency(friendCredit)) repayment never landed."
             }
             return DecisionOutcome(
                 met: met,
@@ -114,7 +118,7 @@ private func cz01_irreversibleSend() -> DecisionConfig {
                 actual: balance,
                 feltCost: max(0, shortfall),
                 feltCostString: feltString,
-                choiceLabel: lostToScams > 0 ? "sent to a scammer" : (blockedFriend ? "blocked a real friend" : "reported the scams"),
+                choiceLabel: lostToScams > 0 ? "sent to a scammer" : (missedFriend ? "didn't accept a real friend's repayment" : "reported the scams"),
                 bestLabel: "Report both scams, accept the friend",
                 prompt: "Can you reverse a confirmed crypto send?",
                 actualFormat: .dollars
@@ -258,7 +262,7 @@ private func cz03_differentSport() -> DecisionConfig {
                 feltCostString: met
                     ? "At the bottom your $200 was \(EcilyFormat.currency(trough)). Keeping Bitcoin small kept the gut-punch small."
                     : "Over-weighting Bitcoin sank your $200 to \(EcilyFormat.currency(trough)) at the trough. \(EcilyFormat.currency(extraLoss)) worse than the same money in Apple.",
-                choiceLabel: btcDollars > aaplDollars ? "mostly Bitcoin" : "mostly Apple",
+                choiceLabel: wBTC > 0.2 ? "too much Bitcoin" : "mostly Apple",
                 bestLabel: "mostly Apple",
                 prompt: "Do Apple and Bitcoin crash about the same?",
                 actualFormat: .dollars
@@ -307,7 +311,7 @@ private func cz04_sizeTheBet() -> DecisionConfig {
         simulate: { action in
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: carPrice, actual: savings,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "≤5% in crypto",
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "0% (none for money you need this soon)",
                                        prompt: "Will you afford the car on your goal date?")
             }
             // REAL math: value the two sleeves out to the goal month.
@@ -323,7 +327,7 @@ private func cz04_sizeTheBet() -> DecisionConfig {
                     ? "\(String(format: "%.0f", pct))% in crypto. On goal day you have \(EcilyFormat.currency(atGoal)). Car: AFFORDABLE."
                     : "\(String(format: "%.0f", pct))% in crypto and the -70% drawdown hit on goal day. You have \(EcilyFormat.currency(atGoal)). \(EcilyFormat.currency(shortfall)) short. Car: NOT AFFORDABLE.",
                 choiceLabel: "\(String(format: "%.0f", pct))% in crypto",
-                bestLabel: "≤5% in crypto (or none for money you need soon)",
+                bestLabel: "0% (none for money you need this soon)",
                 prompt: "Will you afford the $2,000 car on your goal date?",
                 actualFormat: .dollars
             )
@@ -351,8 +355,7 @@ private func cz05_greaterFool() -> DecisionConfig {
     let floor:  [Double] = [400, 620, 880, 1000, 720, 430, 210, 95, 55, 38, 30, 30]
     // Buyer demand bell curve; once it hits 0 you literally cannot sell (dead book).
     let demand: [Double] = [0.8, 1.0, 0.9, 0.7, 0.4, 0.2, 0.08, 0.03, 0.0, 0.0, 0.0, 0.0]
-    let buyAtPeak = 1_000.0        // BUY NOW enters at the hype-peak floor
-    let holdToDeadMarket = 30.0    // value if you hold all the way into the dead order book
+    let entryMonth = 3             // BUY NOW enters at the hype-peak floor (floor[3] = $1,000)
 
     let choices = [
         Choice(id: "buy_now", label: "Buy now",  subtitle: "the celeb just bought. It feels safe", icon: "flame.fill"),
@@ -388,10 +391,23 @@ private func cz05_greaterFool() -> DecisionConfig {
                     actualFormat: .dollars
                 )
             }
-            // BUY NOW: bought at the peak. REAL math. Exit value is the floor only
-            // while demand > 0; once demand hits 0 you can't sell at all (dead book).
-            // Holding to the end traps you in the dead market at the residual floor.
-            let exit = holdToDeadMarket
+            // BUY NOW: bought at the peak (floor[entryMonth]). REAL math: walk the
+            // path forward from entry. You can only realize a sale at floor[t] while
+            // demand[t] > 0; the moment demand hits 0 the book is dead and SELL just
+            // says "No buyers." Best exit = the highest floor reachable AFTER entry
+            // while bids still exist; if none beats the entry, you are trapped and
+            // fall through to the residual floor (floor.last) in the dead market.
+            let buyAtPeak = floor[entryMonth]
+            let residualFloor = floor.last ?? 30
+            var exit = residualFloor          // default: trapped, sell into the dead book at the last floor
+            var foundLiveBuyer = false
+            for t in (entryMonth + 1)..<floor.count where demand[t] > 0 {
+                foundLiveBuyer = true
+                exit = max(exit, floor[t])    // the best price a live buyer would actually pay
+            }
+            // Even with live buyers post-entry, the floor only falls here, so exit
+            // never reaches the peak; if no live buyer ever appears you are trapped.
+            _ = foundLiveBuyer
             let loss = buyAtPeak - exit
             let met = exit >= buyAtPeak - 0.5
             return DecisionOutcome(
@@ -399,7 +415,7 @@ private func cz05_greaterFool() -> DecisionConfig {
                 predicted: buyAtPeak,
                 actual: exit,
                 feltCost: max(0, loss),
-                feltCostString: "You bought the top at \(EcilyFormat.currency(buyAtPeak)). Hype died, demand hit 0, and SELL just says “No buyers.” Your ape is worth \(EcilyFormat.currency(exit)). Down \(EcilyFormat.currency(loss)).",
+                feltCostString: "You bought the top at \(EcilyFormat.currency(buyAtPeak)). The best a real buyer ever paid after that was \(EcilyFormat.currency(exit)), then demand hit 0 and SELL just says “No buyers.” Down \(EcilyFormat.currency(loss)).",
                 choiceLabel: "bought at the peak",
                 bestLabel: "Wait",
                 prompt: "Buy at the hype peak, or wait?",
@@ -425,13 +441,24 @@ private func cz05_greaterFool() -> DecisionConfig {
 private func cz06_strategyCapstone() -> DecisionConfig {
     let portfolio = 5_000.0
     let indexFactor  = 1.06        // index/HYSA sleeve over the period
-    let crashFactor  = 0.25        // crypto trough: -75%
-    let holdRecovery = 0.55        // diamond-hand partial recovery (the disciplined plan)
+    let crashFactor  = 0.25        // crypto trough: -75% (the real bottom the sleeve falls to)
+    let holdRecovery = 0.55        // diamond-hand recovery factor a disciplined holder captures
+    let allInPct     = 100.0       // the "go big" extreme that walks you into the scam gate
 
+    // REAL math: the crypto sleeve falls to the -75% crash trough (crashFactor),
+    // then a HOLDER recovers part of the way back. How much recovery you actually
+    // capture decays with position size: a small sleeve is easy to hold through
+    // (near-full recovery), an over-sized bet triggers panic and locks in more of
+    // the crash. So both crashFactor and holdRecovery shape the ending, and bigger
+    // bets are strictly worse.
     func surviving(allocPct: Double) -> Double {
-        let alloc = allocPct / 100.0
-        let cryptoSleeve = alloc * portfolio * holdRecovery       // sized + held through the crash
-        let indexSleeve  = (1 - alloc) * portfolio * indexFactor
+        let alloc = min(1.0, allocPct / 100.0)
+        let sleeve        = alloc * portfolio
+        let crashedSleeve = sleeve * crashFactor                       // the -75% trough
+        let discipline    = max(0.0, 1.0 - alloc)                      // shrinks as you over-allocate
+        let recoveredCeil = sleeve * holdRecovery                      // best a disciplined holder reaches
+        let cryptoSleeve  = crashedSleeve + (recoveredCeil - crashedSleeve) * discipline
+        let indexSleeve   = (1 - alloc) * portfolio * indexFactor
         return cryptoSleeve + indexSleeve
     }
     // Reference: the disciplined 5%-and-hold portfolio.
@@ -452,20 +479,32 @@ private func cz06_strategyCapstone() -> DecisionConfig {
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "≤5% in crypto, held",
                                        prompt: "How big should the crypto bet be?")
             }
+            // SCAM GATE (real override branch, not prose): go all-in and you walk
+            // into the scam ecosystem. The "guaranteed 20%/month" deposit returns
+            // nothing, and chasing it you get phished for your seed phrase, which
+            // drains the ENTIRE wallet to $0, no matter how well you would have
+            // sized. This is the capstone's headline: a zero even a "player" can hit.
+            let scammed = pct >= allInPct
             // REAL math: size the sleeves, run the crash on the held crypto.
-            let ending = surviving(allocPct: pct)
+            let ending = scammed ? 0.0 : surviving(allocPct: pct)
             // Met if you survived close to the disciplined small-allocation outcome.
             let met = ending >= disciplined - 25.0
             let drag = disciplined - ending
+            let feltString: String
+            if scammed {
+                feltString = "All-in, you chased a “guaranteed 20%/month” deposit that returned nothing, then got phished for your seed phrase. The whole wallet drained to \(EcilyFormat.currency(0)). Position size couldn't save you."
+            } else if met {
+                feltString = "\(String(format: "%.0f", pct))% in crypto, held through the crash → \(EcilyFormat.currency(ending)). Sizing small barely flinched."
+            } else {
+                feltString = "\(String(format: "%.0f", pct))% in crypto rode the -75% crash down to \(EcilyFormat.currency(ending)). \(EcilyFormat.currency(drag)) behind the disciplined 5%-and-hold player."
+            }
             return DecisionOutcome(
                 met: met,
                 predicted: portfolio,
                 actual: ending,
                 feltCost: max(0, drag),
-                feltCostString: met
-                    ? "\(String(format: "%.0f", pct))% in crypto, held through the crash → \(EcilyFormat.currency(ending)). Sizing small barely flinched."
-                    : "\(String(format: "%.0f", pct))% in crypto rode the -75% crash down to \(EcilyFormat.currency(ending)). \(EcilyFormat.currency(drag)) behind the disciplined 5%-and-hold player.",
-                choiceLabel: "\(String(format: "%.0f", pct))% in crypto",
+                feltCostString: feltString,
+                choiceLabel: scammed ? "all-in, then scammed to $0" : "\(String(format: "%.0f", pct))% in crypto",
                 bestLabel: "≤5% in crypto, held",
                 prompt: "How big should the crypto bet be?",
                 actualFormat: .dollars

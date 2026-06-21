@@ -1,0 +1,26 @@
+[
+  {
+    "lessonID": "tt_03",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED \u2014 original critical defect intact. Line 285 still reads `let met = abs(received - realRefund) < 1 && choice.id != \"dont_file\"`. For file_fica, received is hard-set to realRefund ($800), so abs(800-800)<1 is TRUE and choice.id != \"dont_file\" is TRUE -> met:TRUE. A learner who committed the WRONG belief (predicted = box2+box4+box6 = $1,412, i.e. FICA is refundable) gets a GREEN verdict even though feltCost = abs(predicted-received) = abs(1412-800) = $612 and predicted != actual. Green flashes on a held misconception with a real felt cost (verdict-honesty violation). Winnable: file_800 (predicted=received=800) -> met:true. Losable: dont_file -> met:false, feltCost=$800 forfeited refund. FIX (recommended, still unapplied): change line 285 to `let met = abs(predicted - realRefund) < 1` so file_fica (predicted 1412) becomes met:false with its $612 cost, file_800 stays met:true, dont_file stays met:false."
+  },
+  {
+    "lessonID": "tt_04",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED \u2014 original critical defect intact. Engine net = gross 1000 - 9% withholding (90) - 7.65% FICA (76.50) = $833.50 (line 318 still `gross * 0.09`). But the prediction the lesson marks correct is $846: predictionOptions[2] = 'About $846' with predictionAnswerIndex = 2 (lines 335-336), and the comment on line 320 still says '\u2248 $846'. predictionAnswerIndex therefore points at a dollar figure ($846) the simulate() math never produces ($833.50) \u2014 a $12.50 lie, and a learner who budgets the $846 they're told is right gets shortfall = 846-833.50 = $12.50 > 0.5 -> met:false + overdraft. The met/feltCost verdict logic itself is honest (shortfall <= 0.5; felt string reads the real $833.50). Winnable: spend=$800 -> shortfall=-33.5 -> met:true. Losable: spend=$1,000 -> shortfall=$166.50 -> met:false with real overdraft. FIX (unapplied): either (a) change withholding to ~7.7% (gross*0.077 = $77, net = 1000-76.50-77 = $846.50 \u2248 $846) so the engine matches the advertised anchor, or (b) keep 9% and change predictionOptions[2] to 'About $834', fix the '\u2248 $846' comment, and the bestLabel/teach strings to $833.50."
+  },
+  {
+    "lessonID": "tt_07",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "NOT FIXED \u2014 original high defect intact, on two counts. (1) Prediction is mis-anchored: caTax($60,000) over the embedded CA brackets (std deduction $5,540) computes to $1,898.20, but predictionOptions[2] = '~$2,500' with predictionAnswerIndex = 2 (lines 581-582), the choice label is 'California. About $2,500/yr' (line 570), and the comment still says '\u2248 $2,400-$2,600' (line 564). The steered-correct answer is ~$600 (32%) above the engine's actual; the ca_real felt string even prints the real $1,898.20, so the screen contradicts its own label/prediction. (2) feltCost stapled to green picks: line 628 `feltCost: choice.id == \"fake_move\" ? actual : abs(caHeadline - actual)` gives ca_real (met:true) a feltCost of abs(7980-1898.20) = $6,081.80 and tx (met:true) a feltCost of abs(7980-0) = $7,980 \u2014 a huge 'loss' number on a good/green pick. Winnable: tx (predicted=actual=0, met:true) or ca_real (met:true). Losable: fake_move -> met:false, feltCost = nyTax($60k) = $2,695 NY domicile clawback. FIX (unapplied): align anchor to the computed value \u2014 change predictionOptions[2] + the choice subtitle/label + the '\u2248$2,400-$2,600' comment to '~$1,900' (or raise modeled income / drop the CA standard deduction so caTax actually lands near $2,500); and set the feltCost for the correct met:true picks (tx, ca_real) to 0 instead of the gap to the 13.3% headline."
+  }
+]

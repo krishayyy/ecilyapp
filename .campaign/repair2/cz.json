@@ -1,0 +1,42 @@
+[
+  {
+    "lessonID": "cz_01",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "Em-dash high finding IS fixed (no U+2014 anywhere). Ledger math correct, no green-on-loss, predictionAnswerIndex=2 truthful. Winnable: picks=[2,2,0] (report,report,accept) -> balance $3,200 >= best $3,200, met:true. Losable: picks=[0,2,0] -> $2,900, met:false, lostToScams $300 felt. BUT the LOW verdict-honesty defect is UNREPAIRED: blockedFriend = (picks[2] != 0) still conflates REPORT (index 2) with BLOCK (index 1). For picks=[2,2,2] (learner REPORTED Maya) the else-branch at line 109 narrates 'You blocked Maya as a scam' and choiceLabel line 117 reads 'blocked a real friend' \u2014 the verdict misstates the committed action. Fix: distinguish picks[2]==1 (Block) from picks[2]==2 (Report) in the line-108-110 feltString and the line-117 choiceLabel, or generalize to 'you didn't accept Maya's repayment' so it is true for both non-accept picks."
+  },
+  {
+    "lessonID": "cz_03",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "Em-dash high finding fixed; trough math is real (scans the committed blend) and predictionAnswerIndex=2 is truthful (BTC -65% vs AAPL -28% = >2x). Winnable: all-Apple split $200/$0 -> trough $144.44 >= safeTrough-15 ($129.44), met:true. Losable: $100/$100 -> trough $107.33 < $129.44, met:false, extraLoss $37.11. BUT the LOW verdict-honesty defect is UNREPAIRED: choiceLabel still uses strict btcDollars > aaplDollars (line 261), so the losing 50/50 split ($100/$100) and the losing 75/25 ($150/$50) are both labeled 'mostly Apple' \u2014 the recap blames the wrong cause on a Bitcoin-heavy loss. Fix line 261 to label by the pass threshold, e.g. choiceLabel = wBTC > 0.2 ? \"too much Bitcoin\" : \"mostly Apple\"."
+  },
+  {
+    "lessonID": "cz_04",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "CRITICAL finding NOT repaired. simulate math is real (two sleeves, HYSA compounds at 4%/12, crypto rides the -70% path) and winnable (pct=0 -> $2,060.81 >= $2,000, met:true) and losable (pct=50 -> $1,330.40, $669.60 short, met:false). But bestLabel at line 326 STILL reads '\u22645% in crypto (or none for money you need soon)' while pct=5 computes to $1,987.77 < $2,000 -> met:false (short $12.23). The advertised safe band (5%) loses: a learner who follows the stated best play gets an amber LOSS, and the dial step is 5 so 5% is directly committable. Fix: change bestLabel to '0% (none for money you need this soon)' (predictionAnswerIndex=1 is already honest), OR shift sleeve weights so 5% clears $2,000. Currently financeOk fails \u2014 the advertised best play contradicts the math."
+  },
+  {
+    "lessonID": "cz_05",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "CRITICAL real-math finding NOT repaired. The buy_now branch at line 394 still sets `let exit = holdToDeadMarket` (the literal 30.0 declared on line 355); the floor[] (line 351) and demand[] (line 353) arrays are NEVER read in the buy branch (floor.last is used only cosmetically in the wait string on line 384, demand is read nowhere). There is no walk of the demand curve, no 'sell while demand>0 else No buyers' logic \u2014 it is a thin wrapper over the constant 30, exactly the baked-answer pattern StakesModels.swift forbids. (Wait -> met:true keeps $1,000; Buy now -> met:false, loss $970 \u2014 so the verdict colors are fine, but the loss number is a hardcoded constant, not produced by the model.) Fix: compute exit by scanning the path \u2014 exit = floor[t] only where demand[t] > 0, else 'No buyers' falling through to the residual floor[.last]; derive buyAtPeak from floor[3] (the 1000 peak) and the residual from floor.last instead of separate literals."
+  },
+  {
+    "lessonID": "cz_06",
+    "pass": false,
+    "winnable": true,
+    "losable": true,
+    "financeOk": false,
+    "reason": "HIGH real-math finding NOT repaired. crashFactor = 0.25 (line 429) is still declared but never used \u2014 surviving() (line 433) multiplies the crypto sleeve only by holdRecovery (0.55), so the documented '-75% crash' is not in the math; the model is two linear factors. The scam gate (the 'guaranteed 20%/mo Ponzi -> 0' and the seed-phrase leak that zeroes the whole wallet) is STILL only prose in teach() (line 475) and honestyNote \u2014 it is not a branch in simulate, so the capstone's headline outcome ('$0 even for a perfect player') is unreachable; no committed input can ever return ending=0. (Math is otherwise sound: pct=0 -> $5,300 met:true, pct=50 -> $4,025 met:false; em dashes fixed; the medium prediction-honesty point is addressed since bestLabel '\u22645%' now covers the optimal 0%.) Fix: use crashFactor for a panic-sell/non-hold branch, AND add a real scam-override branch (accept Ponzi zeroes that sleeve; share seed phrase sets ending = 0 regardless of pct) so the promised zero-out is actually reachable and felt."
+  }
+]

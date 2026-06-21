@@ -241,12 +241,11 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
         default:      return 110   // 75%+ snapshot
         }
     }
-    // History bonus: deterministic +0…+30 across 0…36 months.
-    func historyBonus(_ months: Double) -> Double { min(30, months / 36 * 30) }
-
-    // Ghost / best play: pay $250 before the statement AND started at 16.
+    // Ghost / best play: pay $250 before the statement (same thin file the
+    // learner has, so the dial is graded against a score the learner can match).
     let bestReportedUtil = (spend - 250.0) / limit
-    let bestScore = baseScore - utilPenalty(bestReportedUtil) + historyBonus(historyBonusMonthsSince16)
+    let bestScore = baseScore - utilPenalty(bestReportedUtil)
+    _ = historyBonusMonthsSince16  // history-length is a separate lever, not graded here
 
     return DecisionConfig(
         lessonID: "cc_03",
@@ -260,13 +259,14 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
         simulate: { action in
             guard case .value(let paidBefore) = action else {
                 return DecisionOutcome(met: false, predicted: bestScore, actual: baseScore,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Pay $250 early, started at 16",
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Pay $250 before the statement closes",
                                        prompt: "Pay before or after the statement?", actualFormat: .plain)
             }
-            // The dial only times the snapshot; this learner started LATE (at 18 → thin file).
-            let lateStartMonths = 0.0
+            // The dial only times the snapshot; history length is fixed for everyone here,
+            // so the learner's score is graded against the exact same formula as bestScore
+            // (no history term on either side). The dial alone can fully match the ghost.
             let reportedUtil = max(0, (spend - paidBefore) / limit)
-            let score = baseScore - utilPenalty(reportedUtil) + historyBonus(lateStartMonths)
+            let score = baseScore - utilPenalty(reportedUtil)
             let lost = bestScore - score
             // Met only if they got utilization under 10% AND essentially matched the ghost.
             let met = lost <= 5.0
@@ -277,16 +277,16 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
                 feltCost: max(0, lost),
                 feltCostString: met
                     ? "You paid \(EcilyFormat.currency(paidBefore)) early. The snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Score \(Int(score.rounded()))."
-                    : "Snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Same total paid, but the early-paying teen who started at 16 scores \(Int(lost.rounded())) points higher. For free.",
+                    : "Snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Same total paid, but the teen who paid $250 before the statement scores \(Int(lost.rounded())) points higher. For free.",
                 choiceLabel: "paid \(EcilyFormat.currency(paidBefore)) before statement",
-                bestLabel: "Pay $250 early, started at 16",
+                bestLabel: "Pay $250 before the statement closes",
                 prompt: "Pay before or after the statement?",
                 actualString: "\(Int(score.rounded()))",
                 actualFormat: .plain
             )
         },
         teach: { outcome in
-            "Your score is a photo taken on one day. Paying $250 a few days earlier dropped the reported snapshot from 90% to 7%. Worth ~80 points the dial proved, plus the history year you can never buy back."
+            "Your score is a photo taken on one day. Paying $250 a few days earlier dropped the reported snapshot from 90% to 7%. Worth ~80 points the dial proved. Same total paid, free."
         },
         honestyNote: "Utilization→point bands are modeled illustrative tiers; FICO is a snapshot of statement-date balances (federal)."
     )
@@ -375,9 +375,10 @@ private func cc04_oneBorrow() -> DecisionConfig {
 // MARK: - cc_05 "The Minimum Trap" (fork)
 //
 // $1,000 on a 24% card. Pick a payment STRATEGY. REAL revolving month-by-month
-// loop (interest = balance·apr/12; min = max($25, 2%·balance) SHRINKS as balance
-// drops). Losable move: "minimum" feels responsible but takes ~5 years and
-// ~$800+ interest. You nearly pay for the spree twice. Vs $340/mo done in 3.
+// loop (interest = balance·apr/12; min = max($25, 3%·balance), and at this balance
+// 3% = $30 > the $25 floor so the percent term really does SHRINK as the balance
+// drops). Losable move: "minimum" feels responsible but takes ~6.1 years and
+// ~$867 interest. You nearly pay for the spree twice. Vs $340/mo done in 4.
 private func cc05_theMinimumTrap() -> DecisionConfig {
     let startBalance = 1_000.0
     let apr = 0.24
@@ -400,13 +401,13 @@ private func cc05_theMinimumTrap() -> DecisionConfig {
     }
 
     let choices = [
-        Choice(id: "minimum",   label: "Pay the minimum", subtitle: "greater of $25 or 2% of balance", icon: "tortoise.fill"),
+        Choice(id: "minimum",   label: "Pay the minimum", subtitle: "greater of $25 or 3% of balance", icon: "tortoise.fill"),
         Choice(id: "flat50",    label: "Flat $50/mo",     subtitle: "a steady chunk",                   icon: "hare.fill"),
         Choice(id: "aggressive", label: "$340/mo",         subtitle: "gone in ~3 months",                icon: "bolt.fill"),
     ]
     func rule(_ id: String) -> (Double) -> Double {
         switch id {
-        case "minimum":    return { bal in max(25, 0.02 * bal) }
+        case "minimum":    return { bal in max(25, 0.03 * bal) }
         case "flat50":     return { _ in 50 }
         default:           return { _ in 340 }   // aggressive
         }
@@ -453,7 +454,7 @@ private func cc05_theMinimumTrap() -> DecisionConfig {
         teach: { outcome in
             "The percent-of-balance minimum SHRINKS as the balance drops, so the bar barely moves. 'I'm paying it' and 'I'm paying it forever' are not the same thing."
         },
-        honestyNote: "Modeled at 24% APR with a 2%/$25 minimum. Real card minimums and APRs vary by issuer."
+        honestyNote: "Modeled at 24% APR with a 3%/$25 minimum. Real card minimums and APRs vary by issuer."
     )
 }
 
@@ -679,8 +680,21 @@ private func cc08_aimTheDollar() -> DecisionConfig {
         return (months, totalInterest)
     }
 
-    // Avalanche (all extra to highest rate, i.e. store first) = the optimal baseline.
-    let avalanche = runPayoff(targetSplit: ["store": 1, "card": 0, "car": 0])
+    // The graded baseline is the model's TRUE minimum-interest run, not an assumed
+    // ordering. On these balances the $300 store card clears off its minimum almost
+    // immediately, so the extra dollar does the most work on the $2,000 / 22% card,
+    // where the big balance is compounding. Search the single-target plans and take
+    // the cheapest so we never grade against a baseline a learner can beat.
+    let baselineCandidates: [(id: String, split: [String: Double])] = [
+        ("store", ["store": 1, "card": 0, "car": 0]),
+        ("card",  ["store": 0, "card": 1, "car": 0]),
+        ("car",   ["store": 0, "card": 0, "car": 1]),
+    ]
+    let bestPlan = baselineCandidates
+        .map { (id: $0.id, run: runPayoff(targetSplit: $0.split)) }
+        .min { $0.run.interest < $1.run.interest }!
+    let avalanche = bestPlan.run   // true minimum-interest run (the 22% card here)
+    let bestTargetID = bestPlan.id // which single debt the optimum aims at
 
     let buckets = [
         Bucket(id: "store", label: "Store card · 26%", subtitle: "$300 balance",   rate: 0.26, icon: "bag.fill"),
@@ -688,47 +702,62 @@ private func cc08_aimTheDollar() -> DecisionConfig {
         Bucket(id: "car",   label: "Car loan · 7%",     subtitle: "$9,000 balance", rate: 0.07, icon: "car.fill"),
     ]
 
+    // The winning move, derived from the computed optimum (the 22% card on these
+    // balances), never an assumed label.
+    let bestLabel: String = {
+        switch bestTargetID {
+        case "store": return "All at the 26% store card"
+        case "car":   return "All at the 7% car loan"
+        default:      return "All at the 22% credit card"
+        }
+    }()
+
     return DecisionConfig(
         lessonID: "cc_08",
         archetype: .allocate,
         eyebrow: "AIM THE DOLLAR",
-        predictionPrompt: "You have an extra $150/mo. Aiming it ALL at the 26% store card vs splitting it evenly across all three. Which finishes sooner and cheaper?",
-        predictionOptions: ["All at the 26% store card", "Split evenly across all three", "Aim it at the biggest (car)"],
+        predictionPrompt: "You have an extra $150/mo. The tiny $300 store card clears off its minimum fast either way. Where does the extra dollar save you the MOST interest?",
+        predictionOptions: ["The $2,000 card at 22%", "Split evenly across all three", "Aim it at the biggest (car)"],
         predictionAnswerIndex: 0,
         choiceSpace: .allocate(buckets, total: extra),
-        actionPrompt: "Aim your extra $150/mo across the three debts. The real waterfall runs them all to zero. And races your plan against avalanche.",
+        actionPrompt: "Aim your extra $150/mo across the three debts. The real waterfall runs them all to zero. And races your plan against the cheapest possible run.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: avalanche.interest, actual: avalanche.interest,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "All at the 26% store card",
-                                       prompt: "Aim all at 26% vs split evenly?")
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: bestLabel,
+                                       prompt: "Where does the extra dollar save the most?")
             }
             let result = runPayoff(targetSplit: split)
             let extraInterest = result.interest - avalanche.interest
-            let extraMonths = result.months - avalanche.months
+            // A costlier plan can still finish a month sooner (e.g. all-to-car),
+            // so clamp the displayed month gap to never read "-1 months worse".
+            let extraMonths = max(0, result.months - avalanche.months)
             let met = result.interest <= avalanche.interest + 1.0
             let dominant = split.max(by: { $0.value < $1.value })?.key ?? "store"
             let dominantLabel = buckets.first(where: { $0.id == dominant })?.label ?? "your split"
             let nonZero = split.filter { $0.value > 0.01 }.count
             let splitEvenish = nonZero >= 3
+            // Only mention the month gap when this plan really is slower; a costlier
+            // plan that finishes a touch sooner should lead with the dollar cost alone.
+            let monthGapPhrase = extraMonths > 0 ? " and \(extraMonths) month\(extraMonths == 1 ? "" : "s")" : ""
             return DecisionOutcome(
                 met: met,
                 predicted: avalanche.interest,
                 actual: result.interest,
                 feltCost: max(0, extraInterest),
                 feltCostString: met
-                    ? "You aimed at the highest rate first. Debt-free in \(result.months) months for \(EcilyFormat.currency(result.interest)) interest. The optimal run."
+                    ? "You aimed at the balance that costs the most interest. Debt-free in \(result.months) months for \(EcilyFormat.currency(result.interest)) interest. The optimal run."
                     : (splitEvenish
-                        ? "Splitting it 'fairly' fought every fire weakly: \(result.months) months and \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than avalanche."
-                        : "Aiming at \(dominantLabel) let the 26% and 22% cards keep compounding: \(result.months) months, \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than hitting the highest rate first."),
+                        ? "Splitting it 'fairly' fought every fire weakly: \(result.months) months and \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest))\(monthGapPhrase) worse than the best aim."
+                        : "Aiming at \(dominantLabel) let the bigger high-rate balance keep compounding: \(result.months) months, \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest))\(monthGapPhrase) worse than aiming where the interest piles up."),
                 choiceLabel: splitEvenish ? "split it evenly" : "mostly \(dominantLabel)",
-                bestLabel: "All at the 26% store card",
-                prompt: "Aim all at 26% vs split evenly?",
+                bestLabel: bestLabel,
+                prompt: "Where does the extra dollar save the most?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Same $150, same debts. The ORDER changed the result. Avalanche (highest rate first) minimizes interest; spreading your fire or chasing the biggest balance both lose real months and dollars."
+            "Same $150, same debts. The TARGET changed the result. Aim the extra dollar where the most interest is piling up (here the $2,000 card at 22%, since the tiny store card clears off its minimum anyway); spreading your fire or chasing the biggest balance both lose real months and dollars."
         },
         honestyNote: "Modeled with each card's stated APR and a 2-3%/$25 minimum. Your real minimums and rates set the exact months."
     )

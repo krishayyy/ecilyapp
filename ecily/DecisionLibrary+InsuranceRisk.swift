@@ -393,11 +393,21 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
     }
     let investDifference = wholePremium - termMonthly                 // ≈ $282/mo invested
     let indexValue = futureValue(monthly: investDifference, annualRate: r, months: n)
-    // whole-life cash value: year-1 ≈ $0 (commission), then slow 2% on what's left
-    let wholeContrib = wholePremium - termMonthly
-    let wholeCash = futureValue(monthly: wholeContrib, annualRate: wholeInternal, months: n) * 0.55 // commission drag
+    // Whole-life cash value, derived on its OWN terms (not reusing the index investor's $282):
+    // the whole-life buyer pays the full $300. Inside that premium, the real protection
+    // (cost of insurance) is the term-equivalent rate; the rest is the policy's savings leg.
+    let costOfInsurance = termMonthly                                 // protection cost baked into the premium
+    let wholeSavingsContribution = wholePremium - costOfInsurance     // $282/mo that *could* compound
+    // Front-loaded commission: the entire first policy year goes to the agent, so only the
+    // remaining months actually grow at the slow internal rate. No bare magic multiplier.
+    let commissionMonths = 12
+    let wholeCash = futureValue(monthly: wholeSavingsContribution,
+                                annualRate: wholeInternal,
+                                months: n - commissionMonths)
     let wealthGap = indexValue - wholeCash
     let totalPaidToWhole = wholePremium * Double(n)                   // dollars handed over
+    let termPaid = termMonthly * Double(n)                            // 8 yrs of cheap protection you didn't need
+    let termNet = indexValue - termPaid                               // the term buyer's net position vs the best path
 
     return DecisionConfig(
         lessonID: "ir_05",
@@ -430,11 +440,28 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
             default:
                 felt = "Right call: no dependents, no need. The \(EcilyFormat.currency(investDifference))/mo you didn't hand an agent grew to about \(EcilyFormat.currency(indexValue)) by 25. And you can still lock cheap term the moment a baby actually depends on you."
             }
+            // Each losing branch reports its OWN honest number. Whole life shows the
+            // stunted cash value (felt cost = the wealth gap). Term shows the net
+            // position after the premium it wasted (felt cost = the premium paid for a
+            // risk that doesn't exist yet). Only "none" gets the full best number and $0 cost.
+            let actualValue: Double
+            let feltAmount: Double
+            switch choice.id {
+            case "whole":
+                actualValue = wholeCash
+                feltAmount = wealthGap
+            case "term":
+                actualValue = termNet
+                feltAmount = termPaid
+            default:
+                actualValue = indexValue
+                feltAmount = 0
+            }
             return DecisionOutcome(
                 met: met,
                 predicted: 0,
-                actual: choice.id == "whole" ? wholeCash : indexValue,
-                feltCost: choice.id == "whole" ? wealthGap : 0,
+                actual: actualValue,
+                feltCost: max(0, feltAmount),
                 feltCostString: felt,
                 choiceLabel: choice.label,
                 bestLabel: "Buy nothing, invest it",

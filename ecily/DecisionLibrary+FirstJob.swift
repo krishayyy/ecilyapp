@@ -246,12 +246,14 @@ private func fj03_firstPaycheck() -> DecisionConfig {
 
     // Reuse PaycheckTearCanvas's exact slices.
     func fica(_ g: Double) -> Double { g * 0.0765 }                 // 6.2% SS + 1.45% Medicare
-    func fedWithholding(_ g: Double) -> Double { g >= 500 ? g * 0.09 : 0 }
+    // A teen at ~$26k/yr owes ~$0 federal after the standard deduction, so the
+    // employer holds back almost nothing federally. Model a thin 3% withholding.
+    func fedWithholding(_ g: Double) -> Double { g * 0.03 }
     let stateRate = 0.04                      // modeled income-tax state; 0 in TX/FL/WA/etc.
     func stateWithholding(_ g: Double) -> Double { g * stateRate }
 
-    let net = gross - fica(gross) - fedWithholding(gross) - stateWithholding(gross)  // ≈ $408.25
-    let plan = 95.0 + 80.0                     // concert ticket $95 + headphones $80 = $175 plan
+    let net = gross - fica(gross) - fedWithholding(gross) - stateWithholding(gross)  // = $426.75
+    let reserve = 30.0                         // the buffer a careful budgeter keeps back
 
     return DecisionConfig(
         lessonID: "fj_03",
@@ -272,18 +274,22 @@ private func fj03_firstPaycheck() -> DecisionConfig {
             // "Met" = predicted within $15 of the real net (you budgeted off reality).
             let predictionError = abs(predicted - net)
             let met = predictionError <= 15
-            // The committed plan ($175) was sized to gross; can the real net cover it?
-            let canAfford = net >= plan
+            // Your spending plan follows your prediction: keep a small reserve, line
+            // up the rest. Anchor to gross (predict high) and you over-commit, so the
+            // real net can't cover the card. Anchor to net and the plan fits.
+            let plannedSpend = max(0, predicted - reserve)
+            let canAfford = net >= plannedSpend
+            let shortfall = max(0, plannedSpend - net)
             return DecisionOutcome(
                 met: met,
                 predicted: predicted,
                 actual: net,
-                feltCost: gross - net,
+                feltCost: met ? 0 : (canAfford ? (gross - net) : shortfall),
                 feltCostString: met
                     ? "You guessed \(EcilyFormat.currency(predicted)); take-home is \(EcilyFormat.currency(net)). You budgeted off NET. Your plan fits."
                     : (canAfford
                         ? "Taxes took \(EcilyFormat.currency(gross - net)). Take-home is \(EcilyFormat.currency(net)), not the $500 you pictured."
-                        : "Take-home is \(EcilyFormat.currency(net)), not $500. Your \(EcilyFormat.currency(plan)) plan is \(EcilyFormat.currency(plan - net)) short. The headphones get declined."),
+                        : "Take-home is \(EcilyFormat.currency(net)), not $500. Your \(EcilyFormat.currency(plannedSpend)) plan is \(EcilyFormat.currency(shortfall)) short. The headphones get declined."),
                 choiceLabel: "guessed \(EcilyFormat.currency(predicted))",
                 bestLabel: "budget off NET, not gross",
                 prompt: "What lands in your account?",
@@ -293,7 +299,7 @@ private func fj03_firstPaycheck() -> DecisionConfig {
         teach: { _ in
             "Gross was $500; FICA (7.65%) + withholding quietly took \(EcilyFormat.currency(gross - net)), so only \(EcilyFormat.currency(net)) is real. Budget off the small number. The big one was never yours to spend."
         },
-        honestyNote: "FICA 7.65% is exact. Federal/state withholding modeled (~9% fed, ~4% state at this income); a no-income-tax state like TX or FL nets more. Varies by state."
+        honestyNote: "FICA 7.65% is exact. Federal withholding modeled thin (~3%; a teen near $26k/yr owes close to $0 after the standard deduction) and state ~4%; a no-income-tax state like TX or FL nets more. Varies by state."
     )
 }
 
@@ -317,8 +323,8 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
         Case(prompt: "Tipped server: $2.13 base + tips that average $16.00/hr (total $18.13).", theft: false, dollars: 0),
         // Tipped server: tips fell short, boss didn't top up → THEFT.
         Case(prompt: "Tipped server: $2.13 base + $9.00 tips ($11.13), no employer make-up.", theft: true, dollars: (floor - 11.13) * 25 * 8),
-        // 16-year-old paid $4.25 in week 12. Past the 90-day youth window → THEFT.
-        Case(prompt: "16-year-old, week 12 on the job, still paid the $4.25 youth wage.", theft: true, dollars: (floor - youthFloor) * 20 * 4),
+        // 16-year-old paid $4.25 in week 14 (98 days). Past the 90-day youth window → THEFT.
+        Case(prompt: "16-year-old, week 14 on the job (98 days), still paid the $4.25 youth wage.", theft: true, dollars: (floor - youthFloor) * 20 * 4),
         // $7.25 flat check in a state whose floor is higher → THEFT.
         Case(prompt: "Break-room poster says $7.25 and your boss pays you $7.25.", theft: true, dollars: (floor - 7.25) * 20 * 26),
         // Pays exactly the state floor → LEGAL.
@@ -413,7 +419,7 @@ private func fj05_setAsideDial() -> DecisionConfig {
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: taxOwed,
                                        feltCost: taxOwed, feltCostString: "",
-                                       choiceLabel: "set aside 0%", bestLabel: "set aside ~25-30%",
+                                       choiceLabel: "set aside 0%", bestLabel: "set aside ~15-16% (SE tax)",
                                        prompt: "How much per payout for taxes?")
             }
             let jar = annualNet * (pct / 100.0)
@@ -429,7 +435,7 @@ private func fj05_setAsideDial() -> DecisionConfig {
                     ? "April's bill was \(EcilyFormat.currency(taxOwed)); your jar covered it and \(EcilyFormat.currency(leftover)) came back to you."
                     : "April's SE-tax bill is \(EcilyFormat.currency(taxOwed)). Your jar held \(EcilyFormat.currency(jar)). \(EcilyFormat.currency(shortfall)) short, so the sneakers get repossessed.",
                 choiceLabel: "set aside \(String(format: "%.0f%%", pct))",
-                bestLabel: "set aside ~25-30%",
+                bestLabel: "set aside ~15-16% (SE tax)",
                 prompt: "How much per payout for taxes?",
                 actualFormat: .dollars
             )
@@ -437,7 +443,7 @@ private func fj05_setAsideDial() -> DecisionConfig {
         teach: { _ in
             "\"I earned it, I keep it all\" is the trap. Self-employment tax is 15.3% with nobody withholding it. At \(String(format: "%.0f%%", safeRate * 100)) set-aside April is already paid. Pay yourself the tax first or April claws back the fun."
         },
-        honestyNote: "SE tax 15.3% is exact. Income tax modeled at ~$0 (teen income under the standard deduction); a higher earner or an income-tax state owes more. Set aside 25-30% to be safe."
+        honestyNote: "SE tax 15.3% is exact, so ~15-16% covers it at this income. Income tax modeled at ~$0 (teen income under the standard deduction); a higher earner or an income-tax state owes more and should set aside extra."
     )
 }
 
@@ -572,7 +578,7 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: billWithLog,
                                        feltCost: billNoLog, feltCostString: "",
-                                       choiceLabel: "set aside 0%, no log", bestLabel: "log miles + set aside ~28%",
+                                       choiceLabel: "set aside 0%, no log", bestLabel: "log miles + set aside ~10%",
                                        prompt: "How big is the April bill?")
             }
             // Diligent path: deduction applied, jar = gross * pct.
@@ -589,7 +595,7 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
                     ? "Logged miles cut the bill to \(EcilyFormat.currency(bill)); your jar covered it. April is calm."
                     : "Even after the mileage deduction, the bill is \(EcilyFormat.currency(bill)) and your jar held \(EcilyFormat.currency(jar)). \(EcilyFormat.currency(shortfall)) drains next semester.",
                 choiceLabel: "set aside \(String(format: "%.0f%%", pct))",
-                bestLabel: "log miles + set aside ~28%",
+                bestLabel: "log miles + set aside ~10%",
                 prompt: "How big is the April bill?",
                 actualFormat: .dollars
             )
@@ -625,11 +631,14 @@ private func fj08_firstYear() -> DecisionConfig {
         // 3) 90-day reputation gates a raise.
         let raisedWage = build ? effectiveWage * (1 + raisePct) : effectiveWage
         let annualGross = raisedWage * hoursPerWeek * weeks
-        // 4) Net after FICA + modeled withholding (fj_03 engine).
-        let net = annualGross * (1 - 0.0765 - 0.09 - 0.04)
-        // 5) 401k: your contribution + the employer match (free money).
+        // 5) 401k contribution is PRE-TAX: it leaves the paycheck before tax is
+        //    figured, so it is not in the taxed base and is not taxed here.
         let yourContribution = annualGross * contributePct
         let employerMatch = annualGross * min(contributePct, matchCap)
+        // 4) Net after FICA + modeled withholding (fj_03 engine), on the gross
+        //    LESS the pre-tax 401k contribution. netRate = 1 - 0.0765 - 0.09 - 0.04.
+        let netRate = 1 - 0.0765 - 0.09 - 0.04
+        let net = (annualGross - yourContribution) * netRate
         // Year-end financial position = net you keep + retirement (yours) + match (free).
         return net + yourContribution + employerMatch
     }
