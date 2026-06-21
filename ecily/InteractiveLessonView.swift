@@ -31,6 +31,9 @@ struct InteractiveLessonView: View {
     @State private var exploreGoalMet = false
     @State private var bespokeDone = false
     @State private var animatedTeachDone = false
+    @State private var decideCommitted = false   // prediction locked
+    @State private var decideResolved = false    // real math ran, felt cost shown
+    @State private var decideWasRight = false    // drives the honest verdict color
     @State private var wasCorrect = false
     @State private var correctCount = 0
     @State private var answeredCount = 0
@@ -264,6 +267,7 @@ struct InteractiveLessonView: View {
     private func isGraded(_ beat: LessonBeat) -> Bool {
         if case .check = beat { return true }
         if case .predict = beat { return true }
+        if case .decide = beat { return true }
         return false
     }
 
@@ -280,6 +284,7 @@ struct InteractiveLessonView: View {
         case .example(_, let title, let body): return "\(title). \(body)"
         case .animatedTeach(_, _, let title):  return title
         case .interact(_, let prompt):         return prompt
+        case .decide(let config):              return "\(config.eyebrow). \(config.predictionPrompt)"
         case .check(let q):                    return q.question
         case .takeaway(let body, _, _):        return body
         case nil:                              return activeLesson.title
@@ -372,6 +377,22 @@ struct InteractiveLessonView: View {
                     withAnimation(EcilyMotion.snap) { interactEngaged = true }
                 }
 
+            case .decide(let config):
+                DecideBeat(
+                    config: config, accent: accent, fg: fg, isDark: isDark,
+                    reduceMotion: reduceMotion,
+                    onCommit: { withAnimation(EcilyMotion.snap) { decideCommitted = true } },
+                    onResolve: { outcome in
+                        // Record the miss into the recap BEFORE flipping the
+                        // resolved flag (resolveDecision guards on it).
+                        resolveDecision(outcome)
+                        withAnimation(EcilyMotion.snap) {
+                            decideResolved = true
+                            decideWasRight = outcome.met
+                        }
+                    }
+                )
+
             case .check(let q):
                 OptionsBeat(
                     eyebrow: checkEyebrow,
@@ -405,20 +426,21 @@ struct InteractiveLessonView: View {
     private var bottomButton: some View {
         let beat = currentBeat
         var isInteract = false, isGuess = false, isExplore = false, isBespoke = false
-        var isAnimatedTeach = false
+        var isAnimatedTeach = false, isDecide = false
         switch beat {
         case .interact:      isInteract = true
         case .guess:         isGuess = true
         case .explore:       isExplore = true
         case .bespoke:       isBespoke = true
         case .animatedTeach: isAnimatedTeach = true
+        case .decide:        isDecide = true
         default: break
         }
         // Beats behind the high-water mark were already cleared once, on a
         // revisit Continue stays open and no gate (or its haptic) re-arms.
         let revisiting = beatIndex < maxBeatReached
         let needsAnswer = (beat?.demandsInput ?? false) && !checked && !revisiting
-                          && !isInteract && !isGuess && !isExplore && !isBespoke && !isAnimatedTeach
+                          && !isInteract && !isGuess && !isExplore && !isBespoke && !isAnimatedTeach && !isDecide
         let title: String
         let enabled: Bool
         var hint: String? = nil
@@ -457,6 +479,14 @@ struct InteractiveLessonView: View {
             title = "Continue"
             enabled = animatedTeachDone
             if !animatedTeachDone { hint = "Step through it first" }
+        } else if isDecide {
+            // Gate opens on RESOLVE, never on correctness: a wrong-but-run
+            // choice still continues. The felt cost is the lesson, not a lock.
+            title = "Continue"
+            enabled = decideResolved
+            if !decideResolved {
+                hint = decideCommitted ? "See what your choice did" : "Make your call, then run it"
+            }
         } else if beatIndex == beats.count - 1 {
             title = "Finish"
             enabled = true
@@ -469,6 +499,7 @@ struct InteractiveLessonView: View {
         // landed goal, so the button confirms before the eye reads anything.
         let succeeded = (checked && wasCorrect) || (isExplore && exploreGoalMet)
                         || (isBespoke && bespokeDone) || (isAnimatedTeach && animatedTeachDone)
+                        || (isDecide && decideResolved && decideWasRight)   // never green on a loss
         let ctaAccent = succeeded ? EcilyDesign.Colors.success : accent
 
         return VStack(spacing: 8) {
@@ -497,6 +528,7 @@ struct InteractiveLessonView: View {
         .animation(EcilyMotion.snap, value: guessCommitted)
         .animation(EcilyMotion.snap, value: exploreGoalMet)
         .animation(EcilyMotion.snap, value: animatedTeachDone)
+        .animation(EcilyMotion.snap, value: decideResolved)
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
     }
@@ -608,6 +640,20 @@ struct InteractiveLessonView: View {
         }
     }
 
+    /// Resolve a committed decision. The honest verdict, felt cost, and haptics
+    /// all fire inside DecideBeat; here we only fold a miss into the pre-reward
+    /// recap so the takeaway names it — WITHOUT touching correctCount/
+    /// answeredCount. Winning the decision is a bonus, never a pass-floor, so a
+    /// hard losable choice can't push a learner under the accuracy threshold.
+    private func resolveDecision(_ outcome: DecisionOutcome) {
+        guard !decideResolved, !outcome.met else { return }
+        missedChecks.append(MissedCheckRecap(
+            question: outcome.prompt,
+            answer: outcome.bestLabel,
+            explanation: outcome.feltCostString
+        ))
+    }
+
     private func advance() {
         if beatIndex == beats.count - 1 {
             // Pass with at least one miss → one recap beat before the reward.
@@ -667,6 +713,9 @@ struct InteractiveLessonView: View {
         exploreGoalMet = false
         bespokeDone = false
         animatedTeachDone = false
+        decideCommitted = false
+        decideResolved = false
+        decideWasRight = false
         bespokeStageProgress = 0
     }
 
@@ -980,6 +1029,9 @@ struct InteractiveLessonView: View {
         exploreGoalMet = false
         bespokeDone = false
         animatedTeachDone = false
+        decideCommitted = false
+        decideResolved = false
+        decideWasRight = false
         rewardStage = 0
         starsVisible = [false, false, false]
         showConfetti = false
@@ -994,6 +1046,7 @@ struct InteractiveLessonView: View {
         let firstGraded = beats.firstIndex {
             if case .check = $0 { return true }
             if case .predict = $0 { return true }
+            if case .decide = $0 { return true }
             return false
         }
         let target = firstCheck ?? firstGraded ?? 0

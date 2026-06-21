@@ -86,6 +86,12 @@ enum LessonBeat {
     /// beat can't be zero-touch skipped.
     case interact(type: InteractiveType, prompt: String)
 
+    /// True manipulation: commit a prediction, take a LOSABLE action, run it
+    /// through real math, eat the felt cost of the gap. Graded for engagement +
+    /// recap, but a miss never blocks completion (predict/check stay the
+    /// accuracy spine). See StakesModels / DecisionLibrary.
+    case decide(DecisionConfig)
+
     /// Must answer to continue. Explanation shown after the attempt,
     /// targeted at the chosen answer.
     case check(QuizQuestion)
@@ -101,7 +107,7 @@ extension LessonBeat {
     /// committed estimate for guess, the goal landing for explore.
     var demandsInput: Bool {
         switch self {
-        case .predict, .check, .interact, .guess, .explore, .bespoke, .animatedTeach: return true
+        case .predict, .check, .interact, .guess, .explore, .bespoke, .animatedTeach, .decide: return true
         default: return false
         }
     }
@@ -222,7 +228,12 @@ enum InteractiveLessonEngine {
 
         // Flagship lessons get their hand-built multi-stage interactive;
         // everything else gets the generic archetype for its visual type.
-        if BespokeCanvasRegistry.hasCanvas(for: lesson.id) {
+        // A lesson with an authored decision gets the graded, LOSABLE beat.
+        // Otherwise it keeps its flagship canvas, else the generic archetype —
+        // a missing config falls back cleanly, so the rollout never breaks a build.
+        if let decision = DecisionLibrary.config(for: lesson.id, tier: ageGroup) {
+            beats.append(.decide(decision))
+        } else if BespokeCanvasRegistry.hasCanvas(for: lesson.id) {
             beats.append(.bespoke(
                 lessonID: lesson.id,
                 eyebrow: BespokeCanvasRegistry.eyebrow(for: lesson.id)

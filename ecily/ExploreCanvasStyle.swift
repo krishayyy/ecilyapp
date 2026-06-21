@@ -230,6 +230,84 @@ struct SuccessBurst: View {
     }
 }
 
+// MARK: - Loss Burst
+
+/// The honest counterpart to `SuccessBurst`, fired when a decision goes WRONG.
+/// Motes DRAIN inward and fall (a contraction, never a celebration), in the
+/// warning amber the whole stakes layer uses for a survivable loss, so the
+/// flourish never biases the fleet toward "always pretty." Seeded per-particle
+/// physics (no Date/random at render); reduce-motion → a single soft amber
+/// dim-pulse instead of moving particles.
+struct LossBurst: View {
+    /// Defaults to the honest amber a survivable loss reads in, callers can
+    /// pass `.dangerRed` for a harder, money-lost sting.
+    var color: Color = EcilyDesign.Colors.warning
+    let trigger: Int               // increment to fire
+    let reduceMotion: Bool
+
+    @State private var firedAt: Int = 0
+    @State private var animating = false
+
+    private struct Mote: Identifiable {
+        let id: Int
+        let angle: Double
+        let distance: CGFloat
+        let size: CGFloat
+        let delay: Double
+    }
+
+    private var motes: [Mote] {
+        (0..<12).map { i in
+            let golden = Double(i) * 2.399963        // golden-angle spread
+            return Mote(
+                id: i,
+                angle: golden,
+                distance: 40 + CGFloat((i * 11) % 30),
+                size: 3 + CGFloat((i * 5) % 4),
+                delay: Double((i * 5) % 10) * 0.012
+            )
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            if reduceMotion {
+                // A single amber dim-pulse: the loss reads without motion.
+                Circle()
+                    .fill(color.opacity(animating || firedAt == 0 ? 0 : 0.30))
+                    .frame(width: 80, height: 80)
+                    .blur(radius: 18)
+            } else {
+                ForEach(motes) { mote in
+                    Circle()
+                        .fill(color)
+                        .frame(width: mote.size, height: mote.size)
+                        // Start flung OUT, then drain back to center and sink:
+                        // the opposite gesture to SuccessBurst's bloom.
+                        .offset(
+                            x: animating ? 0 : cos(mote.angle) * mote.distance,
+                            y: animating ? 16 : sin(mote.angle) * mote.distance
+                        )
+                        .opacity(animating || firedAt == 0 ? 0 : 0.85)
+                        .animation(
+                            .easeIn(duration: 0.6).delay(mote.delay),
+                            value: animating
+                        )
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: trigger) { _, newValue in
+            guard newValue != firedAt else { return }
+            firedAt = newValue
+            animating = false
+            withAnimation(reduceMotion ? .easeOut(duration: 0.6) : nil) {
+                animating = true
+            }
+        }
+    }
+}
+
 // MARK: - Insight Reveal
 
 /// The payoff line that lands when a stage completes, slides up under the
