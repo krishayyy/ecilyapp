@@ -47,10 +47,10 @@ private func ir01_setTheSeesaw() -> DecisionConfig {
     // factor table. Higher deductible → cheaper premium (the seesaw)
     func premiumFactor(_ deductible: Double) -> Double {
         switch deductible {
-        case ..<37.5:   return 1.8    // $25
-        case ..<75:     return 1.4    // $50
-        case ..<175:    return 1.0    // $100
-        default:        return 0.7    // $250
+        case ..<37.5:   return 4.0    // $25  (tiny deductible = pricey premium)
+        case ..<75:     return 2.8    // $50
+        case ..<175:    return 1.0    // $100 (the balanced middle)
+        default:        return 0.7    // $250 (cheap premium, but you eat the repairs)
         }
     }
 
@@ -93,8 +93,8 @@ private func ir01_setTheSeesaw() -> DecisionConfig {
             let deductible = candidates.min(by: { abs($0 - raw) < abs($1 - raw) }) ?? 100.0
             let total = outOfPocket(deductible)
             let premium = basePremium * premiumFactor(deductible)
-            // did you land within $20 of the smartest play?
-            let met = total <= bestCost + 20.0
+            // did you land within $10 of the smartest play? (both extremes miss)
+            let met = total <= bestCost + 10.0
             let extra = total - bestCost
             let felt: String
             if met {
@@ -393,6 +393,9 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
     }
     let investDifference = wholePremium - termMonthly                 // ≈ $282/mo invested
     let indexValue = futureValue(monthly: investDifference, annualRate: r, months: n)
+    // Buy NOTHING and you pay no premium at all, so the FULL $300/mo compounds
+    // (vs the term buyer, who spends $18 on protection and invests the $282 rest).
+    let buyNothingValue = futureValue(monthly: wholePremium, annualRate: r, months: n)
     // Whole-life cash value, derived on its OWN terms (not reusing the index investor's $282):
     // the whole-life buyer pays the full $300. Inside that premium, the real protection
     // (cost of insurance) is the term-equivalent rate; the rest is the policy's savings leg.
@@ -438,7 +441,7 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
             case "term":
                 felt = "Term is cheap real protection. But at 17 with zero dependents there's no income to replace, so you're paying \(EcilyFormat.currency(termMonthly * Double(n))) over 8 years for a risk that doesn't exist yet."
             default:
-                felt = "Right call: no dependents, no need. The \(EcilyFormat.currency(investDifference))/mo you didn't hand an agent grew to about \(EcilyFormat.currency(indexValue)) by 25. And you can still lock cheap term the moment a baby actually depends on you."
+                felt = "Right call: no dependents, no need. The full \(EcilyFormat.currency(wholePremium))/mo you didn't hand an agent grew to about \(EcilyFormat.currency(buyNothingValue)) by 25. And you can still lock cheap term the moment a baby actually depends on you."
             }
             // Each losing branch reports its OWN honest number. Whole life shows the
             // stunted cash value (felt cost = the wealth gap). Term shows the net
@@ -454,7 +457,7 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
                 actualValue = termNet
                 feltAmount = termPaid
             default:
-                actualValue = indexValue
+                actualValue = buyNothingValue
                 feltAmount = 0
             }
             return DecisionOutcome(

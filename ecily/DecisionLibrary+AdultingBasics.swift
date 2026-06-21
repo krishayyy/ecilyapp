@@ -156,7 +156,7 @@ private func ab02_buyNowPayLater() -> DecisionConfig {
         eyebrow: "STACK THE PLANS",
         predictionPrompt: "You make $260/mo. If you split all three in 4, what's the WORST single pay-period bill?",
         predictionOptions: ["About $50", "About $110", "About $150 or more"],
-        predictionAnswerIndex: 2,
+        predictionAnswerIndex: 1,
         // Dial how many of the three items you put on BNPL (the rest you pay cash).
         choiceSpace: .dial(range: 0...3, step: 1, initial: 3, format: .plain),
         actionPrompt: "How many of the 3 wants do you 'split in 4'? The rest you pay cash. Then run the calendar.",
@@ -328,7 +328,7 @@ private func ab04_fafsaAndLoans() -> DecisionConfig {
     let subsidizedCap = 5500.0     // annual federal subsidized cap
     let subsidizedRate = 0.055
     let unsubsidizedRate = 0.055
-    let privateRate = 0.049        // the tempting "lower" teaser rate
+    let privateRate = 0.11         // real thin-file private rate: high, and no federal protections
 
     // Standard amortized total repaid: monthly payment × months.
     func amortizedTotal(principal: Double, annualRate: Double) -> Double {
@@ -350,8 +350,13 @@ private func ab04_fafsaAndLoans() -> DecisionConfig {
     // Total repaid for a full allocation. Grant is free (repaid $0). Each loan
     // capitalizes per its rule, then amortizes over 10 years.
     func totalRepaid(_ split: [String: Double]) -> Double {
+        // Caps are real: dollars routed above a cap are NOT free/subsidized,
+        // they fall through to an unsubsidized loan you actually repay. So you
+        // can't "win" by dumping the whole gap into the $5,000 grant bucket.
+        let grantOverflow = max(0, (split["grant"] ?? 0) - grantCap)
         let sub  = min(split["subsidized"] ?? 0, subsidizedCap)
-        let unsub = split["unsubsidized"] ?? 0
+        let subOverflow = max(0, (split["subsidized"] ?? 0) - subsidizedCap)
+        let unsub = (split["unsubsidized"] ?? 0) + grantOverflow + subOverflow
         let priv = split["private"] ?? 0
         let subRepaid   = amortizedTotal(principal: balanceAtRepay(principal: sub,  annualRate: subsidizedRate,   capitalizes: false), annualRate: subsidizedRate)
         let unsubRepaid = amortizedTotal(principal: balanceAtRepay(principal: unsub, annualRate: unsubsidizedRate, capitalizes: true),  annualRate: unsubsidizedRate)
@@ -369,14 +374,14 @@ private func ab04_fafsaAndLoans() -> DecisionConfig {
         Bucket(id: "grant",        label: "Pell-style grant",   subtitle: "free. Only if you FILE FAFSA, max $5,000", rate: 0,                icon: "gift.fill"),
         Bucket(id: "subsidized",   label: "Subsidized federal", subtitle: "gov pays interest in school, cap $5,500",   rate: subsidizedRate,   icon: "checkmark.shield.fill"),
         Bucket(id: "unsubsidized", label: "Unsubsidized federal",subtitle: "accrues + capitalizes from day one",       rate: unsubsidizedRate, icon: "exclamationmark.triangle.fill"),
-        Bucket(id: "private",      label: "Private loan",        subtitle: "4.9% teaser. No IDR safety net",           rate: privateRate,      icon: "building.2.fill"),
+        Bucket(id: "private",      label: "Private loan",        subtitle: "~11% rate. No IDR safety net",             rate: privateRate,      icon: "building.2.fill"),
     ]
 
     return DecisionConfig(
         lessonID: "ab_04",
         archetype: .allocate,
         eyebrow: "FILL THE GAP",
-        predictionPrompt: "One student files FAFSA + subsidized-first; one skips FAFSA + grabs the lower-rate private loan. After repaying, how different?",
+        predictionPrompt: "One student files FAFSA + subsidized-first; one skips FAFSA and leans on private loans. After repaying, how different?",
         predictionOptions: ["About the same", "A little different", "A lot. Thousands"],
         predictionAnswerIndex: 2,
         choiceSpace: .allocate(buckets, total: need),
@@ -411,7 +416,7 @@ private func ab04_fafsaAndLoans() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Order and type beat the headline rate. The optimal stack repays \(EcilyFormat.currency(bestRepaid)); skip FAFSA and lean on the 'lower-rate' private loan and it balloons to \(EcilyFormat.currency(worstRepaid)). Because subsidized grows $0 in school while private capitalizes interest-on-interest for four years."
+            "Order and type beat the headline. The optimal stack repays \(EcilyFormat.currency(bestRepaid)); skip FAFSA and lean on private loans and it balloons to \(EcilyFormat.currency(worstRepaid)). Private runs a higher rate, capitalizes interest-on-interest for four years, and drops the federal safety nets subsidized loans keep."
         },
         honestyNote: "Pell max and federal rates change yearly. Check studentaid.gov; these are the lesson's declared figures."
     )
@@ -488,13 +493,13 @@ private func ab05_collegeVsTrade() -> DecisionConfig {
         eyebrow: "PICK THE PATH",
         predictionPrompt: "Which path is FURTHEST ahead in net worth 15 years from now?",
         predictionOptions: ["The $120k private degree", "In-state engineering", "The electrician apprenticeship"],
-        predictionAnswerIndex: 1,
+        predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
         actionPrompt: "Commit to one path. The net-worth line runs 15 years. And the years you DON'T earn count against you.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "In-state engineering (best ROI)",
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Electrician apprenticeship (best 15-yr net)",
                                        prompt: "Who's furthest ahead at year 15?")
             }
             let p = paths[choice.id] ?? paths["trade"]!
@@ -514,7 +519,7 @@ private func ab05_collegeVsTrade() -> DecisionConfig {
                     ? "Year 15 net worth: \(EcilyFormat.currency(net)). It \(paybackStr). The best return of the three."
                     : "Year 15 net worth: \(EcilyFormat.currency(net)). It \(paybackStr), finishing \(EcilyFormat.currency(behind)) behind the best path. Debt plus the years you didn't earn.",
                 choiceLabel: choice.label,
-                bestLabel: "In-state engineering (best ROI)",
+                bestLabel: "Electrician apprenticeship (best 15-yr net)",
                 prompt: "Who's furthest ahead at year 15?",
                 actualFormat: .dollars
             )

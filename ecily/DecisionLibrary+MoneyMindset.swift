@@ -936,13 +936,14 @@ private func mm10_verifyBeforeYouBet() -> DecisionConfig {
 private func mm11_houseAlwaysWins() -> DecisionConfig {
     let budget = 20.0
     let stakePerBet = 5.0
-    let payoutShave = 0.80                 // app pays ~80% of the fair multiple
+    let perLegShave = 0.9545               // -110 sportsbook pricing: ~4.5% hold PER leg
     let seasons = 1000
     let betsPerSeason = 20
 
     // Win prob and EV for an n-leg coin-flip parlay at this app's pricing.
+    // The vig compounds: each leg is shaved ~4.5%, so the hold grows with legs.
     func winProb(legs: Int) -> Double { pow(0.5, Double(legs)) }
-    func appPayout(legs: Int) -> Double { payoutShave * (1.0 / winProb(legs: legs)) } // fair = 1/p
+    func appPayout(legs: Int) -> Double { pow(perLegShave, Double(legs)) * (1.0 / winProb(legs: legs)) }
 
     // Deterministic EV per $1 staked: p×payout − (1−p)×1, but payout already
     // includes the stake return convention via the fair-multiple form, so:
@@ -1004,24 +1005,25 @@ private func mm11_houseAlwaysWins() -> DecisionConfig {
             let lost = budget - r.meanEnd          // average loss off the starting bankroll
             // No bet has positive EV → met is only "true" if you somehow ended up
             // on average, which the negative-EV math forbids. Always loseable.
-            let met = r.meanEnd >= budget - 0.01
+            // No parlay has positive EV: the only winning move is not to play, so
+            // every committed bet is an honest loss. The hero number is the share
+            // of seasons you finished ahead, which collapses as you add legs.
+            let met = false
             return DecisionOutcome(
                 met: met,
                 predicted: 0,
-                actual: r.meanEnd,
+                actual: upPct,
                 feltCost: max(0, lost),
-                feltCostString: met
-                    ? "Across 1,000 seasons you somehow held even. But the EV was \(EcilyFormat.percentage(ev)) per dollar. The math was against you."
-                    : "1,000 seasons of a \(legs)-leg parlay: you ended UP only \(String(format: "%.0f", upPct))% of the time, averaging \(EcilyFormat.currency(r.meanEnd)) of your $20. The house kept \(EcilyFormat.currency(r.houseTake)).",
+                feltCostString: "1,000 seasons of a \(legs)-leg parlay: you finished UP only \(String(format: "%.0f", upPct))% of the time. Every dollar staked carried about a \(EcilyFormat.percentage(-ev)) house cut, and each extra leg only widens it. The house kept \(EcilyFormat.currency(r.houseTake)) of the money that ran through.",
                 choiceLabel: "a \(legs)-leg parlay",
                 bestLabel: "Don't play. EV is negative",
                 prompt: "1,000 seasons. How many leave you up?",
-                actualFormat: .dollars
+                actualFormat: .percent
             )
         },
-        teach: { outcome in
-            "Each leg multiplied your chance of LOSING (½ⁿ) while the app underpaid the true odds. 'I'm due' is a fallacy. Coins have no memory. The house collected \(EcilyFormat.currency(outcome.feltCost)) of your $20."
+        teach: { _ in
+            "Each leg multiplies your chance of LOSING (½ⁿ) while the app shaves every single leg. 'I'm due' is a fallacy. Coins have no memory. More legs means a bigger house edge and fewer seasons you ever finish ahead. The only bet that wins is the one you don't place."
         },
-        honestyNote: "Real Monte-Carlo: 1,000 simulated seasons of your committed bet with honest RNG. Coin-flip legs at p=0.5; app pays ~80% of the fair multiple, so EV is negative by construction."
+        honestyNote: "Real Monte-Carlo: 1,000 simulated seasons of your committed bet with honest RNG. Coin-flip legs at p=0.5; the app shaves ~4.5% per leg (-110 pricing), so the edge against you grows with every leg."
     )
 }

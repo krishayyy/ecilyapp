@@ -364,7 +364,7 @@ private func tt04_budgetTheGross() -> DecisionConfig {
         teach: { outcome in
             "Gross was \(EcilyFormat.currency(gross)); net is \(EcilyFormat.currency(outcome.actual)). FICA (7.65%, \(EcilyFormat.currency(fica))) never comes back, unlike withholding. Budget on net or you're short before the week starts. Self-employed? FICA doubles to 15.3%."
         },
-        honestyNote: "FICA is a flat 7.65% (15.3% self-employed); withholding here modeled at 9% of gross. Your real net is on your stub."
+        honestyNote: "FICA is a flat 7.65% (15.3% self-employed); withholding here modeled at 7.7% of gross. Your real net is on your stub."
     )
 }
 
