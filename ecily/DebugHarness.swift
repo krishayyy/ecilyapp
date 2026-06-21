@@ -210,7 +210,16 @@ struct DebugScreenHost: View {
 
     @ViewBuilder
     private var fallback: some View {
-        if name.lowercased().hasPrefix("lesson:") {
+        if name.lowercased().hasPrefix("decide:") {
+            // Render one lesson's true-manipulation .decide beat standalone, so the
+            // DecideBeat loop can be screenshot-verified without walking a whole lesson.
+            let id = String(name.dropFirst("decide:".count))
+            if let cfg = DecisionLibrary.config(for: id) {
+                DecideBeatDebugView(config: cfg)
+            } else {
+                DebugHarnessMessage(text: "No decision config for \"\(id)\"")
+            }
+        } else if name.lowercased().hasPrefix("lesson:") {
             let id = String(name.dropFirst("lesson:".count))
             if let hit = Self.findLesson(id) {
                 InteractiveLessonView(world: hit.0, lesson: hit.1)
@@ -219,6 +228,31 @@ struct DebugScreenHost: View {
             }
         } else {
             DebugHarnessMessage(text: "Unknown screen \"\(name)\"")
+        }
+    }
+
+    // Renders a single DecideBeat full-screen for screenshot verification.
+    private struct DecideBeatDebugView: View {
+        let config: DecisionConfig
+        @Environment(\.colorScheme) private var scheme
+        private var accent: Color { Color(red: 0.56, green: 0.55, blue: 0.79) } // periwinkle
+        var body: some View {
+            ZStack {
+                (scheme == .dark ? Color.black : Color(white: 0.96)).ignoresSafeArea()
+                ScrollView {
+                    DecideBeat(
+                        config: config,
+                        accent: accent,
+                        fg: scheme == .dark ? .white : .black,
+                        isDark: scheme == .dark,
+                        reduceMotion: false,
+                        onCommit: {},
+                        onResolve: { _ in },
+                        debugStartInAct: DebugHarness.value(after: "-decide-phase") == "act"
+                    )
+                    .padding(20)
+                }
+            }
         }
     }
 

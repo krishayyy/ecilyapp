@@ -36,6 +36,9 @@ struct DecideBeat: View {
     let onCommit: () -> Void
     /// Fires once after the real math runs, carrying the felt outcome.
     let onResolve: (DecisionOutcome) -> Void
+    /// Debug-only: jump straight to the act phase so the losable action surface
+    /// can be screenshot-verified without committing a prediction first.
+    var debugStartInAct: Bool = false
 
     private enum Phase { case predict, act, reveal }
     @State private var phase: Phase = .predict
@@ -72,7 +75,10 @@ struct DecideBeat: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear(perform: setup)
+        .onAppear {
+            setup()
+            if debugStartInAct { committedPrediction = 0; phase = .act }
+        }
         .onDisappear { choreo.cancelAll() }
         .animation(motion, value: phase)
     }
