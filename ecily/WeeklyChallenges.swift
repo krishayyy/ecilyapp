@@ -139,14 +139,21 @@ final class WeeklyChallengesStore: ObservableObject {
         (.streakDays, "Habit Builder", "Hit a 3-day streak", 3, 120, 40),
         (.streakDays, "Locked In", "Hit a 7-day streak", 7, 300, 100),
         (.logSpending, "Money Mindful", "Log 5 expenses", 5, 100, 30),
-        (.logSpending, "Tracker", "Log 10 expenses", 10, 200, 60),
-        (.explorerVisitWorlds, "Explorer", "Open 3 different worlds", 3, 100, 30),
-        (.budgetUnderTarget, "Disciplined", "Stay under your budget", 1, 250, 100)
+        (.logSpending, "Tracker", "Log 10 expenses", 10, 200, 60)
+        // .explorerVisitWorlds and .budgetUnderTarget are intentionally NOT in
+        // the pool: nothing bumps their progress yet, so they would sit at 0
+        // forever. Re-add once a bump path exists.
     ]
 
     private static func generate(for weekKey: String) -> [WeeklyChallenge] {
         // Deterministic pick: hash the week key, pick 3 distinct pool entries.
-        let seed = UInt64(abs(weekKey.hashValue))
+        // FNV-1a (not Swift's per-launch randomized hashValue) so the same
+        // weekKey yields the same 3 challenges for everyone, every launch.
+        var seed: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in weekKey.utf8 {
+            seed ^= UInt64(byte)
+            seed = seed &* 0x0000_0100_0000_01B3
+        }
         var rng = SeededRNG(seed: seed)
         let shuffled = pool.indices.map { $0 }.shuffled(using: &rng)
         let picks = Array(shuffled.prefix(3))

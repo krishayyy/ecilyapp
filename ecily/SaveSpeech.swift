@@ -152,22 +152,32 @@ enum VoiceEntryParser {
         let tokens = text.replacingOccurrences(of: "-", with: " ")
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
-        var i = 0
-        while i < tokens.count {
-            let w = tokens[i]
-            if let t = tens[w] {
-                // "twenty five" -> 25
-                if i + 1 < tokens.count, let o = ones[tokens[i + 1]], o < 10 {
-                    return Double(t + o)
-                }
-                return Double(t)
+        // Standard spelled-number accumulation across the run of number-words.
+        // "current" holds the value being built below 100/1000; "result" folds in
+        // completed thousand-groups. Handles 0-99 plus "hundred" and "thousand"
+        // multipliers, e.g. "one hundred twenty" -> 120, "two thousand five hundred" -> 2500.
+        var result = 0
+        var current = 0
+        var sawNumber = false
+        for w in tokens {
+            if let o = ones[w] {
+                if (w == "a" || w == "an"), !sawNumber { continue }  // ignore bare articles
+                current += o
+                sawNumber = true
+            } else if let t = tens[w] {
+                current += t
+                sawNumber = true
+            } else if w == "hundred", sawNumber {
+                current = (current == 0 ? 1 : current) * 100
+            } else if w == "thousand", sawNumber {
+                result += (current == 0 ? 1 : current) * 1000
+                current = 0
+            } else if sawNumber {
+                // Number run ended at the first non-number word after we started.
+                break
             }
-            if let o = ones[w], w != "a", w != "an" {  // ignore bare articles as amounts
-                return Double(o)
-            }
-            i += 1
         }
-        return nil
+        return sawNumber ? Double(result + current) : nil
     }
 
     // Category: keyword match (mirrors the OCR guesser, plus common spoken words).

@@ -198,8 +198,12 @@ class AuthViewModel: NSObject, ObservableObject {
             }
         }
 
-        // The user doc and the Auth account are the source of truth, strict.
-        try await db.collection("users").document(uid).delete()
+        // The Auth account is the source of truth, deleting it is what must
+        // succeed. The user doc is best-effort here: if a transient failure
+        // blocked it, it can't strand the Auth deletion, and the purgeUserData
+        // onDelete trigger sweeps the user doc server-side once user.delete()
+        // fires. So delete the account last and let it gate success.
+        try? await db.collection("users").document(uid).delete()
         try await user.delete()
 
         GIDSignIn.sharedInstance.signOut()

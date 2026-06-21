@@ -28,6 +28,7 @@ struct FundShieldCanvas: View {
     @State private var isRunning = false
     @State private var runFeedback: String? = nil
     @State private var lastDetent = 0                  // shared, sliders never coexist
+    @State private var runTask: Task<Void, Never>? = nil   // shock loop, cancelled on disappear
 
     // MARK: Build state (stage 3)
     @State private var weeklyRate: Double = 5          // slider, $5–$50
@@ -78,6 +79,10 @@ struct FundShieldCanvas: View {
             }
             .animation(EcilyMotion.flow, value: stage)
             .animation(EcilyMotion.flow, value: insight)
+        }
+        .onDisappear {
+            runTask?.cancel()
+            runTask = nil
         }
     }
 
@@ -425,8 +430,10 @@ struct FundShieldCanvas: View {
         isRunning = true
         withAnimation(EcilyMotion.snap) { resetRunDisplay() }
         let shockGapNs: UInt64 = context.reduceMotion ? 600_000_000 : 950_000_000
-        Task { @MainActor in
+        runTask?.cancel()
+        runTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)
+            guard !Task.isCancelled else { return }
             for shock in shocks {
                 Haptics.medium()
                 let drained = min(fund, shock.amount)
@@ -443,6 +450,7 @@ struct FundShieldCanvas: View {
                     if firstDebt { Haptics.error() }
                 }
                 try? await Task.sleep(nanoseconds: shockGapNs)
+                guard !Task.isCancelled else { return }
             }
             isRunning = false
             evaluateRun()

@@ -233,12 +233,10 @@ enum ExploreLibrary {
                     inputRange: 0...1000,
                     inputFormat: dollars,
                     output: { balance in
-                        let utilization = balance / 1000.0
-                        if utilization <= 0.30 { return 780 - utilization * 100 }
-                        return max(560, 750 - (utilization - 0.30) * 271)
+                        CreditScoreModel.score(forUtilization: balance / 1000.0)
                     },
                     outputRange: 300...850,
-                    goalZone: 300...660,
+                    goalZone: 300...760,
                     zoneLabel: "SCORE DAMAGE"
                 )
             )

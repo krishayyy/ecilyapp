@@ -193,16 +193,10 @@ struct UtilizationDialCanvas: View {
 
     // MARK: - Score Model
 
-    /// Deterministic teaching gauge: piecewise-linear on utilization.
-    /// Direction and zone boundaries mirror the real rule of thumb.
+    /// Routes through the shared CreditScoreModel so this dial agrees with the
+    /// cc_02 Control Board and the Explore credit arc for the same utilization.
     private func score(forUtilization u: Double) -> Double {
-        let c = min(max(u, 0), 1)
-        switch c {
-        case ..<0.10: return 750
-        case ..<0.30: return 750 - (c - 0.10) / 0.20 * 35     // 750 → 715
-        case ..<0.50: return 715 - (c - 0.30) / 0.20 * 45     // 715 → 670
-        default:      return 670 - (c - 0.50) / 0.50 * 80     // 670 → 590
-        }
+        CreditScoreModel.score(forUtilization: u)
     }
 
     private func zoneColor(_ u: Double) -> Color {
@@ -217,7 +211,7 @@ struct UtilizationDialCanvas: View {
     // MARK: - Dial
 
     private func scoreDial(score: Double, accent dialAccent: Color) -> some View {
-        let t = (score - 550) / 250          // 550–800 sweep
+        let t = (score - 650) / 200          // 650–850 sweep, the shared model's range
         return ZStack {
             // Zone arcs: red → amber → accent → green, left to right.
             dialArc(from: 0.00, to: 0.28, color: EcilyDesign.Colors.error)

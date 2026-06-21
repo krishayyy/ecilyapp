@@ -544,9 +544,20 @@ struct Portfolio: Codable {
         balance + holdings.reduce(0) { $0 + $1.currentValue }
     }
 
+    /// Max snapshots kept in the stored doc, so a heavy trader's Firestore
+    /// record stays bounded instead of growing on every trade.
+    static let maxSnapshots = 365
+
     /// Record the current total value as a snapshot (call after every trade).
     mutating func recordSnapshot() {
         snapshots.append(PortfolioSnapshot(timestamp: Date(), totalValue: totalValue))
+        // Bound the array: keep the very first snapshot (chart line anchor) plus
+        // the most recent ones, dropping the oldest in between when over the cap.
+        if snapshots.count > Portfolio.maxSnapshots {
+            let first = snapshots[0]
+            let recent = snapshots.suffix(Portfolio.maxSnapshots - 1)
+            snapshots = [first] + recent
+        }
     }
 
     /// Snapshots filtered to a given chart range, always including the first snapshot.

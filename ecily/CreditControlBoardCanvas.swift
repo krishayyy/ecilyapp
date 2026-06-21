@@ -19,18 +19,14 @@ struct CreditControlBoardCanvas: View {
     private static let monthNames = ["January", "February", "March",
                                      "April", "May", "June"]
 
-    /// The whole score model in one pure function: base 850, minus a
-    /// utilization penalty (0 below 10%, linear to −110 at 100%), minus 95
-    /// per missed payment (max 2), plus an account-age bonus (+0 at 0yr →
-    /// +40 at 8yr). Clamped to FICO's 300–850 band.
+    /// Routes through the shared CreditScoreModel so cc_02, cc_03 and the
+    /// Explore credit arc all report the same score for the same utilization.
     private static func creditScore(utilization: Double,
                                     missedMonths: Int,
                                     ageYears: Double) -> Double {
-        let utilizationPenalty = utilization <= 0.10
-            ? 0 : (utilization - 0.10) / 0.90 * 110
-        let missedPenalty = Double(min(missedMonths, 2)) * 95
-        let ageBonus = ageYears / 8 * 40
-        return min(max(850 - utilizationPenalty - missedPenalty + ageBonus, 300), 850)
+        CreditScoreModel.score(forUtilization: utilization,
+                               missedPayments: missedMonths,
+                               ageYears: ageYears)
     }
 
     // MARK: - State
@@ -55,10 +51,16 @@ struct CreditControlBoardCanvas: View {
     private var scoreT: Double { (score - 300) / 550 }
 
     private var utilizationPenalty: Double {
-        utilization <= 0.10 ? 0 : (utilization - 0.10) / 0.90 * 110
+        CreditScoreModel.utilizationPenalty(forUtilization: utilization)
     }
-    private var missedPenalty: Double { Double(min(missed.count, 2)) * 95 }
-    private var ageBonus: Double { ageYears / 8 * 40 }
+    private var missedPenalty: Double {
+        Double(min(missed.count, CreditScoreModel.maxMissedPayments))
+            * CreditScoreModel.missedPaymentPenalty
+    }
+    private var ageBonus: Double {
+        min(ageYears, CreditScoreModel.ageYearsForMaxBonus)
+            / CreditScoreModel.ageYearsForMaxBonus * CreditScoreModel.ageBonusAtMax
+    }
 
     private var scoreColor: Color {
         if scoreInt >= 740 { return EcilyDesign.Colors.success }

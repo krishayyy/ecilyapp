@@ -648,11 +648,28 @@ struct OpalOnboardingView: View {
     private func saveOnboarding() async {
         let goals: [FinancialGoal] = topics.first(where: { $0.id == learnPick }).map { [$0.goal] } ?? []
         let sit = MoneySituation(rawValue: situation ?? "") ?? .noIncomeYet
+        // Opal onboarding never asks for a state, so keep whatever the user record
+        // already holds instead of silently forcing everyone to California.
+        let state = userVM.user?.state ?? EcilyUser.newUser(uid: "", name: "", email: "").state
         var handle = firstName.lowercased().filter { $0.isLetter || $0.isNumber }
         if handle.isEmpty { handle = "friend" }
-        _ = await userVM.updateOnboarding(
-            age: max(13, min(age, 99)), state: .california, situation: sit, goals: goals,
-            style: .normal, scheme: .dark, birthday: nil, username: handle + String(Int.random(in: 100...999)))
+        // The handle index is unique, so a taken handle makes updateOnboarding
+        // return false and onboarding would never complete. Retry with a fresh
+        // suffix until one lands (same collision strategy: suffix + retry).
+        for attempt in 0..<6 {
+            let candidate = handle + String(Int.random(in: 100...9999))
+            let saved = await userVM.updateOnboarding(
+                age: max(13, min(age, 99)), state: state, situation: sit, goals: goals,
+                style: .normal, scheme: .dark, birthday: nil, username: candidate)
+            if saved { break }
+            // Last attempt failed, finish onboarding without forcing a username
+            // rather than trapping the user on the sign-in screen forever.
+            if attempt == 5 {
+                _ = await userVM.updateOnboarding(
+                    age: max(13, min(age, 99)), state: state, situation: sit, goals: goals,
+                    style: .normal, scheme: .dark, birthday: nil, username: "")
+            }
+        }
         UserDefaults.standard.set(true, forKey: "ecily_seen_prologue")
         if let user = userVM.user {
             let (worldOrder, message) = await groq.generatePersonalizedPath(user: user)
