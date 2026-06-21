@@ -1,0 +1,44 @@
+[
+  {
+    "lessonID": "ws_09",
+    "severity": "critical",
+    "rubric": "finance-accuracy",
+    "issue": "The concert-money branch penalizes a SAFE choice with a stock-crash loss. bestIndex for the concert round is 0 (Checking), but the simulate guard is `if picks[0] != 0 { let loss = 150.0 * 0.20 }` with the felt-cost copy 'The $150 concert money on a high rung met a normal 20% dip the week of the show.' Index 1 is HYSA \u2014 an FDIC-insured ~4% savings account. Placing 1-month money in an HYSA (a perfectly defensible, arguably ideal answer for short-deadline cash) triggers a full -20% loss and tells the teen their savings account dropped 20% in a month. That is factually false finance a teen would internalize: HYSA principal does not fluctuate, let alone fall 20%. Only the Index rung (2) should carry the dip.",
+    "fix": "Gate the 20% dip on the high rung only: change the concert guard to `if picks[0] == 2 { loss = 150*0.20 }`. If you want to also nudge against 0% checking vs HYSA you can add a tiny forgone-interest ding for picks[0]==0, but never charge a market-crash loss to the HYSA placement. Update the felt-cost copy so HYSA reads as safe, not as a 20% loser."
+  },
+  {
+    "lessonID": "ws_10",
+    "severity": "critical",
+    "rubric": "finance-accuracy",
+    "issue": "The 'Index fund' bucket is modeled at factor 0.88 (-12% for the month) while the S&P 500 benchmark the learner races is benchFactor 0.93 (-7%). The index bucket subtitle is literally 'owns 500 companies' \u2014 i.e. it IS the S&P 500, so it cannot lose 12% in a month the S&P loses 7%. This both is internally contradictory and inverts the world's core lesson: a learner who applies ws_03's teaching ('the index fund is the diversified safe core') and puts 40% into the index fund FINISHES BELOW the benchmark (computed 9,190 vs 9,300) and 'loses' the capstone for doing the right thing. The capstone punishes the exact behavior every prior Wall Street lesson preaches.",
+    "fix": "Set the index factor to track (or slightly beat) the S&P benchmark \u2014 e.g. `\"index\": 0.93` (or 0.94) so it equals/edges the 0.93 bench, never trails it. Re-check that a sensibly diversified, index-anchored split now clears the benchmark with a comfortable margin (the current equal-5-way only clears by $20: 9,320 vs 9,300). Consider widening that margin so a 'good' diversified portfolio wins clearly while only concentration loses."
+  },
+  {
+    "lessonID": "ws_11",
+    "severity": "high",
+    "rubric": "losable",
+    "issue": "There is no committed input that produces a real felt FINANCIAL loss. The implementation is only the rate-dial (Stage 2 of the spec); the spec's Stage 1 \u2014 the $5,000 car-money fork (stocks -> ~$4,000 vs Treasury -> $5,300) which carried the only genuine losable dollar cost \u2014 was dropped entirely. In the surviving dial, `met = raisedRates && change < 0`, so the WINNING move is to make the bond's price fall. Lowering rates produces a price GAIN (the learner makes money) yet returns met:false with `feltCost = abs(change)` reporting that gain as a positive 'cost' number \u2014 a green-money result flagged as a loss (verdict dishonesty). The only met:false paths are 'didn't raise rates,' which is a pedagogical miss, not a felt money cost. Net: every reachable committed value either gains or is flat or is the intended 'win'; nothing returns met:false with a real felt cost.",
+    "fix": "Restore the spec's Stage-1 car-money fork (stocks vs 1-yr Treasury/CD) so the lesson has a genuinely losable committed choice with a real dollar shortfall (5000*0.80 vs 5000*(1+0.04*1.5)). For the rate dial, stop reporting a price gain as feltCost: when change > 0 set feltCost = 0 (or label it as a gain), and reframe met so it reflects whether the learner's committed PREDICTION (rates jumped -> price falls) matched, not whether they happened to drag the slider up."
+  },
+  {
+    "lessonID": "ws_05",
+    "severity": "medium",
+    "rubric": "finance-accuracy",
+    "issue": "The teach() line misattributes the loss: 'at cash-out the taxable one loses \\(taxLoss) off the top' where taxLoss = rothFinal - taxableNet = ~$6,794. But only ~$3,316 is the 15% cap-gains slice actually taken off the top at withdrawal (0.15 * (23,109 - 1,000)). The other ~$3,478 is the dividend-drag compounding gap (rTaxable 6.7% vs rRoth 7.0%) that accrued gradually over 47 years, NOT 'off the top' at cash-out. The feltCostString is honest ('a 15% slice plus dividend drag skimmed $X'); only the teach line is wrong, and it directly contradicts the lesson's own thesis ('it hurts at the end, on the biggest number') by overstating the end-of-line tax by ~2x.",
+    "fix": "Either split the number in teach() ('a 15% slice takes ~$3,300 off the top at cash-out, and the dividend drag quietly cost another ~$3,500 along the way'), or change 'loses \\(taxLoss) off the top' to 'ends ~\\(taxLoss) behind the Roth' so the gradual-drag portion isn't mislabeled as a withdrawal tax."
+  },
+  {
+    "lessonID": "ws_07",
+    "severity": "low",
+    "rubric": "finance-accuracy",
+    "issue": "The real compounded gap computes to ~$6,842 (etfFinal 38,480 - loadedFinal 31,638), but the teach() copy frames it as 'a car's worth of wealth handed away' and the source spec/comment promised '~$24,000+'. $6,842 over 20 years on $10k is real and meaningfully bigger than the $2,100 naive guess (so prediction index 1 'Way more than that' is honest), but 'a car's worth' oversells a ~$6.8k gap and the header comment ('a car's worth of lost wealth', '~$24k') no longer matches the math.",
+    "fix": "Soften the teach line to match the real number ('about $6,800 handed to the fund company \u2014 same stocks, real money') and fix the stale header comment that claims ~$24k. If a larger gap is desired, lengthen the horizon (e.g. 30-40 yrs) or raise the principal so the 'car's worth' framing becomes literally true."
+  },
+  {
+    "lessonID": "ws_10",
+    "severity": "low",
+    "rubric": "choicespace-ux",
+    "issue": "The concentration guard is `domShare > 0.50`, so a 2-asset 50/50 split (e.g. $5k bonds + $5k consumer = 10,300, beats bench, neither bucket >50%) passes as 'not concentrated' and wins the capstone. For the world's final diversification exam, two assets is a thin bar for 'diversified,' and a learner can pass without ever holding the index fund the world recommends.",
+    "fix": "Tighten the pass condition to require both a dominant-share cap AND a minimum asset count (e.g. usedAssets >= 4, mirroring ws_03's <3 guard and the bestLabel 'Spread across 4+ assets' which the code never actually enforces). Then re-verify a sensible 4-5 asset spread clears the (fixed) benchmark with margin."
+  }
+]

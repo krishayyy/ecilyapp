@@ -1,0 +1,72 @@
+[
+  {
+    "lessonID": "mm_05",
+    "severity": "critical",
+    "rubric": "losable",
+    "issue": "The lesson is UNWINNABLE \u2014 no committed input can return met:true. simulate hardcodes `var tokens = 5 - 3` (worry-tax always burned) with evalCost 1 each. Even the best play (read all three: picks [0,0,0]) dodges phone (25) and grocery (20) but runs out of tokens on the shortfall round, forcing the $60 default \u2192 hole = 60 every time. But `met = hole <= abundanceHole + 0.5` where `abundanceHole = runScarcity(attention:5, worryTax:0, ...)` = 0. So met requires hole <= 0.5, which is never reachable. The green/abundance feltCostString ('you read every option and ended the month clean') is dead code, and the spec's required reachable win + 'replay the SAME month with a cushion' (the abundance pass) is never actually run \u2014 simulate only ever runs the scarcity pass.",
+    "fix": "Make the abundance pass reachable: either (a) detect a cushion/learned state and run simulate with worryTax 0 (tokens=5) so reading all three rounds dodges every cost and hole=0=met, or (b) lower the worry-tax so reading the top-priority rounds can clear all three (e.g. worryTax 1 or evalCost that lets 5-tax tokens cover all 3 reads). The two-pass design requires at least one committed path that returns hole<=abundanceHole."
+  },
+  {
+    "lessonID": "mm_08",
+    "severity": "critical",
+    "rubric": "verdict-honesty",
+    "issue": "The only 'win' is a mislabeled break-even, and the winnable value sits at the single dial endpoint. Dial range is 0...6% APY, inflation fixed 6%, `met = real >= principal - 0.5` (real = principal*(1+apy)/1.06). Swept across the whole dial, met is true ONLY at apy=6.0% exactly, where real = $1000.00 \u2014 i.e. zero real return, a TIE, not beating inflation. The met feltCostString says 'you beat the silent tax' and teach says 'You out-earned the 6% silent tax,' but real return at 6% APY under 6% inflation is 0%. Every other dial value loses buying power. So the lesson is effectively unwinnable (best case ties) and the one 'win' lies about a break-even being a beat.",
+    "fix": "Extend the dial range above inflation (e.g. 0...10%, or add a stock/index option > 6%) so a genuine inflation-beating real return is reachable, and tighten the met copy so 6% APY at 6% inflation reads as 'you broke even' not 'you beat it.' A teen should be able to actually pick an account that out-earns the silent tax."
+  },
+  {
+    "lessonID": "mm_06",
+    "severity": "high",
+    "rubric": "real-math",
+    "issue": "Drags are not honestly derived from the base habit and overflow it. baseFV ($300/mo, 8%, 40y) = $1,047,302. The 'raise' lapse drag = mmFutureValueSeries(monthly:250, 8%, 40y) = $872,752 \u2014 a single lapse erases ~83% of net worth, because a forgone $250/mo raise stream is being subtracted from an unrelated $300/mo accumulation. The four drags sum to $1,108,670 > baseFV, so lapsing on all four clamps actual to $0 (max(0, perfectFV - totalDrag)). The design intended ~$30k (all four lapsed) to ~$400k; the build yields $0 to $1.05M. The 'card' drag = 3000*1.22^10 = $21,914 (a card left to compound 10y with zero payments) and 'parlay' = $4,544 are also arbitrary magnitudes untied to the $300/mo base.",
+    "fix": "Make each drag a fraction of, or genuinely derived from, the same base stream so totalDrag < baseFV and the spread matches the design ($30k\u2013$400k range). E.g. apply the raise drag as the compounded value of the FORGONE incremental contribution actually reinvested into the same 8% stream, not a parallel $250/mo annuity; cap total drag well below 100% of baseFV."
+  },
+  {
+    "lessonID": "mm_11",
+    "severity": "high",
+    "rubric": "finance-accuracy",
+    "issue": "The modeled house edge contradicts the lesson's own taught number and the EV is flat across leg counts. With payoutShave=0.80 on a fair coin-flip multiple (1/p), appPayout = 0.8*(1/p) and EV/$ = p*0.8/p - 1 = -0.20 for EVERY leg count (verified 1\u20136 legs all = -20%). But the lesson concept and mm.json explicitly teach '-110 pricing means you bleed ~4.5\u00a2/$' \u2014 real -110 odds are a ~4.5% hold (1.909x vs fair 2.0, a 0.955 shave), not 20%. So the displayed EV (EcilyFormat.percentage(ev) \u2192 '-20.0%') is ~4.4x the house edge the lesson claims, and being constant it undercuts the taught claim that 'adding legs makes the math worse' (EV% is identical at all leg counts). Worse, the Monte-Carlo mean ending bankroll RISES with legs (1 leg ~$7, 6 legs ~$16 across 2000 seasons) because high-variance parlays leave the bankroll stranded above-$5-but-not-bet, so the on-screen 'you ended at $X' actively rewards MORE legs \u2014 directly opposite the 'more legs = faster bankroll death' lesson.",
+    "fix": "Use a per-leg vig that matches -110 pricing (\u22480.955 shave per leg, i.e. appPayout = (0.909)^legs * fairMultiple) so EV worsens with leg count and single-leg reads \u2248 -4.5%. And surface a ruin/'% of seasons that hit $0' metric (which DOES worsen with legs) as the headline instead of mean ending bankroll, so the canvas demonstrates the taught relationship."
+  },
+  {
+    "lessonID": "mm_01",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "The graded prediction is contradicted by the simulate that grades it. predictionAnswerIndex=0 ('Hold \u2014 never touch it') and bestLabel='Held through the crash', but the forward-run rewards market timing: selling at ticks 0\u20134 (at/near the top, before the trough) buys back lower and BEATS holding \u2014 tick 0 \u2192 $1,602, tick 1 \u2192 $1,602, ... tick 4 \u2192 $1,134, all > hold's $1,090, and all return met:true with a green verdict. So a learner who picks 'sell early' is told they were right and out-earned the holder, which teaches successful market timing \u2014 the exact opposite of the loss-aversion lesson. The dial (0...23) exposes these winning sell ticks; the prediction prompt frames it as 'when the line is at its scariest LOW' but the input space includes selling at the high.",
+    "fix": "Restrict the losable space to the lesson's actual claim: either lock the sell decision to the trough region (only ticks near the bottom are selectable/committed), or change the buy-back rule so a panic-seller never re-buys below their sell price (recency bias = buy back higher), so no sell path beats holding. As-is, met must not be true for any sell tick if the lesson is 'holding wins.'"
+  },
+  {
+    "lessonID": "mm_09",
+    "severity": "high",
+    "rubric": "choicespace-ux",
+    "issue": "Two defects. (1) The 'ghost' textbook order is NOT optimal, so the met comparison is dishonest: ghostSplit {match150,card200,fund100,index50} = $10,722, but {match150, fund350} = $12,339 BEATS it and returns met:true \u2014 the loss copy ('Chasing returns out of order left $X vs the boring order') fires against a baseline that isn't the best play. (2) Allocate buckets silently destroy money: toMatch = min(split.match, 150), so any dollars dragged into the match bucket above $150 vanish from net worth entirely (dumping all $500 into match \u2192 only $150 used, the other $350 erased \u2192 net worth $4,619). A learner who reasonably tries to 'max the free double' loses 70% of their pot to a modeling artifact, not bad finance.",
+    "fix": "(1) Compute ghost as the true optimal allocation (or set met against the best reachable net worth), so no off-textbook split silently 'wins' while the copy blames the learner. (2) Redirect match-bucket overflow above the $150 cap into the next-best bucket (or cap the slider at $150 so excess can't be parked there and silently lost)."
+  },
+  {
+    "lessonID": "mm_07",
+    "severity": "medium",
+    "rubric": "finance-accuracy",
+    "issue": "Units are conflated and a legal framing is wrong. The 'credit' case uses costIfWrong:40 as credit-SCORE POINTS (prompt: '\u221240 pts'), but simulate adds it into `recovered`/`lost` as dollars and the felt string + totalAtStake (200+40+120 = $360) render it with EcilyFormat.currency \u2014 so a 40-point score ding shows as '$40' and the teach line claims you 'recovered $280 and cleared the credit ding,' pricing a credit-score impact at literally $40. Separately, the 'scam' case is on a DEBIT card but bestIndex=4 'Card chargeback' with a '~60-day window' \u2014 debit fraud runs under EFTA/Reg E (report within 2 days to cap liability at $50; ~10-business-day provisional credit), not a Reg Z credit-card chargeback. A teen would internalize the wrong instrument and timeline for debit fraud.",
+    "fix": "Separate the credit-score case from the dollar ledger (track and display points distinctly, not via currency, and exclude it from totalAtStake dollars). For the debit scam, either change the card to a credit card or relabel the correct tool/window to the Reg E debit-dispute path with its real timeline."
+  },
+  {
+    "lessonID": "mm_07",
+    "severity": "medium",
+    "rubric": "choicespace-ux",
+    "issue": "The 'sub' (runaway subscription) round marks bestIndex:0 (CFPB) as the single correct tool, but 'Card chargeback' (index 4) is in the tray and is the more defensible first-line fix for an unauthorized/uncancellable recurring charge \u2014 the code comment itself hedges 'CFPB / chargeback the recurring charge.' A learner who picks chargeback (a reasonable, often-correct call) is graded WRONG and loses the $120, even though there isn't one unambiguous right tool.",
+    "fix": "Either accept multiple correct tools for the subscription case (treat both CFPB and chargeback as bestIndex) or rewrite the case so exactly one tool is unambiguously correct, matching the hedged real-world framing in the honestyNote."
+  },
+  {
+    "lessonID": "mm_02",
+    "severity": "low",
+    "rubric": "finance-accuracy",
+    "issue": "Code comment and design intent state the bank-half ghost climbs to '~$90k', but the real math yields ghost(keepRate 0.5) = $346,170 (FV of $2,000/mo kept \u2014 sum of raise deltas $4,000/mo * 0.5 \u2014 at 7% over 10y). The displayed/teach numbers are internally consistent (they format the computed $346k), so users see a coherent figure, but the authoring comment ('climbs to ~$90k') is off by ~4x, signaling the constants (hoursPerMonth 160, the raise deltas) weren't reconciled with the stated target magnitude. Also keepRate 0% yields exactly $0 net worth (the spent share funds 'persistent upgrades' that are never modeled as a cost), so 'still broke at $40/hr' is literally $0, not a realistic balance.",
+    "fix": "Reconcile the comment with the computed ghost ($346k) or retune hoursPerMonth/raise deltas to land near the intended magnitude; optionally floor the keep-0% outcome above $0 so the flatline reads as a realistic small balance rather than absolute zero."
+  },
+  {
+    "lessonID": "all",
+    "severity": "low",
+    "rubric": "teen-realism-voice",
+    "issue": "User-facing copy across the world is saturated with em dashes (76 occurrences in prediction options, action prompts, felt strings, and teach lines), which the Ecily copy-voice rule flags as an AI tell to avoid. Note: the signed-off reference file DecisionLibrary+BudgetCity.swift uses even more (90), so this is the established house style for the DecisionLibrary family, not a Money-Mindset regression \u2014 flagging at low severity for consistency with the voice rule rather than as a per-lesson defect.",
+    "fix": "If the no-em-dash voice rule is to be enforced on the decision library, do a fleet-wide pass (both bc and mm files) replacing em dashes with periods/commas/colons; do not single out Money Mindset since the reference establishes the pattern."
+  }
+]

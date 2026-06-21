@@ -1,0 +1,100 @@
+[
+  {
+    "lessonID": "cz_04",
+    "severity": "critical",
+    "rubric": "verdict-honesty",
+    "issue": "The advertised best play is wrong/unreachable at the stated value. bestLabel says \"\u22645% in crypto (or none for money you need soon)\" and predictionAnswerIndex/copy frames \u22645% as the disciplined survivor, but the affordability gate is atGoal >= carPrice ($2,000). Computed: pct=5 -> $1,987.77 (short $12.23) => met:false; only pct=0 affords ($2,060.81). A learner who follows the lesson's own stated correct answer (5%) gets an amber LOSS verdict. The dial step is 5, so 5% is a directly committable input that the lesson tells you is safe and then marks failed.",
+    "fix": "Either make 5% pass (e.g. compare against carPrice minus a small tolerance, or raise the HYSA sleeve weight / shrink the crypto sleeve so 5% clears $2,000), or change bestLabel + predictionAnswerIndex framing to \"0% (none for money you need this soon)\" so the advice matches the math. Recompute: at 5% the crypto sleeve loses ~$60 (5%*$2,000*0.70) which the 9-month 4% HYSA interest (~$60 on the remaining $1,900) does not quite cover \u2014 so the honest fix is to make the lesson teach 0% for near-term money, not \u22645%."
+  },
+  {
+    "lessonID": "cz_05",
+    "severity": "critical",
+    "rubric": "real-math",
+    "issue": "simulate returns a hardcoded constant, not computed from the declared model. The header and honestyNote claim a \"demand-driven floor-price path\" where exit value = floor only while demand > 0, but in simulate the floor:[400,620,880,1000,...30] and demand:[0.8,1.0,...0.0] arrays are NEVER read. The buy_now branch sets `let exit = holdToDeadMarket` (literal 30) and `loss = buyAtPeak - exit` = a fixed 1000-30. There is no scan of the floor/demand path, no \"sell while demand>0 else No buyers\" logic \u2014 it is a thin wrapper over the literal 30. This is exactly the baked-answer pattern the contract forbids (StakesModels.swift: \"simulate runs REAL math ... never a hardcoded answer constant\").",
+    "fix": "Compute exit by walking the demand curve: simulate a hold (or a learner-chosen sell month) and set exit = floor[t] only where demand[t] > 0, else mark \"No buyers\" and fall through to the residual floor (30). At minimum, derive the 30 and the ~97% figure from floor.first/floor.last so the number is produced by the array, not duplicated as holdToDeadMarket. The buyAtPeak=1000 should also be floor[3] (the peak), not a separate literal."
+  },
+  {
+    "lessonID": "cz_06",
+    "severity": "high",
+    "rubric": "real-math",
+    "issue": "crashFactor = 0.25 (the documented -75% trough) is declared but NEVER used \u2014 surviving() only multiplies the crypto sleeve by holdRecovery (0.55). So the \"run a fixed -75% crash\" claim is not in the math; the model is just two linear factors. Separately, the scam gate (the \"guaranteed 20%/mo Ponzi returns 0\" and \"seed-phrase leak zeroes the whole wallet\" that the header, teach, and choiceSpace narrative promise as the capstone's killer twist) is NOT modeled in simulate at all \u2014 it only appears in prose. A learner can never actually trigger the $0 seed-phrase outcome, so the capstone's headline lesson (\"security beats strategy, you can size perfectly and still go to $0\") is unreachable.",
+    "fix": "Either remove the unused crashFactor or use it (e.g. trough = alloc*portfolio*crashFactor for a panic-sell branch vs holdRecovery for hold). Add the scam gate as a real branch \u2014 e.g. a fork/sequence override where accepting the Ponzi zeroes that sleeve and sharing the seed phrase sets ending = 0 regardless of pct \u2014 so the promised \"zeroes even a perfect player\" outcome is actually reachable and felt, not just asserted in teach()."
+  },
+  {
+    "lessonID": "cz_06",
+    "severity": "medium",
+    "rubric": "prediction-honesty",
+    "issue": "Prediction option 1 (\"Keep it small (\u22645%) and survive\") is the supported answer, but the met gate (ending >= disciplined - 25) actually PASSES 0% crypto ($5,300 > $5,172 disciplined) MORE comfortably than 5%. The lesson treats 5% as the model survivor (disciplined = surviving(5)) while the genuinely best-surviving choice is 0%. A learner who dials 0 (a perfectly defensible \"I don't want crypto\") passes but is positioned by the copy as not following the recommended band.",
+    "fix": "Acknowledge 0% as a valid/optimal pass in bestLabel and feltCostString (e.g. \"0\u20135% in crypto, held\"), and make disciplined a target band rather than implying exactly 5% is the ideal. Keep the prediction option but ensure the verdict copy doesn't imply 0% was sub-optimal."
+  },
+  {
+    "lessonID": "cz_01",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Pervasive em dashes in learner-facing copy, which the Ecily voice rule bans as the AI tell (and which the bc_01 golden reference avoids \u2014 bc_01 uses commas/periods in user strings). Examples in cz_01: predictionOptions \"Yes \u2014 reverse it like a card\", \"Yes \u2014 the exchange can recall it\", \"No \u2014 it's gone the second it confirms\"; actionPrompt \"Rule on each \u2014 Send, Block, or Report.\"; feltCostString \"Wallet held at ... \u2014 you reported the scams ...\".",
+    "fix": "Replace every em dash in user-visible strings (predictionPrompt, predictionOptions, actionPrompt, feltCostString, teach) with a comma, period, or colon, matching bc_01. e.g. \"No, it's gone the second it confirms\"; \"Rule on each: Send, Block, or Report.\""
+  },
+  {
+    "lessonID": "cz_01",
+    "severity": "low",
+    "rubric": "verdict-honesty",
+    "issue": "blockedFriend is computed as (picks[2] != 0), so choosing REPORT (index 2) on Maya's repayment is treated identically to BLOCK. The else-branch feltCostString then reads \"You blocked Maya as a scam\" and choiceLabel reads \"blocked a real friend\" even when the learner actually Reported her. The narrated action doesn't match the committed one.",
+    "fix": "Distinguish pick==1 (Block) from pick==2 (Report) for the friend round in the copy, or generalize the wording to \"you didn't accept Maya's repayment\" so it's true for both non-accept picks."
+  },
+  {
+    "lessonID": "cz_02",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes throughout learner-facing copy (banned Ecily AI tell). Examples: predictionPrompt \"...the big, established coins \u2014 not some random altcoin...\"; feltCostString \"...you braced for $X. It bottomed near $Y \u2014 you respected the volatility.\" and \"...$Z below your floor.\"; teach \"...\u2018established\u2019 buys you a name, not stability...\" with em dashes and a left/right curly-arrow.",
+    "fix": "Strip em dashes from all user-visible strings in cz_02, matching the comma/period style used in bc_01."
+  },
+  {
+    "lessonID": "cz_03",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes in learner-facing copy (banned). Examples: predictionPrompt \"Same scary year for both. $100 of Apple and $100 of Bitcoin \u2014 do they crash about the same?\"; feltCostString \"...keeping Bitcoin small kept the gut-punch small.\" and \"...$N worse than the same money in Apple.\" both using em dashes; teach \"...different sport: ... \u2014 crypto isn't just a spicier stock.\"",
+    "fix": "Replace em dashes with commas/periods across cz_03 user strings."
+  },
+  {
+    "lessonID": "cz_03",
+    "severity": "low",
+    "rubric": "verdict-honesty",
+    "issue": "choiceLabel uses btcDollars > aaplDollars (strict), so an exact 50/50 split ($100/$100) is labeled \"mostly Apple\" even though that split returns met:false (trough $107.33 < safeTrough-15 = $129.44). The recap then says \"mostly Apple\" on a losing Bitcoin-heavy-enough allocation, slightly misattributing the cause.",
+    "fix": "Label by weight crossing the pass threshold rather than a strict dollar comparison, or treat the equal/over-20%-BTC case as \"too much Bitcoin\". E.g. choiceLabel = wBTC > 0.2 ? \"too much Bitcoin\" : \"mostly Apple\"."
+  },
+  {
+    "lessonID": "cz_04",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes in learner-facing copy (banned). Examples: predictionOptions \"Yes \u2014 the car still happens\", \"No \u2014 the bet could blow the goal\"; feltCostString \"...you have $X. Car: AFFORDABLE.\" / \"...$Y short. Car: NOT AFFORDABLE.\" using em dashes; teach \"It wasn't the coin \u2014 it was the SIZE of your bet.\"",
+    "fix": "Strip em dashes from cz_04 user strings."
+  },
+  {
+    "lessonID": "cz_05",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes in learner-facing copy (banned). Examples: predictionOptions \"Safe \u2014 the hype proves it's real\"; subtitle \"the celeb just bought \u2014 it feels safe\"; feltCostString \"...bids dried up \u2014 your $1,000 is still $1,000.\" and \"...worth $30 \u2014 down $970.\"; teach \"An NFT is only worth what the NEXT buyer pays \u2014 no earnings...\".",
+    "fix": "Replace em dashes with commas/periods across cz_05 user strings."
+  },
+  {
+    "lessonID": "cz_06",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes in learner-facing copy (banned). Examples: predictionOptions \"Go big \u2014 ride the upside\", \"Keep it small (\u22645%) and survive\"; feltCostString \"...rode the -75% crash down to $X \u2014 $Y behind the disciplined 5%-and-hold player.\"; teach \"...one trap zeroes even a perfect player \u2014 a \u2018guaranteed 20%/month\u2019 deposit...\".",
+    "fix": "Strip em dashes from cz_06 user strings."
+  },
+  {
+    "lessonID": "cz_07",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes in learner-facing copy (banned). Examples: predictionPrompt \"...straight into SOL \u2014 no cash to your bank.\"; predictionOptions \"$0 \u2014 I never cashed out\"; feltCostString \"...realized a $1,000 gain \u2014 you owe $220, and the 1099-DA...\"; teach \"...the moment you trade \u2014 $220 owed at 22%.\"",
+    "fix": "Replace em dashes with commas/periods across cz_07 user strings."
+  },
+  {
+    "lessonID": "cz_07",
+    "severity": "low",
+    "rubric": "prediction-honesty",
+    "issue": "The prediction/bet is framed numerically as \"$0 or $1,000?\" (predictionPrompt and the doc's predictionPrompt) and the owe_gain choice subtitle says \"locked in a $1,000 gain\", but the actual number the math produces and that the verdict reports as owed is $220 (the tax), not $1,000 (the gain). The $1,000 is correct as the GAIN, but a teen reading \"owe $0 or $1,000\" then seeing \"$220 owed\" may conflate gain and tax. The owe_gain option's headline label \"I owe tax now\" is fine, but the surrounding $1,000 framing risks teaching that the swap tax is $1,000.",
+    "fix": "Clarify the bet as gain-vs-no-gain or make the dollar figure consistent: state that the swap realizes a $1,000 gain and the tax on it is ~$220 at a 22% rate, so the prediction targets \"do you owe anything\" rather than implying $1,000 is the bill."
+  }
+]

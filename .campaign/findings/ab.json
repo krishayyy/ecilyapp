@@ -1,0 +1,44 @@
+[
+  {
+    "lessonID": "ab_02",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "predictionAnswerIndex=2 (\"About $150 or more\") is wrong. The biweekly calendar gives every period an identical owed = sum(prices)/4 = (200+150+100)/4 = $112.50 when all three are split. The teach() line even prints this exact $112.50 figure. Reality supports option index 1 (\"About $110\"), not index 2. The prompt copy (\"what's the WORST single pay-period bill?\") and ab.json's claim of \"$150 in one pay period in week 4\" are both unsupported \u2014 there is no week-4 spike; the model loads every installment into all 4 periods so every period is flat at $112.50.",
+    "fix": "Either set predictionAnswerIndex=1 and reword option 1/the prompt to bracket ~$112 (e.g. options \"About $50\" / \"About $110\" / \"About $150+\" with answer index 1), or raise the stacked principal so the true peak actually crosses $150 (e.g. cart of 200/200/150 \u2192 peak $137.50, still short; or shorten the installment plan so two installments collide in one period). Make the committed prediction equal the number teach() computes."
+  },
+  {
+    "lessonID": "ab_03",
+    "severity": "medium",
+    "rubric": "verdict-honesty",
+    "issue": "The narrated anchors contradict the math. runYear(300) returns 526 (mid-500s), but the lesson comment says \"~640s\", the predictionPrompt framing and ab.json say the heavy charger \"stalls in the 600s\" / ends at \"640\", and teach() interpolates heavyEnd (=526) into a sentence that the surrounding copy frames as \"600s.\" A teen reads 526 on screen while the lesson voice says 600s. (Separately, charge=0 returns end=715=best so it also passes met \u2014 defensible since 0% is near-optimal, but the >50% steep band caps at 526 regardless of $300 vs $500, flattening the dial above 50%.)",
+    "fix": "Re-tune the bands or start score so the $300/60% path lands where the copy claims (~640) \u2014 e.g. soften the >50% utilDelta from -8 to about -2, or raise startScore \u2014 OR rewrite the prompt/comment to say \"stalls in the 500s\" to match the computed 526. Pick one source of truth. Optionally taper the >50% band so $300 and $500 don't tie."
+  },
+  {
+    "lessonID": "ab_04",
+    "severity": "critical",
+    "rubric": "losable",
+    "issue": "totalRepaid() enforces subsidizedCap via min(...) but NEVER enforces grantCap. ChoiceSpace.allocate carries no per-bucket cap either. So a learner can route the entire $14,000 into the Pell grant bucket: totalRepaid = $0, which is LESS than bestRepaid ($12,839.63), so met = (repaid <= bestRepaid+1) returns TRUE and feltCostString shows the green \"you repay $0 total \u2014 the floor\" branch. This is a financially impossible allocation (Pell max is $5,000, stated in the bucket subtitle) being rewarded as the winning play \u2014 it both breaks the losable contract for the optimal path and teaches a false fact (that you can fund all of college with grant money).",
+    "fix": "Clamp every source to its cap inside totalRepaid (grant = min(split[grant], grantCap)) and treat any grant dollars beyond the cap as unfunded need that must be reborrowed (push the overflow into unsubsidized) so over-allocating the grant cannot beat the legitimate best stack. Recompute bestRepaid from the capped function. Better: enforce caps in the allocate engine so the bucket can't exceed $5,000."
+  },
+  {
+    "lessonID": "ab_04",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "The lesson's thesis (predictionPrompt, teach line, ab.json badChoiceAndCost: \"the lower-rate private loan repays MORE\") is contradicted by the math when private is compared to unsubsidized. balanceAtRepay capitalizes private AND unsubsidized identically, and private's rate (4.9%) is lower than unsubsidized (5.5%), so all-private repays $21,568.93 < all-unsubsidized $22,707.57. Private only loses to SUBSIDIZED (which capitalizes $0 in school). The 'why' string \"reached for the private loan... its in-school interest capitalized\" implies private is the trap versus the other loans, which is false \u2014 a teen could internalize that a lower-rate private loan is mathematically worse than a higher-rate unsubsidized one, which is backwards.",
+    "fix": "Make the real reason private loses unambiguous: give the private loan a HIGHER rate than federal (real private student loans for thin-file teens are typically 8\u201314%, not a 4.9% teaser below federal), or model the lost IDR/forbearance safety net as a concrete dollar risk. Then rewrite the 'why' and teach copy to attribute the loss to type+protections, not just capitalization, so the comparison the learner can actually make on screen supports the claim."
+  },
+  {
+    "lessonID": "ab_05",
+    "severity": "critical",
+    "rubric": "prediction-honesty",
+    "issue": "predictionAnswerIndex=1 (\"In-state engineering\") and bestLabel=\"In-state engineering (best ROI)\" both point at the wrong path. netWorthAtHorizon gives trade = $463,000 vs stateEng $325,000 vs private -$65,000, and the sim's met uses max(all three) = trade ($463k) and paybackYear(trade)=1. So a learner who CORRECTLY picks the electrician apprenticeship gets met=true while being told the best path was engineering, and a learner who picks engineering gets met=false ($138k behind) despite the prediction telling them it was the right answer. The teach() line also celebrates the trade path. The prediction and bestLabel directly contradict the simulation's own verdict.",
+    "fix": "Set predictionAnswerIndex=2 (the apprenticeship) and bestLabel=\"Electrician apprenticeship (best 15-yr net)\" to match the math. If the intended teaching is that engineering wins, instead re-tune the path numbers (e.g. lower the trade premium or training wage, or extend horizon) so netWorthAtHorizon actually ranks engineering first \u2014 but the prediction, bestLabel, met, and teach must all agree on one winner."
+  },
+  {
+    "lessonID": "ab_05",
+    "severity": "low",
+    "rubric": "real-math",
+    "issue": "The opportunity-cost claim in the comments is not what the code does. The comment says a full-time student \"earns the FULL opportunity cost as a negative delta\", but netWorthAtHorizon adds (trainingAnnualWage - 0) = 0 for a student during training years (no negative is ever subtracted) because baseline is normalized to 0. The ranking still comes out right since everything is measured against a 0 baseline, but the model never actually charges opportunity cost as a negative \u2014 a teen who reads the line as 'years not earning count against you' won't see that reflected as any downward movement for the student paths.",
+    "fix": "Either drop the misleading comment, or make opportunity cost explicit by subtracting a non-zero baseline wage during training years for full-time students (e.g. baseline = $30k/yr a high-school grad would earn) and adding it back as the comparison line, so the student paths visibly dip during the non-earning years the lesson keeps promising."
+  }
+]

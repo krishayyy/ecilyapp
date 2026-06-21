@@ -1,0 +1,44 @@
+[
+  {
+    "lessonID": "ir_01",
+    "severity": "high",
+    "rubric": "finance-accuracy",
+    "issue": "The deductible outcome is strictly monotonic, so the LOWEST deductible always wins and the 'seesaw' never balances. Tracing outOfPocket() for the scripted bad year (repairs $180/$40/$320): $25 -> premium $108 + claims $75 = $183; $50 -> $84+$140 = $224; $100 -> $60+$240 = $300; $250 -> $42+$470 = $512. bestDeductible computes to $25 (not the ~$100 the design intended), and the teach line literally tells the teen 'The smartest deductible ($25.00) lands you at $183.00.' That teaches 'always pick the lowest deductible,' which is false personal-finance advice (high-deductible plans are frequently the correct EV choice) and is the OPPOSITE of the deductible<->premium tradeoff the concept claims. The premium savings from a high deductible (60*1.8 down to 60*0.7 = $66) can never offset the extra claims ($395), so no script tension exists.",
+    "fix": "Re-tune so a middle/high deductible genuinely wins for some reachable input, restoring the seesaw. Either (a) steepen premiumFactor so low deductibles are punished harder (e.g. $25 factor 4.0+) and/or lower the small repairs so a high deductible avoids over-paying on cheap claims, until bestDeductible lands around $100 as designed; or (b) if the intent is truly 'low deductible wins this script,' rewrite the concept/eyebrow and teach line to NOT call it a seesaw and NOT generalize to 'lowest is smartest.' Verify bestCost and the teach string after re-tuning."
+  },
+  {
+    "lessonID": "ir_05",
+    "severity": "high",
+    "rubric": "verdict-honesty",
+    "issue": "The 'Buy Term' branch returns met:false (an amber miss) but feltCost: 0 AND actual: indexValue (~$36,152, the invest-everything number). So a teen who picks term gets marked wrong yet sees a $0 felt cost and a headline 'actual' of ~$36k that has nothing to do with buying term (it's the value of buying nothing and investing). That is green-on-a-loss in disguise: the recap/verdict says you missed, but the displayed number is the BEST outcome and the cost is zero. There is no felt consequence for the term miss, undercutting 'a miss must carry a concrete felt cost.'",
+    "fix": "For choice.id == 'term', set actual to the wasted term premium path (or the index value MINUS the term premiums you needlessly spent) and feltCost to termMonthly*n (~$1,728) \u2014 the real cost of paying 8 years of premiums for a risk that doesn't exist yet. Do not display indexValue as the 'actual' for a path where you didn't invest it."
+  },
+  {
+    "lessonID": "ir_05",
+    "severity": "medium",
+    "rubric": "real-math",
+    "issue": "The whole-life cash value is modeled with a conceptual muddle: wholeContrib = wholePremium - termMonthly (= $282/mo, identical to investDifference), then FV at 2% times a 0.55 'commission drag' literal. A whole-life policy's cash value does not contribute (whole - term) per month; it contributes roughly (whole premium - cost of insurance - fees), and the 0.55 multiplier is an arbitrary constant, not derived math. The result ($16,132) is plausible but it is a literal-tuned wrapper rather than a genuine cash-value formula, and using the SAME $282 figure for both the index fund and the whole-life internal account is internally inconsistent (the index investor only has $282 BECAUSE they bought cheap term; the whole-life buyer paid the full $300).",
+    "fix": "Model whole-life cash value from the whole premium minus an explicit cost-of-insurance and a stated first-year commission load (e.g. year-1 contribution ~0, then (wholePremium - termMonthly) compounding at the 2% internal rate), and drop the bare 0.55 magic number \u2014 or document it in honestyNote as an explicit commission-load assumption. Make the two funds use defensible, separately-derived contributions."
+  },
+  {
+    "lessonID": "ir_01",
+    "severity": "medium",
+    "rubric": "teen-realism-voice",
+    "issue": "User-facing copy is saturated with em dashes (the AI tell the Ecily copy voice rule explicitly bans). In ir_01 alone: feltCostString (lines 101, 103), prompt (115), teach (120), honestyNote (122). e.g. 'You spent ... total \u2014 about as low as this bad year of breaks gets.' and 'Insure what you can't absorb, eat what you can \u2014 the seesaw is the dial between them.'",
+    "fix": "Replace every em dash (U+2014) in user-facing strings with a period, comma, or restructured sentence. This is systemic across the whole file (31 non-comment lines: 101,103,115,120,122,181,198,200,243,264,276,282,297,308,346,358,406,407,414,427,429,431,441,446,448,484,511,513,521,524,530) \u2014 do a single pass over all six lessons' predictionPrompts, predictionOptions, subtitles, feltCostStrings, prompts, teach, and honestyNotes."
+  },
+  {
+    "lessonID": "ir_02",
+    "severity": "low",
+    "rubric": "verdict-honesty",
+    "issue": "The miss-branch feltCostString hardcodes the phrase \"The 'cheap' HDHP hit its ... out-of-pocket max\". This is only correct because the richer plan is always the winner for this fixed $42,000 script (best = min($9,440, $8,080) = rich), so the only reachable miss is picking HDHP. If anyone re-tunes the plan numbers (e.g. a healthy-year variant per the design's Stage2/2x2 plan) the copy would assert 'HDHP' on a rich-plan miss. Brittle.",
+    "fix": "Derive the miss copy from the chosen plan.label instead of hardcoding 'HDHP' (use plan.label / the skipped plan's label), so the felt string stays correct if the script or a healthy-year rerun is added."
+  },
+  {
+    "lessonID": "ir_05",
+    "severity": "low",
+    "rubric": "real-math",
+    "issue": "The 'Buy Nothing' (winning) felt copy says 'The $282.00/mo you didn't hand an agent grew to about $36,152' \u2014 but in the 'none' branch you bought nothing at all, so you'd invest the full $300/mo you would have spent on whole life, not the $282 difference. The $282 (whole minus term) is the 'buy term + invest the difference' figure, which belongs to a term-comparison, not the buy-nothing path.",
+    "fix": "For the 'none' branch, either invest the full $300/mo (and recompute indexValue accordingly) or change the copy to reference the correct amount. Keep $282 only where you're explicitly contrasting term-plus-invest-the-difference vs whole life."
+  }
+]

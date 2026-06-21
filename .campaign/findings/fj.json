@@ -1,0 +1,58 @@
+[
+  {
+    "lessonID": "fj_01",
+    "severity": "medium",
+    "rubric": "choicespace-ux",
+    "issue": "bestRounds slot 3 sets bestIndex: 3, which points at a FILLER bullet ('Hard worker, great with people', signal 0.1, relevance 0.4). The engine's own 'best path' [1,0,2,3] scores only 2.94 signal, while the documented optimum scoreOrder([1,0,2,1]) scores 3.9. So the round-by-round 'defensible bestIndex' the SequenceEngine grades/hints against tells the learner to place filler in slot 4 \u2014 the opposite of the lesson ('front-load quantified bullets'). bestIndex per round is supposed to be the verdict that avoids cost; here it deliberately benches a star.",
+    "fix": "Set slot 3 bestIndex to a quantified bullet (e.g. index 0 or 2, whichever isn't already used in slots 0-2), matching the documented optimum [1,0,2,1]/[1,0,2,0]. The 4th slot should reward a 3rd/4th quantified line, not filler."
+  },
+  {
+    "lessonID": "fj_03",
+    "severity": "critical",
+    "rubric": "losable",
+    "issue": "The marquee felt consequence (the $175 plan 'gets declined / headphones repossessed') is UNREACHABLE. net = 500 - 38.25(FICA) - 45(fed) - 20(state) = $396.75, which is always >= the $175 plan, so canAfford is always true and the 'declined' feltCostString branch never fires. Worse, the dial range is 350...500, so the learner cannot even commit a number below the plan. Every committed input either 'meets' (within $15 of net) or just shows the gross-vs-net surprise \u2014 nothing is ever lost/declined.",
+    "fix": "Either raise the committed spending plan above net (e.g. plan ~$430 so a gross-budgeter overcommits and a card declines), or make the felt cost the prediction error against a plan sized to gross. As written, restate the consequence honestly because nothing gets repossessed."
+  },
+  {
+    "lessonID": "fj_03",
+    "severity": "high",
+    "rubric": "finance-accuracy",
+    "issue": "Net is mis-stated and the withholding is unrealistic. The file header/docstring and the lesson's stated intent claim take-home '\u2248 $408.25' / '~$405-420', but the actual simulate math yields $396.75 (FICA 38.25 + fed 45 + state 20 = 103.25). Separately, fedWithholding charges a flat 9% ($45) on a $500 weekly check \u2014 a teen earning $500/wk (~$26k/yr) owes roughly $0 federal after the standard deduction, so 9% federal withholding is materially wrong and teaches a false 'taxes take ~9% federal' lesson.",
+    "fix": "Drop the inline '\u2248 $408.25' comment or correct it to $396.75. Lower fed withholding to a realistic teen rate (~0-3% at this income; FICA is the real bite). Keep FICA 7.65% (correct). Update honestyNote's '~9% fed' claim accordingly."
+  },
+  {
+    "lessonID": "fj_04",
+    "severity": "high",
+    "rubric": "finance-accuracy",
+    "issue": "The youth-wage case is factually wrong and marked theft when it is legal. The federal youth minimum ($4.25) applies to under-20 workers during their first 90 CONSECUTIVE CALENDAR DAYS. 'Week 12' = 84 days, which is still inside the 90-day window, so $4.25 at week 12 is LEGAL federally. The case sets theft:true with bestIndex:1 (WAGE THEFT) and the prompt asserts it is 'past the 90-day youth-wage window' \u2014 false; week 13 (91 days) would be the first illegal week. A teen would internalize the wrong day count.",
+    "fix": "Change the scenario to 'week 14' (98 days, past the window) so the rule actually flips it to theft, or mark week 12 as LEGAL and add a separate past-90-days case. Fix the prompt's '90-day window' claim to match the day math."
+  },
+  {
+    "lessonID": "fj_05",
+    "severity": "high",
+    "rubric": "verdict-honesty",
+    "issue": "The winning number and the prescribed number contradict each other. simulate computes taxOwed = 730 * 0.153 = $111.69 and met = (jar >= taxOwed), so the dial WINS at ~16% (safeRate is exactly 15.3%). But bestLabel, the teach line's spirit, and the predictionPrompt copy ('the safe number is ~25-30%') all push 25-30%. So a learner who correctly sets 16% sees a green 'covered' verdict while bestLabel tells them the right answer was 25-30%. By the lesson's own model (income tax ~$0 at teen income), 15.3% IS the correct set-aside, making 25-30% an unjustified over-statement.",
+    "fix": "Make bestLabel honest to the model: 'set aside ~15-16% (SE tax)'. If the 25-30% buffer is intended for income-tax/state safety, actually model that extra tax in taxOwed so the winning dial and the advice agree; otherwise stop telling teens to over-set by ~2x."
+  },
+  {
+    "lessonID": "fj_06",
+    "severity": "low",
+    "rubric": "real-math",
+    "issue": "The 'patience meter' is advertised in the mathModel and the Frame struct carries a patienceHit for every frame, but settle() never reads patienceHit \u2014 ultimatum is hardcoded to return floor and the data/need branches use only `quality`. So the patience-meter dynamic the design promises is cosmetic, not computed. Minor secondary tension: the 'need' frame settles partway ($12.61), which is exactly the predicted outcome ('they meet you partway'), yet outcome.met is False (leftOnTable>1), so a correct prediction reads as an amber miss.",
+    "fix": "Either remove patienceHit (and the mathModel's patience-meter claim) so the config doesn't overstate its math, or actually fold patienceHit into settle() (e.g. ultimatum collapses BECAUSE accumulated patience hit zero, not via a hardcoded branch)."
+  },
+  {
+    "lessonID": "fj_07",
+    "severity": "high",
+    "rubric": "verdict-honesty",
+    "issue": "Same winning-vs-prescribed contradiction as fj_05. With logged miles, billWithLog = (3000 - 1190) * 0.153 = $276.93, and met = (jar >= billWithLog) where jar = 3000 * pct. The dial WINS at just ~9.3% (10% covers it). But bestLabel says 'log miles + set aside ~28%' and the choiceLabel/advice push 28%. 28% of $3,000 = $840, ~3x the actual $276.93 bill. A learner who sets 10% gets a green 'April is calm' verdict yet is told the right answer was 28%.",
+    "fix": "Set bestLabel to the real safe rate against the logged bill (~10%), or, if 28% is meant to buffer income/state tax, add those terms to the bill so the winning dial matches the advice. Keep SE 15.3% and $0.70/mi (both correct)."
+  },
+  {
+    "lessonID": "fj_08",
+    "severity": "critical",
+    "rubric": "finance-accuracy",
+    "issue": "yearTally double-counts the 401k contribution and mis-taxes it, inflating the year-end gap. `net = annualGross * (1 - 0.0765 - 0.09 - 0.04)` is computed on the FULL gross (which already includes the dollars the learner contributes), and then `yourContribution = annualGross * contributePct` is ADDED on top of that net. So the contributed dollars are counted twice: once inside `net` and once as `yourContribution`. Additionally, real 401k contributions are pre-tax, so taxing the whole gross and then adding the contribution back overstates take-home + retirement. The reported optimal tally ($12,611) and the headline 'gap' ($3,089) are therefore overstated.",
+    "fix": "Tax only the taxable (post-contribution) portion: net = (annualGross - yourContribution) * netRate, then position = net + yourContribution + employerMatch. (Or, if modeling Roth/post-tax, don't add yourContribution on top of a net that already contains it.) Recompute coast/optimal/gap and update the teach/honestyNote numbers."
+  }
+]

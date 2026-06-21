@@ -6,7 +6,7 @@
 //  numbers + a `simulate` closure that runs GENUINE math (an attention budget,
 //  a STAR-coverage score, FICA/withholding, a wage-floor rule, a 15.3% SE-tax
 //  loop, a negotiation band, a chained first-year composition). No closure
-//  returns a hardcoded answer constant — every worse number is produced THROUGH
+//  returns a hardcoded answer constant. Every worse number is produced THROUGH
 //  the math from the learner's committed action, and at least one choice loses.
 //
 //  Mirrors the bc_01 golden path in DecisionLibrary+BudgetCity.swift exactly:
@@ -38,7 +38,7 @@ func firstJobDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionConf
 // recruiter's 7-second attention budget drains top-to-bottom. Each bullet costs
 // real seconds and pays real signal; the budget runs out as the eye reads. The
 // losable move: pad the top slots with filler/irrelevant lines so the 7 seconds
-// expire before the eye ever reaches your one quantified bullet — REJECTED with
+// expire before the eye ever reaches your one quantified bullet. REJECTED with
 // your best card still on the bench.
 private func fj01_sevenSecondScreen() -> DecisionConfig {
     let budget = 7.0            // recruiter attention, seconds
@@ -69,7 +69,7 @@ private func fj01_sevenSecondScreen() -> DecisionConfig {
         for idx in picks {
             guard idx >= 0, idx < pool.count else { continue }
             let b = pool[idx]
-            if remaining <= 0 { break }                      // out of time — eye walked away
+            if remaining <= 0 { break }                      // out of time. Eye walked away
             remaining -= b.secs
             reached += 1
             // Partial credit if the budget runs out mid-read.
@@ -97,7 +97,7 @@ private func fj01_sevenSecondScreen() -> DecisionConfig {
         predictionOptions: ["1 of 4", "2 of 4", "3 of 4", "All 4"],
         predictionAnswerIndex: 1,          // the eye usually stops near 2
         choiceSpace: .sequence(bestRounds),
-        actionPrompt: "Four slots, eight bullets. Commit your top 4 in order — the recruiter's eye reads top-down for 7 seconds.",
+        actionPrompt: "Four slots, eight bullets. Commit your top 4 in order. The recruiter's eye reads top-down for 7 seconds.",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: 4, actual: 0,
@@ -119,10 +119,10 @@ private func fj01_sevenSecondScreen() -> DecisionConfig {
                 actual: Double(r.reached),          // how many the eye actually reached
                 feltCost: signalLost,
                 feltCostString: interview
-                    ? "The eye reached \(r.reached) of 4 with signal to spare — INTERVIEW."
+                    ? "The eye reached \(r.reached) of 4 with signal to spare. INTERVIEW."
                     : (benchedAStar
-                        ? "Budget died on filler at bullet \(r.reached). Your quantified line was benched — REJECTED."
-                        : "Only \(EcilyFormat.percentage(r.signal / threshold)) of the signal you needed landed in 7s — REJECTED."),
+                        ? "Budget died on filler at bullet \(r.reached). Your quantified line was benched. REJECTED."
+                        : "Only \(EcilyFormat.percentage(r.signal / threshold)) of the signal you needed landed in 7s. REJECTED."),
                 choiceLabel: "your top \(min(picks.count, 4))",
                 bestLabel: "three quantified bullets up top",
                 prompt: "How many of your 4 get read?",
@@ -131,7 +131,7 @@ private func fj01_sevenSecondScreen() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Most people picture a recruiter reading all 4 lines. The eye-track stops near 2. Fewer, sharper bullets aren't modesty — they're the only way the 7 seconds land on a quantified line that earns the interview."
+            "Most people picture a recruiter reading all 4 lines. The eye-track stops near 2. Fewer, sharper bullets aren't modesty. They're the only way the 7 seconds land on a quantified line that earns the interview."
         },
         honestyNote: "Modeled: a 7-second attention budget with per-bullet signal weights. Real recruiters vary; the principle (front-load quantified bullets) is what holds."
     )
@@ -158,7 +158,7 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
     ]
     let optionLabels = tray.map { $0.label }
     let roleNames = ["Situation", "Task", "Action", "Result"]
-    // Result is weighted heaviest — interviewers remember outcomes.
+    // Result is weighted heaviest. Interviewers remember outcomes.
     let roleWeight: [Double] = [1.0, 1.0, 1.2, 1.6]
     let maxScore = roleWeight.reduce(0, +)         // 4.8 perfect STAR
     let threshold = 3.6                            // callback bar
@@ -177,7 +177,7 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
             // A decoy or wrong-role tile (role != slot) scores nothing.
         }
         // Follow-up probe: if Result slot is empty/decoy, the interviewer asks
-        // "what was the actual result?" — and an empty Result is penalized.
+        // "what was the actual result?". And an empty Result is penalized.
         if !resultFilled { score *= 0.6 }
         return (score, !resultFilled)
     }
@@ -194,7 +194,7 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
         lessonID: "fj_02",
         archetype: .sequence,
         eyebrow: "BUILD THE ANSWER",
-        predictionPrompt: "What matters more to a yes — sounding confident and fluent, or naming a specific result?",
+        predictionPrompt: "What matters more to a yes. Sounding confident and fluent, or naming a specific result?",
         predictionOptions: ["Confidence and fluency", "A specific result"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(bestRounds),
@@ -215,10 +215,10 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
                 actual: r.score,
                 feltCost: pointsLost,
                 feltCostString: callback
-                    ? "Interest climbed: \"That's exactly what I wanted to hear.\" — CALLBACK."
+                    ? "Interest climbed: \"That's exactly what I wanted to hear.\". CALLBACK."
                     : (r.resultEmpty
                         ? "The probe landed: \"Okay… but what was the actual RESULT?\" You had no tile. PASSED ON."
-                        : "Smooth, but it never landed a concrete outcome. Interest flatlined — PASSED ON."),
+                        : "Smooth, but it never landed a concrete outcome. Interest flatlined. PASSED ON."),
                 choiceLabel: r.resultEmpty ? "an answer with no result" : "your STAR answer",
                 bestLabel: "full STAR with a concrete result",
                 prompt: "Confidence or specifics?",
@@ -227,7 +227,7 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Most people bet on sounding confident. The math rewards the Result tile they under-weight: fluency without an outcome is a flatline. The one line that wins is the number — \"cleared the line in 10 minutes.\""
+            "Most people bet on sounding confident. The math rewards the Result tile they under-weight: fluency without an outcome is a flatline. The one line that wins is the number. \"cleared the line in 10 minutes.\""
         },
         honestyNote: "Modeled: STAR coverage × specificity with Result weighted heaviest. Real interviewers vary; structure-plus-outcome is the durable signal."
     )
@@ -237,7 +237,7 @@ private func fj02_buildTheAnswer() -> DecisionConfig {
 //
 // 40 hrs × $12.50 = $500 gross. Commit a take-home PREDICTION on the dial, then
 // reality tears the check open with real FICA + withholding + state tax. The
-// losable move: predict near $500 (the human default) — your committed spending
+// losable move: predict near $500 (the human default). Your committed spending
 // plan was sized to gross, and the gap declines a card you already "bought."
 private func fj03_firstPaycheck() -> DecisionConfig {
     let hours = 40.0
@@ -261,7 +261,7 @@ private func fj03_firstPaycheck() -> DecisionConfig {
         predictionOptions: ["Lock your take-home guess"],
         predictionAnswerIndex: -1,           // a committed number, not a multiple choice
         choiceSpace: .dial(range: 350...500, step: 5, initial: 480, format: .dollars),
-        actionPrompt: "40 hours × $12.50 = $500 gross. Lock what you think actually hits your account — then tear the check open.",
+        actionPrompt: "40 hours × $12.50 = $500 gross. Lock what you think actually hits your account. Then tear the check open.",
         simulate: { action in
             guard case .value(let predicted) = action else {
                 return DecisionOutcome(met: false, predicted: gross, actual: net,
@@ -280,10 +280,10 @@ private func fj03_firstPaycheck() -> DecisionConfig {
                 actual: net,
                 feltCost: gross - net,
                 feltCostString: met
-                    ? "You guessed \(EcilyFormat.currency(predicted)); take-home is \(EcilyFormat.currency(net)). You budgeted off NET — your plan fits."
+                    ? "You guessed \(EcilyFormat.currency(predicted)); take-home is \(EcilyFormat.currency(net)). You budgeted off NET. Your plan fits."
                     : (canAfford
                         ? "Taxes took \(EcilyFormat.currency(gross - net)). Take-home is \(EcilyFormat.currency(net)), not the $500 you pictured."
-                        : "Take-home is \(EcilyFormat.currency(net)), not $500. Your \(EcilyFormat.currency(plan)) plan is \(EcilyFormat.currency(plan - net)) short — the headphones get declined."),
+                        : "Take-home is \(EcilyFormat.currency(net)), not $500. Your \(EcilyFormat.currency(plan)) plan is \(EcilyFormat.currency(plan - net)) short. The headphones get declined."),
                 choiceLabel: "guessed \(EcilyFormat.currency(predicted))",
                 bestLabel: "budget off NET, not gross",
                 prompt: "What lands in your account?",
@@ -291,9 +291,9 @@ private func fj03_firstPaycheck() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Gross was $500; FICA (7.65%) + withholding quietly took \(EcilyFormat.currency(gross - net)), so only \(EcilyFormat.currency(net)) is real. Budget off the small number — the big one was never yours to spend."
+            "Gross was $500; FICA (7.65%) + withholding quietly took \(EcilyFormat.currency(gross - net)), so only \(EcilyFormat.currency(net)) is real. Budget off the small number. The big one was never yours to spend."
         },
-        honestyNote: "FICA 7.65% is exact. Federal/state withholding modeled (~9% fed, ~4% state at this income); a no-income-tax state like TX or FL nets more — varies by state."
+        honestyNote: "FICA 7.65% is exact. Federal/state withholding modeled (~9% fed, ~4% state at this income); a no-income-tax state like TX or FL nets more. Varies by state."
     )
 }
 
@@ -302,7 +302,7 @@ private func fj03_firstPaycheck() -> DecisionConfig {
 // Five paystub cases, each resolved by the REAL legal rule against a modeled
 // state floor (CA-style $16.90). Commit LEGAL or WAGE THEFT per case. The
 // losable move: clear an actual theft (a $7.25 check under a higher state floor)
-// — the sim fast-forwards 6 months and tallies the wages you waved through.
+//. The sim fast-forwards 6 months and tallies the wages you waved through.
 private func fj04_wageTheftDetective() -> DecisionConfig {
     let federalFloor = 7.25
     let stateFloor = 16.90                    // modeled higher-floor state (CA 2026)
@@ -317,7 +317,7 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
         Case(prompt: "Tipped server: $2.13 base + tips that average $16.00/hr (total $18.13).", theft: false, dollars: 0),
         // Tipped server: tips fell short, boss didn't top up → THEFT.
         Case(prompt: "Tipped server: $2.13 base + $9.00 tips ($11.13), no employer make-up.", theft: true, dollars: (floor - 11.13) * 25 * 8),
-        // 16-year-old paid $4.25 in week 12 — past the 90-day youth window → THEFT.
+        // 16-year-old paid $4.25 in week 12. Past the 90-day youth window → THEFT.
         Case(prompt: "16-year-old, week 12 on the job, still paid the $4.25 youth wage.", theft: true, dollars: (floor - youthFloor) * 20 * 4),
         // $7.25 flat check in a state whose floor is higher → THEFT.
         Case(prompt: "Break-room poster says $7.25 and your boss pays you $7.25.", theft: true, dollars: (floor - 7.25) * 20 * 26),
@@ -341,7 +341,7 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
         predictionOptions: ["Always legal", "It depends on your state"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "Five paystubs, your state's floor. Clear it or charge it — LEGAL or WAGE THEFT.",
+        actionPrompt: "Five paystubs, your state's floor. Clear it or charge it. LEGAL or WAGE THEFT.",
         simulate: { action in
             guard case .verdicts(let verdicts) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
@@ -371,7 +371,7 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
                 feltCostString: perfect
                     ? "Every call held: you recovered \(EcilyFormat.currency(totalAtStake)) in back pay, zero false alarms."
                     : (stolenWaved > 0
-                        ? "You waved through \(EcilyFormat.currency(stolenWaved)) of stolen wages over 6 months — money that quietly walked."
+                        ? "You waved through \(EcilyFormat.currency(stolenWaved)) of stolen wages over 6 months. Money that quietly walked."
                         : "\(falseAlarms) complaint(s) tossed: you cried theft on a legal check and the worker looked paranoid."),
                 choiceLabel: "\(caught) of \(cases.filter { $0.theft }.count) thefts caught",
                 bestLabel: "charge the under-floor checks",
@@ -380,9 +380,9 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "\"$7.25 is legal\" is only true at the federal floor. Run the same check against a \(EcilyFormat.currency(floor)) state floor and it's theft — the rule is your state's number, not the poster's. Checking your state is how you catch the \(EcilyFormat.currency(totalAtStake)) that would've walked."
+            "\"$7.25 is legal\" is only true at the federal floor. Run the same check against a \(EcilyFormat.currency(floor)) state floor and it's theft. The rule is your state's number, not the poster's. Checking your state is how you catch the \(EcilyFormat.currency(totalAtStake)) that would've walked."
         },
-        honestyNote: "Modeled against a higher-floor state (CA $16.90, 2026). Federal-floor states clear the $7.25 case; some states (e.g. Nevada) ban the tip credit — the verdict flips by state."
+        honestyNote: "Modeled against a higher-floor state (CA $16.90, 2026). Federal-floor states clear the $7.25 case; some states (e.g. Nevada) ban the tip credit. The verdict flips by state."
     )
 }
 
@@ -390,7 +390,7 @@ private func fj04_wageTheftDetective() -> DecisionConfig {
 //
 // A year of side-hustle payouts (~$730). Commit ONE set-aside % up front; the
 // real 15.3% self-employment tax loop computes April's bill against your jar.
-// The losable move: set the dial low ("it's free money") — April's SE-tax bill
+// The losable move: set the dial low ("it's free money"). April's SE-tax bill
 // exceeds the jar, and the sim repossesses what you already bought.
 private func fj05_setAsideDial() -> DecisionConfig {
     let payouts = [180.0, 300.0, 250.0]      // reselling, tutoring, lawn care
@@ -408,7 +408,7 @@ private func fj05_setAsideDial() -> DecisionConfig {
         predictionOptions: ["Lock your set-aside %"],
         predictionAnswerIndex: -1,
         choiceSpace: .dial(range: 0...40, step: 1, initial: 5, format: .percent),
-        actionPrompt: "Set one set-aside % for the year. Cash feels free all year — then April's bill is due.",
+        actionPrompt: "Set one set-aside % for the year. Cash feels free all year. Then April's bill is due.",
         simulate: { action in
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: taxOwed,
@@ -427,7 +427,7 @@ private func fj05_setAsideDial() -> DecisionConfig {
                 feltCost: shortfall,
                 feltCostString: covered
                     ? "April's bill was \(EcilyFormat.currency(taxOwed)); your jar covered it and \(EcilyFormat.currency(leftover)) came back to you."
-                    : "April's SE-tax bill is \(EcilyFormat.currency(taxOwed)). Your jar held \(EcilyFormat.currency(jar)) — \(EcilyFormat.currency(shortfall)) short, so the sneakers get repossessed.",
+                    : "April's SE-tax bill is \(EcilyFormat.currency(taxOwed)). Your jar held \(EcilyFormat.currency(jar)). \(EcilyFormat.currency(shortfall)) short, so the sneakers get repossessed.",
                 choiceLabel: "set aside \(String(format: "%.0f%%", pct))",
                 bestLabel: "set aside ~25-30%",
                 prompt: "How much per payout for taxes?",
@@ -435,15 +435,15 @@ private func fj05_setAsideDial() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "\"I earned it, I keep it all\" is the trap. Self-employment tax is 15.3% with nobody withholding it — at \(String(format: "%.0f%%", safeRate * 100)) set-aside April is already paid. Pay yourself the tax first or April claws back the fun."
+            "\"I earned it, I keep it all\" is the trap. Self-employment tax is 15.3% with nobody withholding it. At \(String(format: "%.0f%%", safeRate * 100)) set-aside April is already paid. Pay yourself the tax first or April claws back the fun."
         },
-        honestyNote: "SE tax 15.3% is exact. Income tax modeled at ~$0 (teen income under the standard deduction); a higher earner or an income-tax state owes more — set aside 25-30% to be safe."
+        honestyNote: "SE tax 15.3% is exact. Income tax modeled at ~$0 (teen income under the standard deduction); a higher earner or an income-tax state owes more. Set aside 25-30% to be safe."
     )
 }
 
 // MARK: - fj_06 "The Counter" (fork)
 //
-// Boss offers $12/hr. Pick HOW you counter — the framing tile drives a real
+// Boss offers $12/hr. Pick HOW you counter. The framing tile drives a real
 // negotiation band [floor $12, ceiling $14] with a patience meter, then the
 // annual impact = (finalWage − 12) × hours × 50 weeks. The losable move: accept
 // instantly (or torch it with an ultimatum) and watch the year of lost wages.
@@ -492,9 +492,9 @@ private func fj06_theCounter() -> DecisionConfig {
         eyebrow: "THE COUNTER",
         predictionPrompt: "You ask for more than $12. What happens to the offer?",
         predictionOptions: ["It gets pulled", "They say no, it's awkward", "They meet you partway"],
-        predictionAnswerIndex: 2,              // partway — IF the frame is right
+        predictionAnswerIndex: 2,              // partway. IF the frame is right
         choiceSpace: .fork(choices),
-        actionPrompt: "Boss offers $12/hr. Pick how you counter. The wage you walk away with is yours to keep — or leave behind.",
+        actionPrompt: "Boss offers $12/hr. Pick how you counter. The wage you walk away with is yours to keep. Or leave behind.",
         simulate: { action in
             guard case .pick(let picked) = action else {
                 return DecisionOutcome(met: false, predicted: offer, actual: offer,
@@ -515,13 +515,13 @@ private func fj06_theCounter() -> DecisionConfig {
                 feltCostString: {
                     switch frame.id {
                     case "accept", "defer":
-                        return "You took $12. The polite counter was worth \(EcilyFormat.currency(bestImpact)) over the year — it just walked away."
+                        return "You took $12. The polite counter was worth \(EcilyFormat.currency(bestImpact)) over the year. It just walked away."
                     case "ultimatum":
-                        return "Patience hit zero. \"Take it or leave it\" — back to $12, and the vibe soured."
+                        return "Patience hit zero. \"Take it or leave it\". Back to $12, and the vibe soured."
                     case "need":
-                        return "\"I need it\" gave the boss no reason to move. Settled at \(EcilyFormat.currency(finalWage))/hr — \(EcilyFormat.currency(leftOnTable)) left on the table."
+                        return "\"I need it\" gave the boss no reason to move. Settled at \(EcilyFormat.currency(finalWage))/hr. \(EcilyFormat.currency(leftOnTable)) left on the table."
                     default:
-                        return "$12 → \(EcilyFormat.currency(finalWage))/hr. That one sentence is worth \(EcilyFormat.currency(annualImpact)) this year — yours to keep."
+                        return "$12 → \(EcilyFormat.currency(finalWage))/hr. That one sentence is worth \(EcilyFormat.currency(annualImpact)) this year. Yours to keep."
                     }
                 }(),
                 choiceLabel: frame.label,
@@ -543,7 +543,7 @@ private func fj06_theCounter() -> DecisionConfig {
 // A DoorDash summer: ~$3,000 gross and ~1,700 miles driven. Commit a set-aside %
 // AND (modeled here) whether you logged mileage. Real 15.3% SE tax on the net,
 // IRS mileage deduction at $0.70/mi. The losable move: skip the log and set
-// aside little — the full bill drains next semester, plus the deduction ghost.
+// aside little. The full bill drains next semester, plus the deduction ghost.
 private func fj07_summerOfDeliveries() -> DecisionConfig {
     let grossGig = 3000.0
     let milesDriven = 1700.0
@@ -567,7 +567,7 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
         predictionOptions: ["Lock your bill guess"],
         predictionAnswerIndex: -1,
         choiceSpace: .dial(range: 0...40, step: 1, initial: 5, format: .percent),
-        actionPrompt: "Set your set-aside %. We'll assume you also logged your 1,700 miles — that deduction is the second half of the lesson.",
+        actionPrompt: "Set your set-aside %. We'll assume you also logged your 1,700 miles. That deduction is the second half of the lesson.",
         simulate: { action in
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: billWithLog,
@@ -587,7 +587,7 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
                 feltCost: shortfall,
                 feltCostString: covered
                     ? "Logged miles cut the bill to \(EcilyFormat.currency(bill)); your jar covered it. April is calm."
-                    : "Even after the mileage deduction, the bill is \(EcilyFormat.currency(bill)) and your jar held \(EcilyFormat.currency(jar)) — \(EcilyFormat.currency(shortfall)) drains next semester.",
+                    : "Even after the mileage deduction, the bill is \(EcilyFormat.currency(bill)) and your jar held \(EcilyFormat.currency(jar)). \(EcilyFormat.currency(shortfall)) drains next semester.",
                 choiceLabel: "set aside \(String(format: "%.0f%%", pct))",
                 bestLabel: "log miles + set aside ~28%",
                 prompt: "How big is the April bill?",
@@ -595,9 +595,9 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Most guess $0-$100 — it's \"just side money.\" Skip the log and the bill is the full \(EcilyFormat.currency(billNoLog)); log your 1,700 miles and it drops to \(EcilyFormat.currency(billWithLog)). That one boring tap per shift was worth \(EcilyFormat.currency(missedDeductionCost))."
+            "Most guess $0-$100. It's \"just side money.\" Skip the log and the bill is the full \(EcilyFormat.currency(billNoLog)); log your 1,700 miles and it drops to \(EcilyFormat.currency(billWithLog)). That one boring tap per shift was worth \(EcilyFormat.currency(missedDeductionCost))."
         },
-        honestyNote: "SE tax 15.3% and the ~$0.70/mi IRS rate are real. Income tax modeled near $0 at this level; a state income tax adds on top — quarterly estimates apply for higher earners."
+        honestyNote: "SE tax 15.3% and the ~$0.70/mi IRS rate are real. Income tax modeled near $0 at this level; a state income tax adds on top. Quarterly estimates apply for higher earners."
     )
 }
 
@@ -605,8 +605,8 @@ private func fj07_summerOfDeliveries() -> DecisionConfig {
 //
 // Capstone composition: COAST vs OPTIMIZE the day-one decisions, all real
 // engines chained. Negotiate (fj_06 band) → net (fj_03) → 401k match (free
-// money) → free cert → 90-day raise. The losable move: coast — accept $12,
-// contribute 0% (leave the full match), decline the cert — and the side-by-side
+// money) → free cert → 90-day raise. The losable move: coast. Accept $12,
+// contribute 0% (leave the full match), decline the cert. And the side-by-side
 // shows the same job ending the year thousands behind.
 private func fj08_firstYear() -> DecisionConfig {
     let offer = 12.0
@@ -651,7 +651,7 @@ private func fj08_firstYear() -> DecisionConfig {
         predictionOptions: ["About $0", "A few hundred", "A few thousand"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "Same job, same hours. Coast through the day-one paperwork, or optimize it — then run the year.",
+        actionPrompt: "Same job, same hours. Coast through the day-one paperwork, or optimize it. Then run the year.",
         simulate: { action in
             guard case .pick(let picked) = action else {
                 return DecisionOutcome(met: false, predicted: optimalTally, actual: coastTally,
@@ -668,8 +668,8 @@ private func fj08_firstYear() -> DecisionConfig {
                 actual: yours,
                 feltCost: delta,
                 feltCostString: optimized
-                    ? "You end the year at \(EcilyFormat.currency(yours)) — the negotiated wage and full 401k match did most of the work."
-                    : "Same job, same hours: you end at \(EcilyFormat.currency(yours)). The optimized you is \(EcilyFormat.currency(gap)) ahead — mostly the employer match you left on the table.",
+                    ? "You end the year at \(EcilyFormat.currency(yours)). The negotiated wage and full 401k match did most of the work."
+                    : "Same job, same hours: you end at \(EcilyFormat.currency(yours)). The optimized you is \(EcilyFormat.currency(gap)) ahead. Mostly the employer match you left on the table.",
                 choiceLabel: optimized ? "optimized" : "coasted",
                 bestLabel: "optimize day one",
                 prompt: "How far apart, one year later?",
@@ -677,7 +677,7 @@ private func fj08_firstYear() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Same paycheck, two outcomes \(EcilyFormat.currency(gap)) apart — bigger than most predict. The gap is mostly a checkbox: declining the free 401k match and not negotiating cost more than a year of showing up. Day-one choices compound."
+            "Same paycheck, two outcomes \(EcilyFormat.currency(gap)) apart. Bigger than most predict. The gap is mostly a checkbox: declining the free 401k match and not negotiating cost more than a year of showing up. Day-one choices compound."
         },
         honestyNote: "Modeled: chains the negotiation band, FICA + modeled withholding, and a 4% employer match. Real match caps, cert values, and raises vary by employer and state."
     )

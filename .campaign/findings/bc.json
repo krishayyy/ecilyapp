@@ -1,0 +1,58 @@
+[
+  {
+    "lessonID": "bc_08",
+    "severity": "critical",
+    "rubric": "losable",
+    "issue": "met can NEVER be true, so the capstone is unwinnable and the 'success' branch is dead code. In simulate, incomeShort = max(0, income - realIncome) = 600 - (600 * (1 - 0.15)) = 600 - 510 = 90 is UNCONDITIONAL (the slow-tips week always fires). totalShort therefore always >= 90 before the savings cascade. met requires finalShort == 0 AND fromSavings == 0. If assignedSave >= 90, fromSavings becomes >= 90 (breaks fromSavings==0). If assignedSave < 90, leftover totalShort > 0 triggers the $35 overdraft (breaks finalShort==0). Verified by simulation across padded and zero-savings splits: every reachable input returns met:false. The green copy 'You padded the variable lines... the plan still held' can never display, and the prediction (index 1, 'Pad them above average') points at an option that still loses.",
+    "fix": "The income cut must be absorbable by the plan, not an inescapable $90 hole. Either (a) reduce planned spending expectations so a padded plan beats the $510 actual income (e.g., size rent+phone+gas+food at ~$465 and let padding+savings cover the swing within $510), or (b) only apply the income cut as a draw against a slack/buffer category the learner can fund, so a learner who pads gas+food AND leaves a buffer reaches finalShort==0 with fromSavings==0. Re-test that at least one valid $600 split (summing to income) yields met:true, and that budgeting at the exact average still loses."
+  },
+  {
+    "lessonID": "bc_06",
+    "severity": "critical",
+    "rubric": "finance-accuracy",
+    "issue": "The opportunity cost is overstated ~11x and contradicts the design. Design bc.json promises '~$31,000 in 30 years' for a daily $5 coffee (that is ONE year's ~$1,825 of savings invested once and left 30 years = ~$31,845). But futureValue() deposits investedAnnual (the full $1,820) EVERY year for 30 years, modeling someone who keeps contributing $1,820/yr for three decades. fullFV computes to $345,697.67, and the teach line prints that literal value: 'Invested 30 years at 10% it's about $345,697.67.' A teen is told that skipping coffee for one year is worth $345k. Also fullAnnual = 5*7*52 = 1820, but the prediction option and the // 1825/yr comment both say 1825 (teach line shows $1,820/year while the 'correct' option reads 'About $1,825').",
+    "fix": "Decide which story the lesson tells and make math + copy agree. If the intent is the design's ~$31k single-year-savings story, compute FV as a one-time lump: 1820 * pow(1+0.10/12, 360) (~$36,200 monthly, ~$31,845 annual) and drop the annual-recurring loop, or relabel the recurring version honestly as 'keep investing this every year for 30 years.' Fix fullAnnual to match the stated $1,825 (or change the option to $1,820) and correct the // 1825/yr comment."
+  },
+  {
+    "lessonID": "bc_06",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "DecisionOutcome.predicted is set to fullFV (~$345,698), but predictionPrompt asks the ONE-YEAR not-spent amount and the learner commits 'About $1,825' (predictionAnswerIndex 2). The frozen predicted-vs-actual readout therefore compares a one-year guess against a 30-year fund \u2014 apples to oranges. The 'predicted' channel (per StakesModels: 'what the learner committed to believing') is mislabeled.",
+    "fix": "Set predicted to the value the prediction prompt actually elicited (the one-year ~$1,825 figure), or change the prediction prompt to ask the 30-year figure so predicted == fullFV is honest. Keep the prediction and the outcome's predicted field measuring the same quantity."
+  },
+  {
+    "lessonID": "bc_01",
+    "severity": "high",
+    "rubric": "teen-realism-voice",
+    "issue": "User-facing copy uses em dashes, violating the explicit Ecily voice rule (no em dash, it's an AI tell). Examples: predictionPrompt 'Cash sitting in a drawer for a year \u2014 what happens...', actionPrompt 'Put every dollar somewhere \u2014 then run the year.', the win/loss feltCostString lines ('\u2014 you beat inflation.'), and the teach line ('a year later \u2014 in a 4% account...'). This pattern repeats across all 11 lessons (58 em-dash occurrences in user-facing strings: predictionPrompt, actionPrompt, subtitle, feltCostString, teach, honestyNote).",
+    "fix": "Replace every em dash in learner-visible strings (predictionPrompt, actionPrompt, Bucket/Choice subtitles, feltCostString, teach, honestyNote, prompt) with a period, comma, or sentence break across bc_01..bc_11. Comments can keep them; the rendered copy cannot."
+  },
+  {
+    "lessonID": "bc_01",
+    "severity": "low",
+    "rubric": "verdict-honesty",
+    "issue": "On a winning split, feltCost is reported as a positive magnitude of a gain. lost = total - totalReal is negative when you beat inflation (e.g. all-HYSA: lost = -21.69), and feltCost: abs(lost) surfaces 21.69 as if it were a cost. The win feltCostString reads correctly, so this is cosmetic, but any UI that renders the raw feltCost number on a win would show a phantom 'cost'.",
+    "fix": "Clamp the win path to feltCost: max(0, lost) (which is 0 on a win), mirroring how bc_05/bc_09/bc_10 already use max(0, foregone)."
+  },
+  {
+    "lessonID": "bc_03",
+    "severity": "medium",
+    "rubric": "prediction-honesty",
+    "issue": "The prediction's 'correct' answer is not uniquely supported by the sim. predictionAnswerIndex 1 says the WANTS pocket should bend, and the teach/design frame wants as the shock absorber. But routing all $170 to the NEEDS pocket also returns met:true (endNeeds = 250 - 170 = 80 >= 0, savings untouched). A learner can 'win' while contradicting the stated lesson, weakening the link between the prediction reality supports and the outcome.",
+    "fix": "Make the needs route fail or feel costly so wants is the genuinely-best bend: e.g. lower the needs pocket start so $170 would push it negative, or flag a soft penalty when a discretionary surprise (the $25 birthday) is paid from needs. Then only bending wants cleanly passes, matching predictionAnswerIndex 1."
+  },
+  {
+    "lessonID": "bc_10",
+    "severity": "low",
+    "rubric": "finance-accuracy",
+    "issue": "The decoy round's felt cost does not match its displayed price. The screen shows 'A $999 watch beside the $200 deal you didn't want' but costIfWrong is 30, so buying it only drains $30 from the $100 wallet. The anchoring tactic is named but the dollar consequence is unrelated to the $200/$999 figures the learner sees, slightly muddying 'the loss is your own overspend.'",
+    "fix": "Either reword the decoy prompt to an item whose real cost is ~$30 (a plausible off-plan impulse buy within a $100 wallet), or model the anchored overspend as the inflated willingness-to-pay so the drained dollars trace to the displayed price."
+  },
+  {
+    "lessonID": "bc_04",
+    "severity": "low",
+    "rubric": "choicespace-ux",
+    "issue": "The dial cannot land exactly on the stated true floor. step is 25 on range 0...1000, so reachable values are 0,25,...,550,575,600; $570 (the totalShock and the bestLabel '$570 \u2014 the true floor') is not selectable. This is non-blocking because $575 survives (lowest 5 >= 0) and is winnable, but a learner who reasons 'exactly $570' can only pick $550 (fails, -$20) or $575.",
+    "fix": "Either set step to a divisor of 570 (e.g. 10 or 5) so $570 is reachable, or change bestLabel/teach to phrase the floor as 'at least $570 (so $575 on this dial)'. Low priority since a winning value exists."
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "lessonID": "cc_03",
+    "severity": "critical",
+    "rubric": "losable",
+    "issue": "The win path is UNREACHABLE \u2014 every committed input returns met:false. bestScore bakes in historyBonus(historyBonusMonthsSince16=24)=+20 (line 249), but the learner is hardcoded to lateStartMonths=0.0 \u2192 historyBonus(0)=0 (lines 266-269). So even a perfect snapshot (pay $250+ early \u2192 util 6.7% \u2192 utilPenalty 0) yields learner score = 720 - 0 + 0 = 720, while bestScore = 720 - 0 + 20 = 740. lost = 740-720 = 20, and met requires lost <= 5.0 (line 272), so met is ALWAYS false. There is no input the learner can commit that wins. The 'pay early' lever the lesson is built to reward shows amber/loss on a flawless play.",
+    "fix": "The ghost's +20 history bonus is a different variable than the dial controls, so it must NOT be in the bestScore the dial is graded against. Either (a) set bestScore using the SAME lateStartMonths=0 the learner gets, so bestScore = 720 and the early-payer wins (lost<=5), or (b) make the 'started at 16 vs 18' a real second committed input (the cc.json design explicitly calls for it: 'make the START-DATE choice a real second commitment, not just a footnote'), e.g. a fork or second dial, so the learner can actually earn the +20. As written the dial alone can never reach met=true."
+  },
+  {
+    "lessonID": "cc_08",
+    "severity": "critical",
+    "rubric": "prediction-honesty",
+    "issue": "predictionAnswerIndex=0 ('All at the 26% store card') is NOT the answer the model rewards, and the teach line 'Avalanche (highest rate first) minimizes interest' (line 731) is FALSE in this model. Running the actual runPayoff: all-extra-to-store (the 'avalanche' baseline) = 56 months / $1,948.76 interest; all-extra-to-the-22%-card = 55 months / $1,861.16 interest \u2014 the labeled-WRONG 'card' allocation finishes both sooner AND $87.60 cheaper than the labeled-best 'store' path. So a learner who picks the 22% card (which the prediction frames as inferior) beats the baseline, gets met=true (1861.16 <= 1948.76+1.0), and feltCost shows $0 \u2014 directly contradicting the prediction and the lesson's whole thesis. The reason: store is only a $300 balance, so true avalanche spends ~2 months on it then redirects everything to the card; the chosen 'avalanche = store-first' baseline isn't the model's actual optimum.",
+    "fix": "Make the graded baseline the model's TRUE minimum-interest run (search all single-target and the genuine highest-rate-first-with-rollover order, or raise the store balance so store-first really is optimal). Then either confirm predictionAnswerIndex=0 matches that optimum or repoint it. The teach copy must not assert avalanche minimizes interest unless the baseline the engine computes actually proves it on these numbers."
+  },
+  {
+    "lessonID": "cc_05",
+    "severity": "high",
+    "rubric": "finance-accuracy",
+    "issue": "Two factual mismatches a teen would internalize as false. (1) predictionAnswerIndex=2 = 'About 5 years' but the real runCard loop computes 82 months = 6.8 years for the minimum, and the docstring (line 380) and feltConsequence both say '~5 years' / '~$800+ interest' while the math produces $1,031.90 interest. The pinned 'correct' prediction is off by ~22 months. (2) The minimum rule is max($25, 0.02*balance) but 2% of the $1,000 start is only $20, which is below the $25 floor for the ENTIRE payoff \u2014 so the minimum is a flat $25 the whole time and never actually 'shrinks as the balance drops.' Yet the teach line (line 454) claims 'The percent-of-balance minimum SHRINKS as the balance drops, so the bar barely moves' \u2014 the very mechanism being taught never engages on this balance.",
+    "fix": "Either change the prediction option to 'About 7 years' (and fix the docstring/feltConsequence to $1,032 / 6.8 yrs), or lower APR / raise the 2% so the numbers land near 5 years. To make the percent-of-balance teach line TRUE, set the minimum higher (e.g. 3% so 3% of $1,000 = $30 > $25 and it visibly decays) or use a higher starting balance where 2% exceeds $25 \u2014 otherwise drop the 'minimum shrinks' framing for this specific balance."
+  },
+  {
+    "lessonID": "cc_07",
+    "severity": "medium",
+    "rubric": "finance-accuracy",
+    "issue": "The seeded thiefActs model fires on 3 of every 4 (bureau,round) cells, so freezing just ONE bureau (2 left open) yields 6 fraudulent accounts over 4 rounds, and fraud-alert/monitor yield 9. A teen internalizes 'a one-bureau freeze does almost nothing / 6 new fraud accounts in a month is normal,' which overstates reality: most single credit applications pull ONE bureau, so a partial freeze blocks a large share of attempts, and 6-9 successfully-opened accounts in 4 rounds is implausibly high. The point ('freeze all 3') is right, but the magnitude is miscalibrated and the partial-freeze penalty is exaggerated.",
+    "fix": "Tune thiefActs so p per open-bureau-round is ~0.3-0.4 (e.g. fire when h==0 instead of h!=0, giving 1 fraud per open bureau over 4 rounds), and consider modeling that lenders pull a specific bureau so a one-bureau freeze blocks the subset that pulls it. Keep freeze-all at zero fraud. The honestyNote already flags 'modeled,' but the felt magnitude should still read realistic."
+  },
+  {
+    "lessonID": "cc_06",
+    "severity": "medium",
+    "rubric": "prediction-honesty",
+    "issue": "The committed belief and the pinned prediction marker are different quantities. predictionPrompt/predictionOptions ask for an APR PERCENTAGE ('15% / 90% / 391%', answerIndex 2), but the DecisionOutcome.predicted passed to the engine is palInterest (~$7, a dollar amount; line 504). The engine pins `predicted` as the marker the real `actual` (feesPaid, dollars) slides past \u2014 so the learner's committed answer (a %) is never the number that gets pinned/compared; a dollar ghost is. The prediction the teen locks isn't meaningfully wired to the outcome readout.",
+    "fix": "Either set predicted to the APR the learner predicted (and surface it as a percent via actualFormat alignment), or change the prediction to a dollar-based belief that matches the pinned ghost (e.g. 'How much will you have paid in fees after 6 months of rolling \u2014 $90 / $300 / $585?'). The committed belief should be the same quantity the engine pins and reality slides past."
+  }
+]

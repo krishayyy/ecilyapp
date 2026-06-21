@@ -4,15 +4,15 @@
 //
 //  Insurance & Risk `.decide` configs (ir_01..ir_06). Authored as DATA: real
 //  ledger / bill-engine / cap-math / two-fund / benefit math, never a lookup
-//  table. Every config is LOSABLE — a wrong dial, fork, route, or sequence
+//  table. Every config is LOSABLE. A wrong dial, fork, route, or sequence
 //  produces a worse number THROUGH the math and a felt cost.
 //
 //  Three reusable shapes carry the world:
-//   • .dial  — commit a deductible / number, scripted disasters run the cost
+//   • .dial. Commit a deductible / number, scripted disasters run the cost
 //              forward, the uncovered remainder lands on YOU (ir_01).
-//   • .fork  — commit a plan / limits / life-stage move, real math detonates
+//   • .fork. Commit a plan / limits / life-stage move, real math detonates
 //              the gate you forgot existed (ir_02, ir_03, ir_05).
-//   • .sequence / .allocate — route each loss / deduction onto the thing that
+//   • .sequence / .allocate. Route each loss / deduction onto the thing that
 //              actually pays; a mis-route lands on your balance (ir_04, ir_06).
 //
 //  Follows DecisionLibrary+BudgetCity.swift (bc_01) structure exactly.
@@ -44,7 +44,7 @@ private func ir01_setTheSeesaw() -> DecisionConfig {
     let basePremium = 60.0            // annual base
     let cushion = 150.0               // your allowance buffer
 
-    // factor table — higher deductible → cheaper premium (the seesaw)
+    // factor table. Higher deductible → cheaper premium (the seesaw)
     func premiumFactor(_ deductible: Double) -> Double {
         switch deductible {
         case ..<37.5:   return 1.8    // $25
@@ -98,9 +98,9 @@ private func ir01_setTheSeesaw() -> DecisionConfig {
             let extra = total - bestCost
             let felt: String
             if met {
-                felt = "You spent \(EcilyFormat.currency(total)) total — about as low as this bad year of breaks gets. Insurance still paid the part above your deductible on the big repairs."
+                felt = "You spent \(EcilyFormat.currency(total)) total. About as low as this bad year of breaks gets. Insurance still paid the part above your deductible on the big repairs."
             } else if deductible >= 250 {
-                felt = "Your $250 deductible ate the $180 crack whole — the repair was under the deductible, so insurance paid $0 — and you still paid \(EcilyFormat.currency(premium)) in premiums. You spent \(EcilyFormat.currency(total)) total, \(EcilyFormat.currency(extra)) more than the smart play."
+                felt = "Your $250 deductible ate the $180 crack whole. The repair was under the deductible, so insurance paid $0. And you still paid \(EcilyFormat.currency(premium)) in premiums. You spent \(EcilyFormat.currency(total)) total, \(EcilyFormat.currency(extra)) more than the smart play."
             } else {
                 felt = "You spent \(EcilyFormat.currency(total)), \(EcilyFormat.currency(extra)) more than the smartest deductible for this bad year of breaks."
             }
@@ -112,14 +112,14 @@ private func ir01_setTheSeesaw() -> DecisionConfig {
                 feltCostString: felt,
                 choiceLabel: "$\(Int(deductible)) deductible",
                 bestLabel: "$\(Int(bestDeductible)) deductible",
-                prompt: "High deductible after a bad year — saves money or costs more?",
+                prompt: "High deductible after a bad year. Saves money or costs more?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Same bad year, no insurance at all, costs \(EcilyFormat.currency(uninsuredYear)) in repairs. The smartest deductible (\(EcilyFormat.currency(bestDeductible))) lands you at \(EcilyFormat.currency(bestCost)). Insure what you can't absorb, eat what you can — the seesaw is the dial between them."
+            "Same bad year, no insurance at all, costs \(EcilyFormat.currency(uninsuredYear)) in repairs. The smartest deductible (\(EcilyFormat.currency(bestDeductible))) lands you at \(EcilyFormat.currency(bestCost)). Insure what you can't absorb, eat what you can. The seesaw is the dial between them."
         },
-        honestyNote: "Modeled phone plan — premiums and deductibles vary by carrier."
+        honestyNote: "Modeled phone plan. Premiums and deductibles vary by carrier."
     )
 }
 
@@ -178,7 +178,7 @@ private func ir02_hitTheCeiling() -> DecisionConfig {
             let extra = myCost - bestCost
             let felt: String
             if met {
-                felt = "In this $42,000 year you paid \(EcilyFormat.currency(share)) in bills (you hit the \(EcilyFormat.currency(plan.oopMax)) ceiling) plus \(EcilyFormat.currency(12 * plan.premium)) in premiums — \(EcilyFormat.currency(myCost)) total, the lower of the two."
+                felt = "In this $42,000 year you paid \(EcilyFormat.currency(share)) in bills (you hit the \(EcilyFormat.currency(plan.oopMax)) ceiling) plus \(EcilyFormat.currency(12 * plan.premium)) in premiums. \(EcilyFormat.currency(myCost)) total, the lower of the two."
             } else {
                 felt = "The 'cheap' HDHP hit its \(EcilyFormat.currency(plan.oopMax)) out-of-pocket max in real bills, plus \(EcilyFormat.currency(12 * plan.premium)) in premiums = \(EcilyFormat.currency(myCost)). The plan you skipped would've capped you \(EcilyFormat.currency(extra)) lower in the exact year you got sick."
             }
@@ -195,9 +195,9 @@ private func ir02_hitTheCeiling() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Same $42,000 year: the HDHP costs \(EcilyFormat.currency(hdhpBad)) all-in, the richer plan \(EcilyFormat.currency(richBad)). The lowest premium isn't the cheapest plan — the out-of-pocket max is the wall. Compare premium + worst-case ceiling, not the monthly bill."
+            "Same $42,000 year: the HDHP costs \(EcilyFormat.currency(hdhpBad)) all-in, the richer plan \(EcilyFormat.currency(richBad)). The lowest premium isn't the cheapest plan. The out-of-pocket max is the wall. Compare premium + worst-case ceiling, not the monthly bill."
         },
-        honestyNote: "Illustrative ACA-style example plans — real deductibles and OOP maxes vary by plan and marketplace."
+        honestyNote: "Illustrative ACA-style example plans. Real deductibles and OOP maxes vary by plan and marketplace."
     )
 }
 
@@ -240,7 +240,7 @@ private func ir03_whoPaysTheCrash() -> DecisionConfig {
         archetype: .fork,
         eyebrow: "WHO PAYS THE CRASH",
         predictionPrompt: "You cause a crash. Injuries total $72,000. You have liability insurance. How much lands on YOU personally?",
-        predictionOptions: ["$0 — I'm insured", "A few hundred", "Tens of thousands"],
+        predictionOptions: ["$0. I'm insured", "A few hundred", "Tens of thousands"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork([
             Choice(id: "min", label: "State minimum 25/50/25", subtitle: "$47/mo · saves $18/mo", icon: "dollarsign.circle"),
@@ -261,7 +261,7 @@ private func ir03_whoPaysTheCrash() -> DecisionConfig {
             let felt: String
             if owed > 0 {
                 let savedVsUp = (upLimits.monthly - limits.monthly) * 12
-                felt = "Your policy paid its caps and stopped. \(EcilyFormat.currency(owed)) in injury bills landed on YOU — they can garnish your paycheck for it. The \(EcilyFormat.currency(abs(savedVsUp))) a year you saved on premiums sits next to a \(EcilyFormat.currency(owed)) personal debt."
+                felt = "Your policy paid its caps and stopped. \(EcilyFormat.currency(owed)) in injury bills landed on YOU. They can garnish your paycheck for it. The \(EcilyFormat.currency(abs(savedVsUp))) a year you saved on premiums sits next to a \(EcilyFormat.currency(owed)) personal debt."
             } else {
                 felt = "Your higher caps absorbed the whole $91,000 crash. You owe $0 personally. The extra \(EcilyFormat.currency(abs(premiumDelta))) a year in premiums just bought you out of a five-figure debt."
             }
@@ -273,13 +273,13 @@ private func ir03_whoPaysTheCrash() -> DecisionConfig {
                 feltCostString: felt,
                 choiceLabel: limits.label,
                 bestLabel: upLimits.label,
-                prompt: "Injuries total $72,000 — how much lands on YOU?",
+                prompt: "Injuries total $72,000. How much lands on YOU?",
                 actualString: owed > 0 ? "\(EcilyFormat.currency(owed)) on you" : "$0 on you",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "State minimum here leaves you owing \(EcilyFormat.currency(minOwed)); the upgrade owes \(EcilyFormat.currency(upOwed)) for \(EcilyFormat.currency(abs(premiumDelta))) more a year. Liability is the one thing you must NOT self-insure — a crash can cost more than you'll ever have. Never under-insure what can ruin you."
+            "State minimum here leaves you owing \(EcilyFormat.currency(minOwed)); the upgrade owes \(EcilyFormat.currency(upOwed)) for \(EcilyFormat.currency(abs(premiumDelta))) more a year. Liability is the one thing you must NOT self-insure. A crash can cost more than you'll ever have. Never under-insure what can ruin you."
         },
         honestyNote: "25/50/25 is a typical state minimum, but exact required limits vary by state."
     )
@@ -290,11 +290,11 @@ private func ir03_whoPaysTheCrash() -> DecisionConfig {
 // Route five scripted disasters onto the policy that ACTUALLY pays: Landlord,
 // Your renters policy, or Nobody. Real assignment-scoring: each peril has one
 // true payer; a wrong route lands that loss on YOUR balance. The near-universal
-// trap is "Landlord covers my burned laptop" — his policy rebuilds the walls,
+// trap is "Landlord covers my burned laptop". His policy rebuilds the walls,
 // your stuff stays ash. Losable move: route your belongings to the landlord.
 private func ir04_whoCoversYourStuff() -> DecisionConfig {
     // options per round: 0 = Landlord, 1 = Your renters policy, 2 = Nobody (you eat it)
-    let opts = ["Landlord's policy", "Your renters policy", "Nobody — you eat it"]
+    let opts = ["Landlord's policy", "Your renters policy", "Nobody. You eat it"]
     let rounds = [
         Round(id: "fire",  prompt: "An apartment fire destroys your laptop, clothes, and gaming setup ($2,600). Whose policy replaces them?",
               options: opts, bestIndex: 1, costIfWrong: 2_600),
@@ -305,7 +305,7 @@ private func ir04_whoCoversYourStuff() -> DecisionConfig {
         Round(id: "bike",  prompt: "Your $600 bike is stolen from the building lobby. What covers it?",
               options: opts, bestIndex: 1, costIfWrong: 600),
         Round(id: "roof",  prompt: "The building's roof collapses. Who pays to rebuild the structure?",
-              options: opts, bestIndex: 0, costIfWrong: 0),   // landlord's building — correct
+              options: opts, bestIndex: 0, costIfWrong: 0),   // landlord's building. Correct
     ]
     let bestIndex = Dictionary(uniqueKeysWithValues: rounds.map { ($0.id, $0.bestIndex) })
     let costByID  = Dictionary(uniqueKeysWithValues: rounds.map { ($0.id, $0.costIfWrong) })
@@ -343,7 +343,7 @@ private func ir04_whoCoversYourStuff() -> DecisionConfig {
             if met {
                 felt = "Every loss routed to the policy that actually pays. Your renters policy ($15/mo) caught \(EcilyFormat.currency(totalAtRisk)) of losses; the landlord's covered the building."
             } else if wrongRoutedToLandlord {
-                felt = "You sent your belongings to the landlord. His policy rebuilt clean white walls — and your stuff stayed a pile of ash. \(EcilyFormat.currency(eaten)) in losses he never covers landed on YOU."
+                felt = "You sent your belongings to the landlord. His policy rebuilt clean white walls. And your stuff stayed a pile of ash. \(EcilyFormat.currency(eaten)) in losses he never covers landed on YOU."
             } else {
                 felt = "\(EcilyFormat.currency(eaten)) in losses landed on no one but you. The landlord covers walls, not your life inside them."
             }
@@ -355,7 +355,7 @@ private func ir04_whoCoversYourStuff() -> DecisionConfig {
                 feltCostString: felt,
                 choiceLabel: met ? "routed it right" : "mis-routed a loss",
                 bestLabel: "Your renters policy",
-                prompt: "Apartment burns — whose insurance replaces your stuff?",
+                prompt: "Apartment burns. Whose insurance replaces your stuff?",
                 actualString: eaten > 0 ? "\(EcilyFormat.currency(eaten)) on you" : "$0 on you",
                 actualFormat: .dollars
             )
@@ -403,15 +403,15 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
         lessonID: "ir_05",
         archetype: .fork,
         eyebrow: "DO YOU NEED IT YET?",
-        predictionPrompt: "A salesperson says buy whole life NOW to 'lock in your youth — it's an investment.' At 17 with no one depending on your income, do you need life insurance?",
-        predictionOptions: ["Yes — lock it in young", "Only term, just in case", "No — no dependents, no need"],
+        predictionPrompt: "A salesperson says buy whole life NOW to 'lock in your youth. It's an investment.' At 17 with no one depending on your income, do you need life insurance?",
+        predictionOptions: ["Yes. Lock it in young", "Only term, just in case", "No. No dependents, no need"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork([
             Choice(id: "whole", label: "Buy Whole Life", subtitle: "$300/mo · 'builds cash value'", icon: "lock.shield.fill"),
             Choice(id: "term", label: "Buy Term", subtitle: "$18/mo · pure protection", icon: "shield"),
             Choice(id: "none", label: "Buy Nothing", subtitle: "invest the money instead", icon: "chart.line.uptrend.xyaxis"),
         ]),
-        actionPrompt: "You're 17. No partner, no kids, no one lives on your paycheck. Make the call — then run 8 years forward to age 25.",
+        actionPrompt: "You're 17. No partner, no kids, no one lives on your paycheck. Make the call. Then run 8 years forward to age 25.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: indexValue,
@@ -424,11 +424,11 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
             let felt: String
             switch choice.id {
             case "whole":
-                felt = "Eight years of $300/mo = \(EcilyFormat.currency(totalPaidToWhole)) handed over. Your 'cash value' grew to about \(EcilyFormat.currency(wholeCash)) — most of year one was the agent's commission. The same money in an index fund would be \(EcilyFormat.currency(indexValue)): a \(EcilyFormat.currency(wealthGap)) gap, to insure an income nobody depends on."
+                felt = "Eight years of $300/mo = \(EcilyFormat.currency(totalPaidToWhole)) handed over. Your 'cash value' grew to about \(EcilyFormat.currency(wholeCash)). Most of year one was the agent's commission. The same money in an index fund would be \(EcilyFormat.currency(indexValue)): a \(EcilyFormat.currency(wealthGap)) gap, to insure an income nobody depends on."
             case "term":
-                felt = "Term is cheap real protection — but at 17 with zero dependents there's no income to replace, so you're paying \(EcilyFormat.currency(termMonthly * Double(n))) over 8 years for a risk that doesn't exist yet."
+                felt = "Term is cheap real protection. But at 17 with zero dependents there's no income to replace, so you're paying \(EcilyFormat.currency(termMonthly * Double(n))) over 8 years for a risk that doesn't exist yet."
             default:
-                felt = "Right call: no dependents, no need. The \(EcilyFormat.currency(investDifference))/mo you didn't hand an agent grew to about \(EcilyFormat.currency(indexValue)) by 25 — and you can still lock cheap term the moment a baby actually depends on you."
+                felt = "Right call: no dependents, no need. The \(EcilyFormat.currency(investDifference))/mo you didn't hand an agent grew to about \(EcilyFormat.currency(indexValue)) by 25. And you can still lock cheap term the moment a baby actually depends on you."
             }
             return DecisionOutcome(
                 met: met,
@@ -438,21 +438,21 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
                 feltCostString: felt,
                 choiceLabel: choice.label,
                 bestLabel: "Buy nothing, invest it",
-                prompt: "At 17 with no dependents — do you need life insurance?",
+                prompt: "At 17 with no dependents. Do you need life insurance?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "Life insurance replaces income for people who DEPEND on it — no dependents, no need yet. When you do need it: term is cheap pure protection, whole life is ~12× the cost (much of year one is commission). Buy term, invest the difference — here that difference grew to \(EcilyFormat.currency(indexValue)) vs \(EcilyFormat.currency(wholeCash)) of cash value."
+            "Life insurance replaces income for people who DEPEND on it. No dependents, no need yet. When you do need it: term is cheap pure protection, whole life is ~12× the cost (much of year one is commission). Buy term, invest the difference. Here that difference grew to \(EcilyFormat.currency(indexValue)) vs \(EcilyFormat.currency(wholeCash)) of cash value."
         },
-        honestyNote: "Modeled at 7% market return and a ~2% whole-life internal return after commission — real policies and markets vary."
+        honestyNote: "Modeled at 7% market return and a ~2% whole-life internal return after commission. Real policies and markets vary."
     )
 }
 
 // MARK: - ir_06 "What Your Paycheck Buys" (allocate)
 //
 // First $600 paycheck. Route the FICA deductions onto the benefit each actually
-// funds — with a "personal account with my name on it" decoy as the losable
+// funds. With a "personal account with my name on it" decoy as the losable
 // target. Real benefit math: SS = 6.2%, Medicare = 1.45%, and the layoff bridge
 // replaces only ~45% of wages (not your full salary). Losable move: route SS to
 // the decoy "account," over-counting a safety net that's really pay-as-you-go.
@@ -481,7 +481,7 @@ private func ir06_whatYourPaycheckBuys() -> DecisionConfig {
         Bucket(id: "bridge", label: "Layoff bridge (Unemployment)",
                subtitle: "partial, ≤26 weeks", rate: 0, icon: "lifepreserver.fill"),
         Bucket(id: "myaccount", label: "A personal account with my name on it",
-               subtitle: "feels right — but FICA isn't this", rate: 0, icon: "person.crop.circle.badge.xmark"),
+               subtitle: "feels right. But FICA isn't this", rate: 0, icon: "person.crop.circle.badge.xmark"),
     ]
     let totalToRoute = ssAmount + medicareAmount   // the FICA dollars on this check
 
@@ -508,9 +508,9 @@ private func ir06_whatYourPaycheckBuys() -> DecisionConfig {
             let met = routedRight
             let felt: String
             if met {
-                felt = "Routed right: your 6.2% buys a CLAIM on retirement, disability, and survivor benefits — not a balance with your name on it. It's pay-as-you-go: today's workers fund today's retirees. And the layoff bridge only ever replaces about \(EcilyFormat.currency(uiWeekly)) of your $600 — a bridge, not a salary."
+                felt = "Routed right: your 6.2% buys a CLAIM on retirement, disability, and survivor benefits. Not a balance with your name on it. It's pay-as-you-go: today's workers fund today's retirees. And the layoff bridge only ever replaces about \(EcilyFormat.currency(uiWeekly)) of your $600. A bridge, not a salary."
             } else {
-                felt = "You routed \(EcilyFormat.currency(toDecoy)) to 'a personal account with my name on it.' There is no such account — FICA is pay-as-you-go, today's workers fund today's retirees. You just over-counted your safety net by treating insurance as savings."
+                felt = "You routed \(EcilyFormat.currency(toDecoy)) to 'a personal account with my name on it.' There is no such account. FICA is pay-as-you-go, today's workers fund today's retirees. You just over-counted your safety net by treating insurance as savings."
             }
             // Show the real felt gap: the unemployment shortfall on the budget.
             return DecisionOutcome(
@@ -518,16 +518,16 @@ private func ir06_whatYourPaycheckBuys() -> DecisionConfig {
                 predicted: gross,
                 actual: uiWeekly,
                 feltCost: max(0, shortfall),
-                feltCostString: felt + " On a $1,380/mo budget, the ~\(EcilyFormat.currency(uiMonthly))/mo bridge leaves a \(EcilyFormat.currency(shortfall)) hole — exactly what an emergency fund is for.",
+                feltCostString: felt + " On a $1,380/mo budget, the ~\(EcilyFormat.currency(uiMonthly))/mo bridge leaves a \(EcilyFormat.currency(shortfall)) hole. Exactly what an emergency fund is for.",
                 choiceLabel: met ? "routed FICA right" : "routed FICA to a fake account",
                 bestLabel: "Retirement + Disability + Survivor",
-                prompt: "Laid off at $600/wk — how much does unemployment replace?",
+                prompt: "Laid off at $600/wk. How much does unemployment replace?",
                 actualString: "\(EcilyFormat.currency(uiWeekly))/wk replaced",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "Every paycheck, 6.2% buys Social Security (retirement + disability + survivor) and 1.45% buys Medicare — insurance you're already paying for, not a savings account. Unemployment is a partial bridge (~\(EcilyFormat.currency(uiWeekly)) of $600), not your full salary. You're buying a claim, not a balance."
+            "Every paycheck, 6.2% buys Social Security (retirement + disability + survivor) and 1.45% buys Medicare. Insurance you're already paying for, not a savings account. Unemployment is a partial bridge (~\(EcilyFormat.currency(uiWeekly)) of $600), not your full salary. You're buying a claim, not a balance."
         },
         honestyNote: "Unemployment replacement rate, cap, and duration vary significantly by state; SS/Medicare rates are the federal FICA percentages. Benefit-cut framing is a projection, not a certainty."
     )

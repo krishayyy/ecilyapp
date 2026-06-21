@@ -2,7 +2,7 @@
 //  DecisionLibrary+TaxTown.swift
 //  ecily
 //
-//  Tax Town `.decide` configs — tt_01..tt_08. Every `simulate` runs REAL math
+//  Tax Town `.decide` configs. Tt_01..tt_08. Every `simulate` runs REAL math
 //  off the committed action: marginal-bracket slicing (FinancialFacts), flat
 //  7.65% FICA (15.3% self-employed), IRS failure-to-file/pay accrual, and real
 //  state-bracket structures. Never a hardcoded answer constant. At least one
@@ -19,7 +19,7 @@ import Foundation
 // MARK: - Shared federal tax engine (single source of truth)
 
 /// Marginal federal income tax, slice by slice, over the 2026 single brackets in
-/// FinancialFacts. Identical algorithm to TaxBracketCanvas.tax(on:) — only the
+/// FinancialFacts. Identical algorithm to TaxBracketCanvas.tax(on:). Only the
 /// dollars inside a higher bracket get the higher rate.
 private func marginalTax(on taxableIncome: Double) -> Double {
     let brackets: [(top: Double, rate: Double)] = [
@@ -39,7 +39,7 @@ private func marginalTax(on taxableIncome: Double) -> Double {
     return owed
 }
 
-/// The marginal RATE that applies to the next dollar at this taxable income —
+/// The marginal RATE that applies to the next dollar at this taxable income.
 /// used by tt_06 so the deduction saving is the true bracket multiplier, not a
 /// pasted 22%.
 private func marginalRate(at taxableIncome: Double) -> Double {
@@ -79,7 +79,7 @@ func taxTownDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionConfi
 // You're at $50,000 and a $2,000 raise pushes you across the $50,400 (22%)
 // bracket line. Commit a belief about the EXTRA take-home, then the marginal
 // engine computes it for real. The myth ("$0, the bracket eats it") and the
-// naive optimist ("+$2,000, no tax") both lose — only the dollars in the new
+// naive optimist ("+$2,000, no tax") both lose. Only the dollars in the new
 // bracket get taxed, so the raise is always real money.
 private func tt01_theRaiseThatGetsEaten() -> DecisionConfig {
     let base = 50_000.0
@@ -93,7 +93,7 @@ private func tt01_theRaiseThatGetsEaten() -> DecisionConfig {
     }
 
     let choices = [
-        Choice(id: "zero",  label: "$0 — the bracket eats it",
+        Choice(id: "zero",  label: "$0. The bracket eats it",
                subtitle: "the lunchroom myth", icon: "xmark.circle"),
         Choice(id: "after", label: "About +$1,600 after tax",
                subtitle: "only the new dollars get taxed", icon: "checkmark.circle"),
@@ -106,10 +106,10 @@ private func tt01_theRaiseThatGetsEaten() -> DecisionConfig {
         archetype: .fork,
         eyebrow: "STACK THE SLICES",
         predictionPrompt: "A $2,000 raise pushes you from $50,000 across the $50,400 (22%) line. How much MORE do you actually take home?",
-        predictionOptions: ["$0 — the bracket eats it", "About +$1,600", "The full +$2,000"],
+        predictionOptions: ["$0. The bracket eats it", "About +$1,600", "The full +$2,000"],
         predictionAnswerIndex: 1,
         choiceSpace: .fork(choices),
-        actionPrompt: "Cross the bracket line. Lock what the $2,000 raise really adds to your take-home — then watch the slope.",
+        actionPrompt: "Cross the bracket line. Lock what the $2,000 raise really adds to your take-home. Then watch the slope.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0, feltCost: 0,
@@ -128,11 +128,11 @@ private func tt01_theRaiseThatGetsEaten() -> DecisionConfig {
             let felt: String
             switch choice.id {
             case "zero":
-                felt = "You said the bracket eats it. It doesn't — your old $50,000 is never re-taxed. The raise added \(EcilyFormat.currency(real)) of real take-home you'd have left on the table."
+                felt = "You said the bracket eats it. It doesn't. Your old $50,000 is never re-taxed. The raise added \(EcilyFormat.currency(real)) of real take-home you'd have left on the table."
             case "full":
-                felt = "Not quite the full $2,000 — only the slice past $50,400 hits 22%. You actually keep \(EcilyFormat.currency(real)), about \(EcilyFormat.currency(gap)) less than you guessed. Still real money."
+                felt = "Not quite the full $2,000. Only the slice past $50,400 hits 22%. You actually keep \(EcilyFormat.currency(real)), about \(EcilyFormat.currency(gap)) less than you guessed. Still real money."
             default:
-                felt = "Right — the new slice taxes at 22%, so you keep \(EcilyFormat.currency(real)) of the $2,000. The bracket only touches the new dollars."
+                felt = "Right. The new slice taxes at 22%, so you keep \(EcilyFormat.currency(real)) of the $2,000. The bracket only touches the new dollars."
             }
             return DecisionOutcome(
                 met: met, predicted: predictedValue, actual: real,
@@ -143,7 +143,7 @@ private func tt01_theRaiseThatGetsEaten() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "You committed \(EcilyFormat.currency(outcome.predicted)); the slices add up to \(EcilyFormat.currency(outcome.actual)). A raise can never shrink your take-home — only the new dollars cross into 22%."
+            "You committed \(EcilyFormat.currency(outcome.predicted)); the slices add up to \(EcilyFormat.currency(outcome.actual)). A raise can never shrink your take-home. Only the new dollars cross into 22%."
         },
         honestyNote: "Modeled on 2026 single-filer brackets (10/12/22%). Verify this year's at IRS.gov."
     )
@@ -164,7 +164,7 @@ private func tt02_twoJobsW4() -> DecisionConfig {
     // True annual income tax on combined income after the standard deduction.
     let trueTax = marginalTax(on: max(combined - standardDeductionSingle, 0))
 
-    // Each employer withholds as if its job is your ONLY income — so each applies
+    // Each employer withholds as if its job is your ONLY income. So each applies
     // the standard deduction independently and lands LOW.
     let withheldDefault = marginalTax(on: max(jobA - standardDeductionSingle, 0))
                         + marginalTax(on: max(jobB - standardDeductionSingle, 0))   // ≈ $0 each → under-withheld
@@ -186,7 +186,7 @@ private func tt02_twoJobsW4() -> DecisionConfig {
         predictionOptions: ["Refund", "Break even", "You owe"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "It's your first day at job two. Set the W-4 — then run the year to April.",
+        actionPrompt: "It's your first day at job two. Set the W-4. Then run the year to April.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0, feltCost: 0,
@@ -207,9 +207,9 @@ private func tt02_twoJobsW4() -> DecisionConfig {
             let felt: String
             switch choice.id {
             case "default":
-                felt = "Both bosses withheld as if $13k was your whole income, so you came up \(EcilyFormat.currency(-balance)) short. April hands you a 'YOU OWE \(EcilyFormat.currency(-balance))' check — money from a summer you already spent."
+                felt = "Both bosses withheld as if $13k was your whole income, so you came up \(EcilyFormat.currency(-balance)) short. April hands you a 'YOU OWE \(EcilyFormat.currency(-balance))' check. Money from a summer you already spent."
             case "step4":
-                felt = "You over-corrected: you get \(EcilyFormat.currency(balance)) back, but the IRS held your own cash interest-free all year. A refund isn't a gift — it's the loan you made them."
+                felt = "You over-corrected: you get \(EcilyFormat.currency(balance)) back, but the IRS held your own cash interest-free all year. A refund isn't a gift. It's the loan you made them."
             default:
                 felt = "The Step-2 box recomputed withholding on your combined $26k, so April lands at about \(EcilyFormat.currency(balance)). No surprise bill, no interest-free loan. Free insurance."
             }
@@ -217,13 +217,13 @@ private func tt02_twoJobsW4() -> DecisionConfig {
                 met: met, predicted: 0, actual: balance,
                 feltCost: abs(balance), feltCostString: felt,
                 choiceLabel: choice.label, bestLabel: "Check the Step 2 multiple-jobs box",
-                prompt: "Two jobs on default W-4s — refund, even, or owe?",
+                prompt: "Two jobs on default W-4s. Refund, even, or owe?",
                 actualString: balance >= 0 ? "+\(EcilyFormat.currency(balance)) refund" : "owe \(EcilyFormat.currency(-balance))",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Defaults under-withheld you into a \(EcilyFormat.currency(outcome.feltCost)) gap because each job ignored the other. The Step-2 box closes it to about zero — that's what it's for."
+            "Defaults under-withheld you into a \(EcilyFormat.currency(outcome.feltCost)) gap because each job ignored the other. The Step-2 box closes it to about zero. That's what it's for."
         },
         honestyNote: "Modeled on 2026 single brackets + $16,100 standard deduction; real W-4 withholding tables approximate this. Verify at IRS.gov."
     )
@@ -232,24 +232,24 @@ private func tt02_twoJobsW4() -> DecisionConfig {
 // MARK: - tt_03 "Find the Refund" (fork)
 //
 // A real W-2: Box 1 = $8,000 earned, Box 2 = $800 federal withheld. Under the
-// $16,100 standard deduction, true income tax = $0, so the whole $800 is yours —
+// $16,100 standard deduction, true income tax = $0, so the whole $800 is yours.
 // IF you file. The trap: counting FICA (Box 4/6) as refundable (it never comes
 // back), or choosing DON'T FILE and leaving $800 with the IRS.
 private func tt03_findTheRefund() -> DecisionConfig {
     let box1 = 8_000.0                                  // earned
     let box2 = 800.0                                    // federal income tax withheld
-    let box4 = box1 * 0.062                             // Social Security ($496) — never refunds
-    let box6 = box1 * 0.0145                            // Medicare ($116) — never refunds
+    let box4 = box1 * 0.062                             // Social Security ($496). Never refunds
+    let box6 = box1 * 0.0145                            // Medicare ($116). Never refunds
 
     let trueIncomeTax = marginalTax(on: max(box1 - standardDeductionSingle, 0))   // = $0
     let realRefund = box2 - trueIncomeTax              // = $800
 
     let choices = [
-        Choice(id: "file_800",  label: "File — claim $800 back",
+        Choice(id: "file_800",  label: "File. Claim $800 back",
                subtitle: "Box 2 minus the $0 you owe", icon: "checkmark.seal"),
-        Choice(id: "file_fica", label: "File — claim ~$1,400 (count FICA too)",
+        Choice(id: "file_fica", label: "File. Claim ~$1,400 (count FICA too)",
                subtitle: "Box 2 + Box 4 + Box 6", icon: "questionmark.circle"),
-        Choice(id: "dont_file", label: "Don't file — it's just $800",
+        Choice(id: "dont_file", label: "Don't file. It's just $800",
                subtitle: "skip the paperwork", icon: "trash"),
     ]
 
@@ -257,15 +257,15 @@ private func tt03_findTheRefund() -> DecisionConfig {
         lessonID: "tt_03",
         archetype: .fork,
         eyebrow: "READ THE W-2",
-        predictionPrompt: "Box 1 says you earned $8,000. Box 2 says $800 was already taken. Before you file — how much comes back to you?",
-        predictionOptions: ["$0 — taxes are taxes", "Exactly $800", "About $1,400 with FICA"],
+        predictionPrompt: "Box 1 says you earned $8,000. Box 2 says $800 was already taken. Before you file. How much comes back to you?",
+        predictionOptions: ["$0. Taxes are taxes", "Exactly $800", "About $1,400 with FICA"],
         predictionAnswerIndex: 1,
         choiceSpace: .fork(choices),
         actionPrompt: "Tag what's really coming back, then decide: file, or leave it.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: realRefund, actual: realRefund, feltCost: 0,
-                                       feltCostString: "", choiceLabel: "", bestLabel: "File — claim $800",
+                                       feltCostString: "", choiceLabel: "", bestLabel: "File. Claim $800",
                                        prompt: "How much comes back?")
             }
             // What the learner believed they'd get vs what the W-2 math returns.
@@ -286,23 +286,23 @@ private func tt03_findTheRefund() -> DecisionConfig {
             let felt: String
             switch choice.id {
             case "file_fica":
-                felt = "FICA never refunds — Box 4 (\(EcilyFormat.currency(box4))) and Box 6 (\(EcilyFormat.currency(box6))) are gone for good. Your real refund is the \(EcilyFormat.currency(realRefund)) income tax in Box 2, not \(EcilyFormat.currency(box2 + box4 + box6))."
+                felt = "FICA never refunds. Box 4 (\(EcilyFormat.currency(box4))) and Box 6 (\(EcilyFormat.currency(box6))) are gone for good. Your real refund is the \(EcilyFormat.currency(realRefund)) income tax in Box 2, not \(EcilyFormat.currency(box2 + box4 + box6))."
             case "dont_file":
-                felt = "You walked away from \(EcilyFormat.currency(realRefund)) of your own money. 'Don't file → IRS keeps it' — the receipt prints and the cash stays in their pile because you never claimed it."
+                felt = "You walked away from \(EcilyFormat.currency(realRefund)) of your own money. 'Don't file → IRS keeps it'. The receipt prints and the cash stays in their pile because you never claimed it."
             default:
-                felt = "You owe $0 in income tax (under the \(FinancialFacts.standardDeductionSingle) standard deduction), so the full \(EcilyFormat.currency(realRefund)) in Box 2 comes back — but only because you filed."
+                felt = "You owe $0 in income tax (under the \(FinancialFacts.standardDeductionSingle) standard deduction), so the full \(EcilyFormat.currency(realRefund)) in Box 2 comes back. But only because you filed."
             }
             return DecisionOutcome(
                 met: met, predicted: predicted, actual: received,
                 feltCost: abs(predicted - received) > 0 ? abs(predicted - received) : (choice.id == "dont_file" ? realRefund : 0),
                 feltCostString: felt,
-                choiceLabel: choice.label, bestLabel: "File — claim the $800",
-                prompt: "$8,000 earned, $800 withheld — how much comes back?",
+                choiceLabel: choice.label, bestLabel: "File. Claim the $800",
+                prompt: "$8,000 earned, $800 withheld. How much comes back?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Box 2 (\(EcilyFormat.currency(box2))) is income tax — refundable when you file. Box 4/6 (FICA) is \(EcilyFormat.currency(box4 + box6)) and never comes back. You committed \(EcilyFormat.currency(outcome.predicted)); the real number is \(EcilyFormat.currency(outcome.actual))."
+            "Box 2 (\(EcilyFormat.currency(box2))) is income tax. Refundable when you file. Box 4/6 (FICA) is \(EcilyFormat.currency(box4 + box6)) and never comes back. You committed \(EcilyFormat.currency(outcome.predicted)); the real number is \(EcilyFormat.currency(outcome.actual))."
         },
         honestyNote: "Modeled at the $16,100 standard deduction; your real numbers come straight off your W-2. Verify at IRS.gov."
     )
@@ -312,11 +312,11 @@ private func tt03_findTheRefund() -> DecisionConfig {
 //
 // You're handed $1,000 GROSS and must commit how much to promise to spend this
 // week BEFORE the stub is torn open. Budget against the gross and FICA (7.65%) +
-// withholding vanish — you're overdrawn. Net is the only number you can spend.
+// withholding vanish. You're overdrawn. Net is the only number you can spend.
 private func tt04_budgetTheGross() -> DecisionConfig {
     let gross = 1_000.0
     let withholding = gross >= 500 ? gross * 0.09 : 0.0   // matches PaycheckTearCanvas
-    let fica = gross * ficaRate                           // $76.50 — never refunds
+    let fica = gross * ficaRate                           // $76.50. Never refunds
     let net = gross - fica - withholding                  // ≈ $846
 
     // Two buckets: what you commit to spend this week vs what you hold back.
@@ -331,7 +331,7 @@ private func tt04_budgetTheGross() -> DecisionConfig {
         lessonID: "tt_04",
         archetype: .allocate,
         eyebrow: "TEAR IT OPEN",
-        predictionPrompt: "Your paycheck says GROSS $1,000. Before we open the stub — how much actually lands in your account to spend?",
+        predictionPrompt: "Your paycheck says GROSS $1,000. Before we open the stub. How much actually lands in your account to spend?",
         predictionOptions: ["The full $1,000", "About $950", "About $846"],
         predictionAnswerIndex: 2,
         choiceSpace: .allocate(buckets, total: gross),
@@ -348,16 +348,16 @@ private func tt04_budgetTheGross() -> DecisionConfig {
             let met = shortfall <= 0.5                     // budgeted within the net
             let felt: String
             if shortfall > 0.5 {
-                felt = "You promised \(EcilyFormat.currency(committedSpend)) but only \(EcilyFormat.currency(net)) landed — FICA took \(EcilyFormat.currency(fica)) and withholding took \(EcilyFormat.currency(withholding)). 'YOU'RE \(EcilyFormat.currency(shortfall)) SHORT THIS WEEK.' You budgeted on a number you never receive."
+                felt = "You promised \(EcilyFormat.currency(committedSpend)) but only \(EcilyFormat.currency(net)) landed. FICA took \(EcilyFormat.currency(fica)) and withholding took \(EcilyFormat.currency(withholding)). 'YOU'RE \(EcilyFormat.currency(shortfall)) SHORT THIS WEEK.' You budgeted on a number you never receive."
             } else {
-                felt = "You budgeted on net — \(EcilyFormat.currency(committedSpend)) promised, \(EcilyFormat.currency(net)) in hand. No overdraft. The gross was never yours to spend."
+                felt = "You budgeted on net. \(EcilyFormat.currency(committedSpend)) promised, \(EcilyFormat.currency(net)) in hand. No overdraft. The gross was never yours to spend."
             }
             return DecisionOutcome(
                 met: met, predicted: committedSpend, actual: net,
                 feltCost: max(shortfall, 0), feltCostString: felt,
                 choiceLabel: "spend \(EcilyFormat.currency(committedSpend))",
                 bestLabel: "Budget on net (~\(EcilyFormat.currency(net)))",
-                prompt: "GROSS $1,000 — how much actually lands to spend?",
+                prompt: "GROSS $1,000. How much actually lands to spend?",
                 actualFormat: .dollars
             )
         },
@@ -371,7 +371,7 @@ private func tt04_budgetTheGross() -> DecisionConfig {
 // MARK: - tt_05 "File On Time" (fork)
 //
 // April 10, you owe $500 you don't have. Failure-to-FILE is 5%/month; failure-
-// to-PAY is only 0.5%/month — skipping the filing is 10× worse. An extension
+// to-PAY is only 0.5%/month. Skipping the filing is 10× worse. An extension
 // moves the PAPERWORK to October, never the payment. The penalty meter compounds
 // monthly on YOUR choice over the months until you can pay.
 private func tt05_fileOnTime() -> DecisionConfig {
@@ -392,7 +392,7 @@ private func tt05_fileOnTime() -> DecisionConfig {
                subtitle: "no failure-to-file penalty", icon: "calendar.badge.checkmark"),
         Choice(id: "wait",   label: "Wait to file until I have the cash",
                subtitle: "deal with it later", icon: "clock.badge.exclamationmark"),
-        Choice(id: "extend", label: "File an extension — that delays payment",
+        Choice(id: "extend", label: "File an extension. That delays payment",
                subtitle: "buys me until October", icon: "arrow.forward.circle"),
     ]
 
@@ -431,18 +431,18 @@ private func tt05_fileOnTime() -> DecisionConfig {
             switch choice.id {
             case "wait":
                 let extra = owed - bestOwed
-                felt = "Both clocks ran: failure-to-file (5%/mo) AND failure-to-pay (0.5%/mo). After \(Int(monthsLate)) months your $500 became \(EcilyFormat.currency(owed)) — \(EcilyFormat.currency(extra)) more than just filing. Skipping the filing is 10× the penalty of skipping the payment."
+                felt = "Both clocks ran: failure-to-file (5%/mo) AND failure-to-pay (0.5%/mo). After \(Int(monthsLate)) months your $500 became \(EcilyFormat.currency(owed)). \(EcilyFormat.currency(extra)) more than just filing. Skipping the filing is 10× the penalty of skipping the payment."
             case "extend":
-                felt = "An extension moved the PAPERWORK to October — never the payment. The 0.5%/mo failure-to-pay ran anyway, so you still owe \(EcilyFormat.currency(owed)). The extension did nothing you thought it did."
+                felt = "An extension moved the PAPERWORK to October. Never the payment. The 0.5%/mo failure-to-pay ran anyway, so you still owe \(EcilyFormat.currency(owed)). The extension did nothing you thought it did."
             default:
-                felt = "Filing on time killed the 5% penalty. Only the 0.5%/mo on the unpaid balance ran, so you owe \(EcilyFormat.currency(owed)) — \(EcilyFormat.currency(penalty)) in penalty, the smallest possible."
+                felt = "Filing on time killed the 5% penalty. Only the 0.5%/mo on the unpaid balance ran, so you owe \(EcilyFormat.currency(owed)). \(EcilyFormat.currency(penalty)) in penalty, the smallest possible."
             }
             return DecisionOutcome(
                 met: met, predicted: balance, actual: owed,
                 feltCost: choice.id == "wait" ? (owed - bestOwed) : penalty,
                 feltCostString: felt,
                 choiceLabel: choice.label, bestLabel: "File on time, then a payment plan",
-                prompt: "Owe $500, no cash — which move costs least?",
+                prompt: "Owe $500, no cash. Which move costs least?",
                 actualFormat: .dollars
             )
         },
@@ -479,7 +479,7 @@ private func tt06_deductionVsCredit() -> DecisionConfig {
 
     let choices = [
         Choice(id: "deduction", label: "A $1,000 deduction",
-               subtitle: "sounds bigger — it's $1,000!", icon: "minus.circle"),
+               subtitle: "sounds bigger. It's $1,000!", icon: "minus.circle"),
         Choice(id: "credit",    label: "A $1,000 credit",
                subtitle: "cuts the tax itself", icon: "dollarsign.circle"),
         Choice(id: "small",     label: "A $300 credit",
@@ -491,7 +491,7 @@ private func tt06_deductionVsCredit() -> DecisionConfig {
         archetype: .fork,
         eyebrow: "PICK THE BREAK",
         predictionPrompt: "You're in the 22% bracket. Which saves you more: a $1,000 deduction or a $1,000 credit? Commit before the math.",
-        predictionOptions: ["The deduction", "Same — both are $1,000", "The credit"],
+        predictionOptions: ["The deduction", "Same. Both are $1,000", "The credit"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
         actionPrompt: "Claim exactly one break. Then the 1040 computes the tax you actually saved.",
@@ -514,7 +514,7 @@ private func tt06_deductionVsCredit() -> DecisionConfig {
             case "deduction":
                 felt = "A deduction only shrinks taxable income, so it saves your bracket rate × $1,000 = \(EcilyFormat.currency(dedSave)). The $1,000 credit you passed up would have cut the tax itself by \(EcilyFormat.currency(creditSave)). You left \(EcilyFormat.currency(leftOnTable)) on the table."
             case "small":
-                felt = "A credit cuts tax dollar-for-dollar, so the $300 credit saved \(EcilyFormat.currency(smallCredit)) — but the $1,000 credit on the table would have saved \(EcilyFormat.currency(creditSave)). You left \(EcilyFormat.currency(leftOnTable)) behind."
+                felt = "A credit cuts tax dollar-for-dollar, so the $300 credit saved \(EcilyFormat.currency(smallCredit)). But the $1,000 credit on the table would have saved \(EcilyFormat.currency(creditSave)). You left \(EcilyFormat.currency(leftOnTable)) behind."
             default:
                 felt = "A credit cuts the tax itself, dollar-for-dollar: the full \(EcilyFormat.currency(creditSave)) off your bill. Four times what the equal-size deduction (\(EcilyFormat.currency(dedSave))) would have saved."
             }
@@ -536,14 +536,14 @@ private func tt06_deductionVsCredit() -> DecisionConfig {
 // MARK: - tt_07 "Where You Stand" (fork)
 //
 // A $60,000 remote job. The scary 13.3% California headline is a MARGINAL top
-// bracket — graduated brackets make the effective cost far lower. TX/FL take $0.
+// bracket. Graduated brackets make the effective cost far lower. TX/FL take $0.
 // Predict CA's real annual cost (it comes in FAR below the headline), then the
 // move beat: "I moved to FL but kept my NY apartment" fails the domicile test.
 private func tt07_whereYouStand() -> DecisionConfig {
     let income = 60_000.0
 
     // CA graduated brackets (single, single-filer standard deduction ~$5,540).
-    // Marginal slice math — the 13.3% top rate touches none of a $60k income.
+    // Marginal slice math. The 13.3% top rate touches none of a $60k income.
     func caTax(_ gross: Double) -> Double {
         let caStandard = 5_540.0
         let ti = max(gross - caStandard, 0)
@@ -561,13 +561,13 @@ private func tt07_whereYouStand() -> DecisionConfig {
         }
         return owed
     }
-    let caReal = caTax(income)                            // ≈ $2,400–$2,600 effective
+    let caReal = caTax(income)                            // ≈ $2,400-$2,600 effective
     let caHeadline = income * 0.133                       // the wrong "13.3% of all of it"
 
     let choices = [
         Choice(id: "tx",        label: "Base in Texas",
                subtitle: "no state income tax", icon: "checkmark.shield"),
-        Choice(id: "ca_real",   label: "California — about $2,500/yr",
+        Choice(id: "ca_real",   label: "California. About $2,500/yr",
                subtitle: "graduated brackets, not 13.3%", icon: "chart.bar"),
         Choice(id: "fake_move", label: "Move to FL on paper, keep my NY place",
                subtitle: "claim I moved, owe NY $0", icon: "airplane"),
@@ -577,15 +577,15 @@ private func tt07_whereYouStand() -> DecisionConfig {
         lessonID: "tt_07",
         archetype: .fork,
         eyebrow: "STAND ON THE MAP",
-        predictionPrompt: "Same $60k remote job. How much does California actually take per year — $8,000, $4,000, or about $2,500?",
+        predictionPrompt: "Same $60k remote job. How much does California actually take per year. $8,000, $4,000, or about $2,500?",
         predictionOptions: ["~$8,000 (13.3% of it)", "~$4,000", "~$2,500"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "Place yourself on the map — and decide if 'moving' on paper really gets you to $0.",
+        actionPrompt: "Place yourself on the map. And decide if 'moving' on paper really gets you to $0.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: caHeadline, actual: caReal, feltCost: 0,
-                                       feltCostString: "", choiceLabel: "", bestLabel: "Texas — $0",
+                                       feltCostString: "", choiceLabel: "", bestLabel: "Texas. $0",
                                        prompt: "What does CA really take?")
             }
             // The domicile rule: keeping the NY apartment + bank + <183 days NY
@@ -613,27 +613,27 @@ private func tt07_whereYouStand() -> DecisionConfig {
             switch choice.id {
             case "tx":
                 predicted = 0; actual = 0; met = true
-                felt = "Texas takes $0 in state income tax. Same $60k job, more in your pocket — where you stand is a real money decision."
+                felt = "Texas takes $0 in state income tax. Same $60k job, more in your pocket. Where you stand is a real money decision."
             case "ca_real":
                 predicted = caReal; actual = caReal; met = true
-                felt = "California's effective bite at $60k is about \(EcilyFormat.currency(caReal)), not the \(EcilyFormat.currency(caHeadline)) headline — the 13.3% is a TOP marginal rate that never touches your income. Real, but far below the scare figure."
+                felt = "California's effective bite at $60k is about \(EcilyFormat.currency(caReal)), not the \(EcilyFormat.currency(caHeadline)) headline. The 13.3% is a TOP marginal rate that never touches your income. Real, but far below the scare figure."
             default:
                 // "I moved" but kept NY ties → domicile audit, full NY tax owed.
                 let nyClawback = nyTax(income)
                 predicted = 0; actual = nyClawback; met = false
-                felt = "NY DOMICILE AUDIT: you kept the apartment, the bank, and under 183 days elsewhere — so NY never let go. You owe NY \(EcilyFormat.currency(nyClawback)). Domicile is about facts (license, days, where you actually live), not a claim that you moved."
+                felt = "NY DOMICILE AUDIT: you kept the apartment, the bank, and under 183 days elsewhere. So NY never let go. You owe NY \(EcilyFormat.currency(nyClawback)). Domicile is about facts (license, days, where you actually live), not a claim that you moved."
             }
             return DecisionOutcome(
                 met: met, predicted: predicted, actual: actual,
                 feltCost: choice.id == "fake_move" ? actual : abs(caHeadline - actual),
                 feltCostString: felt,
-                choiceLabel: choice.label, bestLabel: "Texas — $0 state tax",
-                prompt: "$60k remote job — what does the state really take?",
+                choiceLabel: choice.label, bestLabel: "Texas. $0 state tax",
+                prompt: "$60k remote job. What does the state really take?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "The 13.3% CA headline is a top marginal slice — the real effective cost at $60k is about \(EcilyFormat.currency(caReal)). And 'I moved' on paper fails the domicile audit; you escape a state only by actually leaving it."
+            "The 13.3% CA headline is a top marginal slice. The real effective cost at $60k is about \(EcilyFormat.currency(caReal)). And 'I moved' on paper fails the domicile audit; you escape a state only by actually leaving it."
         },
         honestyNote: "State rates and brackets vary by state and change yearly (CA/NY graduated, TX/FL/NV/WA/WY/SD/AK/TN/NH = $0). Verify at your state's tax site."
     )
@@ -642,7 +642,7 @@ private func tt07_whereYouStand() -> DecisionConfig {
 // MARK: - tt_08 "File the Whole Return" (allocate)
 //
 // Capstone: a W-2 ($18,000) + a 1099-NEC side gig ($4,000). You allocate the
-// $22,000 across the 1040 lines — but the real trap is the SE-tax line. The
+// $22,000 across the 1040 lines. But the real trap is the SE-tax line. The
 // 1099 owes self-employment tax (~15.3%, half-deductible) that a W-2 job split
 // with your boss. Skip it and your refund is overstated; reality claws it back.
 private func tt08_fileTheWholeReturn() -> DecisionConfig {
@@ -675,8 +675,8 @@ private func tt08_fileTheWholeReturn() -> DecisionConfig {
         lessonID: "tt_08",
         archetype: .allocate,
         eyebrow: "FILE THE RETURN",
-        predictionPrompt: "A $18,000 W-2 plus a $4,000 freelance gig — does that $4,000 owe anything EXTRA a normal job wouldn't?",
-        predictionOptions: ["No, income is income", "Yes — self-employment tax", "Only if over $10k"],
+        predictionPrompt: "A $18,000 W-2 plus a $4,000 freelance gig. Does that $4,000 owe anything EXTRA a normal job wouldn't?",
+        predictionOptions: ["No, income is income", "Yes. Self-employment tax", "Only if over $10k"],
         predictionAnswerIndex: 1,
         choiceSpace: .allocate(buckets, total: totalIncome),
         actionPrompt: "Split the $22,000: how much do you set aside for tax vs count as yours? Then the 1040 checks it.",
@@ -692,7 +692,7 @@ private func tt08_fileTheWholeReturn() -> DecisionConfig {
             let met = setAside >= trueBill - 25           // covered the true bill
             let felt: String
             if shortfall > 25 {
-                felt = "The 1099 owes self-employment tax: \(EcilyFormat.currency(seTax)) (≈15.3% on the side gig — both halves of FICA, the half a real job's boss covers). Your income tax is \(EcilyFormat.currency(incomeTax)), so the true bill is \(EcilyFormat.currency(trueBill)). You set aside \(EcilyFormat.currency(setAside)) — a refund you mentally spent just got eaten by \(EcilyFormat.currency(shortfall))."
+                felt = "The 1099 owes self-employment tax: \(EcilyFormat.currency(seTax)) (≈15.3% on the side gig. Both halves of FICA, the half a real job's boss covers). Your income tax is \(EcilyFormat.currency(incomeTax)), so the true bill is \(EcilyFormat.currency(trueBill)). You set aside \(EcilyFormat.currency(setAside)). A refund you mentally spent just got eaten by \(EcilyFormat.currency(shortfall))."
             } else {
                 felt = "You reserved enough. Total income \(EcilyFormat.currency(totalIncome)), taxable \(EcilyFormat.currency(taxableIncome)) after the standard deduction, income tax \(EcilyFormat.currency(incomeTax)) plus \(EcilyFormat.currency(seTax)) self-employment tax. Refund: \(EcilyFormat.currency(trueRefund)). You caught the SE-tax line."
             }
@@ -701,12 +701,12 @@ private func tt08_fileTheWholeReturn() -> DecisionConfig {
                 feltCost: max(shortfall, 0), feltCostString: felt,
                 choiceLabel: "set aside \(EcilyFormat.currency(setAside))",
                 bestLabel: "Set aside the income + SE tax (\(EcilyFormat.currency(trueBill)))",
-                prompt: "$18k W-2 + $4k 1099 — what does the side gig really owe?",
+                prompt: "$18k W-2 + $4k 1099. What does the side gig really owe?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Income → minus the $16,100 standard deduction → tax only what's left (\(EcilyFormat.currency(incomeTax))). Then the 1099 adds \(EcilyFormat.currency(seTax)) self-employment tax — both halves of FICA your boss splits on a W-2. That's why a 1099 dollar 'pays more' than a W-2 dollar."
+            "Income → minus the $16,100 standard deduction → tax only what's left (\(EcilyFormat.currency(incomeTax))). Then the 1099 adds \(EcilyFormat.currency(seTax)) self-employment tax. Both halves of FICA your boss splits on a W-2. That's why a 1099 dollar 'pays more' than a W-2 dollar."
         },
         honestyNote: "Modeled on 2026 single brackets, $16,100 standard deduction, 15.3% SE tax on 92.35% of net (half deductible). Verify at IRS.gov."
     )

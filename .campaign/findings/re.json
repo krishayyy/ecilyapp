@@ -1,0 +1,58 @@
+[
+  {
+    "lessonID": "re_01",
+    "severity": "critical",
+    "rubric": "real-math",
+    "issue": "The rent-vs-buy model is broken: breakEvenYear() returns 20 (the loop cap), because the renter beats the buyer at EVERY year by $49k (yr1) up to $498k (yr20). I ran the exact code: buyNetWorth(3)=$39,186 vs rentNetWorth(3)=$118,017. The renter is massively over-credited: rentNetWorth seeds the portfolio with down+closing ($69k), compounds it at 7%, AND each month invests the full (ownerOutflow - rent) surplus, while NEVER debiting the renter's own rent and never accounting that the landlord's tax/maintenance is already baked into rent. The buyer's equity meanwhile grows off a 30yr amortization that barely dents principal in 3 years. So buying never catches renting and trueBreakEven is a meaningless 20.",
+    "fix": "Make the two paths asset-comparable: give BOTH personas the same monthly housing budget (e.g. set the renter's investable surplus to ownerOutflow - rent only when the owner outflow truly exceeds rent, and do NOT also gift the renter the down payment as free upside unless the owner is also charged opportunity cost on their down payment). Calibrate constants (rent $1,500 vs a $1,597 mortgage + ~$750/mo tax+ins is wildly cheaper to rent) so the curves actually cross near year 6 as the design intends. Re-run breakEvenYear() and confirm it returns ~6, not 20."
+  },
+  {
+    "lessonID": "re_01",
+    "severity": "critical",
+    "rubric": "verdict-honesty",
+    "issue": "met can NEVER be true. met = (guessYear >= trueBreakEven), trueBreakEven computes to 20, but the dial range is .dial(range: 1...15). The maximum committable value is 15 < 20, so every reachable committed input returns met:false. Even a teen who guesses the real-world-correct ~year 6 is marked wrong. This inverts the design: the lesson is supposed to reward guessing at/after the true cross.",
+    "fix": "After fixing the model so trueBreakEven is ~6, this resolves. As a guard, also ensure the dial range can express the true answer (range upper bound > trueBreakEven). Add a clamp/assert that trueBreakEven falls inside the dial range."
+  },
+  {
+    "lessonID": "re_01",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "predictionAnswerIndex: 2 points at 'Year 6-7', but the actual model output is year 20 (loop cap). No prediction option matches what the math produces, so the frozen-prediction-vs-reality teaching is built on a number the sim contradicts. The teach line and feltCostString interpolate trueBreakEven, so they will render 'owning doesn't catch renting until year 20' and 'buying only wins past year 20' - directly contradicting the lesson's own claim that the cross is ~year 6.",
+    "fix": "Fix the model first; then verify breakEvenYear() lands in the 6-7 band so predictionAnswerIndex:2 is supported, and the interpolated copy reads 'year 6' not 'year 20'."
+  },
+  {
+    "lessonID": "re_03",
+    "severity": "critical",
+    "rubric": "finance-accuracy",
+    "issue": "The '20% down / no PMI' choice is factually impossible and mislabeled, so the lesson's core teaching (20% equity avoids PMI) is never demonstrated. down = min(price*pct, pot) caps the 20% pick at the $45k pot, which is only 15% equity on a $300k home. I ran the sim: the d20 path starts at 15% equity, so the equityPct < 0.20 branch fires and it STILL accrues PMI. The subtitle 'd20: $60,000* \u2014 no PMI' is doubly wrong: the teen has only $45k (cannot put $60k down), and the loan they actually get carries PMI. A teen would internalize the false belief that they chose a PMI-free path when the sim charged them PMI anyway.",
+    "fix": "Either raise the pot to >= $60k so 20% down is reachable and genuinely yields 0% PMI, OR relabel the choices to the actual achievable equity (max ~15% on a $45k/$300k pot) and drop the 'no PMI' subtitle. Make at least one reachable choice cross 20% equity quickly so the PMI-cancel mechanic the lesson teaches actually occurs in the sim."
+  },
+  {
+    "lessonID": "re_03",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "The computed best is d3 (3% down) at $95,363, with d35 only $57 behind ($95,420) - a margin smaller than rounding noise relative to a ~$95k figure. predictionAnswerIndex is derived from best.key, so it resolves to index 0 (3% down). The design framed this as 'the responsible 20% answer often isn't cheapest' nuance, but because no PMI-free path exists (see prior finding) the sim degenerates to 'put down as little as possible and invest the rest,' which is a different (and arguably risky) lesson. The 'winner' being decided by a $57 gap on a $95k cost is not a defensible teaching signal.",
+    "fix": "After making a true 20%/no-PMI path reachable, re-rank and confirm the winner is decided by a meaningful margin (hundreds-to-thousands of dollars), and that predictionAnswerIndex points at the genuinely-cheapest, defensible choice."
+  },
+  {
+    "lessonID": "re_05",
+    "severity": "medium",
+    "rubric": "finance-accuracy",
+    "issue": "The '30% of gross' trap the lesson is built around does not hold against the actual constant. The header/myth references '$5k GROSS' (30% = $1,500), but grossMonthly = 3,900. The on-screen rentToGross uses 3,900, so $1,500 renders as 38% of gross and $1,800 as 46% - not the ~30% the trap claims. With gross 3,900, the real 30%-rule figure is $1,170, which would already steer a teen to the safe $1,200 answer, defeating the intended 'gross tempts you toward $1,500-1,800' lesson. The constant and the narrative disagree.",
+    "fix": "Make grossMonthly internally consistent with the trap: set grossMonthly to ~$5,000 (so 30% = $1,500, matching the comment and the tempting option) while keeping takeHomeNet at $2,800, or rewrite the copy to a gross of $3,900 and pick rent options where 30%-of-gross genuinely lands on the losing pick. Confirm the rentToGross% shown for the losing apartment is near the 30% the myth cites."
+  },
+  {
+    "lessonID": "re_01",
+    "severity": "medium",
+    "rubric": "teen-realism-voice",
+    "issue": "Em dashes appear throughout user-facing copy across all six Real Estate lessons (e.g. re_01 predictionPrompt line 124 and feltCostString line 151; re_02 lines 232/233/240; re_03 subtitles lines 267-270 and line 340; re_04 line 416/423; re_05 lines 504/511; re_06 line 595). The Ecily copy-voice rule explicitly bans the em dash as an AI tell. This is pervasive in the learner-visible strings, not just code comments.",
+    "fix": "Replace em dashes in all learner-visible strings (predictionPrompt, predictionOptions, subtitles, actionPrompt, feltCostString, teach, honestyNote) with periods, commas, or restructured short sentences. Code comments are fine to leave. This applies world-wide across re_01..re_06."
+  },
+  {
+    "lessonID": "re_06",
+    "severity": "low",
+    "rubric": "prediction-honesty",
+    "issue": "Mild option ambiguity: predictionAnswerIndex:3 ('No to both' = fails 1% AND no cash flow) is the most complete answer, but option index 2 'Fails 1% rule' is ALSO literally true ($1,600 < $2,000), so a teen who answers 'Fails 1% rule' is marked wrong despite stating a true fact. The two true-ish options can confuse the frozen-prediction signal.",
+    "fix": "Reword option 2 so it is unambiguously NOT the full truth (e.g. 'Fails 1% but still cash-flows positive') so only 'No to both' is fully correct, keeping the others clearly false."
+  }
+]

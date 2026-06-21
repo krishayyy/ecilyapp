@@ -3,9 +3,9 @@
 //  ecily
 //
 //  Credit City `.decide` configs (cc_01…cc_10). Every config runs REAL math in
-//  its `simulate` closure — amortization, the FICO weighted-penalty model,
+//  its `simulate` closure. Amortization, the FICO weighted-penalty model,
 //  snapshot utilization, ROI spreads, revolving min-payment loops, payday
-//  rollover fees, seeded fraud timelines, DTI underwriting — never a hardcoded
+//  rollover fees, seeded fraud timelines, DTI underwriting. Never a hardcoded
 //  answer constant. The learner commits a belief first, then a losable action,
 //  then lives the number the math produces.
 //
@@ -60,7 +60,7 @@ private func aprForScore(_ score: Int) -> Double {
 // Same $14,000 used car. Pick which score + term you bring to the dealership.
 // REAL amortization funds the loan at the score's APR; total interest is what
 // you live with. The losable move: a 600 score stretched to 72 months feels
-// affordable monthly but costs ~$4,900 more than the 760/48mo ghost — the score
+// affordable monthly but costs ~$4,900 more than the 760/48mo ghost. The score
 // IS the price, made of interest you generated.
 private func cc01_theScoreIsThePrice() -> DecisionConfig {
     let principal = 14_000.0
@@ -93,12 +93,12 @@ private func cc01_theScoreIsThePrice() -> DecisionConfig {
         predictionOptions: ["Same", "About $1,500 more", "About $5,000 more"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "Pick the score and term you bring to the dealership. Then the loan funds — and you live with the total.",
+        actionPrompt: "Pick the score and term you bring to the dealership. Then the loan funds. And you live with the total.",
         simulate: { action in
             guard case .pick(let c) = action else {
                 return DecisionOutcome(met: false, predicted: bestInterest, actual: bestInterest,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "760 score · 48 mo",
-                                       prompt: "Same car — how much more does the 600 pay?")
+                                       prompt: "Same car. How much more does the 600 pay?")
             }
             let p = params(c.id)
             let apr = aprForScore(p.score)
@@ -112,16 +112,16 @@ private func cc01_theScoreIsThePrice() -> DecisionConfig {
                 actual: interest,
                 feltCost: max(0, extra),
                 feltCostString: met
-                    ? "Best play. Your interest on the identical car is just \(EcilyFormat.currency(interest)) — monthly \(EcilyFormat.currency(monthly))."
-                    : "Monthly looks fine at \(EcilyFormat.currency(monthly)) — but you paid \(EcilyFormat.currency(extra)) MORE in interest than the 760/48-mo buyer, for the identical car.",
+                    ? "Best play. Your interest on the identical car is just \(EcilyFormat.currency(interest)). Monthly \(EcilyFormat.currency(monthly))."
+                    : "Monthly looks fine at \(EcilyFormat.currency(monthly)). But you paid \(EcilyFormat.currency(extra)) MORE in interest than the 760/48-mo buyer, for the identical car.",
                 choiceLabel: c.label,
                 bestLabel: "760 score · 48 mo",
-                prompt: "Same car — how much more does the 600 pay?",
+                prompt: "Same car. How much more does the 600 pay?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "The 760/48 buyer paid \(EcilyFormat.currency(bestInterest)) in interest; you paid \(EcilyFormat.currency(outcome.actual)). The score wasn't a badge — it was the price tag on every dollar you borrowed."
+            "The 760/48 buyer paid \(EcilyFormat.currency(bestInterest)) in interest; you paid \(EcilyFormat.currency(outcome.actual)). The score wasn't a badge. It was the price tag on every dollar you borrowed."
         },
         honestyNote: "APR-by-score tiers are illustrative risk-based-pricing bands; real rates vary by lender and market."
     )
@@ -131,8 +131,8 @@ private func cc01_theScoreIsThePrice() -> DecisionConfig {
 //
 // Scarce effort budget: spend exactly 2 of 5 actions. The REAL weighted FICO
 // penalty model rescores you (35% payment history, 30% utilization dominate).
-// Losable move: spending effort on "open a card for mix" + "dispute a ding" —
-// the small levers — nets ~+8, while clearing a late payment + dropping
+// Losable move: spending effort on "open a card for mix" + "dispute a ding".
+// the small levers. Nets ~+8, while clearing a late payment + dropping
 // utilization was worth ~+90. Effort isn't the variable; LEVERAGE is.
 private func cc02_pickTwoLevers() -> DecisionConfig {
     let baseScore = 850.0
@@ -202,7 +202,7 @@ private func cc02_pickTwoLevers() -> DecisionConfig {
                 actual: finalScore,
                 feltCost: max(0, lostPoints),
                 feltCostString: met
-                    ? "You pulled the two heavy levers — your score jumped \(Int(totalGain.rounded())) points to \(Int(finalScore.rounded()))."
+                    ? "You pulled the two heavy levers. Your score jumped \(Int(totalGain.rounded())) points to \(Int(finalScore.rounded()))."
                     : "Same effort, +\(Int(totalGain.rounded())) points to \(Int(finalScore.rounded())). The pair you skipped (pay it current + pay it down) was worth +\(Int(bestGain.rounded())). You left \(Int(lostPoints.rounded())) points on the table.",
                 choiceLabel: chosenLabels.isEmpty ? "no levers" : chosenLabels,
                 bestLabel: "Pay it current + pay it down",
@@ -212,7 +212,7 @@ private func cc02_pickTwoLevers() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "Payment history (35%) and utilization (30%) dwarf the rest. Opening a card for 'mix' actually LOSES points short-term. Effort wasn't the variable — leverage was."
+            "Payment history (35%) and utilization (30%) dwarf the rest. Opening a card for 'mix' actually LOSES points short-term. Effort wasn't the variable. Leverage was."
         },
         honestyNote: "FICO weights are federal; exact point swings are modeled illustrative tiers, not your literal future score."
     )
@@ -276,8 +276,8 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
                 actual: score,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "You paid \(EcilyFormat.currency(paidBefore)) early — the snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Score \(Int(score.rounded()))."
-                    : "Snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Same total paid, but the early-paying teen who started at 16 scores \(Int(lost.rounded())) points higher — for free.",
+                    ? "You paid \(EcilyFormat.currency(paidBefore)) early. The snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Score \(Int(score.rounded()))."
+                    : "Snapshot reports \(EcilyFormat.percentage(reportedUtil, decimals: 0)) utilization. Same total paid, but the early-paying teen who started at 16 scores \(Int(lost.rounded())) points higher. For free.",
                 choiceLabel: "paid \(EcilyFormat.currency(paidBefore)) before statement",
                 bestLabel: "Pay $250 early, started at 16",
                 prompt: "Pay before or after the statement?",
@@ -286,7 +286,7 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "Your score is a photo taken on one day. Paying $250 a few days earlier dropped the reported snapshot from 90% to 7% — worth ~80 points the dial proved, plus the history year you can never buy back."
+            "Your score is a photo taken on one day. Paying $250 a few days earlier dropped the reported snapshot from 90% to 7%. Worth ~80 points the dial proved, plus the history year you can never buy back."
         },
         honestyNote: "Utilization→point bands are modeled illustrative tiers; FICO is a snapshot of statement-date balances (federal)."
     )
@@ -296,7 +296,7 @@ private func cc03_timeTheSnapshot() -> DecisionConfig {
 //
 // One $8,000 borrow this year. Split across school (6%), car (9%), credit card
 // (24%). REAL math: each slice's 5-yr net = grown return − amortized repayment.
-// Losable move: load the 24% card — it earns $0 and compounds cost into a
+// Losable move: load the 24% card. It earns $0 and compounds cost into a
 // NEGATIVE net slice, while the underfunded 6% school slice would have grown.
 // "Good vs bad" is the sign on a number you computed, not the rate label.
 private func cc04_oneBorrow() -> DecisionConfig {
@@ -335,7 +335,7 @@ private func cc04_oneBorrow() -> DecisionConfig {
         predictionOptions: ["The 6% school loan grows it", "The 9% car loan grows it most", "The 24% card grows it"],
         predictionAnswerIndex: 0,
         choiceSpace: .allocate(buckets, total: pot),
-        actionPrompt: "Split your one $8,000 borrow across the three. Then each dollar runs 5 years — and is graded by its NET, not its rate.",
+        actionPrompt: "Split your one $8,000 borrow across the three. Then each dollar runs 5 years. And is graded by its NET, not its rate.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: bestNet, actual: 0,
@@ -355,10 +355,10 @@ private func cc04_oneBorrow() -> DecisionConfig {
                 actual: net,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "Every dollar went where it earns more than it costs — 5 years out your $8k borrow is worth \(EcilyFormat.currency(net)) of net worth."
+                    ? "Every dollar went where it earns more than it costs. 5 years out your $8k borrow is worth \(EcilyFormat.currency(net)) of net worth."
                     : (cardSlice > 0
-                        ? "The \(EcilyFormat.currency(cardSlice)) on the 24% card earned $0 and compounded cost into the red. Net 5-yr worth is \(EcilyFormat.currency(net)) — \(EcilyFormat.currency(lost)) below borrowing it all for school."
-                        : "Net 5-yr worth is \(EcilyFormat.currency(net)) — \(EcilyFormat.currency(lost)) below the all-school play."),
+                        ? "The \(EcilyFormat.currency(cardSlice)) on the 24% card earned $0 and compounded cost into the red. Net 5-yr worth is \(EcilyFormat.currency(net)). \(EcilyFormat.currency(lost)) below borrowing it all for school."
+                        : "Net 5-yr worth is \(EcilyFormat.currency(net)). \(EcilyFormat.currency(lost)) below the all-school play."),
                 choiceLabel: "mostly \(dominantLabel)",
                 bestLabel: "All into the 6% school loan",
                 prompt: "Which borrowed dollar grows you?",
@@ -366,9 +366,9 @@ private func cc04_oneBorrow() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "The 24% card isn't bad because 24 is big — it's bad because nothing it bought EARNS. Good vs bad debt is the SPREAD: return minus cost, ending green or red."
+            "The 24% card isn't bad because 24 is big. It's bad because nothing it bought EARNS. Good vs bad debt is the SPREAD: return minus cost, ending green or red."
         },
-        honestyNote: "Returns are modeled (education ~9%/yr wage lift, car ~7% income unlock, card 0%) — real ROI varies a lot."
+        honestyNote: "Returns are modeled (education ~9%/yr wage lift, car ~7% income unlock, card 0%). Real ROI varies a lot."
     )
 }
 
@@ -377,7 +377,7 @@ private func cc04_oneBorrow() -> DecisionConfig {
 // $1,000 on a 24% card. Pick a payment STRATEGY. REAL revolving month-by-month
 // loop (interest = balance·apr/12; min = max($25, 2%·balance) SHRINKS as balance
 // drops). Losable move: "minimum" feels responsible but takes ~5 years and
-// ~$800+ interest — you nearly pay for the spree twice — vs $340/mo done in 3.
+// ~$800+ interest. You nearly pay for the spree twice. Vs $340/mo done in 3.
 private func cc05_theMinimumTrap() -> DecisionConfig {
     let startBalance = 1_000.0
     let apr = 0.24
@@ -422,12 +422,12 @@ private func cc05_theMinimumTrap() -> DecisionConfig {
         predictionOptions: ["About 5 months", "About 1.5 years", "About 5 years"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "Pick your payment strategy. The real revolving card runs your balance to zero — and clocks it.",
+        actionPrompt: "Pick your payment strategy. The real revolving card runs your balance to zero. And clocks it.",
         simulate: { action in
             guard case .pick(let c) = action else {
                 return DecisionOutcome(met: false, predicted: best.interest, actual: best.interest,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "$340/mo",
-                                       prompt: "Minimum payment — how long?")
+                                       prompt: "Minimum payment. How long?")
             }
             let result = runCard(payment: rule(c.id))
             let extra = result.interest - best.interest
@@ -443,17 +443,17 @@ private func cc05_theMinimumTrap() -> DecisionConfig {
                 feltCost: max(0, extra),
                 feltCostString: met
                     ? "Debt-free in \(timeStr) for just \(EcilyFormat.currency(result.interest)) interest. You barely fed the bank."
-                    : "It feels responsible, but it took \(timeStr) and \(EcilyFormat.currency(result.interest)) in interest — \(EcilyFormat.currency(extra)) more than the $340/mo plan. You nearly paid for the spree twice.",
+                    : "It feels responsible, but it took \(timeStr) and \(EcilyFormat.currency(result.interest)) in interest. \(EcilyFormat.currency(extra)) more than the $340/mo plan. You nearly paid for the spree twice.",
                 choiceLabel: c.label,
                 bestLabel: "$340/mo",
-                prompt: "Minimum payment — how long?",
+                prompt: "Minimum payment. How long?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             "The percent-of-balance minimum SHRINKS as the balance drops, so the bar barely moves. 'I'm paying it' and 'I'm paying it forever' are not the same thing."
         },
-        honestyNote: "Modeled at 24% APR with a 2%/$25 minimum — real card minimums and APRs vary by issuer."
+        honestyNote: "Modeled at 24% APR with a 2%/$25 minimum. Real card minimums and APRs vary by issuer."
     )
 }
 
@@ -490,7 +490,7 @@ private func cc06_theRollover() -> DecisionConfig {
             guard case .value(let rolloversRaw) = action else {
                 return DecisionOutcome(met: false, predicted: bestFees, actual: 0,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Credit-union PAL (28%)",
-                                       prompt: "Payday $45/2wk — what annual rate?")
+                                       prompt: "Payday $45/2wk. What annual rate?")
             }
             let rollovers = max(0, rolloversRaw.rounded())
             let feesPaid = feePerPeriod * rollovers
@@ -505,18 +505,18 @@ private func cc06_theRollover() -> DecisionConfig {
                 actual: feesPaid,
                 feltCost: max(0, extra),
                 feltCostString: met
-                    ? "You didn't roll. A credit-union PAL would've cost about \(EcilyFormat.currency(palInterest)) total — the trap never sprung."
+                    ? "You didn't roll. A credit-union PAL would've cost about \(EcilyFormat.currency(palInterest)) total. The trap never sprung."
                     : "After \(weeks) weeks you've paid \(EcilyFormat.currency(feesPaid)) in 'small fees' and STILL owe the full $300. The PAL ghost paid ~\(EcilyFormat.currency(palInterest)). That's \(EcilyFormat.currency(extra)) lost to a 391% rate.",
                 choiceLabel: "\(Int(rollovers)) rollovers",
                 bestLabel: "Credit-union PAL (28%)",
-                prompt: "Payday $45/2wk — what annual rate?",
+                prompt: "Payday $45/2wk. What annual rate?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "A $45 fee on $300 for two weeks is \(String(format: "%.0f%%", effectiveAPR * 100)) annualized. The principal never shrinks on a rollover — that frozen $300 is what 391% actually feels like."
+            "A $45 fee on $300 for two weeks is \(String(format: "%.0f%%", effectiveAPR * 100)) annualized. The principal never shrinks on a rollover. That frozen $300 is what 391% actually feels like."
         },
-        honestyNote: "Payday loans are state-regulated — some states cap or ban them. The 391% figure is the standard $45/$300/14-day example."
+        honestyNote: "Payday loans are state-regulated. Some states cap or ban them. The 391% figure is the standard $45/$300/14-day example."
     )
 }
 
@@ -533,7 +533,7 @@ private func cc07_freezeVsWatch() -> DecisionConfig {
     let scoreHitPerFraud = 70.0     // each fraudulent account trashes the score
     let cleanupPerFraud = 220.0     // ~200 hours / $ to unwind, modeled as cost
 
-    // Seeded per (bureau, round) "thief acts" outcome — deterministic & replayable,
+    // Seeded per (bureau, round) "thief acts" outcome. Deterministic & replayable,
     // never slot-machine RNG. With this seed the thief fires on most open rounds.
     func thiefActs(bureau b: Int, round r: Int) -> Bool {
         // Deterministic hash → fires when the mixed value is even-ish. Tuned so an
@@ -568,12 +568,12 @@ private func cc07_freezeVsWatch() -> DecisionConfig {
         predictionOptions: ["Checking your report weekly", "Setting a fraud alert", "Freezing all three bureaus"],
         predictionAnswerIndex: 2,
         choiceSpace: .fork(choices),
-        actionPrompt: "Pick your response. The timeline runs 4 rounds — the thief acts on every door you left open.",
+        actionPrompt: "Pick your response. The timeline runs 4 rounds. The thief acts on every door you left open.",
         simulate: { action in
             guard case .pick(let c) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Freeze all 3 bureaus now",
-                                       prompt: "What stops a thief — monitor or freeze?", actualFormat: .dollars)
+                                       prompt: "What stops a thief. Monitor or freeze?", actualFormat: .dollars)
             }
             let open = openBureaus(c.id)
             // Count seeded fraud accounts through the bureaus still open, over the rounds.
@@ -593,10 +593,10 @@ private func cc07_freezeVsWatch() -> DecisionConfig {
                 feltCost: cleanupCost,
                 feltCostString: met
                     ? "Every door shut in round 1. Zero fraudulent accounts opened. The thief found nothing."
-                    : "\(fraudAccounts) fraudulent account\(fraudAccounts == 1 ? "" : "s") opened through the door\(open == 1 ? "" : "s") you left open — about \(EcilyFormat.currency(cleanupCost)) and \(Int(scoreDamage.rounded())) score points to unwind. Monitoring watched it happen.",
+                    : "\(fraudAccounts) fraudulent account\(fraudAccounts == 1 ? "" : "s") opened through the door\(open == 1 ? "" : "s") you left open. About \(EcilyFormat.currency(cleanupCost)) and \(Int(scoreDamage.rounded())) score points to unwind. Monitoring watched it happen.",
                 choiceLabel: c.label,
                 bestLabel: "Freeze all 3 bureaus now",
-                prompt: "What stops a thief — monitor or freeze?",
+                prompt: "What stops a thief. Monitor or freeze?",
                 actualFormat: .dollars
             )
         },
@@ -613,7 +613,7 @@ private func cc07_freezeVsWatch() -> DecisionConfig {
 // Aim the extra dollar across them. REAL month-by-month multi-debt waterfall:
 // each debt accrues balance·rate/12, minimums paid, your extra applied per your
 // split, rolls into the next when one clears. Losable move: aim it at the
-// $9,000 CAR ("knock the scary one") or SPLIT evenly ("be fair") — both lose to
+// $9,000 CAR ("knock the scary one") or SPLIT evenly ("be fair"). Both lose to
 // avalanche (highest rate first) by real months and dollars.
 private func cc08_aimTheDollar() -> DecisionConfig {
     struct Debt { let id: String; let rate: Double; var balance: Double; let minRate: Double }
@@ -692,11 +692,11 @@ private func cc08_aimTheDollar() -> DecisionConfig {
         lessonID: "cc_08",
         archetype: .allocate,
         eyebrow: "AIM THE DOLLAR",
-        predictionPrompt: "You have an extra $150/mo. Aiming it ALL at the 26% store card vs splitting it evenly across all three — which finishes sooner and cheaper?",
+        predictionPrompt: "You have an extra $150/mo. Aiming it ALL at the 26% store card vs splitting it evenly across all three. Which finishes sooner and cheaper?",
         predictionOptions: ["All at the 26% store card", "Split evenly across all three", "Aim it at the biggest (car)"],
         predictionAnswerIndex: 0,
         choiceSpace: .allocate(buckets, total: extra),
-        actionPrompt: "Aim your extra $150/mo across the three debts. The real waterfall runs them all to zero — and races your plan against avalanche.",
+        actionPrompt: "Aim your extra $150/mo across the three debts. The real waterfall runs them all to zero. And races your plan against avalanche.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: avalanche.interest, actual: avalanche.interest,
@@ -717,10 +717,10 @@ private func cc08_aimTheDollar() -> DecisionConfig {
                 actual: result.interest,
                 feltCost: max(0, extraInterest),
                 feltCostString: met
-                    ? "You aimed at the highest rate first. Debt-free in \(result.months) months for \(EcilyFormat.currency(result.interest)) interest — the optimal run."
+                    ? "You aimed at the highest rate first. Debt-free in \(result.months) months for \(EcilyFormat.currency(result.interest)) interest. The optimal run."
                     : (splitEvenish
-                        ? "Splitting it 'fairly' fought every fire weakly: \(result.months) months and \(EcilyFormat.currency(result.interest)) interest — \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than avalanche."
-                        : "Aiming at \(dominantLabel) let the 26% and 22% cards keep compounding: \(result.months) months, \(EcilyFormat.currency(result.interest)) interest — \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than hitting the highest rate first."),
+                        ? "Splitting it 'fairly' fought every fire weakly: \(result.months) months and \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than avalanche."
+                        : "Aiming at \(dominantLabel) let the 26% and 22% cards keep compounding: \(result.months) months, \(EcilyFormat.currency(result.interest)) interest. \(EcilyFormat.currency(extraInterest)) and \(extraMonths) months worse than hitting the highest rate first."),
                 choiceLabel: splitEvenish ? "split it evenly" : "mostly \(dominantLabel)",
                 bestLabel: "All at the 26% store card",
                 prompt: "Aim all at 26% vs split evenly?",
@@ -728,9 +728,9 @@ private func cc08_aimTheDollar() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "Same $150, same debts — the ORDER changed the result. Avalanche (highest rate first) minimizes interest; spreading your fire or chasing the biggest balance both lose real months and dollars."
+            "Same $150, same debts. The ORDER changed the result. Avalanche (highest rate first) minimizes interest; spreading your fire or chasing the biggest balance both lose real months and dollars."
         },
-        honestyNote: "Modeled with each card's stated APR and a 2–3%/$25 minimum — your real minimums and rates set the exact months."
+        honestyNote: "Modeled with each card's stated APR and a 2-3%/$25 minimum. Your real minimums and rates set the exact months."
     )
 }
 
@@ -739,7 +739,7 @@ private func cc08_aimTheDollar() -> DecisionConfig {
 // YOU are the lender. Approve/deny three applicants; you only profit if they
 // repay. REAL underwriting: P(repay) is a deterministic function of DTI band +
 // payment history; bank P&L = Σ (interest earned if repay) − (principal lost if
-// default). Losable move: approve the shiny 780 whose debt eats 55% of income —
+// default). Losable move: approve the shiny 780 whose debt eats 55% of income.
 // DTI>43% defaults, your bank takes the loss. Score isn't capacity.
 private func cc09_beTheBank() -> DecisionConfig {
     struct Applicant {
@@ -762,7 +762,7 @@ private func cc09_beTheBank() -> DecisionConfig {
     let aRepay = repays(dti: 0.55, missedPayments: false)
     // B: high income but recent missed payments. Default.
     let bRepay = repays(dti: 0.20, missedPayments: true)
-    // C: modest income, on-time, DTI 22% — the actually-safe one. Repays.
+    // C: modest income, on-time, DTI 22%. The actually-safe one. Repays.
     let cRepay = repays(dti: 0.22, missedPayments: false)
 
     let applicants = [
@@ -791,16 +791,16 @@ private func cc09_beTheBank() -> DecisionConfig {
         lessonID: "cc_09",
         archetype: .sequence,
         eyebrow: "BE THE BANK",
-        predictionPrompt: "A 780-score applicant already spends 55% of income on debt payments. As the bank — approve or deny?",
-        predictionOptions: ["Approve — 780 is elite", "Deny — capacity is maxed", "Approve but charge more"],
+        predictionPrompt: "A 780-score applicant already spends 55% of income on debt payments. As the bank. Approve or deny?",
+        predictionOptions: ["Approve. 780 is elite", "Deny. Capacity is maxed", "Approve but charge more"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "You're the bank. Approve or deny each applicant. You only profit if they repay — then we tally your P&L.",
+        actionPrompt: "You're the bank. Approve or deny each applicant. You only profit if they repay. Then we tally your P&L.",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: bestPnL, actual: 0,
                                        feltCost: bestPnL, feltCostString: "", choiceLabel: "", bestLabel: "Approve only the low-DTI on-time payer",
-                                       prompt: "780 at 55% DTI — approve or deny?")
+                                       prompt: "780 at 55% DTI. Approve or deny?")
             }
             var pnl = 0.0
             for (i, a) in applicants.enumerated() {
@@ -819,18 +819,18 @@ private func cc09_beTheBank() -> DecisionConfig {
                 feltCostString: met
                     ? "You lent on CAPACITY, not the shiny score. Your bank cleared \(EcilyFormat.currency(pnl)) in profit."
                     : (pnl < 0
-                        ? "Your bank LOST \(EcilyFormat.currency(abs(pnl))). The 780 at 55% DTI couldn't absorb the payment and defaulted — exactly why a real bank would deny YOU for the same reason."
-                        : "Your bank made \(EcilyFormat.currency(pnl)) — \(EcilyFormat.currency(lost)) short of the best play. You either approved a defaulter or denied the safe payer."),
+                        ? "Your bank LOST \(EcilyFormat.currency(abs(pnl))). The 780 at 55% DTI couldn't absorb the payment and defaulted. Exactly why a real bank would deny YOU for the same reason."
+                        : "Your bank made \(EcilyFormat.currency(pnl)). \(EcilyFormat.currency(lost)) short of the best play. You either approved a defaulter or denied the safe payer."),
                 choiceLabel: "your approvals",
                 bestLabel: "Approve only the low-DTI on-time payer",
-                prompt: "780 at 55% DTI — approve or deny?",
+                prompt: "780 at 55% DTI. Approve or deny?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Approval is CAPACITY (debt-to-income) and the 5 Cs, not the score alone. A 780 with DTI over 43% defaults — and that same math is what a bank runs on YOUR application."
+            "Approval is CAPACITY (debt-to-income) and the 5 Cs, not the score alone. A 780 with DTI over 43% defaults. And that same math is what a bank runs on YOUR application."
         },
-        honestyNote: "Repay/default is a modeled deterministic rule (DTI>43% or missed payments → default) — real underwriting weighs more, but capacity is the spine."
+        honestyNote: "Repay/default is a modeled deterministic rule (DTI>43% or missed payments → default). Real underwriting weighs more, but capacity is the spine."
     )
 }
 
@@ -838,9 +838,9 @@ private func cc09_beTheBank() -> DecisionConfig {
 //
 // Your friend asks you to co-sign their $20,000 / $400-mo car loan. Choose: co-
 // sign, or offer an alternative. REAL DTI math: even on the PERFECT-payment
-// path, the $400 lands in YOUR DTI for the loan's life — when you apply for your
+// path, the $400 lands in YOUR DTI for the loan's life. When you apply for your
 // own mortgage, the cc_09 lender model recomputes your inflated DTI and shrinks
-// or denies you. Losable move: "it's just a signature" — it's already your debt.
+// or denies you. Losable move: "it's just a signature". It's already your debt.
 private func cc10_oneSignature() -> DecisionConfig {
     let yourIncomeMonthly = 4_000.0
     let yourExistingDebtMonthly = 880.0      // baseline DTI 22%
@@ -882,7 +882,7 @@ private func cc10_oneSignature() -> DecisionConfig {
             guard case .pick(let c) = action else {
                 return DecisionOutcome(met: false, predicted: baselineBorrowable, actual: baselineBorrowable,
                                        feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "Offer an alternative",
-                                       prompt: "Perfect-payment friend — does it affect you?")
+                                       prompt: "Perfect-payment friend. Does it affect you?")
             }
             let cosigned = (c.id == "cosign")
             // Even on the perfect-payment path, the $400 sits in your DTI.
@@ -898,17 +898,17 @@ private func cc10_oneSignature() -> DecisionConfig {
                 actual: borrowableNow,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "You kept your own capacity clear. Your DTI stays at \(EcilyFormat.percentage(yourDTI, decimals: 0)) — you still qualify to borrow \(EcilyFormat.currency(borrowableNow)) for your own place."
-                    : "Even though your friend paid PERFECTLY, the $400 sits in your DTI — it climbed to \(EcilyFormat.percentage(yourDTI, decimals: 0)). The lender shrank your mortgage by \(EcilyFormat.currency(lost)) — for someone else's car.",
+                    ? "You kept your own capacity clear. Your DTI stays at \(EcilyFormat.percentage(yourDTI, decimals: 0)). You still qualify to borrow \(EcilyFormat.currency(borrowableNow)) for your own place."
+                    : "Even though your friend paid PERFECTLY, the $400 sits in your DTI. It climbed to \(EcilyFormat.percentage(yourDTI, decimals: 0)). The lender shrank your mortgage by \(EcilyFormat.currency(lost)). For someone else's car.",
                 choiceLabel: c.label,
                 bestLabel: "Offer an alternative",
-                prompt: "Perfect-payment friend — does it affect you?",
+                prompt: "Perfect-payment friend. Does it affect you?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "A co-signer is a FULL debtor from day one. The payment lives in your DTI for the loan's life — quietly shrinking your own borrowing power even when every payment is on time. 'Just a signature' is false even when nothing goes wrong."
+            "A co-signer is a FULL debtor from day one. The payment lives in your DTI for the loan's life. Quietly shrinking your own borrowing power even when every payment is on time. 'Just a signature' is false even when nothing goes wrong."
         },
-        honestyNote: "DTI thresholds are modeled lender guidelines (~36–43%). In many — not all — states a lender can pursue the co-signer first; varies by state."
+        honestyNote: "DTI thresholds are modeled lender guidelines (~36-43%). In many. Not all. States a lender can pursue the co-signer first; varies by state."
     )
 }

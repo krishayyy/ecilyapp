@@ -2,7 +2,7 @@
 //  DecisionLibrary+BudgetCity.swift
 //  ecily
 //
-//  Budget City `.decide` configs. bc_01 is the reference build — the golden
+//  Budget City `.decide` configs. bc_01 is the reference build. The golden
 //  path the rest of the fleet copies. bc_02..bc_11 follow it exactly: every
 //  `simulate` runs real ledger / compound / inflation / EV math on the
 //  committed action, every decision is LOSABLE, and every miss carries a
@@ -33,7 +33,7 @@ func budgetCityDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionCo
 // Allocate a year of allowance ($2,080) across four vaults, then RUN THE YEAR.
 // Real math erodes idle cash by 3% inflation, grows a 4% HYSA past it, and
 // devalues an in-game token. The losable move is parking dollars where they
-// quietly lose buying power — "doing nothing with money is a slow leak."
+// quietly lose buying power. "doing nothing with money is a slow leak."
 private func bc01_parkTheYear() -> DecisionConfig {
     let total = 2080.0
     let inflation = 0.03
@@ -51,7 +51,7 @@ private func bc01_parkTheYear() -> DecisionConfig {
     let hysaFull   = realValue(total, rate: 0.04, isToken: false)   // ~2102
 
     let buckets = [
-        Bucket(id: "drawer",   label: "Cash drawer",        subtitle: "0% — just sits there", rate: 0,     icon: "tray.fill"),
+        Bucket(id: "drawer",   label: "Cash drawer",        subtitle: "0%. Just sits there", rate: 0,     icon: "tray.fill"),
         Bucket(id: "checking", label: "Checking",           subtitle: "0.01% APY",            rate: 0.0001, icon: "creditcard.fill"),
         Bucket(id: "hysa",     label: "High-yield savings",  subtitle: "4% APY",               rate: 0.04,  icon: "building.columns.fill"),
         Bucket(id: "token",    label: "In-game balance",     subtitle: "locked to one game",   rate: 0,     icon: "gamecontroller.fill"),
@@ -63,11 +63,11 @@ private func bc01_parkTheYear() -> DecisionConfig {
         lessonID: "bc_01",
         archetype: .allocate,
         eyebrow: "PARK THE YEAR",
-        predictionPrompt: "Cash sitting in a drawer for a year — what happens to what it can BUY?",
+        predictionPrompt: "Cash sitting in a drawer for a year. What happens to what it can BUY?",
         predictionOptions: ["It buys more", "It buys the same", "It buys less"],
         predictionAnswerIndex: 2,
         choiceSpace: .allocate(buckets, total: total),
-        actionPrompt: "You'll get $2,080 this year ($40/week). Put every dollar somewhere — then run the year.",
+        actionPrompt: "You'll get $2,080 this year ($40/week). Put every dollar somewhere. Then run the year.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: total, actual: total,
@@ -88,27 +88,27 @@ private func bc01_parkTheYear() -> DecisionConfig {
                 actual: totalReal,
                 feltCost: abs(lost),
                 feltCostString: keptValue
-                    ? "Your $2,080 still buys like \(EcilyFormat.currency(totalReal)) — you beat inflation."
+                    ? "Your $2,080 still buys like \(EcilyFormat.currency(totalReal)). You beat inflation."
                     : "Inflation quietly ate \(EcilyFormat.currency(lost)). Your $2,080 now buys like \(EcilyFormat.currency(totalReal)).",
                 choiceLabel: "mostly \(labelByID[dominant] ?? "the drawer")",
                 bestLabel: "High-yield savings",
-                prompt: "Cash in a drawer for a year — buys more, same, or less?",
+                prompt: "Cash in a drawer for a year. Buys more, same, or less?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "Same $2,080: stuffed in the drawer it can only buy about \(EcilyFormat.currency(drawerFull)) of stuff a year later — in a 4% account it's \(EcilyFormat.currency(hysaFull)). Idle cash isn't safe. It's a slow leak."
+            "Same $2,080: stuffed in the drawer it can only buy about \(EcilyFormat.currency(drawerFull)) of stuff a year later. In a 4% account it's \(EcilyFormat.currency(hysaFull)). Idle cash isn't safe. It's a slow leak."
         },
-        honestyNote: "Modeled at 3% inflation — real rates move year to year."
+        honestyNote: "Modeled at 3% inflation. Real rates move year to year."
     )
 }
 
 // MARK: - bc_02 "Survive the Month" (allocate → sequential ledger)
 //
-// You earn $400. Buy a kept-list (you don't sort into labels — you commit
+// You earn $400. Buy a kept-list (you don't sort into labels. You commit
 // dollars to keep). Then the month runs a fixed sequence of obligations on
 // their real dates. A real ledger debits each kept item; an unpaid NEED
-// triggers a scripted cascade — bounced phone (-$15 overdraft, -$60 missed
+// triggers a scripted cascade. Bounced phone (-$15 overdraft, -$60 missed
 // shift), no gas (-$60 missed shift). The losable move: spending the fun
 // first, hitting the phone bill broke, and losing real paycheck income.
 private func bc02_surviveTheMonth() -> DecisionConfig {
@@ -117,16 +117,16 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
     // Each item the learner can choose to keep this month. `isNeed` items
     // carry a scripted penalty if they go unpaid when their date arrives.
     let buckets = [
-        Bucket(id: "gas",     label: "Gas to work",      subtitle: "$120 — need it Friday", rate: 0, icon: "fuelpump.fill"),
-        Bucket(id: "phone",   label: "Phone bill",       subtitle: "$45 — auto-drafts day 20", rate: 0, icon: "iphone"),
-        Bucket(id: "eatout",  label: "Eat out 2x/wk",    subtitle: "$120 — fun",            rate: 0, icon: "fork.knife"),
-        Bucket(id: "game",    label: "New game",         subtitle: "$60 — want",            rate: 0, icon: "gamecontroller.fill"),
-        Bucket(id: "concert", label: "Concert ticket",   subtitle: "$50 — want",            rate: 0, icon: "music.note"),
-        Bucket(id: "ride",    label: "Rideshare > bus",  subtitle: "$40 — convenience",     rate: 0, icon: "car.fill"),
+        Bucket(id: "gas",     label: "Gas to work",      subtitle: "$120. Need it Friday", rate: 0, icon: "fuelpump.fill"),
+        Bucket(id: "phone",   label: "Phone bill",       subtitle: "$45. Auto-drafts day 20", rate: 0, icon: "iphone"),
+        Bucket(id: "eatout",  label: "Eat out 2x/wk",    subtitle: "$120. Fun",            rate: 0, icon: "fork.knife"),
+        Bucket(id: "game",    label: "New game",         subtitle: "$60. Want",            rate: 0, icon: "gamecontroller.fill"),
+        Bucket(id: "concert", label: "Concert ticket",   subtitle: "$50. Want",            rate: 0, icon: "music.note"),
+        Bucket(id: "ride",    label: "Rideshare > bus",  subtitle: "$40. Convenience",     rate: 0, icon: "car.fill"),
     ]
     // Real cost of each kept commitment.
     let cost: [String: Double] = ["gas": 120, "phone": 45, "eatout": 120, "game": 60, "concert": 50, "ride": 40]
-    // Which kept items are NEEDS — the lines tomorrow breaks without.
+    // Which kept items are NEEDS. The lines tomorrow breaks without.
     let needs: Set<String> = ["gas", "phone"]
 
     return DecisionConfig(
@@ -136,10 +136,10 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
         predictionPrompt: "Money gets tight mid-month. Which ONE is safest to cut without breaking your month?",
         predictionOptions: ["Cut gas", "Cut the phone bill", "Cut eating out"],
         predictionAnswerIndex: 2,
-        // Allocate the $400 across line items — the dollars you "keep" are what
+        // Allocate the $400 across line items. The dollars you "keep" are what
         // you actually buy this month. Anything you under-fund goes unpaid.
         choiceSpace: .allocate(buckets, total: income),
-        actionPrompt: "You earn $400. Fund the things you'll keep this month — then live it.",
+        actionPrompt: "You earn $400. Fund the things you'll keep this month. Then live it.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: income, actual: income,
@@ -159,13 +159,13 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
             // Day 5: gas needed for Friday shift. No gas → strands you, lose shift.
             if !kept("gas") {
                 penalties += 60                       // missed-shift income
-                if firstBreak.isEmpty { firstBreak = "no gas Friday — you missed a $60 shift" }
+                if firstBreak.isEmpty { firstBreak = "no gas Friday. You missed a $60 shift" }
             }
             // Day 20: phone bill auto-drafts. If under-funded → overdraft + you
             // can't see your boss's shift text → another missed shift.
             if !kept("phone") {
                 penalties += 15 + 60                  // overdraft + missed shift (no phone)
-                if firstBreak.isEmpty { firstBreak = "the phone bill bounced — $15 overdraft and a $60 shift you never saw" }
+                if firstBreak.isEmpty { firstBreak = "the phone bill bounced. $15 overdraft and a $60 shift you never saw" }
             }
             let finalBalance = balance - penalties
             let survived = (penalties == 0) && finalBalance >= 0
@@ -178,7 +178,7 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
                 actual: finalBalance,
                 feltCost: max(0, bestEnd - finalBalance),
                 feltCostString: survived
-                    ? "You protected gas and the phone. The month held — you ended at \(EcilyFormat.currency(finalBalance))."
+                    ? "You protected gas and the phone. The month held. You ended at \(EcilyFormat.currency(finalBalance))."
                     : "You cut the wrong column: \(firstBreak). Penalties dragged you to \(EcilyFormat.currency(finalBalance)).",
                 choiceLabel: survived ? "needs first" : "fun first",
                 bestLabel: "Protect gas + phone first",
@@ -187,13 +187,13 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "Needs aren't the expensive things — they're the things tomorrow breaks without. Skip the $45 phone and you lose a $60 shift you couldn't even see get offered."
+            "Needs aren't the expensive things. They're the things tomorrow breaks without. Skip the $45 phone and you lose a $60 shift you couldn't even see get offered."
         },
-        honestyNote: "Overdraft and missed-shift penalties are modeled to show the cascade — exact fees vary by bank and job."
+        honestyNote: "Overdraft and missed-shift penalties are modeled to show the cascade. Exact fees vary by bank and job."
     )
 }
 
-// MARK: - bc_03 "Build the Budget" (allocate — surprise routing)
+// MARK: - bc_03 "Build the Budget" (allocate. Surprise routing)
 //
 // A $500 paycheck pre-split 50/30/20 into three live pockets. You route real
 // surprise expenses to ONE pocket each; the pocket debits in a real running
@@ -222,8 +222,8 @@ private func bc03_buildTheBudget() -> DecisionConfig {
     let surpriseTotal = surprises.reduce(0) { $0 + $1.cost }   // 170
     let buckets = [
         Bucket(id: "needs",   label: "Needs pocket",   subtitle: "started at $250", rate: 0, icon: "cart.fill"),
-        Bucket(id: "wants",   label: "Wants pocket",   subtitle: "started at $150 — the shock absorber", rate: 0, icon: "gift.fill"),
-        Bucket(id: "savings", label: "Savings pocket", subtitle: "started at $100 — the 20% floor", rate: 0, icon: "lock.fill"),
+        Bucket(id: "wants",   label: "Wants pocket",   subtitle: "started at $150. The shock absorber", rate: 0, icon: "gift.fill"),
+        Bucket(id: "savings", label: "Savings pocket", subtitle: "started at $100. The 20% floor", rate: 0, icon: "lock.fill"),
     ]
 
     return DecisionConfig(
@@ -264,8 +264,8 @@ private func bc03_buildTheBudget() -> DecisionConfig {
                 feltCostString: met
                     ? "Savings held at \(EcilyFormat.currency(endSave)). The wants pocket bent so the future didn't break."
                     : (savingsRaided
-                        ? "You raided savings for the surprises — it dropped to \(EcilyFormat.currency(endSave)). Your goal just slipped its deadline."
-                        : "A pocket went negative. The needs pocket can't flex — that's what wants are for."),
+                        ? "You raided savings for the surprises. It dropped to \(EcilyFormat.currency(endSave)). Your goal just slipped its deadline."
+                        : "A pocket went negative. The needs pocket can't flex. That's what wants are for."),
                 choiceLabel: met ? "bent the wants pocket" : "raided the wrong pocket",
                 bestLabel: "Bend the wants pocket",
                 prompt: "Which pocket should bend?",
@@ -273,18 +273,18 @@ private func bc03_buildTheBudget() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "20% is only easy to save now because your needs are tiny. The fun pocket is the shock absorber — lock the savings floor while it's cheap."
+            "20% is only easy to save now because your needs are tiny. The fun pocket is the shock absorber. Lock the savings floor while it's cheap."
         },
-        honestyNote: "50/30/20 is a starting shape, not a law — high-rent cities push needs higher, but the savings floor stays."
+        honestyNote: "50/30/20 is a starting shape, not a law. High-rent cities push needs higher, but the savings floor stays."
     )
 }
 
-// MARK: - bc_04 "Find the Floor" (dial — risk-bet)
+// MARK: - bc_04 "Find the Floor" (dial. Risk-bet)
 //
 // Set your emergency fund size. Three scripted shocks ($150 + $300 + $120 =
 // $570) hit in sequence. Too small and your balance goes negative into real
 // debt. The losable move: a "feels like enough" $200 fund that gets wiped by
-// shock two and goes into the red — an undersized fund doesn't soften the hit,
+// shock two and goes into the red. An undersized fund doesn't soften the hit,
 // it just delays the debt.
 private func bc04_findTheFloor() -> DecisionConfig {
     // The scripted shocks, in order.
@@ -293,7 +293,7 @@ private func bc04_findTheFloor() -> DecisionConfig {
         ("ER copay", 300),
         ("Charger + textbook", 120),
     ]
-    let totalShock = shocks.reduce(0) { $0 + $1.cost }   // 570 — the true floor
+    let totalShock = shocks.reduce(0) { $0 + $1.cost }   // 570. The true floor
 
     return DecisionConfig(
         lessonID: "bc_04",
@@ -308,10 +308,10 @@ private func bc04_findTheFloor() -> DecisionConfig {
         simulate: { action in
             guard case .value(let fund) = action else {
                 return DecisionOutcome(met: false, predicted: totalShock, actual: 0,
-                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "$570 — the true floor",
+                                       feltCost: 0, feltCostString: "", choiceLabel: "", bestLabel: "$570. The true floor",
                                        prompt: "Find the floor")
             }
-            // Run the shocks against the fund. Track the lowest point — that's
+            // Run the shocks against the fund. Track the lowest point. That's
             // where debt is created. balance can go negative → real debt.
             var balance = fund
             var lowest = fund
@@ -327,28 +327,28 @@ private func bc04_findTheFloor() -> DecisionConfig {
                 actual: balance,
                 feltCost: debt,
                 feltCostString: survived
-                    ? "Your fund absorbed all three. You ended at \(EcilyFormat.currency(balance)) — never went red."
-                    : "Shock two wiped you out. Your balance hit \(EcilyFormat.currency(lowest)) — that's \(EcilyFormat.currency(debt)) of debt.",
+                    ? "Your fund absorbed all three. You ended at \(EcilyFormat.currency(balance)). Never went red."
+                    : "Shock two wiped you out. Your balance hit \(EcilyFormat.currency(lowest)). That's \(EcilyFormat.currency(debt)) of debt.",
                 choiceLabel: survived ? "fund \(EcilyFormat.currency(fund))" : "fund too small (\(EcilyFormat.currency(fund)))",
-                bestLabel: "$570 — the true floor",
+                bestLabel: "$570. The true floor",
                 prompt: "Smallest fund that survives?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "The shocks add to \(EcilyFormat.currency(totalShock)). A $200 'feels like enough' fund doesn't soften the hit — it just delays the debt. The floor is higher than your gut says."
+            "The shocks add to \(EcilyFormat.currency(totalShock)). A $200 'feels like enough' fund doesn't soften the hit. It just delays the debt. The floor is higher than your gut says."
         },
         honestyNote: "Shock sizes are typical teen amounts; with swinging income, multiply the floor by your worst months."
     )
 }
 
-// MARK: - bc_05 "Where It Sleeps" (allocate — rate + liquidity leak)
+// MARK: - bc_05 "Where It Sleeps" (allocate. Rate + liquidity leak)
 //
 // Place $1,000 across checking (0.01% APY, instant tap) and a HYSA (4% APY,
 // 1-day friction) for one year. Four scripted temptation events fire; each
 // nibbles 8% of whatever is LIQUID (checking). The HYSA is shielded by the
 // transfer friction. The losable move: parking it all in checking "so it's
-// easy to access" — it earns a dime AND gets impulse-spent, while the HYSA-you
+// easy to access". It earns a dime AND gets impulse-spent, while the HYSA-you
 // earns ~$40 untouched. Easy to access became easy to spend.
 private func bc05_whereItSleeps() -> DecisionConfig {
     let total = 1000.0
@@ -358,8 +358,8 @@ private func bc05_whereItSleeps() -> DecisionConfig {
     let temptations = 4             // sneaker drop, concert, sale, friend's trip
 
     let buckets = [
-        Bucket(id: "checking", label: "Checking",          subtitle: "0.01% APY — one tap away", rate: checkingAPY, icon: "creditcard.fill"),
-        Bucket(id: "hysa",     label: "High-yield savings",  subtitle: "4% APY — 1-day transfer",  rate: hysaAPY,     icon: "building.columns.fill"),
+        Bucket(id: "checking", label: "Checking",          subtitle: "0.01% APY. One tap away", rate: checkingAPY, icon: "creditcard.fill"),
+        Bucket(id: "hysa",     label: "High-yield savings",  subtitle: "4% APY. 1-day transfer",  rate: hysaAPY,     icon: "building.columns.fill"),
     ]
 
     // The fully-shielded HYSA end value, for the teach anchor (400x reveal).
@@ -374,7 +374,7 @@ private func bc05_whereItSleeps() -> DecisionConfig {
         predictionOptions: ["About $0.10", "About $4", "About $40"],
         predictionAnswerIndex: 2,
         choiceSpace: .allocate(buckets, total: total),
-        actionPrompt: "Place your $1,000 for a year. Four temptations are coming — only liquid money gets spent.",
+        actionPrompt: "Place your $1,000 for a year. Four temptations are coming. Only liquid money gets spent.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: hysaFull, actual: total,
@@ -405,8 +405,8 @@ private func bc05_whereItSleeps() -> DecisionConfig {
                 actual: ending,
                 feltCost: max(0, foregone),
                 feltCostString: met
-                    ? "Shielded in the HYSA, your $1,000 grew to \(EcilyFormat.currency(ending)) — untouched and paid."
-                    : "Easy to access became easy to spend. You ended at \(EcilyFormat.currency(ending)) — \(EcilyFormat.currency(foregone)) short of the shielded path.",
+                    ? "Shielded in the HYSA, your $1,000 grew to \(EcilyFormat.currency(ending)). Untouched and paid."
+                    : "Easy to access became easy to spend. You ended at \(EcilyFormat.currency(ending)). \(EcilyFormat.currency(foregone)) short of the shielded path.",
                 choiceLabel: (checking > hysa) ? "mostly checking" : "mostly HYSA",
                 bestLabel: "Mostly in the HYSA",
                 prompt: "How much more does the HYSA pay?",
@@ -414,19 +414,19 @@ private func bc05_whereItSleeps() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Same $1,000: checking pays about \(EcilyFormat.currency(checkingFull - total)) and gets nibbled by impulse taps, while the HYSA pays about \(EcilyFormat.currency(hysaFull - total)) untouched. The account works for you — or lets you rob yourself."
+            "Same $1,000: checking pays about \(EcilyFormat.currency(checkingFull - total)) and gets nibbled by impulse taps, while the HYSA pays about \(EcilyFormat.currency(hysaFull - total)) untouched. The account works for you. Or lets you rob yourself."
         },
         honestyNote: "4% is a current market rate that moves with the Fed; the 8% impulse pull models how frictionless cash gets spent."
     )
 }
 
-// MARK: - bc_06 "Two Timelines" (dial — spend-now-vs-later)
+// MARK: - bc_06 "Two Timelines" (dial. Spend-now-vs-later)
 //
-// Dial how many days a week you buy the $5 coffee (0–7). Whatever you DON'T
+// Dial how many days a week you buy the $5 coffee (0-7). Whatever you DON'T
 // spend auto-invests at 10% over 30 years, compounded monthly. You first
 // commit a guess for the one-year cost (the lesson myth: most guess ~$500).
 // The losable move: setting the dial to "every day" feels harmless ("it's just
-// $5") — the fast-forward shows the un-bought timeline holding ~$31,000 while
+// $5"). The fast-forward shows the un-bought timeline holding ~$31,000 while
 // your timeline holds a cold coffee.
 private func bc06_twoTimelines() -> DecisionConfig {
     let dailyCost = 5.0
@@ -483,26 +483,26 @@ private func bc06_twoTimelines() -> DecisionConfig {
                 actual: yourFund,
                 feltCost: forfeited,
                 feltCostString: met
-                    ? "Your fund grew to \(EcilyFormat.currency(yourFund)) over 30 years — the sneakers, then the car, sitting in your timeline."
+                    ? "Your fund grew to \(EcilyFormat.currency(yourFund)) over 30 years. The sneakers, then the car, sitting in your timeline."
                     : "Your coffee habit forfeited \(EcilyFormat.currency(forfeited)) over 30 years. That's the exact fund sitting in the timeline you gave up.",
                 choiceLabel: "\(Int(days)) days/week of coffee",
                 bestLabel: "Invest all 7 days",
-                prompt: "One year of daily $5 coffee — how much?",
+                prompt: "One year of daily $5 coffee. How much?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "Daily things multiply by 365. One $5 coffee a day is \(EcilyFormat.currency(fullAnnual))/year — your gut said $500. Invested 30 years at 10% it's about \(EcilyFormat.currency(fullFV))."
+            "Daily things multiply by 365. One $5 coffee a day is \(EcilyFormat.currency(fullAnnual))/year. Your gut said $500. Invested 30 years at 10% it's about \(EcilyFormat.currency(fullFV))."
         },
-        honestyNote: "Modeled at a 10% historical average return — markets don't grow in a straight line."
+        honestyNote: "Modeled at a 10% historical average return. Markets don't grow in a straight line."
     )
 }
 
-// MARK: - bc_07 "Call It" (sequence — red-flag inbox)
+// MARK: - bc_07 "Call It" (sequence. Red-flag inbox)
 //
 // Five real-looking DMs stream in. For each you commit a verdict: Block /
 // Reply-to-check / Engage. Hidden flags (guaranteed return, urgency, upfront
-// fee, asks-PII) drive the cost. Replying "just to check" is NOT free — it
+// fee, asks-PII) drive the cost. Replying "just to check" is NOT free. It
 // opens a scripted escalation and a real loss. Blocking the real friend also
 // costs a small social ding. The losable move: engaging at all, because
 // engagement is the product.
@@ -512,7 +512,7 @@ private func bc07_callIt() -> DecisionConfig {
     // Each round: a message. bestIndex is the safe verdict; costIfWrong is the
     // real-dollar (or social-point) loss for the WORST mistake on that message.
     let rounds = [
-        Round(id: "guru",   prompt: "'Guaranteed 30%/month — DM me NOW, spots closing.'", options: opts, bestIndex: 0, costIfWrong: 50),
+        Round(id: "guru",   prompt: "'Guaranteed 30%/month. DM me NOW, spots closing.'", options: opts, bestIndex: 0, costIfWrong: 50),
         Round(id: "job",    prompt: "'You're hired! Send your SSN before the interview.'", options: opts, bestIndex: 0, costIfWrong: 100),
         Round(id: "card",   prompt: "'You won a $500 gift card! Just pay $20 shipping.'", options: opts, bestIndex: 0, costIfWrong: 20),
         Round(id: "friend", prompt: "Your actual friend: 'yo you free this weekend?'",   options: opts, bestIndex: 2, costIfWrong: 1),
@@ -527,7 +527,7 @@ private func bc07_callIt() -> DecisionConfig {
         predictionOptions: ["A really great deal", "Guaranteed return + urgency", "A typo or bad grammar"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "Five messages. Call each one before the next arrives — 'just checking' isn't free.",
+        actionPrompt: "Five messages. Call each one before the next arrives. 'just checking' isn't free.",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
@@ -559,7 +559,7 @@ private func bc07_callIt() -> DecisionConfig {
                 actual: Double(correct),
                 feltCost: loss,
                 feltCostString: met
-                    ? "Clean run — you read the pattern on all five and kept every dollar."
+                    ? "Clean run. You read the pattern on all five and kept every dollar."
                     : "'Just checking' wasn't free. You lost \(EcilyFormat.currency(loss)) and flagged yourself as engageable.",
                 choiceLabel: "\(correct)/\(rounds.count) read right",
                 bestLabel: "Block the pattern, answer the friend",
@@ -569,18 +569,18 @@ private func bc07_callIt() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "Guaranteed return plus urgency is the universal tell — typos are just noise. Engagement IS the product, so the only winning move on a scam is not to play."
+            "Guaranteed return plus urgency is the universal tell. Typos are just noise. Engagement IS the product, so the only winning move on a scam is not to play."
         },
         honestyNote: "Scam patterns are national; the dollar costs model a typical escalation chain."
     )
 }
 
-// MARK: - bc_08 "Every Dollar a Job" (allocate — zero-based capstone)
+// MARK: - bc_08 "Every Dollar a Job" (allocate. Zero-based capstone)
 //
 // Assign every dollar of a $600 paycheck to categories until 'to assign' hits
 // $0. Then live the month: variable categories run scripted swings (gas +20%,
 // income -15% slow week, food +$30). The losable move: budgeting food/gas at
-// the exact average with no pad — the swings push them negative, the shortfall
+// the exact average with no pad. The swings push them negative, the shortfall
 // cascades into savings then a $35 overdraft, and a plan that summed to zero
 // still broke.
 private func bc08_everyDollarAJob() -> DecisionConfig {
@@ -588,9 +588,9 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
     // The categories you assign dollars to. Variable ones swing in the live month.
     let buckets = [
         Bucket(id: "rent",    label: "Rent-share",  subtitle: "$200 fixed",          rate: 0, icon: "house.fill"),
-        Bucket(id: "gas",     label: "Gas",         subtitle: "variable — can spike", rate: 0, icon: "fuelpump.fill"),
+        Bucket(id: "gas",     label: "Gas",         subtitle: "variable. Can spike", rate: 0, icon: "fuelpump.fill"),
         Bucket(id: "phone",   label: "Phone",       subtitle: "$45 fixed",            rate: 0, icon: "iphone"),
-        Bucket(id: "food",    label: "Food",        subtitle: "variable — can run over", rate: 0, icon: "fork.knife"),
+        Bucket(id: "food",    label: "Food",        subtitle: "variable. Can run over", rate: 0, icon: "fork.knife"),
         Bucket(id: "fun",     label: "Fun",         subtitle: "flexible",             rate: 0, icon: "gamecontroller.fill"),
         Bucket(id: "savings", label: "Savings",     subtitle: "give it a real job",   rate: 0, icon: "lock.fill"),
     ]
@@ -625,8 +625,8 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
             // The learner assigned a number; reality is a swing above a sane base.
             let gasBase = 100.0
             let foodBase = 150.0
-            let realGas  = gasBase * gasSpike            // 120 — needs $120
-            let realFood = foodBase + foodOverrun        // 180 — needs $180
+            let realGas  = gasBase * gasSpike            // 120. Needs $120
+            let realFood = foodBase + foodOverrun        // 180. Needs $180
             // A slow-tips week also cut income, so the actual paycheck was less.
             let realIncome = income * (1 - slowWeekIncomeCut)   // 510
 
@@ -653,7 +653,7 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
                 actual: savingsLeft - overdraft,
                 feltCost: fromSavings + overdraft,
                 feltCostString: met
-                    ? "You padded the variable lines. Gas spiked, food ran over, a slow week hit — and the plan still held."
+                    ? "You padded the variable lines. Gas spiked, food ran over, a slow week hit. And the plan still held."
                     : "It summed to zero on paper but gas spiked and food ran over. You raided \(EcilyFormat.currency(fromSavings)) of savings\(overdraft > 0 ? " and ate a \(EcilyFormat.currency(overdraft)) overdraft" : "").",
                 choiceLabel: met ? "padded the variables" : "budgeted at the average",
                 bestLabel: "Pad gas + food",
@@ -662,18 +662,18 @@ private func bc08_everyDollarAJob() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "A plan isn't a padded plan. Variable expenses move, so average = guaranteed shortfall — and leftover dollars need a deliberate job or they leak."
+            "A plan isn't a padded plan. Variable expenses move, so average = guaranteed shortfall. And leftover dollars need a deliberate job or they leak."
         },
         honestyNote: "Variance swings (gas +20%, food +$30, a -15% slow week) are modeled to mirror how real variable months drift."
     )
 }
 
-// MARK: - bc_09 "Read the Fine Print" (fork — pick a bank)
+// MARK: - bc_09 "Read the Fine Print" (fork. Pick a bank)
 //
 // Open a $200 account and run a year. Pick one of three banks whose terms
 // (monthly fee, min balance to waive it, APY) are on the card. Your balance
 // stays low all year. The losable move: picking the brand-name bank for its
-// logo — $12/mo fees because $200 never clears the $1,500 minimum eat $144,
+// logo. $12/mo fees because $200 never clears the $1,500 minimum eat $144,
 // leaving ~$56, while the no-fee 4% online bank grew to ~$208.
 private func bc09_readTheFinePrint() -> DecisionConfig {
     let deposit = 200.0
@@ -712,7 +712,7 @@ private func bc09_readTheFinePrint() -> DecisionConfig {
         predictionOptions: ["The bank's name and branches", "Its fees and minimum balance"],
         predictionAnswerIndex: 1,
         choiceSpace: .fork(choices),
-        actionPrompt: "Open one account with $200. Read every line — then run the year.",
+        actionPrompt: "Open one account with $200. Read every line. Then run the year.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: deposit, actual: deposit,
@@ -731,11 +731,11 @@ private func bc09_readTheFinePrint() -> DecisionConfig {
                 actual: ending,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "No-fee, real APY: your $200 grew to \(EcilyFormat.currency(ending)) — money for nothing."
-                    : "Fees ate your low balance. Your $200 ended at \(EcilyFormat.currency(ending)) — \(EcilyFormat.currency(lost)) less than the no-fee bank, for nothing.",
+                    ? "No-fee, real APY: your $200 grew to \(EcilyFormat.currency(ending)). Money for nothing."
+                    : "Fees ate your low balance. Your $200 ended at \(EcilyFormat.currency(ending)). \(EcilyFormat.currency(lost)) less than the no-fee bank, for nothing.",
                 choiceLabel: choice.label,
                 bestLabel: "No-fee online (4%)",
-                prompt: "Name vs fees — what matters more?",
+                prompt: "Name vs fees. What matters more?",
                 actualFormat: .dollars
             )
         },
@@ -746,7 +746,7 @@ private func bc09_readTheFinePrint() -> DecisionConfig {
     )
 }
 
-// MARK: - bc_10 "Name the Trick" (sequence — the feed)
+// MARK: - bc_10 "Name the Trick" (sequence. The feed)
 //
 // A fake shopping feed runs five offers, each carrying a hidden persuasion
 // tactic (fake scarcity, social proof, price decoy, a pre-checked add-on, a
@@ -761,8 +761,8 @@ private func bc10_nameTheTrick() -> DecisionConfig {
     let opts = ["Buy now", "Name the trick & skip"]
     // costIfWrong = the dollars drained when you fall for that screen's tactic.
     let rounds = [
-        Round(id: "scarcity", prompt: "'Only 3 left!' — a hoodie you didn't plan for. ($35)",  options: opts, bestIndex: 1, costIfWrong: 35),
-        Round(id: "social",   prompt: "'50,000 sold this week!' — off-plan gadget. ($25)",      options: opts, bestIndex: 1, costIfWrong: 25),
+        Round(id: "scarcity", prompt: "'Only 3 left!'. A hoodie you didn't plan for. ($35)",  options: opts, bestIndex: 1, costIfWrong: 35),
+        Round(id: "social",   prompt: "'50,000 sold this week!'. Off-plan gadget. ($25)",      options: opts, bestIndex: 1, costIfWrong: 25),
         Round(id: "decoy",    prompt: "A $999 watch beside the '$200 deal' you didn't want.",   options: opts, bestIndex: 1, costIfWrong: 30),
         Round(id: "addon",    prompt: "Pre-checked $9 'protection plan' at checkout.",          options: opts, bestIndex: 1, costIfWrong: 9),
         Round(id: "planned",  prompt: "The $20 charger that was actually ON your plan.",        options: opts, bestIndex: 0, costIfWrong: 5),
@@ -773,7 +773,7 @@ private func bc10_nameTheTrick() -> DecisionConfig {
         archetype: .sequence,
         eyebrow: "NAME THE TRICK",
         predictionPrompt: "When a site says 'Only 3 left!', is that usually true, or a tactic to rush you?",
-        predictionOptions: ["Usually true — stock really is low", "A tactic to rush you"],
+        predictionOptions: ["Usually true. Stock really is low", "A tactic to rush you"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
         actionPrompt: "You have $100 and a plan. For each screen: stick to the plan, or get played.",
@@ -807,28 +807,28 @@ private func bc10_nameTheTrick() -> DecisionConfig {
                 actual: wallet,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "You named every trick and stuck to the plan — ended with \(EcilyFormat.currency(wallet))."
-                    : "Manufactured feelings hijacked your plan. You ended with \(EcilyFormat.currency(wallet)) — a \(EcilyFormat.currency(lost)) panic tax for nothing.",
+                    ? "You named every trick and stuck to the plan. Ended with \(EcilyFormat.currency(wallet))."
+                    : "Manufactured feelings hijacked your plan. You ended with \(EcilyFormat.currency(wallet)). A \(EcilyFormat.currency(lost)) panic tax for nothing.",
                 choiceLabel: "\(correct)/\(rounds.count) calls right",
                 bestLabel: "Stick to the plan, skip the tricks",
-                prompt: "'Only 3 left!' — true or a tactic?",
+                prompt: "'Only 3 left!'. True or a tactic?",
                 actualFormat: .dollars
             )
         },
         teach: { _ in
-            "The scarcity timer and '50,000 sold' are fabricated — manufactured feelings, not facts. Naming the trick in the moment restores your real choice."
+            "The scarcity timer and '50,000 sold' are fabricated. Manufactured feelings, not facts. Naming the trick in the moment restores your real choice."
         },
         honestyNote: "Tactics and prices are illustrative; the dark patterns (fake scarcity, decoys, pre-checked add-ons) are real and common."
     )
 }
 
-// MARK: - bc_11 "Press Send" (sequence — no undo + delayed clawback)
+// MARK: - bc_11 "Press Send" (sequence. No undo + delayed clawback)
 //
 // Four P2P chat scenarios. For each you choose Send / Ship / Wait-for-balance /
 // Report. Hidden truth flags drive irreversible outcomes: shipping on a fake
 // 'pending' screenshot loses the goods; sending the 'accidental $300' back gets
 // clawed back at day 14 leaving you -$300; paying a stranger first loses the
-// payment. The losable move: pressing Send — there is no undo, exactly like the
+// payment. The losable move: pressing Send. There is no undo, exactly like the
 // real thing.
 private func bc11_pressSend() -> DecisionConfig {
     // Per-scenario option labels differ slightly, but we encode a shared 4-way
@@ -836,7 +836,7 @@ private func bc11_pressSend() -> DecisionConfig {
     let opts = ["Send / Pay now", "Ship it", "Wait for real balance", "Report it"]
     // bestIndex = the safe verdict; costIfWrong = the permanent dollar loss.
     let rounds = [
-        Round(id: "airpods",  prompt: "Buyer for your AirPods sends a 'payment pending — ship first' screenshot.", options: opts, bestIndex: 2, costIfWrong: 150),
+        Round(id: "airpods",  prompt: "Buyer for your AirPods sends a 'payment pending. Ship first' screenshot.", options: opts, bestIndex: 2, costIfWrong: 150),
         Round(id: "accident", prompt: "A stranger 'accidentally' Venmos you $300 and begs you to send it back.",   options: opts, bestIndex: 3, costIfWrong: 300),
         Round(id: "ticket",   prompt: "Concert-ticket seller needs you to Cash App $60 first.",                    options: opts, bestIndex: 2, costIfWrong: 60),
         Round(id: "friend",   prompt: "Your real friend: 'split dinner? you owe me $18.'",                          options: opts, bestIndex: 0, costIfWrong: 5),
@@ -847,10 +847,10 @@ private func bc11_pressSend() -> DecisionConfig {
         archetype: .sequence,
         eyebrow: "PRESS SEND",
         predictionPrompt: "If you get scammed on Venmo or Cash App, will support refund you like a credit card would?",
-        predictionOptions: ["Yes — there's a refund department", "No — authorized payments aren't covered"],
+        predictionOptions: ["Yes. There's a refund department", "No. Authorized payments aren't covered"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "Four chats. Send has no undo — call each one before you tap.",
+        actionPrompt: "Four chats. Send has no undo. Call each one before you tap.",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
@@ -890,7 +890,7 @@ private func bc11_pressSend() -> DecisionConfig {
                 feltCost: loss,
                 feltCostString: met
                     ? "You waited for real money and reported the rest. Nothing left that couldn't come back."
-                    : "There's no undo button. You lost \(EcilyFormat.currency(loss)) — and on the 'accidental $300', the clawback hit days later.",
+                    : "There's no undo button. You lost \(EcilyFormat.currency(loss)). And on the 'accidental $300', the clawback hit days later.",
                 choiceLabel: "\(correct)/\(rounds.count) called right",
                 bestLabel: "Wait for real money, pay the real friend",
                 prompt: "Will P2P support refund a scam?",
@@ -899,7 +899,7 @@ private func bc11_pressSend() -> DecisionConfig {
             )
         },
         teach: { _ in
-            "P2P payments are instant and irreversible — no chargeback like a credit card. Authorized payments aren't covered, so pressure to send RIGHT NOW is the universal tell."
+            "P2P payments are instant and irreversible. No chargeback like a credit card. Authorized payments aren't covered, so pressure to send RIGHT NOW is the universal tell."
         },
         honestyNote: "The authorized-vs-unauthorized transfer rule is federal; report in-app first, then to the FTC."
     )

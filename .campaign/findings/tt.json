@@ -1,0 +1,30 @@
+[
+  {
+    "lessonID": "tt_04",
+    "severity": "critical",
+    "rubric": "verdict-honesty",
+    "issue": "The engine computes net = gross 1000 - 9% withholding (90) - 7.65% FICA (76.50) = $833.50. But the predicted-correct number everywhere is $846: predictionOptions = ['The full $1,000','About $950','About $846'] with predictionAnswerIndex = 2, the code comment says 'net \u2248 $846', and bestLabel = 'Budget on net (~833.50)' renders fine but the prediction/teach anchor to 846. The killer: met = (committedSpend - net <= 0.5). A learner who internalizes the 'correct' prediction and budgets the $846 they were told is right gets shortfall = 846 - 833.50 = $12.50 > 0.5 \u2192 met:FALSE, an overdraft stamp, and felt copy claiming they came up short \u2014 for picking the answer the lesson told them was correct. The verdict and prediction are wired to a dollar figure the simulate() math never produces.",
+    "fix": "Make the copy match the engine. Either (a) change withholding to ~7.7% so net lands at the advertised ~$846 (1000 - 76.50 - 77.5 = $846), updating the 9%/$90 line and honestyNote; or (b) keep 9% withholding and change predictionOptions[2], predictionAnswerIndex target text, the '\u2248 $846' comment, and the felt strings to '$833.50' / 'about $834'. The json design doc itself says '$76.50 FICA + ~$77 withholding gone' = $846.50, so option (a) (7.7% withholding) matches the original intent."
+  },
+  {
+    "lessonID": "tt_03",
+    "severity": "high",
+    "rubric": "verdict-honesty",
+    "issue": "The 'file_fica' choice models a learner who believes FICA is refundable: predicted = box2+box4+box6 = $1,412, received = realRefund = $800. met is set as `abs(received - realRefund) < 1 && choice.id != \"dont_file\"`, which evaluates to TRUE because received ($800) == realRefund ($800). So a learner who committed to the WRONG belief (that ~$1,400 comes back) gets a GREEN verdict, even though feltCost = abs(predicted - received) = $612 and predicted ($1,412) != actual ($800). Green should not flash on a held misconception with a nonzero feltCost. met is keyed off what the math returns rather than whether the committed belief was right.",
+    "fix": "Tie met to the committed prediction, not the auto-corrected receipt: e.g. `met = abs(predicted - realRefund) < 1`. The file_800 path (predicted=actual=800) stays met:true; file_fica (predicted 1412) becomes met:false with the $612 feltCost it already computes; dont_file stays met:false. This makes the verdict honest about the FICA misconception."
+  },
+  {
+    "lessonID": "tt_07",
+    "severity": "high",
+    "rubric": "prediction-honesty",
+    "issue": "caTax($60,000) over the embedded CA brackets (standard deduction $5,540) computes to $1,898.20. But the choice label reads 'California \u2014 about $2,500/yr', predictionOptions = ['~$8,000 (13.3% of it)','~$4,000','~$2,500'] and predictionAnswerIndex = 2 ('~$2,500'). Reality is ~$600 (24%) below the number the learner is steered to as correct. The ca_real felt string does print the real $1,898.20, so the screen contradicts its own label/prediction. Separately, ca_real returns met:true with feltCost = abs(caHeadline - actual) = |7980 - 1898| = $6,082 \u2014 a huge feltCost stapled to a 'good' (green) pick, which is misleading.",
+    "fix": "Align the anchor to the computed value: change the choice subtitle/label to 'about $1,900/yr', and change predictionOptions[2] + the teach copy to '~$1,900' (or '~$2,000'). Or, if ~$2,500 is the desired teaching number, raise the modeled income or drop the CA standard deduction so caTax actually lands near $2,500. Also set ca_real's feltCost to 0 (it's the correct, met:true pick) instead of the $6,082 gap to the headline."
+  },
+  {
+    "lessonID": "tt_02",
+    "severity": "medium",
+    "rubric": "finance-accuracy",
+    "issue": "withheldDefault = marginalTax(13000-16100\u21920) + marginalTax(13000-16100\u21920) = $0, and trueTax = marginalTax(26000-16100=9900) = $990, so the default-W-4 path yields owe $990. The felt copy uses currency(-balance) so it correctly says 'owe $990' \u2014 internally consistent. The problem is twofold: (1) the design intent (tt.json decisionYouCanLose/badChoiceAndCost/feltConsequence) repeatedly says the default under-withholds by '~$200' and shows 'YOU OWE $200', so the shipped number is 5x the documented design; (2) modeling each $13k job as withholding exactly $0 overstates the shortfall \u2014 real single-filer W-4 default tables do withhold a small amount at $13k, so a realistic combined bill a teen would actually see is closer to a few hundred dollars, not $990. A teen could internalize 'two part-time jobs = a surprise ~$1,000 IRS bill' as fact.",
+    "fix": "Decide the canonical number and make doc + engine agree. To match the ~$200 design intent and reality, model a small default withholding per job (e.g. withholding \u2248 tax computed at the per-job rate without giving each job a full standard deduction, or a flat table approximation) so balance lands near -$200; then the felt/teach strings (which already read off balance) auto-correct. Keep the honestyNote that real W-4 tables only approximate this. Update tt.json if $990 is intentionally kept."
+  }
+]

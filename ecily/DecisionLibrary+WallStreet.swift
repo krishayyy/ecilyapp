@@ -2,11 +2,11 @@
 //  DecisionLibrary+WallStreet.swift
 //  ecily
 //
-//  Wall Street `.decide` configs — ws_01..ws_11. Each is true manipulation:
+//  Wall Street `.decide` configs. Ws_01..ws_11. Each is true manipulation:
 //  the learner commits a belief, commits an action, and a `simulate` closure
 //  runs GENUINE finance math (compounding, surprise-pricing, fee drag, tax
 //  slices, employer match, bond present-value) on that committed action. At
-//  least one path in every lesson is LOSABLE — a worse number falls out of the
+//  least one path in every lesson is LOSABLE. A worse number falls out of the
 //  math, never a hardcoded constant.
 //
 //  Structure mirrors DecisionLibrary+BudgetCity.swift (the bc_01 golden path):
@@ -37,11 +37,11 @@ func wallStreetDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionCo
     }
 }
 
-// MARK: - ws_01 "Own the Slice" (fork) — PRICE VS VALUE
+// MARK: - ws_01 "Own the Slice" (fork). PRICE VS VALUE
 //
 // Two firms earn the IDENTICAL $4/share and grow earnings the same 10%. One
 // trades at $60 (P/E 15), one at $40 (P/E 10). Both re-rate toward a fair
-// anchor multiple, so they END at the same price — your return is decided
+// anchor multiple, so they END at the same price. Your return is decided
 // purely by the price you PAID. Losable move: buying the hyped $60 share
 // because the logo felt familiar, then watching it slide as it re-rates down.
 private func ws01_ownTheSlice() -> DecisionConfig {
@@ -68,7 +68,7 @@ private func ws01_ownTheSlice() -> DecisionConfig {
         archetype: .fork,
         eyebrow: "PRICE VS VALUE",
         predictionPrompt: "Two companies earn the exact same money and grow it the same. One costs $60 a share, one costs $40. Which makes you more over the next year?",
-        predictionOptions: ["The $60 one", "The $40 one", "No difference — same kind of company"],
+        predictionOptions: ["The $60 one", "The $40 one", "No difference. Same kind of company"],
         predictionAnswerIndex: 1,
         choiceSpace: .fork(choices),
         actionPrompt: "You have $300 of birthday money. Pick one, then run one honest year of earnings.",
@@ -76,7 +76,7 @@ private func ws01_ownTheSlice() -> DecisionConfig {
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0, feltCost: 0,
                                        feltCostString: "", choiceLabel: "", bestLabel: "Buy the rival",
-                                       prompt: "Which makes more — the $60 share or the $40 share?")
+                                       prompt: "Which makes more. The $60 share or the $40 share?")
             }
             let entry: Double
             let label: String
@@ -95,9 +95,9 @@ private func ws01_ownTheSlice() -> DecisionConfig {
                 let missed = bestGain
                 return DecisionOutcome(
                     met: false, predicted: cash, actual: cash, feltCost: missed,
-                    feltCostString: "You sat in cash. The $40 buyer turned $300 into \(EcilyFormat.currency(bestEnd)) — you left \(EcilyFormat.currency(missed)) on the table.",
+                    feltCostString: "You sat in cash. The $40 buyer turned $300 into \(EcilyFormat.currency(bestEnd)). You left \(EcilyFormat.currency(missed)) on the table.",
                     choiceLabel: "waiting in cash", bestLabel: "Buy the rival at $40",
-                    prompt: "Which makes more — the $60 share or the $40 share?",
+                    prompt: "Which makes more. The $60 share or the $40 share?",
                     actualFormat: .dollars)
             }
 
@@ -109,37 +109,37 @@ private func ws01_ownTheSlice() -> DecisionConfig {
 
             let costString: String
             if choice.id == "buyHype" {
-                costString = "Your 5 shares slid from $60 to \(EcilyFormat.currency(endPrice)) as the market noticed you overpaid for $4 of earnings. You're at \(EcilyFormat.currency(endValue)) — \(EcilyFormat.currency(cost)) behind the kid who bought the identical rival at $40."
+                costString = "Your 5 shares slid from $60 to \(EcilyFormat.currency(endPrice)) as the market noticed you overpaid for $4 of earnings. You're at \(EcilyFormat.currency(endValue)). \(EcilyFormat.currency(cost)) behind the kid who bought the identical rival at $40."
             } else {
-                costString = "You bought the same $4 of earnings for $40. Re-rating up to \(EcilyFormat.currency(endPrice)) turned $300 into \(EcilyFormat.currency(endValue)) — the best play."
+                costString = "You bought the same $4 of earnings for $40. Re-rating up to \(EcilyFormat.currency(endPrice)) turned $300 into \(EcilyFormat.currency(endValue)). The best play."
             }
 
             return DecisionOutcome(
                 met: met, predicted: cash, actual: endValue, feltCost: abs(cost),
                 feltCostString: costString,
                 choiceLabel: label, bestLabel: "Buy the rival at $40",
-                prompt: "Which makes more — the $60 share or the $40 share?",
+                prompt: "Which makes more. The $60 share or the $40 share?",
                 actualFormat: .dollars)
         },
         teach: { outcome in
-            "Both companies earned the same and ended at the same price (\(EcilyFormat.currency(endPrice))). The only thing that changed your return was what you PAID. Price is not value — overpaying for a great business still loses."
+            "Both companies earned the same and ended at the same price (\(EcilyFormat.currency(endPrice))). The only thing that changed your return was what you PAID. Price is not value. Overpaying for a great business still loses."
         },
-        honestyNote: "Modeled at 10% earnings growth re-rating to a fair P/E of 11 — real multiples wander, the price-vs-value gap is the point."
+        honestyNote: "Modeled at 10% earnings growth re-rating to a fair P/E of 11. Real multiples wander, the price-vs-value gap is the point."
     )
 }
 
-// MARK: - ws_02 "Price the Surprise" (fork → wager) — PRICE THE SURPRISE
+// MARK: - ws_02 "Price the Surprise" (fork → wager). PRICE THE SURPRISE
 //
 // Earnings night. The crowd already expects +30% growth (priced in). You hold
 // 4 shares at $100. Choice: SELL before, HOLD, or BUY MORE on "great news."
-// The actual print is +20% — genuinely good, but a -10pt MISS vs expectations,
+// The actual print is +20%. Genuinely good, but a -10pt MISS vs expectations,
 // so the price GAPS DOWN. Losable move: buying more on obviously-good news
 // that was already in the price. The gap falls out of the surprise formula.
 private func ws02_priceTheSurprise() -> DecisionConfig {
     let priceBefore = 100.0
     let heldShares = 4.0
     let expectedGrowth = 0.30   // the visible "whisper"
-    let actualGrowth = 0.20     // revealed after the bell — a beat, but a miss vs 30%
+    let actualGrowth = 0.20     // revealed after the bell. A beat, but a miss vs 30%
     let k = 0.7                 // surprise sensitivity
 
     // Gap closes the surprise only: -10pt surprise → ~-7% move.
@@ -185,11 +185,11 @@ private func ws02_priceTheSurprise() -> DecisionConfig {
             let costString: String
             switch choice.id {
             case "buyMore":
-                costString = "Earnings beat by 20% — a record year — and the stock still gapped to \(EcilyFormat.currency(priceAfter)) because the crowd needed 30%. You doubled to 8 shares at the worst moment: down \(EcilyFormat.currency(cost))."
+                costString = "Earnings beat by 20%. A record year. And the stock still gapped to \(EcilyFormat.currency(priceAfter)) because the crowd needed 30%. You doubled to 8 shares at the worst moment: down \(EcilyFormat.currency(cost))."
             case "hold":
-                costString = "Good news, but +20% missed the +30% already priced in. Your 4 shares dropped to \(EcilyFormat.currency(priceAfter)) — down \(EcilyFormat.currency(cost)). The market traded the surprise, not the headline."
+                costString = "Good news, but +20% missed the +30% already priced in. Your 4 shares dropped to \(EcilyFormat.currency(priceAfter)). Down \(EcilyFormat.currency(cost)). The market traded the surprise, not the headline."
             default:
-                costString = "You sold the overpriced print at $100 before the gap to \(EcilyFormat.currency(priceAfter)) — you dodged the \(EcilyFormat.currency(abs(perShareMove))) per-share drop."
+                costString = "You sold the overpriced print at $100 before the gap to \(EcilyFormat.currency(priceAfter)). You dodged the \(EcilyFormat.currency(abs(perShareMove))) per-share drop."
             }
 
             return DecisionOutcome(
@@ -202,16 +202,16 @@ private func ws02_priceTheSurprise() -> DecisionConfig {
         teach: { _ in
             "The crowd already paid for +30%. A +20% print is great news AND a miss, so the price fell \(EcilyFormat.currency(abs(priceAfter - priceBefore))) to close the gap. The market pays for the surprise, not the headline you read."
         },
-        honestyNote: "Modeled: price moves ~0.7× the growth surprise. Real reactions vary by stock and mood — the buy-the-rumor, sell-the-news effect is real."
+        honestyNote: "Modeled: price moves ~0.7× the growth surprise. Real reactions vary by stock and mood. The buy-the-rumor, sell-the-news effect is real."
     )
 }
 
-// MARK: - ws_03 "Spread the Chips" (allocate) — DIVERSIFY OR DIE
+// MARK: - ws_03 "Spread the Chips" (allocate). DIVERSIFY OR DIE
 //
 // Allocate ten $100 chips across tech / index / bonds / savings, then run a
 // deterministic boom → crash → recovery. An all-in-tech ghost ($1,000 in tech)
 // rockets in the boom and finishes at $962.50 after the crash. Losable move:
-// concentrating (<3 assets) to chase the boom — one bad year guts you and you
+// concentrating (<3 assets) to chase the boom. One bad year guts you and you
 // finish behind the ghost AND behind a spread portfolio.
 private func ws03_spreadTheChips() -> DecisionConfig {
     let total = 1000.0
@@ -248,7 +248,7 @@ private func ws03_spreadTheChips() -> DecisionConfig {
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: ghostFinal, actual: 0, feltCost: 0,
                                        feltCostString: "", choiceLabel: "", bestLabel: "A spread across 3+ assets",
-                                       prompt: "All-in tech vs a spread — which wins after boom, crash, recovery?")
+                                       prompt: "All-in tech vs a spread. Which wins after boom, crash, recovery?")
             }
             var finalTotal = 0.0
             for (id, amount) in split { finalTotal += runAsset(amount, id) }
@@ -264,30 +264,30 @@ private func ws03_spreadTheChips() -> DecisionConfig {
 
             let costString: String
             if concentrated && !beatGhost {
-                costString = "Everything riding on \(domLabel) — the boom took you higher, then one crash year took it down. You finished at \(EcilyFormat.currency(finalTotal)), behind even the all-in ghost. No shock absorber."
+                costString = "Everything riding on \(domLabel). The boom took you higher, then one crash year took it down. You finished at \(EcilyFormat.currency(finalTotal)), behind even the all-in ghost. No shock absorber."
             } else if concentrated {
-                costString = "You bet too narrowly (\(usedAssets) of 4). It worked THIS time, but one bad year with no spread is how portfolios die — you finished \(EcilyFormat.currency(finalTotal))."
+                costString = "You bet too narrowly (\(usedAssets) of 4). It worked THIS time, but one bad year with no spread is how portfolios die. You finished \(EcilyFormat.currency(finalTotal))."
             } else if !beatGhost {
                 costString = "Your spread landed at \(EcilyFormat.currency(finalTotal)), a hair behind the lucky all-in ghost (\(EcilyFormat.currency(ghostFinal))). Spread a touch wider into the survivors."
             } else {
-                costString = "Your spread finished \(EcilyFormat.currency(finalTotal)) — ahead of the all-in-tech ghost's \(EcilyFormat.currency(ghostFinal)). The crash that gutted the ghost barely dented you."
+                costString = "Your spread finished \(EcilyFormat.currency(finalTotal)). Ahead of the all-in-tech ghost's \(EcilyFormat.currency(ghostFinal)). The crash that gutted the ghost barely dented you."
             }
 
             return DecisionOutcome(
                 met: met, predicted: ghostFinal, actual: finalTotal, feltCost: cost,
                 feltCostString: costString,
                 choiceLabel: "mostly \(domLabel)", bestLabel: "A spread across 3+ assets",
-                prompt: "All-in tech vs a spread — which wins after boom, crash, recovery?",
+                prompt: "All-in tech vs a spread. Which wins after boom, crash, recovery?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "The all-in-tech bet led after the boom, then the crash dropped it to \(EcilyFormat.currency(ghostFinal)). Spreading felt like leaving money on the table — until the one year it saved you. No single story can sink a diversified portfolio."
+            "The all-in-tech bet led after the boom, then the crash dropped it to \(EcilyFormat.currency(ghostFinal)). Spreading felt like leaving money on the table. Until the one year it saved you. No single story can sink a diversified portfolio."
         },
-        honestyNote: "Modeled with fixed boom/crash/recovery factors so it's repeatable — real years aren't scripted, but concentration risk is exactly this shape."
+        honestyNote: "Modeled with fixed boom/crash/recovery factors so it's repeatable. Real years aren't scripted, but concentration risk is exactly this shape."
     )
 }
 
-// MARK: - ws_04 "Time Machine" (dial) — TIME IS THE MULTIPLIER
+// MARK: - ws_04 "Time Machine" (dial). TIME IS THE MULTIPLIER
 //
 // Two savers, same $1,000 (and same monthly habit baked into the curve), same
 // 7%, both run to age 66. You DIAL the start age of the late saver. The thing
@@ -327,9 +327,9 @@ private func ws04_timeMachine() -> DecisionConfig {
 
             let costString: String
             if delay <= 0.5 {
-                costString = "Starting at 16 too: $1,000 becomes \(EcilyFormat.currency(earlyFinal)) by 66. Every year you don't wait is a year that compounds at the end — the most valuable kind."
+                costString = "Starting at 16 too: $1,000 becomes \(EcilyFormat.currency(earlyFinal)) by 66. Every year you don't wait is a year that compounds at the end. The most valuable kind."
             } else {
-                costString = "Waiting \(String(format: "%.0f", delay)) years (start at \(String(format: "%.0f", startAge))) drops the same $1,000 to \(EcilyFormat.currency(lateFinal)) — \(EcilyFormat.currency(gap)) behind. Same money, no extra cost, just lost years you can't buy back."
+                costString = "Waiting \(String(format: "%.0f", delay)) years (start at \(String(format: "%.0f", startAge))) drops the same $1,000 to \(EcilyFormat.currency(lateFinal)). \(EcilyFormat.currency(gap)) behind. Same money, no extra cost, just lost years you can't buy back."
             }
 
             return DecisionOutcome(
@@ -340,18 +340,18 @@ private func ws04_timeMachine() -> DecisionConfig {
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "Waiting doesn't cost you the years you skipped — it costs you the years those dollars would have compounded LAST, which are the biggest ones. The gap WIDENS the longer you wait, it never shrinks."
+            "Waiting doesn't cost you the years you skipped. It costs you the years those dollars would have compounded LAST, which are the biggest ones. The gap WIDENS the longer you wait, it never shrinks."
         },
-        honestyNote: "Modeled at 7% annual compounding to age 66 — real returns vary year to year, but time is always the biggest lever."
+        honestyNote: "Modeled at 7% annual compounding to age 66. Real returns vary year to year, but time is always the biggest lever."
     )
 }
 
-// MARK: - ws_05 "Tax-Free or Taxed" (fork) — KEEP EVERY DOLLAR
+// MARK: - ws_05 "Tax-Free or Taxed" (fork). KEEP EVERY DOLLAR
 //
 // Same $1,000 summer-job money, same ~7% market, 47 years to 65. ROTH grows
 // tax-free; the TAXABLE twin eats a small annual dividend drag AND a ~15%
 // cap-gains slice on the gains at withdrawal. Losable move: "a normal account,
-// taxes are small" — the slice lands at the END, on the biggest number.
+// taxes are small". The slice lands at the END, on the biggest number.
 private func ws05_taxFreeOrTaxed() -> DecisionConfig {
     let principal = 1000.0
     let years = 47.0
@@ -396,7 +396,7 @@ private func ws05_taxFreeOrTaxed() -> DecisionConfig {
             if isRoth {
                 costString = "Tax-free: your $1,000 grew to \(EcilyFormat.currency(rothFinal)) and you keep every cent at 65. The 15-minute form did its job."
             } else {
-                costString = "Same market, but a 15% slice plus dividend drag skimmed \(EcilyFormat.currency(cost)) — you cash out \(EcilyFormat.currency(taxableNet)) instead of the Roth's \(EcilyFormat.currency(rothFinal)). A form you skipped cost you thousands."
+                costString = "Same market, but a 15% slice plus dividend drag skimmed \(EcilyFormat.currency(cost)). You cash out \(EcilyFormat.currency(taxableNet)) instead of the Roth's \(EcilyFormat.currency(rothFinal)). A form you skipped cost you thousands."
             }
 
             return DecisionOutcome(
@@ -407,13 +407,13 @@ private func ws05_taxFreeOrTaxed() -> DecisionConfig {
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "Both curves trace the same for decades, then at cash-out the taxable one loses \(EcilyFormat.currency(taxLoss)) off the top. Tax doesn't hurt while it's small — it hurts at the end, on the biggest number. Roth contributions also stay withdrawable, so it doubles as a backup fund."
+            "Both curves trace the same for decades, then at cash-out the taxable one loses \(EcilyFormat.currency(taxLoss)) off the top. Tax doesn't hurt while it's small. It hurts at the end, on the biggest number. Roth contributions also stay withdrawable, so it doubles as a backup fund."
         },
-        honestyNote: "Modeled at 7% with ~15% federal long-term cap-gains and a small dividend drag — your state may add more tax on top."
+        honestyNote: "Modeled at 7% with ~15% federal long-term cap-gains and a small dividend drag. Your state may add more tax on top."
     )
 }
 
-// MARK: - ws_06 "Claim the Match" (dial) — CLAIM THE MATCH
+// MARK: - ws_06 "Claim the Match" (dial). CLAIM THE MATCH
 //
 // First real job, $40,000 salary, employer matches 50% up to 6% of salary
 // (max free match = $1,200/yr). You DIAL your contribution %. Below 6% you
@@ -435,7 +435,7 @@ private func ws06_claimTheMatch() -> DecisionConfig {
         predictionOptions: ["None", "A little", "Hundreds every year"],
         predictionAnswerIndex: 2,
         choiceSpace: .dial(range: 0...10, step: 1, initial: 3, format: .percent),
-        actionPrompt: "Dial how much of your paycheck you contribute. The match is free money — up to 6%.",
+        actionPrompt: "Dial how much of your paycheck you contribute. The match is free money. Up to 6%.",
         simulate: { action in
             guard case .value(let contribPct) = action else {
                 return DecisionOutcome(met: false, predicted: maxMatch, actual: 0, feltCost: 0,
@@ -454,9 +454,9 @@ private func ws06_claimTheMatch() -> DecisionConfig {
 
             let costString: String
             if met {
-                costString = "You claimed the full \(EcilyFormat.currency(maxMatch)) match every year — a guaranteed 50% return before the market does anything."
+                costString = "You claimed the full \(EcilyFormat.currency(maxMatch)) match every year. A guaranteed 50% return before the market does anything."
             } else {
-                costString = "At \(String(format: "%.0f", contribPct))% you only unlocked \(EcilyFormat.currency(employerMatch)) of the \(EcilyFormat.currency(maxMatch)) match. You left \(EcilyFormat.currency(leftOnTable)) of free money behind — about \(EcilyFormat.currency(lifetimeLost)) over 10 years. You took a voluntary pay cut."
+                costString = "At \(String(format: "%.0f", contribPct))% you only unlocked \(EcilyFormat.currency(employerMatch)) of the \(EcilyFormat.currency(maxMatch)) match. You left \(EcilyFormat.currency(leftOnTable)) of free money behind. About \(EcilyFormat.currency(lifetimeLost)) over 10 years. You took a voluntary pay cut."
             }
 
             return DecisionOutcome(
@@ -467,18 +467,18 @@ private func ws06_claimTheMatch() -> DecisionConfig {
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "The match isn't a bonus for later — it's a guaranteed 50% return you grab on day one or forfeit forever. Stopping below 6% leaves \(EcilyFormat.currency(maxMatch)) of free money on the table every single year."
+            "The match isn't a bonus for later. It's a guaranteed 50% return you grab on day one or forfeit forever. Stopping below 6% leaves \(EcilyFormat.currency(maxMatch)) of free money on the table every single year."
         },
-        honestyNote: "Modeled: 50% match capped at 6% of a $40k salary, forfeited match compounded at 7% for 10 years. Real plans vary — always contribute at least to the full match."
+        honestyNote: "Modeled: 50% match capped at 6% of a $40k salary, forfeited match compounded at 7% for 10 years. Real plans vary. Always contribute at least to the full match."
     )
 }
 
-// MARK: - ws_07 "Read the Fine Print" (fork) — READ THE FINE PRINT
+// MARK: - ws_07 "Read the Fine Print" (fork). READ THE FINE PRINT
 //
 // Two funds hold the IDENTICAL S&P 500 stocks. ETF: 0.03% fee, no load.
 // Mutual fund: 0.80% fee + 5% front-end load (and a flashier recent number,
 // the bait). Commit $10,000, run 20 years at the same gross 7%. Losable move:
-// chasing the loaded fund's headline number — the load + drag compound into a
+// chasing the loaded fund's headline number. The load + drag compound into a
 // car's worth of lost wealth. The naive flat estimate is shown beside the real
 // compounded gap to detonate "fees are small."
 private func ws07_readTheFinePrint() -> DecisionConfig {
@@ -497,8 +497,8 @@ private func ws07_readTheFinePrint() -> DecisionConfig {
     let naiveGap = loadFee * principal * years + frontLoad * principal   // ~$1,900
 
     let choices = [
-        Choice(id: "etf",    label: "Fund A — ETF",         subtitle: "0.03% fee · no load", icon: "checkmark.seal.fill"),
-        Choice(id: "loaded", label: "Fund B — mutual fund", subtitle: "0.80% fee · 5% buy-in · bigger recent number", icon: "sparkles"),
+        Choice(id: "etf",    label: "Fund A. ETF",         subtitle: "0.03% fee · no load", icon: "checkmark.seal.fill"),
+        Choice(id: "loaded", label: "Fund B. Mutual fund", subtitle: "0.80% fee · 5% buy-in · bigger recent number", icon: "sparkles"),
     ]
 
     return DecisionConfig(
@@ -513,7 +513,7 @@ private func ws07_readTheFinePrint() -> DecisionConfig {
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: etfFinal, actual: 0, feltCost: 0,
-                                       feltCostString: "", choiceLabel: "", bestLabel: "Fund A — the ETF",
+                                       feltCostString: "", choiceLabel: "", bestLabel: "Fund A. The ETF",
                                        prompt: "How far apart do two identical funds end after 20 years of fees?")
             }
             let isETF = choice.id == "etf"
@@ -525,24 +525,24 @@ private func ws07_readTheFinePrint() -> DecisionConfig {
             if isETF {
                 costString = "Lowest fee, no load: $10,000 grew to \(EcilyFormat.currency(etfFinal)). You kept the growth instead of handing it to the fund company."
             } else {
-                costString = "The 5% load meant only \(EcilyFormat.currency(loadedInvested)) ever got invested, then 0.80% bled the growth rate for 20 years. You ended at \(EcilyFormat.currency(loadedFinal)) — \(EcilyFormat.currency(cost)) behind, on the EXACT same companies. A naive guess said \(EcilyFormat.currency(naiveGap)); compounding made it \(EcilyFormat.currency(cost))."
+                costString = "The 5% load meant only \(EcilyFormat.currency(loadedInvested)) ever got invested, then 0.80% bled the growth rate for 20 years. You ended at \(EcilyFormat.currency(loadedFinal)). \(EcilyFormat.currency(cost)) behind, on the EXACT same companies. A naive guess said \(EcilyFormat.currency(naiveGap)); compounding made it \(EcilyFormat.currency(cost))."
             }
 
             return DecisionOutcome(
                 met: met, predicted: etfFinal, actual: finalValue, feltCost: cost,
                 feltCostString: costString,
-                choiceLabel: isETF ? "Fund A (ETF)" : "Fund B (loaded)", bestLabel: "Fund A — the ETF",
+                choiceLabel: isETF ? "Fund A (ETF)" : "Fund B (loaded)", bestLabel: "Fund A. The ETF",
                 prompt: "How far apart do two identical funds end after 20 years of fees?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "A fee isn't a one-time charge — it's a permanently slower growth rate. The naive guess was \(EcilyFormat.currency(naiveGap)); compounded over 20 years the real gap is \(EcilyFormat.currency(realGap)). Same stocks, a car's worth of wealth handed away."
+            "A fee isn't a one-time charge. It's a permanently slower growth rate. The naive guess was \(EcilyFormat.currency(naiveGap)); compounded over 20 years the real gap is \(EcilyFormat.currency(realGap)). Same stocks, a car's worth of wealth handed away."
         },
-        honestyNote: "Modeled at 7% gross with the fee subtracted from the rate and a 5% front load — real fund returns vary, but low-fee, no-load always wins the long game."
+        honestyNote: "Modeled at 7% gross with the fee subtracted from the rate and a 5% front load. Real fund returns vary, but low-fee, no-load always wins the long game."
     )
 }
 
-// MARK: - ws_08 "Timing vs Rule" (dial) — YOU CAN'T TIME IT
+// MARK: - ws_08 "Timing vs Rule" (dial). YOU CAN'T TIME IT
 //
 // On a scripted 24-month price chart you DIAL how many of the best months you'd
 // miss by panic-selling (0..3). Even missing just the 3 best months erases most
@@ -580,8 +580,8 @@ private func ws08_timingVsRule() -> DecisionConfig {
         simulate: { action in
             guard case .value(let missCount) = action else {
                 return DecisionOutcome(met: false, predicted: buyHold, actual: 0, feltCost: 0,
-                                       feltCostString: "", choiceLabel: "", bestLabel: "Stay in — miss zero days",
-                                       prompt: "Miss the 3 best months — how much gain survives?")
+                                       feltCostString: "", choiceLabel: "", bestLabel: "Stay in. Miss zero days",
+                                       prompt: "Miss the 3 best months. How much gain survives?")
             }
             let n = Int(missCount.rounded())
             var returns = monthlyReturns()
@@ -601,27 +601,27 @@ private func ws08_timingVsRule() -> DecisionConfig {
 
             let costString: String
             if n == 0 {
-                costString = "Staying fully in: $1,200 became \(EcilyFormat.currency(buyHold)). You didn't have to guess the bottom — you just didn't leave."
+                costString = "Staying fully in: $1,200 became \(EcilyFormat.currency(buyHold)). You didn't have to guess the bottom. You just didn't leave."
             } else {
                 let pctLeft = fullGain > 0 ? max(0, survivingGain / fullGain) : 0
-                costString = "Miss the \(n) best month\(n == 1 ? "" : "s") and $1,200 drops to \(EcilyFormat.currency(crippled)) — only \(EcilyFormat.percentage(pctLeft)) of your gain survives. You lost \(EcilyFormat.currency(cost)) trying to dodge the scary days."
+                costString = "Miss the \(n) best month\(n == 1 ? "" : "s") and $1,200 drops to \(EcilyFormat.currency(crippled)). Only \(EcilyFormat.percentage(pctLeft)) of your gain survives. You lost \(EcilyFormat.currency(cost)) trying to dodge the scary days."
             }
 
             return DecisionOutcome(
                 met: met, predicted: buyHold, actual: crippled, feltCost: cost,
                 feltCostString: costString,
-                choiceLabel: "miss \(n) best month\(n == 1 ? "" : "s")", bestLabel: "Stay in — miss zero days",
-                prompt: "Miss the 3 best months — how much gain survives?",
+                choiceLabel: "miss \(n) best month\(n == 1 ? "" : "s")", bestLabel: "Stay in. Miss zero days",
+                prompt: "Miss the 3 best months. How much gain survives?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "The best days hide right next to the scary days. Leaving to dodge the crash dodges the recovery too — missing just 3 months turns \(EcilyFormat.currency(buyHold)) into far less. A no-feelings rule beats your hand-timed guesses."
+            "The best days hide right next to the scary days. Leaving to dodge the crash dodges the recovery too. Missing just 3 months turns \(EcilyFormat.currency(buyHold)) into far less. A no-feelings rule beats your hand-timed guesses."
         },
-        honestyNote: "Modeled on a fixed 24-month price path so it's repeatable — real markets differ, but best/worst days really do cluster together."
+        honestyNote: "Modeled on a fixed 24-month price path so it's repeatable. Real markets differ, but best/worst days really do cluster together."
     )
 }
 
-// MARK: - ws_09 "Match the Money" (sequence) — TIME PICKS THE RUNG
+// MARK: - ws_09 "Match the Money" (sequence). TIME PICKS THE RUNG
 //
 // Three goals (concert next month, car in 2 years, retirement in 50 years).
 // For each you tap the rung its money should live on: CHECKING / HYSA / INDEX.
@@ -633,11 +633,11 @@ private func ws09_matchTheMoney() -> DecisionConfig {
     // Each round: pick the rung. options = [Checking 0%, HYSA ~4%, Index ~7%].
     // bestIndex is the right rung; costIfWrong seeds the recap weight.
     let rounds = [
-        Round(id: "concert", prompt: "$150 concert money — show is next month",
+        Round(id: "concert", prompt: "$150 concert money. Show is next month",
               options: ["Checking", "HYSA", "Index funds"], bestIndex: 0, costIfWrong: 30),
-        Round(id: "car",     prompt: "$2,000 car fund — buying in 2 years",
+        Round(id: "car",     prompt: "$2,000 car fund. Buying in 2 years",
               options: ["Checking", "HYSA", "Index funds"], bestIndex: 1, costIfWrong: 400),
-        Round(id: "retire",  prompt: "$100/mo retirement money — won't touch for 50 years",
+        Round(id: "retire",  prompt: "$100/mo retirement money. Won't touch for 50 years",
               options: ["Checking", "HYSA", "Index funds"], bestIndex: 2, costIfWrong: 355_000),
     ]
 
@@ -664,7 +664,7 @@ private func ws09_matchTheMoney() -> DecisionConfig {
                 let loss = 150.0 * 0.20      // $30 vaporized right when needed
                 totalCost += loss
                 if firstMiss == nil {
-                    firstMiss = "The $150 concert money on a high rung met a normal 20% dip the week of the show — $150 became \(EcilyFormat.currency(150 - loss)). You can't afford the tickets."
+                    firstMiss = "The $150 concert money on a high rung met a normal 20% dip the week of the show. $150 became \(EcilyFormat.currency(150 - loss)). You can't afford the tickets."
                 }
             }
             // Car: $2,000, 2 years. Index → exposed to a bad year right at the deadline.
@@ -672,7 +672,7 @@ private func ws09_matchTheMoney() -> DecisionConfig {
                 let loss = 2000.0 * 0.18    // a down year lands inside your 2-yr window
                 totalCost += loss
                 if firstMiss == nil {
-                    firstMiss = "Car money in stocks caught a down year at the 2-year mark — $2,000 became \(EcilyFormat.currency(2000 - loss)). Short deadlines can't wait for a recovery."
+                    firstMiss = "Car money in stocks caught a down year at the 2-year mark. $2,000 became \(EcilyFormat.currency(2000 - loss)). Short deadlines can't wait for a recovery."
                 }
             } else if picks.indices.contains(1), picks[1] == 0 {
                 let loss = 2000.0 * (pow(1.04, 2) - 1)  // HYSA growth forgone in checking
@@ -690,13 +690,13 @@ private func ws09_matchTheMoney() -> DecisionConfig {
                 let loss = fvIndex - fvAlt
                 totalCost += loss
                 if firstMiss == nil {
-                    firstMiss = "50-year money on a low rung: \(EcilyFormat.currency(fvAlt)) instead of \(EcilyFormat.currency(fvIndex)) in an index — inflation and forgone growth quietly ate \(EcilyFormat.currency(loss))."
+                    firstMiss = "50-year money on a low rung: \(EcilyFormat.currency(fvAlt)) instead of \(EcilyFormat.currency(fvIndex)) in an index. Inflation and forgone growth quietly ate \(EcilyFormat.currency(loss))."
                 }
             }
 
             let met = totalCost < 0.5
             let costString = met
-                ? "Every goal on the rung that matches its deadline — short money safe, long money growing. Nothing got wrecked."
+                ? "Every goal on the rung that matches its deadline. Short money safe, long money growing. Nothing got wrecked."
                 : (firstMiss ?? "A goal sat on the wrong rung for its deadline.")
 
             return DecisionOutcome(
@@ -707,22 +707,22 @@ private func ws09_matchTheMoney() -> DecisionConfig {
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "Risk isn't a personality trait or a number to maximize — it's a clock. The SAME 20% dip is a discount on 50-year money and a disaster on next month's money. The deadline picks the rung."
+            "Risk isn't a personality trait or a number to maximize. It's a clock. The SAME 20% dip is a discount on 50-year money and a disaster on next month's money. The deadline picks the rung."
         },
-        honestyNote: "Modeled with ~4% HYSA and ~7% index over the stated horizons — market-rate assumptions, not guarantees; short-term dips are normal."
+        honestyNote: "Modeled with ~4% HYSA and ~7% index over the stated horizons. Market-rate assumptions, not guarantees; short-term dips are normal."
     )
 }
 
-// MARK: - ws_10 "Build and Survive" (allocate) — THE CAPSTONE
+// MARK: - ws_10 "Build and Survive" (allocate). THE CAPSTONE
 //
 // Allocate $10,000 across a tech name, healthcare, consumer, an index fund, and
 // bonds, then run ONE scripted volatile month where the tech name tanks -30%.
 // Race the S&P benchmark (-7% that month). Losable move: concentrating (>50%
-// in one name) — the bad-news week guts you while a spread barely flinches.
+// in one name). The bad-news week guts you while a spread barely flinches.
 // Re-tests diversification (ws_03), risk-time (ws_09), and not-timing (ws_08).
 private func ws10_buildAndSurvive() -> DecisionConfig {
     let total = 10_000.0
-    // One scripted volatile month — multiplicative factors per asset.
+    // One scripted volatile month. Multiplicative factors per asset.
     let factors: [String: Double] = [
         "tech":       0.70,   // -30% on bad news
         "healthcare": 1.02,
@@ -754,7 +754,7 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: benchmarkEnd, actual: 0, feltCost: 0,
                                        feltCostString: "", choiceLabel: "", bestLabel: "Spread across 4+ assets",
-                                       prompt: "All-in on one stock vs the index — survive the bumpy month?")
+                                       prompt: "All-in on one stock vs the index. Survive the bumpy month?")
             }
             var portfolioEnd = 0.0
             for (id, amount) in split { portfolioEnd += amount * (factors[id] ?? 1.0) }
@@ -770,13 +770,13 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
 
             let costString: String
             if concentrated && (dominant?.key == "tech") {
-                costString = "All your weight on \(domLabel) — the -30% news week turned $10,000 into \(EcilyFormat.currency(portfolioEnd)). The index you raced sat at \(EcilyFormat.currency(benchmarkEnd)). One bad week, one story, wrecked you."
+                costString = "All your weight on \(domLabel). The -30% news week turned $10,000 into \(EcilyFormat.currency(portfolioEnd)). The index you raced sat at \(EcilyFormat.currency(benchmarkEnd)). One bad week, one story, wrecked you."
             } else if concentrated {
-                costString = "Over half on \(domLabel) — too much riding on one story. You ended \(EcilyFormat.currency(portfolioEnd)) vs the index's \(EcilyFormat.currency(benchmarkEnd)). Spread it out so no single week can take you down."
+                costString = "Over half on \(domLabel). Too much riding on one story. You ended \(EcilyFormat.currency(portfolioEnd)) vs the index's \(EcilyFormat.currency(benchmarkEnd)). Spread it out so no single week can take you down."
             } else if !beatBenchmark {
                 costString = "Your spread landed at \(EcilyFormat.currency(portfolioEnd)), just under the index's \(EcilyFormat.currency(benchmarkEnd)). Lean a bit more on the defensive names that held the line."
             } else {
-                costString = "Spread wide, you ended \(EcilyFormat.currency(portfolioEnd)) — above the S&P's \(EcilyFormat.currency(benchmarkEnd)). The tech name tanked and the rest of your portfolio held the line."
+                costString = "Spread wide, you ended \(EcilyFormat.currency(portfolioEnd)). Above the S&P's \(EcilyFormat.currency(benchmarkEnd)). The tech name tanked and the rest of your portfolio held the line."
             }
 
             return DecisionOutcome(
@@ -784,17 +784,17 @@ private func ws10_buildAndSurvive() -> DecisionConfig {
                 feltCostString: costString,
                 choiceLabel: concentrated ? "mostly \(domLabel)" : "a spread portfolio",
                 bestLabel: "Spread across 4+ assets",
-                prompt: "All-in on one stock vs the index — survive the bumpy month?",
+                prompt: "All-in on one stock vs the index. Survive the bumpy month?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "Diversification isn't caution — it's what lets you survive the one week you didn't see coming. The all-in bet got gutted to far below the \(EcilyFormat.currency(benchmarkEnd)) index; a spread barely flinched. You just felt it with fake money so you never learn it with real money."
+            "Diversification isn't caution. It's what lets you survive the one week you didn't see coming. The all-in bet got gutted to far below the \(EcilyFormat.currency(benchmarkEnd)) index; a spread barely flinched. You just felt it with fake money so you never learn it with real money."
         },
-        honestyNote: "Modeled as one scripted volatile month so it's repeatable — real months differ, but one story should never be able to take you down."
+        honestyNote: "Modeled as one scripted volatile month so it's repeatable. Real months differ, but one story should never be able to take you down."
     )
 }
 
-// MARK: - ws_11 "Lend It Out" (dial) — LEND IT OUT
+// MARK: - ws_11 "Lend It Out" (dial). LEND IT OUT
 //
 // Bonds are a rate machine, not a company story. You DIAL where interest rates
 // settle and watch a bond you ALREADY own re-price via present value:
@@ -813,7 +813,7 @@ private func ws11_lendItOut() -> DecisionConfig {
         lessonID: "ws_11",
         archetype: .dial,
         eyebrow: "LEND IT OUT",
-        predictionPrompt: "Interest rates just JUMPED. The bond you already own — what happens to its price?",
+        predictionPrompt: "Interest rates just JUMPED. The bond you already own. What happens to its price?",
         predictionOptions: ["Goes up", "Goes down", "Stays the same"],
         predictionAnswerIndex: 1,
         choiceSpace: .dial(range: 1...8, step: 0.5, initial: 4, format: .percent),
@@ -822,7 +822,7 @@ private func ws11_lendItOut() -> DecisionConfig {
             guard case .value(let ratePct) = action else {
                 return DecisionOutcome(met: false, predicted: parPrice, actual: 0, feltCost: 0,
                                        feltCostString: "", choiceLabel: "", bestLabel: "Rates up → price falls",
-                                       prompt: "Rates jump — your old bond's price goes up, down, or flat?")
+                                       prompt: "Rates jump. Your old bond's price goes up, down, or flat?")
             }
             let r1 = ratePct / 100.0
             let newPrice = bondPrice(at: r1)
@@ -835,23 +835,23 @@ private func ws11_lendItOut() -> DecisionConfig {
 
             let costString: String
             if abs(change) < 0.5 {
-                costString = "Rates unchanged at 4% — your bond still prices at \(EcilyFormat.currency(newPrice)), right at par."
+                costString = "Rates unchanged at 4%. Your bond still prices at \(EcilyFormat.currency(newPrice)), right at par."
             } else if change < 0 {
-                costString = "Rates rose to \(String(format: "%.1f", ratePct))% and your old 4% bond fell to \(EcilyFormat.currency(newPrice)) — down \(EcilyFormat.currency(abs(change))). New bonds pay more, so nobody overpays for your stale one."
+                costString = "Rates rose to \(String(format: "%.1f", ratePct))% and your old 4% bond fell to \(EcilyFormat.currency(newPrice)). Down \(EcilyFormat.currency(abs(change))). New bonds pay more, so nobody overpays for your stale one."
             } else {
-                costString = "Rates dropped to \(String(format: "%.1f", ratePct))% and your 4% bond rose to \(EcilyFormat.currency(newPrice)) — up \(EcilyFormat.currency(change)). Your above-market coupon is now worth a premium."
+                costString = "Rates dropped to \(String(format: "%.1f", ratePct))% and your 4% bond rose to \(EcilyFormat.currency(newPrice)). Up \(EcilyFormat.currency(change)). Your above-market coupon is now worth a premium."
             }
 
             return DecisionOutcome(
                 met: met, predicted: parPrice, actual: newPrice, feltCost: abs(change),
                 feltCostString: costString,
                 choiceLabel: "rates at \(String(format: "%.1f", ratePct))%", bestLabel: "Rates up → price falls",
-                prompt: "Rates jump — your old bond's price goes up, down, or flat?",
+                prompt: "Rates jump. Your old bond's price goes up, down, or flat?",
                 actualFormat: .dollars)
         },
         teach: { _ in
-            "A bond is a loan, and its price is a rate machine, not a company story. When rates rise, your old lower-coupon bond loses price on the seesaw — and money you need soon (a car fund) belongs in a guaranteed bond or CD, not stocks that can drop right when your deadline lands."
+            "A bond is a loan, and its price is a rate machine, not a company story. When rates rise, your old lower-coupon bond loses price on the seesaw. And money you need soon (a car fund) belongs in a guaranteed bond or CD, not stocks that can drop right when your deadline lands."
         },
-        honestyNote: "Modeled as a 1-period present value to show the rate-price seesaw cleanly — real bonds discount many coupons, but the inverse relationship is exactly this."
+        honestyNote: "Modeled as a 1-period present value to show the rate-price seesaw cleanly. Real bonds discount many coupons, but the inverse relationship is exactly this."
     )
 }

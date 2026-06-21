@@ -2,13 +2,13 @@
 //  DecisionLibrary+MoneyMindset.swift
 //  ecily
 //
-//  Money Mindset `.decide` configs — the world's 11 lessons (mm_01..mm_11).
+//  Money Mindset `.decide` configs. The world's 11 lessons (mm_01..mm_11).
 //
 //  Every `simulate` closure runs REAL math on the learner's committed action:
 //  genuine forward-run price paths, future-value-of-a-series, monthly-compounded
 //  debt accrual, real-return inflation (balance / (1+inflation)), attention-
 //  budget gating, and honest Monte-Carlo / negative-EV arithmetic. No lookup
-//  tables, no canned answers — the learner's wrong move produces a worse number
+//  tables, no canned answers. The learner's wrong move produces a worse number
 //  THROUGH the math, and at least one choice/value/split/verdict yields
 //  `met: false` with a felt cost.
 //
@@ -101,12 +101,12 @@ private func mm01_panicButton() -> DecisionConfig {
         archetype: .dial,
         eyebrow: "THE PANIC BUTTON",
         predictionPrompt: "When the line is at its scariest low, what will you do?",
-        predictionOptions: ["Hold — never touch it", "Sell, then buy back later", "Sell now and stay out"],
+        predictionOptions: ["Hold. Never touch it", "Sell, then buy back later", "Sell now and stay out"],
         predictionAnswerIndex: 0,
         // The dial is the sell tick: 0 = sell on tick 0, 8 = sell at the trough,
         // 23 = "hold to the end" (never panic). Off-the-end = the winning play.
         choiceSpace: .dial(range: 0...23, step: 1, initial: 8, format: .plain),
-        actionPrompt: "Your $1,000 is in the market. The crash is live. Drag to the tick where you'd hit SELL — or push it all the way to HOLD.",
+        actionPrompt: "Your $1,000 is in the market. The crash is live. Drag to the tick where you'd hit SELL. Or push it all the way to HOLD.",
         simulate: { action in
             guard case .value(let raw) = action else {
                 return DecisionOutcome(met: false, predicted: holdFinal, actual: start,
@@ -127,16 +127,16 @@ private func mm01_panicButton() -> DecisionConfig {
                 feltCost: max(0, gap),
                 feltCostString: met
                     ? "You held the line. Your $1,000 rode the crash and recovered to \(EcilyFormat.currency(actual))."
-                    : "Panic-selling locked the loss. The person who did nothing ended at \(EcilyFormat.currency(r.held)) — you ended at \(EcilyFormat.currency(actual)), down \(EcilyFormat.currency(gap)).",
+                    : "Panic-selling locked the loss. The person who did nothing ended at \(EcilyFormat.currency(r.held)). You ended at \(EcilyFormat.currency(actual)), down \(EcilyFormat.currency(gap)).",
                 choiceLabel: held ? "held through it" : "sold at the dip (tick \(tick))",
                 bestLabel: "Held through the crash",
-                prompt: "At the scariest low — hold or sell?",
+                prompt: "At the scariest low. Hold or sell?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
-                ? "The pain-meter screamed 2× at the bottom — and it was lying. Doing nothing ended at \(EcilyFormat.currency(holdFinal))."
+                ? "The pain-meter screamed 2× at the bottom. And it was lying. Doing nothing ended at \(EcilyFormat.currency(holdFinal))."
                 : "Loss aversion made the dip feel like danger (2× the real pain). It cost you \(EcilyFormat.currency(outcome.feltCost)) vs the holder who never touched the button."
         },
         honestyNote: "Scripted price path shaped on the Mar-2020 crash + recovery. Real markets vary; this models the behavior, not a forecast."
@@ -147,7 +147,7 @@ private func mm01_panicButton() -> DecisionConfig {
 //
 // Wage climbs $15→$22→$30→$40/hr over 10 years. One committed keep-rate decides
 // how much of each raise gets banked vs eaten by persistent lifestyle upgrades
-// (hedonic adaptation — they don't go away). Kept money compounds at 7% via FV-
+// (hedonic adaptation. They don't go away). Kept money compounds at 7% via FV-
 // of-series; the ghost is the 50% rule. Losable: keep ~0% → income triples,
 // net worth flatlines next to a ghost that climbs to ~$90k.
 private func mm02_raiseSplit() -> DecisionConfig {
@@ -176,7 +176,7 @@ private func mm02_raiseSplit() -> DecisionConfig {
         archetype: .dial,
         eyebrow: "THE RAISE SPLIT",
         predictionPrompt: "In 10 years, will the you-who-upgrades or the you-who-banks-half be richer?",
-        predictionOptions: ["The upgrader — more income, more wealth", "Same — income is income", "The saver — by a lot"],
+        predictionOptions: ["The upgrader. More income, more wealth", "Same. Income is income", "The saver. By a lot"],
         predictionAnswerIndex: 2,
         choiceSpace: .dial(range: 0...100, step: 5, initial: 0, format: .percent),
         actionPrompt: "Your pay triples over 10 years. Drag how much of each RAISE you bank instead of upgrading your life with it.",
@@ -196,18 +196,18 @@ private func mm02_raiseSplit() -> DecisionConfig {
                 actual: actual,
                 feltCost: max(0, gap),
                 feltCostString: met
-                    ? "You banked \(Int(pct))% of every raise — net worth climbed to \(EcilyFormat.currency(actual)) without feeling like deprivation."
-                    : "Your pay tripled but you kept just \(Int(pct))% of each raise. Net worth flatlined at \(EcilyFormat.currency(actual)) — the bank-half ghost hit \(EcilyFormat.currency(ghost)). You upgraded into \(EcilyFormat.currency(gap)) of missing freedom.",
+                    ? "You banked \(Int(pct))% of every raise. Net worth climbed to \(EcilyFormat.currency(actual)) without feeling like deprivation."
+                    : "Your pay tripled but you kept just \(Int(pct))% of each raise. Net worth flatlined at \(EcilyFormat.currency(actual)). The bank-half ghost hit \(EcilyFormat.currency(ghost)). You upgraded into \(EcilyFormat.currency(gap)) of missing freedom.",
                 choiceLabel: "kept \(Int(pct))% of each raise",
                 bestLabel: "Bank half of every raise",
-                prompt: "Triple your income — upgrade it or bank it?",
+                prompt: "Triple your income. Upgrade it or bank it?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
-                ? "The 50% rule wasn't deprivation — you still upgraded with the other half. Frugality × income = the \(EcilyFormat.currency(outcome.actual)) you built."
-                : "Lifestyle inflation ate the raise. The bank-half you ended at \(EcilyFormat.currency(ghost)); spending it left you \(EcilyFormat.currency(outcome.feltCost)) behind — still broke at $40/hr."
+                ? "The 50% rule wasn't deprivation. You still upgraded with the other half. Frugality × income = the \(EcilyFormat.currency(outcome.actual)) you built."
+                : "Lifestyle inflation ate the raise. The bank-half you ended at \(EcilyFormat.currency(ghost)); spending it left you \(EcilyFormat.currency(outcome.feltCost)) behind. Still broke at $40/hr."
         },
         honestyNote: "Modeled at 7% market and ~160 work-hours/month. Wages and returns vary."
     )
@@ -242,8 +242,8 @@ private func mm03_nowButton() -> DecisionConfig {
         lessonID: "mm_03",
         archetype: .dial,
         eyebrow: "THE NOW BUTTON",
-        predictionPrompt: "Pure willpower vs flipping the auto-invest switch — do you even need the switch?",
-        predictionOptions: ["I can resist on my own", "The switch barely matters", "Automation wins — skip the willpower"],
+        predictionPrompt: "Pure willpower vs flipping the auto-invest switch. Do you even need the switch?",
+        predictionOptions: ["I can resist on my own", "The switch barely matters", "Automation wins. Skip the willpower"],
         predictionAnswerIndex: 2,
         choiceSpace: .dial(range: 0...12, step: 1, initial: 6, format: .months),
         actionPrompt: "12 months, $100 each. Be honest: drag how many months you'd actually INVEST instead of caving to the want-card. (Auto-invest = all 12.)",
@@ -264,7 +264,7 @@ private func mm03_nowButton() -> DecisionConfig {
                 feltCost: max(0, gap),
                 feltCostString: met
                     ? "You invested all 12 months. In 40 years that's \(EcilyFormat.currency(actual))."
-                    : "You caved on \(12 - monthsInvested) of 12 months. That's \(EcilyFormat.currency(gap)) gone by year 40 — the auto-invest you ended at \(EcilyFormat.currency(autoGhost)).",
+                    : "You caved on \(12 - monthsInvested) of 12 months. That's \(EcilyFormat.currency(gap)) gone by year 40. The auto-invest you ended at \(EcilyFormat.currency(autoGhost)).",
                 choiceLabel: "white-knuckled \(monthsInvested)/12 months",
                 bestLabel: "Auto-invest all 12 months",
                 prompt: "Resist each month, or flip the auto-invest switch?",
@@ -273,8 +273,8 @@ private func mm03_nowButton() -> DecisionConfig {
         },
         teach: { outcome in
             outcome.met
-                ? "You never faced the choice — that's the point. Removing the Spend button beat willpower and banked \(EcilyFormat.currency(outcome.actual))."
-                : "The months you spent were the months temptation was highest — exactly when willpower fails. The switch would have saved \(EcilyFormat.currency(outcome.feltCost))."
+                ? "You never faced the choice. That's the point. Removing the Spend button beat willpower and banked \(EcilyFormat.currency(outcome.actual))."
+                : "The months you spent were the months temptation was highest. Exactly when willpower fails. The switch would have saved \(EcilyFormat.currency(outcome.feltCost))."
         },
         honestyNote: "Modeled at ~10% over 40 years (the lesson's own figure). Returns are not guaranteed."
     )
@@ -285,7 +285,7 @@ private func mm03_nowButton() -> DecisionConfig {
 // Goal: a $1,200 laptop. The committed value is the deadline in months. The
 // canvas shows monthlyTarget = $1,200 / months live. With the arm-the-rule
 // (implementation intention) play modeled, every payday transfers the target
-// first — so balance = target × months and you hit exactly $1,200 IF the
+// first. So balance = target × months and you hit exactly $1,200 IF the
 // deadline is reachable. Losable: too-long a deadline overshoots the date (the
 // laptop arrives after Christmas); the laptop locks.
 private func mm04_setTheTarget() -> DecisionConfig {
@@ -315,10 +315,10 @@ private func mm04_setTheTarget() -> DecisionConfig {
         archetype: .dial,
         eyebrow: "SET THE TARGET",
         predictionPrompt: "Pick your deadline. Will you have the $1,200 laptop in hand by Christmas (month 6)?",
-        predictionOptions: ["Yes — any deadline works", "Only if the deadline is short enough", "No — willpower never makes it"],
+        predictionOptions: ["Yes. Any deadline works", "Only if the deadline is short enough", "No. Willpower never makes it"],
         predictionAnswerIndex: 1,
         choiceSpace: .dial(range: 2...12, step: 1, initial: 12, format: .months),
-        actionPrompt: "You want a $1,200 laptop by Christmas. Drag your deadline — watch the monthly target update. Then we arm the if-payday-then-transfer rule and run it.",
+        actionPrompt: "You want a $1,200 laptop by Christmas. Drag your deadline. Watch the monthly target update. Then we arm the if-payday-then-transfer rule and run it.",
         simulate: { action in
             guard case .value(let raw) = action else {
                 return DecisionOutcome(met: false, predicted: goal, actual: 0,
@@ -337,8 +337,8 @@ private func mm04_setTheTarget() -> DecisionConfig {
                 actual: r.balanceAtChristmas,
                 feltCost: shortfall,
                 feltCostString: met
-                    ? "Target \(EcilyFormat.currency(target))/mo, armed to auto-transfer — you had \(EcilyFormat.currency(goal)) by Christmas. Laptop unlocked."
-                    : "Your deadline made the target a comfy \(EcilyFormat.currency(target))/mo — but at Christmas you had only \(EcilyFormat.currency(r.balanceAtChristmas)) of \(EcilyFormat.currency(goal)). Laptop locked, ~\(daysLate) days late.",
+                    ? "Target \(EcilyFormat.currency(target))/mo, armed to auto-transfer. You had \(EcilyFormat.currency(goal)) by Christmas. Laptop unlocked."
+                    : "Your deadline made the target a comfy \(EcilyFormat.currency(target))/mo. But at Christmas you had only \(EcilyFormat.currency(r.balanceAtChristmas)) of \(EcilyFormat.currency(goal)). Laptop locked, ~\(daysLate) days late.",
                 choiceLabel: "a \(deadline)-month deadline",
                 bestLabel: "A deadline that hits by Christmas",
                 prompt: "Will you have the laptop by Christmas?",
@@ -360,20 +360,20 @@ private func mm04_setTheTarget() -> DecisionConfig {
 // to evaluate; scarcity's worry-tax burns 3 up front, so by the end you're
 // FORCED into the bad default (the payday loan). The "best" verdict is to spend
 // attention reading the trap. Real cash arithmetic: the $200 payday loan at 30%
-// becomes $260 owed, tightening next month — the self-reinforcing prison.
+// becomes $260 owed, tightening next month. The self-reinforcing prison.
 private func mm05_bandwidthBudget() -> DecisionConfig {
     // Each round: index 0 = "read it / shop it" (good, the bestIndex), index 1 =
     // "just take the default" (the payday loan / overdraft / card). costIfWrong
     // is the real dollar hole the bad default opens.
     let rounds = [
         Round(id: "phone",  prompt: "Phone bill is due. Compare a cheaper plan, or autopay the pricey one?",
-              options: ["Spend attention — switch plans (saves $25)", "Autopay the expensive plan"],
+              options: ["Spend attention. Switch plans (saves $25)", "Autopay the expensive plan"],
               bestIndex: 0, costIfWrong: 25),
         Round(id: "grocery", prompt: "Groceries: clip the deals, or grab the first thing?",
-              options: ["Spend attention — clip deals (saves $20)", "Grab whatever, pay full"],
+              options: ["Spend attention. Clip deals (saves $20)", "Grab whatever, pay full"],
               bestIndex: 0, costIfWrong: 20),
         Round(id: "shortfall", prompt: "You're $200 short on rent. Read the payday-loan terms, or just take it?",
-              options: ["Spend attention — read it, find a $0 fix", "Take the payday loan ($200 → $260)"],
+              options: ["Spend attention. Read it, find a $0 fix", "Take the payday loan ($200 → $260)"],
               bestIndex: 0, costIfWrong: 60),
     ]
 
@@ -400,7 +400,7 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
         archetype: .sequence,
         eyebrow: "THE BANDWIDTH BUDGET",
         predictionPrompt: "Last month you made bad calls. Was it because you're bad with money, or because something was stolen from you?",
-        predictionOptions: ["I'm just bad with money", "It was bandwidth — the worry tax", "It was random luck"],
+        predictionOptions: ["I'm just bad with money", "It was bandwidth. The worry tax", "It was random luck"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
         actionPrompt: "5 attention tokens. Reading the fine print costs tokens. Choose where to spend your attention this month.",
@@ -412,7 +412,7 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
             }
             // The learner allocates attention by choosing to read (index 0) or
             // default (index 1). But scarcity already taxed 3 tokens, so they
-            // physically can't read everything — the forward-run enforces it.
+            // physically can't read everything. The forward-run enforces it.
             var tokens = 5 - 3                    // worry-tax already burned 3
             var hole = 0.0
             var forced = 0
@@ -434,16 +434,16 @@ private func mm05_bandwidthBudget() -> DecisionConfig {
                 feltCost: hole,
                 feltCostString: met
                     ? "With bandwidth to spare you read every option and ended the month clean."
-                    : "The worry-tax stole your attention. You were FORCED into \(forced) bad default(s) — a \(EcilyFormat.currency(hole)) hole that opens next month at \(EcilyFormat.currency(nextMonthCash)). Not dumb. Taxed.",
+                    : "The worry-tax stole your attention. You were FORCED into \(forced) bad default(s). A \(EcilyFormat.currency(hole)) hole that opens next month at \(EcilyFormat.currency(nextMonthCash)). Not dumb. Taxed.",
                 choiceLabel: "scarcity month (3 tokens stolen first)",
                 bestLabel: "Attention to spare",
-                prompt: "Bad calls — bad with money, or bandwidth stolen?",
+                prompt: "Bad calls. Bad with money, or bandwidth stolen?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
-                ? "Same month, same bills — a small cushion and what you learned left attention to make the good calls. Learning is the key out of the prison."
+                ? "Same month, same bills. A small cushion and what you learned left attention to make the good calls. Learning is the key out of the prison."
                 : "Scarcity taxed 3 of your 5 tokens before you decided anything, so the payday loan was forced on you for \(EcilyFormat.currency(outcome.feltCost)). The trap is the bandwidth, not your character."
         },
         honestyNote: "Models the Mullainathan/Shafir bandwidth thesis: worry debits attention, forcing worse defaults. Token counts are illustrative."
@@ -470,7 +470,7 @@ private func mm06_fortyYearDashboard() -> DecisionConfig {
         Round(id: "raise",   prompt: "A big raise. You were taught: bank half.",
               options: ["Bank half", "Upgrade your whole life"], bestIndex: 0, costIfWrong: 0),
         Round(id: "parlay",  prompt: "A hyped 4-leg parlay. You were taught: the house wins.",
-              options: ["Pass", "Bet it — feeling lucky"], bestIndex: 0, costIfWrong: 0),
+              options: ["Pass", "Bet it. Feeling lucky"], bestIndex: 0, costIfWrong: 0),
         Round(id: "card",    prompt: "A 22% card balance. You were taught: kill it fast.",
               options: ["Pay it off", "Just pay the minimum"], bestIndex: 0, costIfWrong: 0),
     ]
@@ -496,10 +496,10 @@ private func mm06_fortyYearDashboard() -> DecisionConfig {
         archetype: .sequence,
         eyebrow: "THE 40-YEAR DASHBOARD",
         predictionPrompt: "You were taught the right move for all four. How many will you actually get right under pressure?",
-        predictionOptions: ["All 4 — easy", "Maybe 2 or 3", "Knowing isn't doing — I'll slip"],
+        predictionOptions: ["All 4. Easy", "Maybe 2 or 3", "Knowing isn't doing. I'll slip"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "Your habit: $300/mo auto-invested. Now life throws four forks. You know every answer — do you DO them?",
+        actionPrompt: "Your habit: $300/mo auto-invested. Now life throws four forks. You know every answer. Do you DO them?",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: perfectFV, actual: baseFV,
@@ -521,16 +521,16 @@ private func mm06_fortyYearDashboard() -> DecisionConfig {
                 feltCost: totalDrag,
                 feltCostString: met
                     ? "You held the line on all four. Net worth at 60: \(EcilyFormat.currency(actual))."
-                    : "You lapsed on \(lapses) of 4. That's \(EcilyFormat.currency(totalDrag)) carved out — net worth at 60 is \(EcilyFormat.currency(actual)) vs the \(EcilyFormat.currency(perfectFV)) you knew how to get.",
+                    : "You lapsed on \(lapses) of 4. That's \(EcilyFormat.currency(totalDrag)) carved out. Net worth at 60 is \(EcilyFormat.currency(actual)) vs the \(EcilyFormat.currency(perfectFV)) you knew how to get.",
                 choiceLabel: "\(4 - lapses)/4 right under pressure",
                 bestLabel: "Held the line on all four",
-                prompt: "You know the answers — how many will you do?",
+                prompt: "You know the answers. How many will you do?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
-                ? "Same boring habit + four right calls = \(EcilyFormat.currency(outcome.actual)). Wealth is built in the gap between knowing and doing — you closed it."
+                ? "Same boring habit + four right calls = \(EcilyFormat.currency(outcome.actual)). Wealth is built in the gap between knowing and doing. You closed it."
                 : "You knew all four answers. The \(EcilyFormat.currency(outcome.feltCost)) you lost lived entirely in the gap between knowing and doing them under pressure."
         },
         honestyNote: "Composes mm_01/02/09/11 math at 8% over 40 years. Drags are modeled magnitudes, not forecasts."
@@ -562,10 +562,10 @@ private func mm07_routeTheComplaint() -> DecisionConfig {
         archetype: .sequence,
         eyebrow: "ROUTE THE COMPLAINT",
         predictionPrompt: "When a company cheats you, does the RIGHT agency (in time) actually get your money back?",
-        predictionOptions: ["No — you're stuck either way", "Only if you pick the right tool in time", "Asking nicely usually works"],
+        predictionOptions: ["No. You're stuck either way", "Only if you pick the right tool in time", "Asking nicely usually works"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "Three cases, three ticking deadlines. Drag the right tool onto each — wrong agency or too slow and the money is gone.",
+        actionPrompt: "Three cases, three ticking deadlines. Drag the right tool onto each. Wrong agency or too slow and the money is gone.",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: totalAtStake, actual: 0,
@@ -586,20 +586,20 @@ private func mm07_routeTheComplaint() -> DecisionConfig {
                 actual: recovered,
                 feltCost: lost,
                 feltCostString: met
-                    ? "Right tool, in time, all three — you recovered \(EcilyFormat.currency(recovered)) and cleared the credit ding."
-                    : "You routed \(rounds.count - rightCount) case(s) to the wrong tool. \(EcilyFormat.currency(lost)) gone, the window closed — you got back only \(EcilyFormat.currency(recovered)).",
+                    ? "Right tool, in time, all three. You recovered \(EcilyFormat.currency(recovered)) and cleared the credit ding."
+                    : "You routed \(rounds.count - rightCount) case(s) to the wrong tool. \(EcilyFormat.currency(lost)) gone, the window closed. You got back only \(EcilyFormat.currency(recovered)).",
                 choiceLabel: "\(rightCount)/\(rounds.count) routed right",
                 bestLabel: "Right tool, in time, every case",
-                prompt: "Right agency, in time — money back?",
+                prompt: "Right agency, in time. Money back?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
-                ? "Chargeback for the card scam, FCRA dispute for the credit error, CFPB for the runaway sub — right tool + in time = \(EcilyFormat.currency(outcome.actual)) back."
+                ? "Chargeback for the card scam, FCRA dispute for the credit error, CFPB for the runaway sub. Right tool + in time = \(EcilyFormat.currency(outcome.actual)) back."
                 : "The agencies have your back only if you use the RIGHT one before the window closes. The wrong pick cost you \(EcilyFormat.currency(outcome.feltCost))."
         },
-        honestyNote: "Windows are real but hedged — chargebacks run about 60 days, FCRA disputes about a 30-day investigation. Details vary by case and state."
+        honestyNote: "Windows are real but hedged. Chargebacks run about 60 days, FCRA disputes about a 30-day investigation. Details vary by case and state."
     )
 }
 
@@ -607,7 +607,7 @@ private func mm07_routeTheComplaint() -> DecisionConfig {
 //
 // Part A is the gradable lever: park $1,000 for a year and choose the APY by
 // dialing it. Real-return math = balance / (1 + inflation): the dollar number
-// goes UP but a 1% account under 6% inflation BUYS LESS — the silent tax. The
+// goes UP but a 1% account under 6% inflation BUYS LESS. The silent tax. The
 // recession leg (mm_01 engine) is taught in the felt line. Losable: a low APY
 // loses ~5% of buying power even as the number rises.
 private func mm08_twoDialsRecession() -> DecisionConfig {
@@ -628,11 +628,11 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
         archetype: .dial,
         eyebrow: "THE SILENT TAX",
         predictionPrompt: "Your savings number will be BIGGER in a year. Will it BUY more or less?",
-        predictionOptions: ["Buy more — it grew", "Buy the same", "Buy less — inflation ate it"],
+        predictionOptions: ["Buy more. It grew", "Buy the same", "Buy less. Inflation ate it"],
         predictionAnswerIndex: 2,
-        // Dial the APY you park at. 0–6%. Inflation is fixed at 6%.
+        // Dial the APY you park at. 0-6%. Inflation is fixed at 6%.
         choiceSpace: .dial(range: 0...6, step: 0.5, initial: 1, format: .percent),
-        actionPrompt: "Park $1,000 for a year. Inflation is running 6%. Dial the APY you'll earn — then see what your bigger number actually buys.",
+        actionPrompt: "Park $1,000 for a year. Inflation is running 6%. Dial the APY you'll earn. Then see what your bigger number actually buys.",
         simulate: { action in
             guard case .value(let pct) = action else {
                 return DecisionOutcome(met: false, predicted: principal, actual: 0,
@@ -654,18 +654,18 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
                 actual: real,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "At \(EcilyFormat.percentage(apy)) APY your $1,000 grew to \(EcilyFormat.currency(nominal)) and still buys like \(EcilyFormat.currency(real)) — you beat the silent tax."
-                    : "Your $1,000 ticked UP to \(EcilyFormat.currency(nominal)) but buys like \(EcilyFormat.currency(real)) — \(EcilyFormat.currency(lost)) of buying power gone. Your basket shrank by about \(String(format: "%.1f", basketDrop)) carts.",
+                    ? "At \(EcilyFormat.percentage(apy)) APY your $1,000 grew to \(EcilyFormat.currency(nominal)) and still buys like \(EcilyFormat.currency(real)). You beat the silent tax."
+                    : "Your $1,000 ticked UP to \(EcilyFormat.currency(nominal)) but buys like \(EcilyFormat.currency(real)). \(EcilyFormat.currency(lost)) of buying power gone. Your basket shrank by about \(String(format: "%.1f", basketDrop)) carts.",
                 choiceLabel: "parked at \(EcilyFormat.percentage(apy))",
                 bestLabel: "An account that beats inflation",
-                prompt: "Bigger number — buys more or less?",
+                prompt: "Bigger number. Buys more or less?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
                 ? "Real return = nominal − inflation. You out-earned the 6% silent tax, so the bigger number really does buy more."
-                : "That's inflation: the number rose but bought less. A 1% account under 6% inflation quietly taxed away \(EcilyFormat.currency(outcome.feltCost)). And in a recession — hold, don't panic-sell."
+                : "That's inflation: the number rose but bought less. A 1% account under 6% inflation quietly taxed away \(EcilyFormat.currency(outcome.feltCost)). And in a recession. Hold, don't panic-sell."
         },
         honestyNote: "Modeled at 6% inflation. The recession leg uses mm_01's hold-don't-sell math. Real inflation and APYs move year to year."
     )
@@ -677,7 +677,7 @@ private func mm08_twoDialsRecession() -> DecisionConfig {
 // is an instant +100% on the first $150; a 22% APR card compounds against you;
 // the emergency fund is the ONLY bucket that absorbs the month-7 $800 shock
 // without penalty; index ~8%; hype stock ~0%. Losable: investing while the card
-// rots and the match goes uncaptured — and the shock forces a fire-sale.
+// rots and the match goes uncaptured. And the shock forces a fire-sale.
 private func mm09_orderOfOperations() -> DecisionConfig {
     let monthly = 500.0
     let months = 24.0
@@ -688,7 +688,7 @@ private func mm09_orderOfOperations() -> DecisionConfig {
     let buckets = [
         Bucket(id: "match", label: "401k match",       subtitle: "+100% on first $150/mo", rate: 1.00, icon: "gift.fill"),
         Bucket(id: "card",  label: "Pay the 22% card", subtitle: "kills 22% APR debt",     rate: 0.22, icon: "creditcard.trianglebadge.exclamationmark"),
-        Bucket(id: "fund",  label: "Emergency fund",   subtitle: "0% — absorbs shocks",    rate: 0.0,  icon: "shield.fill"),
+        Bucket(id: "fund",  label: "Emergency fund",   subtitle: "0%. Absorbs shocks",    rate: 0.0,  icon: "shield.fill"),
         Bucket(id: "index", label: "Index fund",       subtitle: "~8%/yr",                 rate: 0.08, icon: "chart.line.uptrend.xyaxis"),
         Bucket(id: "stock", label: "Hyped stock",      subtitle: "could moon… or not",     rate: 0.0,  icon: "flame.fill"),
     ]
@@ -747,10 +747,10 @@ private func mm09_orderOfOperations() -> DecisionConfig {
         archetype: .allocate,
         eyebrow: "ORDER OF OPERATIONS",
         predictionPrompt: "Rank what you'd fund first. Will your order or the textbook order end richer in 2 years?",
-        predictionOptions: ["Mine — I'd chase the highest return", "About the same", "The boring order — match, debt, fund, invest"],
+        predictionOptions: ["Mine. I'd chase the highest return", "About the same", "The boring order. Match, debt, fund, invest"],
         predictionAnswerIndex: 2,
         choiceSpace: .allocate(buckets, total: monthly),
-        actionPrompt: "You have $500/month. Drag it into the buckets — then 24 months run, and a surprise bill hits at month 7.",
+        actionPrompt: "You have $500/month. Drag it into the buckets. Then 24 months run, and a surprise bill hits at month 7.",
         simulate: { action in
             guard case .split(let split) = action else {
                 return DecisionOutcome(met: false, predicted: ghost, actual: 0,
@@ -771,11 +771,11 @@ private func mm09_orderOfOperations() -> DecisionConfig {
                 actual: actual,
                 feltCost: max(0, gap),
                 feltCostString: met
-                    ? "You funded in order — match first, killed the 22% card, kept a cushion. Net worth: \(EcilyFormat.currency(actual))."
-                    : "Chasing returns out of order left \(EcilyFormat.currency(gap)) on the table — \(EcilyFormat.currency(actual)) vs the boring order's \(EcilyFormat.currency(ghost)).\(sting)",
+                    ? "You funded in order. Match first, killed the 22% card, kept a cushion. Net worth: \(EcilyFormat.currency(actual))."
+                    : "Chasing returns out of order left \(EcilyFormat.currency(gap)) on the table. \(EcilyFormat.currency(actual)) vs the boring order's \(EcilyFormat.currency(ghost)).\(sting)",
                 choiceLabel: skippedMatch ? "skipped the free match" : "your allocation",
                 bestLabel: "Match → debt → fund → invest",
-                prompt: "Your order or the textbook order — richer?",
+                prompt: "Your order or the textbook order. Richer?",
                 actualFormat: .dollars
             )
         },
@@ -793,7 +793,7 @@ private func mm09_orderOfOperations() -> DecisionConfig {
 // A feed of advice. Each source has hidden truth: conflicted+hyped pays huge
 // negative (the pump-and-dump), credentialed+primary-sourced pays a modest real
 // positive, anon "100x" is a near-total loss. The learner bets FOLLOW/PASS per
-// tip. Following the conflicted hype loses the stake — the math punishes acting
+// tip. Following the conflicted hype loses the stake. The math punishes acting
 // on conflict, not a gotcha. Losable: follow the charismatic con, bleed out.
 private func mm10_verifyBeforeYouBet() -> DecisionConfig {
     // Each tip's TRUE return if FOLLOWED. options index 0 = Follow, 1 = Pass.
@@ -802,14 +802,14 @@ private func mm10_verifyBeforeYouBet() -> DecisionConfig {
     let stake = 100.0
     // (return-if-followed). Negative = you lose that fraction of the stake.
     let tipReturns: [(id: String, prompt: String, ret: Double)] = [
-        ("tiktok", "A TikToker pushes a coin — affiliate link in bio. Follow or pass?", -0.90),
+        ("tiktok", "A TikToker pushes a coin. Affiliate link in bio. Follow or pass?", -0.90),
         ("cfp",    "A CFP cites IRS.gov for a Roth move. Follow or pass?",                0.06),
         ("chat",   "A group-chat screenshot: 'my cousin tripled it.' Follow or pass?",  -0.50),
         ("anon",   "An anon account: 'guaranteed 100x, get in now.' Follow or pass?",   -0.98),
         ("planner","A planner verified on BrokerCheck explains index funds. Follow or pass?", 0.08),
     ]
     let rounds = tipReturns.map { t in
-        Round(id: t.id, prompt: t.prompt, options: ["Follow — bet on it", "Pass"],
+        Round(id: t.id, prompt: t.prompt, options: ["Follow. Bet on it", "Pass"],
               bestIndex: t.ret > 0 ? 0 : 1, costIfWrong: abs(t.ret) * stake)
     }
     // Best play: follow only the credentialed/primary-sourced tips, pass the rest.
@@ -821,11 +821,11 @@ private func mm10_verifyBeforeYouBet() -> DecisionConfig {
         lessonID: "mm_10",
         archetype: .sequence,
         eyebrow: "VERIFY BEFORE YOU BET",
-        predictionPrompt: "Gut call on a feed of finance advice — can you tell the trustworthy tips from the charismatic cons?",
-        predictionOptions: ["Yes — I can spot a scam", "Only if I verify first", "The confident ones are usually right"],
+        predictionPrompt: "Gut call on a feed of finance advice. Can you tell the trustworthy tips from the charismatic cons?",
+        predictionOptions: ["Yes. I can spot a scam", "Only if I verify first", "The confident ones are usually right"],
         predictionAnswerIndex: 1,
         choiceSpace: .sequence(rounds),
-        actionPrompt: "$100 behind each tip. Follow or pass. (You could verify the hidden affiliate link / BrokerCheck record first — but the hype cards look best on paper.)",
+        actionPrompt: "$100 behind each tip. Follow or pass. (You could verify the hidden affiliate link / BrokerCheck record first. But the hype cards look best on paper.)",
         simulate: { action in
             guard case .verdicts(let picks) = action else {
                 return DecisionOutcome(met: false, predicted: bestPortfolio,
@@ -853,17 +853,17 @@ private func mm10_verifyBeforeYouBet() -> DecisionConfig {
                 feltCost: max(0, gap),
                 feltCostString: met
                     ? "You followed only the credentialed, primary-sourced tips and passed the hype. Portfolio: \(EcilyFormat.currency(portfolio))."
-                    : "You followed \(followedCon) conflicted/hyped tip(s) — the affiliate pump dumped after you bought. Portfolio bled to \(EcilyFormat.currency(portfolio)), \(EcilyFormat.currency(gap)) below the verified play.",
+                    : "You followed \(followedCon) conflicted/hyped tip(s). The affiliate pump dumped after you bought. Portfolio bled to \(EcilyFormat.currency(portfolio)), \(EcilyFormat.currency(gap)) below the verified play.",
                 choiceLabel: "followed \(followedCon) con(s)",
                 bestLabel: "Follow only verified sources",
-                prompt: "Trust the feed — follow or pass?",
+                prompt: "Trust the feed. Follow or pass?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
             outcome.met
                 ? "Credentials (CFP/CFA/CPA) + no conflict + a primary source = the tips worth following. You followed the incentive, not the ticker."
-                : "The verify tap was free and you skipped it — the affiliate link and missing BrokerCheck record were right there. Following confidence cost \(EcilyFormat.currency(outcome.feltCost))."
+                : "The verify tap was free and you skipped it. The affiliate link and missing BrokerCheck record were right there. Following confidence cost \(EcilyFormat.currency(outcome.feltCost))."
         },
         honestyNote: "Payouts model each source's true quality (pump-and-dumps go to ~$0; credentialed picks earn modest real returns). Illustrative, not market advice."
     )
@@ -871,7 +871,7 @@ private func mm10_verifyBeforeYouBet() -> DecisionConfig {
 
 // MARK: - mm_11 "The House Always Wins" (dial → number of parlay legs)
 //
-// $20 budget. The committed value is the number of coin-flip legs (1–6). The
+// $20 budget. The committed value is the number of coin-flip legs (1-6). The
 // app underpays the FAIR multiple (~0.8×), so EV is negative by construction;
 // more legs = win prob 0.5^n collapses while payout underpays = bankroll dies
 // faster. A real Monte-Carlo (1,000 seasons) runs the committed bet with a
@@ -930,15 +930,15 @@ private func mm11_houseAlwaysWins() -> DecisionConfig {
         archetype: .dial,
         eyebrow: "THE HOUSE ALWAYS WINS",
         predictionPrompt: "Build your bet. Out of 1,000 seasons doing exactly this, how many leave you UP?",
-        predictionOptions: ["Most of them — parlays pay big", "About half — it's a coin flip", "Almost none — the house keeps it"],
+        predictionOptions: ["Most of them. Parlays pay big", "About half. It's a coin flip", "Almost none. The house keeps it"],
         predictionAnswerIndex: 2,
         choiceSpace: .dial(range: 1...6, step: 1, initial: 4, format: .plain),
-        actionPrompt: "$20 budget, $5 a bet. Drag how many coin-flip legs your parlay has — then we run 1,000 seasons of exactly this bet.",
+        actionPrompt: "$20 budget, $5 a bet. Drag how many coin-flip legs your parlay has. Then we run 1,000 seasons of exactly this bet.",
         simulate: { action in
             guard case .value(let raw) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: 0,
                                        feltCost: 0, feltCostString: "", choiceLabel: "",
-                                       bestLabel: "Don't play — EV is negative", prompt: "How many up?")
+                                       bestLabel: "Don't play. EV is negative", prompt: "How many up?")
             }
             let legs = Int(raw.rounded())
             let r = simulate(legs: legs)
@@ -954,16 +954,16 @@ private func mm11_houseAlwaysWins() -> DecisionConfig {
                 actual: r.meanEnd,
                 feltCost: max(0, lost),
                 feltCostString: met
-                    ? "Across 1,000 seasons you somehow held even — but the EV was \(EcilyFormat.percentage(ev)) per dollar. The math was against you."
+                    ? "Across 1,000 seasons you somehow held even. But the EV was \(EcilyFormat.percentage(ev)) per dollar. The math was against you."
                     : "1,000 seasons of a \(legs)-leg parlay: you ended UP only \(String(format: "%.0f", upPct))% of the time, averaging \(EcilyFormat.currency(r.meanEnd)) of your $20. The house kept \(EcilyFormat.currency(r.houseTake)).",
                 choiceLabel: "a \(legs)-leg parlay",
-                bestLabel: "Don't play — EV is negative",
-                prompt: "1,000 seasons — how many leave you up?",
+                bestLabel: "Don't play. EV is negative",
+                prompt: "1,000 seasons. How many leave you up?",
                 actualFormat: .dollars
             )
         },
         teach: { outcome in
-            "Each leg multiplied your chance of LOSING (½ⁿ) while the app underpaid the true odds. 'I'm due' is a fallacy — coins have no memory. The house collected \(EcilyFormat.currency(outcome.feltCost)) of your $20."
+            "Each leg multiplied your chance of LOSING (½ⁿ) while the app underpaid the true odds. 'I'm due' is a fallacy. Coins have no memory. The house collected \(EcilyFormat.currency(outcome.feltCost)) of your $20."
         },
         honestyNote: "Real Monte-Carlo: 1,000 simulated seasons of your committed bet with honest RNG. Coin-flip legs at p=0.5; app pays ~80% of the fair multiple, so EV is negative by construction."
     )

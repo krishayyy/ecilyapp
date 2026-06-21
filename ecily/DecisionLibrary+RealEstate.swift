@@ -2,9 +2,9 @@
 //  DecisionLibrary+RealEstate.swift
 //  ecily
 //
-//  Real Estate `.decide` configs — the six true-manipulation decisions for
+//  Real Estate `.decide` configs. The six true-manipulation decisions for
 //  re_01..re_06. Every `simulate` runs REAL math (amortization, inflation,
-//  PMI, market compounding, rental pro-forma) on the committed action — never a
+//  PMI, market compounding, rental pro-forma) on the committed action. Never a
 //  lookup. Each decision is LOSABLE: at least one choice/value yields met:false
 //  with a felt dollar cost computed THROUGH the math. Built off the bc_01
 //  golden-path structure.
@@ -57,14 +57,14 @@ private func amortize(principal P: Double, annualRate: Double, years: Int,
     return (totalInterest, month)
 }
 
-// MARK: - re_01 "Buy or Wait" (dial — timeline-compound)
+// MARK: - re_01 "Buy or Wait" (dial. Timeline-compound)
 //
 // Commit the YEAR you think buying starts to beat renting, BEFORE the curves
 // run. Real round-trip model: buy path accrues equity + appreciation minus
 // closing/selling fees + carrying cost; rent path invests the down payment and
 // the monthly surplus at 7%. The honest break-even is wherever the curves
 // cross (≈ year 6). Losable: guess the cliché "year 1-2" and the math shows
-// renting won for years — buying is a bet on TIME, and an early guess loses.
+// renting won for years. Buying is a bet on TIME, and an early guess loses.
 private func re01_rentVsBuy() -> DecisionConfig {
     let price = 300_000.0
     let downPct = 0.20
@@ -121,7 +121,7 @@ private func re01_rentVsBuy() -> DecisionConfig {
         lessonID: "re_01",
         archetype: .timeline,
         eyebrow: "BUY OR WAIT",
-        predictionPrompt: "You take a job in a new city. Buying a $300k home or renting at $1,500 and investing the difference — what year does buying pull ahead?",
+        predictionPrompt: "You take a job in a new city. Buying a $300k home or renting at $1,500 and investing the difference. What year does buying pull ahead?",
         predictionOptions: ["Year 1-2", "Year 3-4", "Year 6-7", "Year 10+"],
         predictionAnswerIndex: 2,
         choiceSpace: .dial(range: 1...15, step: 1, initial: 2, format: .years),
@@ -148,7 +148,7 @@ private func re01_rentVsBuy() -> DecisionConfig {
                 actual: Double(trueBreakEven),
                 feltCost: felt,
                 feltCostString: met
-                    ? "Good read — buying only wins past year \(trueBreakEven). At a 3-year stay, renting + investing beat buying by \(EcilyFormat.currency(gap))."
+                    ? "Good read. Buying only wins past year \(trueBreakEven). At a 3-year stay, renting + investing beat buying by \(EcilyFormat.currency(gap))."
                     : "You bet buying wins by year \(guessYear). It doesn't cross until year \(trueBreakEven). Forced to sell at year 3, buying left you \(EcilyFormat.currency(gap)) BEHIND the renter who invested the difference.",
                 choiceLabel: "buy beats rent by year \(guessYear)",
                 bestLabel: "around year \(trueBreakEven)",
@@ -157,7 +157,7 @@ private func re01_rentVsBuy() -> DecisionConfig {
             )
         },
         teach: { outcome in
-            "You guessed year \(Int(outcome.predicted)). The fees (≈9% round-trip) plus slow early equity mean owning doesn't catch renting until year \(trueBreakEven). 'Rent is wasted money' is false for short stays — buying is a bet on TIME."
+            "You guessed year \(Int(outcome.predicted)). The fees (≈9% round-trip) plus slow early equity mean owning doesn't catch renting until year \(trueBreakEven). 'Rent is wasted money' is false for short stays. Buying is a bet on TIME."
         },
         honestyNote: "Modeled at 7% market, 3% appreciation, 6% selling fee. Property-tax rates vary widely by state (TX ≈1.8% vs HI ≈0.3%)."
     )
@@ -180,15 +180,15 @@ private func amortizeBalance(principal P: Double, annualRate: Double, years: Int
 }
 
 /// Tiny rebate so a 1-year flip isn't punished by the full up-front closing
-/// cost alone — keeps the curve monotone-ish without faking the crossing.
+/// cost alone. Keeps the curve monotone-ish without faking the crossing.
 private func carryRebate(years: Int) -> Double { 0 }
 
-// MARK: - re_02 "The Real Price" (dial — spend-now-vs-later)
+// MARK: - re_02 "The Real Price" (dial. Spend-now-vs-later)
 //
 // Borrow $250k. Spin the dial to guess the TOTAL you'll hand the bank over 30
 // years, BEFORE the receipt unrolls. Real amortization sums all 360 payments.
 // Losable: teens routinely guess ≈$300k; the truth is ≈$540k. The gap (the
-// interest line) is the lesson — a long loan is the most expensive way to buy.
+// interest line) is the lesson. A long loan is the most expensive way to buy.
 private func re02_mortgageTotal() -> DecisionConfig {
     let loan = 250_000.0
     let rate = 0.07
@@ -220,7 +220,7 @@ private func re02_mortgageTotal() -> DecisionConfig {
                                        choiceLabel: "", bestLabel: EcilyFormat.currency(total30),
                                        prompt: "Total paid over 30 years?")
             }
-            // "Met" if the guess landed within $25k of the real total — most undershoot badly.
+            // "Met" if the guess landed within $25k of the real total. Most undershoot badly.
             let miss = abs(guess - total30)
             let met = miss <= 25_000
             return DecisionOutcome(
@@ -229,21 +229,21 @@ private func re02_mortgageTotal() -> DecisionConfig {
                 actual: total30,
                 feltCost: interest30,
                 feltCostString: met
-                    ? "Sharp guess. $250k borrowed becomes \(EcilyFormat.currency(total30)) paid — \(EcilyFormat.currency(interest30)) of it is pure interest."
-                    : "You guessed \(EcilyFormat.currency(guess)). The real total is \(EcilyFormat.currency(total30)) — \(EcilyFormat.currency(interest30)) of interest. You underguessed the bank's cut by \(EcilyFormat.currency(miss)).",
+                    ? "Sharp guess. $250k borrowed becomes \(EcilyFormat.currency(total30)) paid. \(EcilyFormat.currency(interest30)) of it is pure interest."
+                    : "You guessed \(EcilyFormat.currency(guess)). The real total is \(EcilyFormat.currency(total30)). \(EcilyFormat.currency(interest30)) of interest. You underguessed the bank's cut by \(EcilyFormat.currency(miss)).",
                 choiceLabel: "guessed \(EcilyFormat.currency(guess))",
                 bestLabel: EcilyFormat.currency(total30),
                 prompt: "Total paid over 30 years?"
             )
         },
         teach: { _ in
-            "The sticker was $250k — the receipt says \(EcilyFormat.currency(total30)). A 15-year loan would cost only \(EcilyFormat.currency(interest15)) in interest vs \(EcilyFormat.currency(interest30)), saving \(EcilyFormat.currency(interestSaved)). The 'affordable' low monthly is the expensive choice."
+            "The sticker was $250k. The receipt says \(EcilyFormat.currency(total30)). A 15-year loan would cost only \(EcilyFormat.currency(interest15)) in interest vs \(EcilyFormat.currency(interest30)), saving \(EcilyFormat.currency(interestSaved)). The 'affordable' low monthly is the expensive choice."
         },
-        honestyNote: "Modeled at a fixed 7% rate. This is principal + interest only — real PITI adds property tax (varies by state), insurance, and PMI."
+        honestyNote: "Modeled at a fixed 7% rate. This is principal + interest only. Real PITI adds property tax (varies by state), insurance, and PMI."
     )
 }
 
-// MARK: - re_03 "How Much Down" (fork — allocation)
+// MARK: - re_03 "How Much Down" (fork. Allocation)
 //
 // $300k home, a $45k savings pot. Pick a down payment: 3%, 3.5%, 10%, or 20%.
 // Real PMI (charged on the loan until 20% equity, then auto-cancels) +
@@ -264,10 +264,10 @@ private func re03_downPayment() -> DecisionConfig {
 
     struct DownPlan { let id, label, subtitle: String; let pct: Double }
     let plans = [
-        DownPlan(id: "d3",  label: "3% down",   subtitle: "$9,000 down — PMI kicks in", pct: 0.03),
-        DownPlan(id: "d35", label: "3.5% down", subtitle: "$10,500 (FHA) — PMI",        pct: 0.035),
-        DownPlan(id: "d10", label: "10% down",  subtitle: "$30,000 — smaller PMI",      pct: 0.10),
-        DownPlan(id: "d20", label: "20% down",  subtitle: "$60,000* — no PMI",          pct: 0.20),
+        DownPlan(id: "d3",  label: "3% down",   subtitle: "$9,000 down. PMI kicks in", pct: 0.03),
+        DownPlan(id: "d35", label: "3.5% down", subtitle: "$10,500 (FHA). PMI",        pct: 0.035),
+        DownPlan(id: "d10", label: "10% down",  subtitle: "$30,000. Smaller PMI",      pct: 0.10),
+        DownPlan(id: "d20", label: "20% down",  subtitle: "$60,000*. No PMI",          pct: 0.20),
     ]
 
     // True 5-year cost of a plan: interest paid + PMI paid − growth on kept
@@ -316,7 +316,7 @@ private func re03_downPayment() -> DecisionConfig {
             return order.firstIndex(of: best.key) ?? 2
         }(),
         choiceSpace: .fork(plans.map { Choice(id: $0.id, label: $0.label, subtitle: $0.subtitle, icon: "house.fill") }),
-        actionPrompt: "Commit your down payment. The sim runs PMI, interest, your invested cash, and one emergency — for 5 years.",
+        actionPrompt: "Commit your down payment. The sim runs PMI, interest, your invested cash, and one emergency. For 5 years.",
         simulate: { action in
             guard case .pick(let choice) = action else {
                 return DecisionOutcome(met: false, predicted: 0, actual: best.value,
@@ -336,8 +336,8 @@ private func re03_downPayment() -> DecisionConfig {
                 feltCostString: met
                     ? "Best call. \(choice.label) cost the least over 5 years: \(EcilyFormat.currency(chosenCost)) all-in."
                     : drained
-                        ? "20% drained your $45k cushion. When the water heater died you put $1,400 on a 24% card — \(choice.label) cost \(EcilyFormat.currency(chosenCost)), \(EcilyFormat.currency(extra)) more than the best play."
-                        : "\(choice.label) bled PMI for years until you hit 20% equity. It cost \(EcilyFormat.currency(chosenCost)) — \(EcilyFormat.currency(extra)) more than \(bestLabel).",
+                        ? "20% drained your $45k cushion. When the water heater died you put $1,400 on a 24% card. \(choice.label) cost \(EcilyFormat.currency(chosenCost)), \(EcilyFormat.currency(extra)) more than the best play."
+                        : "\(choice.label) bled PMI for years until you hit 20% equity. It cost \(EcilyFormat.currency(chosenCost)). \(EcilyFormat.currency(extra)) more than \(bestLabel).",
                 choiceLabel: choice.label,
                 bestLabel: bestLabel,
                 prompt: "Cheapest down payment over 5 years?"
@@ -350,13 +350,13 @@ private func re03_downPayment() -> DecisionConfig {
     )
 }
 
-// MARK: - re_04 "When, Not How Much" (fork — timeline-compound)
+// MARK: - re_04 "When, Not How Much" (fork. Timeline-compound)
 //
 // ONE extra $1,000 on a $250k mortgage. Place it at year 1, year 10, year 25,
 // or invest it at 7%. Commit BEFORE the amortization runs. Real schedule
 // re-computed with the lump injected at the chosen month: year-1 saves
 // thousands, year-25 saves almost nothing. Losable: "$1,000 is $1,000, timing
-// doesn't matter" — early dollars are worth ~50-100× late ones.
+// doesn't matter". Early dollars are worth ~50-100× late ones.
 private func re04_equityTiming() -> DecisionConfig {
     let loan = 250_000.0
     let rate = 0.07
@@ -413,26 +413,26 @@ private func re04_equityTiming() -> DecisionConfig {
                 feltCost: missed,
                 feltCostString: met
                     ? "Right lever. \(chosen.label) wiped out \(EcilyFormat.currency(chosen.save)) of interest from one $1,000."
-                    : "\(chosen.label) only saved \(EcilyFormat.currency(chosen.save)). The same $1,000 at \(best.label) saved \(EcilyFormat.currency(best.save)) — you left \(EcilyFormat.currency(missed)) on the table by mistiming it.",
+                    : "\(chosen.label) only saved \(EcilyFormat.currency(chosen.save)). The same $1,000 at \(best.label) saved \(EcilyFormat.currency(best.save)). You left \(EcilyFormat.currency(missed)) on the table by mistiming it.",
                 choiceLabel: chosen.label,
                 bestLabel: best.label,
                 prompt: "Which placement saves most interest?"
             )
         },
         teach: { _ in
-            "Amortization front-loads interest. The same $1,000 kills \(EcilyFormat.currency(saveY1)) at year 1 but only \(EcilyFormat.currency(saveY25)) at year 25 — about \(String(format: "%.0f×", max(1, saveY1 / max(saveY25, 1)))) more powerful early. Timing beats amount."
+            "Amortization front-loads interest. The same $1,000 kills \(EcilyFormat.currency(saveY1)) at year 1 but only \(EcilyFormat.currency(saveY25)) at year 25. About \(String(format: "%.0f×", max(1, saveY1 / max(saveY25, 1)))) more powerful early. Timing beats amount."
         },
-        honestyNote: "Modeled at a fixed 7% loan and 7% market. State-law-insensitive — pure amortization math."
+        honestyNote: "Modeled at a fixed 7% loan and 7% market. State-law-insensitive. Pure amortization math."
     )
 }
 
-// MARK: - re_05 "Sign the Lease" (fork — budget-tradeoff)
+// MARK: - re_05 "Sign the Lease" (fork. Budget-tradeoff)
 //
 // First job, $2,800/mo take-home (NET). Pick an apartment: $1,200, $1,500, or
 // $1,800. Real 3-month cash-flow sim charges the full invisible stack
 // (utilities, internet, insurance, groceries, transport) on top of rent, plus
 // one shock (a 2× deposit / car repair). Losable: pick the $1,800 place because
-// "30% of my $5k GROSS is ~$1,500, close enough" — but you live on NET, and the
+// "30% of my $5k GROSS is ~$1,500, close enough". But you live on NET, and the
 // stack + shock push you into overdraft.
 private func re05_apartmentBudget() -> DecisionConfig {
     let takeHomeNet = 2_800.0      // monthly, after tax
@@ -451,11 +451,11 @@ private func re05_apartmentBudget() -> DecisionConfig {
     let apts = [
         Apt(id: "a1200", label: "$1,200 / mo", subtitle: "modest, leaves a cushion", rent: 1_200),
         Apt(id: "a1500", label: "$1,500 / mo", subtitle: "tight but workable",        rent: 1_500),
-        Apt(id: "a1800", label: "$1,800 / mo", subtitle: "the nice one — 'just fits'", rent: 1_800),
+        Apt(id: "a1800", label: "$1,800 / mo", subtitle: "the nice one. 'just fits'", rent: 1_800),
     ]
 
     // Run 3 months of real cash flow with a deposit shock (2× rent due up
-    // front in month 1). Returns the ending cash balance — negative = overdraft
+    // front in month 1). Returns the ending cash balance. Negative = overdraft
     // / credit-card interest.
     func endingBalance(rent: Double) -> Double {
         var balance = savingsStart
@@ -501,27 +501,27 @@ private func re05_apartmentBudget() -> DecisionConfig {
                 feltCost: abs(min(ending, 0)),
                 feltCostString: met
                     ? "You stayed in the black: \(EcilyFormat.currency(ending)) left after 3 months and the deposit. Room to breathe."
-                    : "Overdraft. After rent, the \(EcilyFormat.currency(stack)) stack, and the 2× deposit, you ended \(EcilyFormat.currency(ending)) — that rent was \(String(format: "%.0f", rentToGross))% of GROSS but you live on NET. The \(bestLabel) place would've left \(EcilyFormat.currency(cushionGap)) more.",
+                    : "Overdraft. After rent, the \(EcilyFormat.currency(stack)) stack, and the 2× deposit, you ended \(EcilyFormat.currency(ending)). That rent was \(String(format: "%.0f", rentToGross))% of GROSS but you live on NET. The \(bestLabel) place would've left \(EcilyFormat.currency(cushionGap)) more.",
                 choiceLabel: choice.label,
                 bestLabel: bestLabel,
                 prompt: "Most rent you can really afford?"
             )
         },
         teach: { _ in
-            "The 30% rule is off GROSS — you live on NET. On $2,800 net, rent + the \(EcilyFormat.currency(stack)) invisible stack + a 2× deposit means the most that survives is about \(bestLabel), not the $1,800 that 'just fit.'"
+            "The 30% rule is off GROSS. You live on NET. On $2,800 net, rent + the \(EcilyFormat.currency(stack)) invisible stack + a 2× deposit means the most that survives is about \(bestLabel), not the $1,800 that 'just fit.'"
         },
         honestyNote: "Modeled with typical utility/grocery/transport figures and a 2× rent deposit. Deposit caps and renters-insurance norms vary by state."
     )
 }
 
-// MARK: - re_06 "Run the Deal" (fork — risk-bet)
+// MARK: - re_06 "Run the Deal" (fork. Risk-bet)
 //
 // A $200k duplex renting at $1,600/mo, vs the same down payment in a REIT.
 // Real 12-month rental pro-forma: NOI = rent×(1−vacancy) − tax − insurance −
 // maintenance − mgmt, cash flow = NOI − mortgage, plus a real repair + a
 // vacancy month. The deal fails the 1% rule ($1,600 < $2,000) and cash-flows
 // NEGATIVE. The skipped REIT pays a boring 4% dividend for zero phone calls.
-// Losable: "rent > mortgage = free money" — the house-hacking myth.
+// Losable: "rent > mortgage = free money". The house-hacking myth.
 private func re06_rentalDeal() -> DecisionConfig {
     let price = 200_000.0
     let monthlyRent = 1_600.0
@@ -561,7 +561,7 @@ private func re06_rentalDeal() -> DecisionConfig {
     let reitReturn = down * (reitYield + reitGrowth)
 
     let buyWins = buyCashFlow >= reitReturn
-    let bestLabel = buyWins ? "Buy the duplex" : "Skip it — REIT"
+    let bestLabel = buyWins ? "Buy the duplex" : "Skip it. REIT"
 
     return DecisionConfig(
         lessonID: "re_06",
@@ -571,8 +571,8 @@ private func re06_rentalDeal() -> DecisionConfig {
         predictionOptions: ["Yes to both", "Passes 1%, but no cash flow", "Fails 1% rule", "No to both"],
         predictionAnswerIndex: 3,
         choiceSpace: .fork([
-            Choice(id: "buy",  label: "Buy the duplex",  subtitle: "rent $1,600 > mortgage — 'free money'", icon: "building.2.fill"),
-            Choice(id: "reit", label: "Skip it — REIT",  subtitle: "same cash, 4% dividend, zero calls",     icon: "chart.pie.fill"),
+            Choice(id: "buy",  label: "Buy the duplex",  subtitle: "rent $1,600 > mortgage. 'free money'", icon: "building.2.fill"),
+            Choice(id: "reit", label: "Skip it. REIT",  subtitle: "same cash, 4% dividend, zero calls",     icon: "chart.pie.fill"),
         ]),
         actionPrompt: "Decide: buy this rental, or put the down payment in a REIT. Then a real operating year runs.",
         simulate: { action in
@@ -592,7 +592,7 @@ private func re06_rentalDeal() -> DecisionConfig {
                     feltCost: abs(min(buyCashFlow, 0)),
                     feltCostString: buyWins
                         ? "It penciled out: \(EcilyFormat.currency(buyCashFlow)) cash flow this year."
-                        : "You bought the 'free money' deal. After a vacant month, a \(EcilyFormat.currency(majorRepair)) furnace, taxes and your own labor, you LOST \(EcilyFormat.currency(abs(buyCashFlow))) — and it failed the 1% rule ($1,600 < $2,000). The REIT quietly earned \(EcilyFormat.currency(reitReturn)).",
+                        : "You bought the 'free money' deal. After a vacant month, a \(EcilyFormat.currency(majorRepair)) furnace, taxes and your own labor, you LOST \(EcilyFormat.currency(abs(buyCashFlow))). And it failed the 1% rule ($1,600 < $2,000). The REIT quietly earned \(EcilyFormat.currency(reitReturn)).",
                     choiceLabel: "Bought the duplex",
                     bestLabel: bestLabel,
                     prompt: "Does this deal cash-flow?"
