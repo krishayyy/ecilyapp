@@ -583,6 +583,13 @@ struct InteractiveLessonView: View {
         }
         wasCorrect = pick == correctIndex
         answeredCount += 1
+        // Adaptive remediation: feed in-lesson quiz performance into the Leitner
+        // box so Daily Review meets THIS learner where they are — a missed check
+        // drops to box 1 (due tomorrow) and resurfaces; an aced one sleeps. This
+        // is what makes difficulty adapt to the learner instead of a fixed tier.
+        if case .check(let q) = beat {
+            Task { await userVM.recordReview(questionID: q.id, correct: wasCorrect) }
+        }
         if wasCorrect {
             correctCount += 1
             streakRun += 1
