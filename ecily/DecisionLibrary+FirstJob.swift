@@ -636,8 +636,10 @@ private func fj08_firstYear() -> DecisionConfig {
         let yourContribution = annualGross * contributePct
         let employerMatch = annualGross * min(contributePct, matchCap)
         // 4) Net after FICA + modeled withholding (fj_03 engine), on the gross
-        //    LESS the pre-tax 401k contribution. netRate = 1 - 0.0765 - 0.09 - 0.04.
-        let netRate = 1 - 0.0765 - 0.09 - 0.04
+        //    LESS the pre-tax 401k contribution. A ~$12k earner is under the
+        //    standard deduction, so federal withholding is modeled low (3%, per
+        //    the repaired fj_03). netRate = 1 - 0.0765 - 0.03 - 0.04.
+        let netRate = 1 - 0.0765 - 0.03 - 0.04
         let net = (annualGross - yourContribution) * netRate
         // Year-end financial position = net you keep + retirement (yours) + match (free).
         return net + yourContribution + employerMatch

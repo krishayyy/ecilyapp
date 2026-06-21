@@ -86,7 +86,7 @@ private func bc01_parkTheYear() -> DecisionConfig {
                 met: keptValue,
                 predicted: total,
                 actual: totalReal,
-                feltCost: abs(lost),
+                feltCost: max(0, lost),
                 feltCostString: keptValue
                     ? "Your $2,080 still buys like \(EcilyFormat.currency(totalReal)). You beat inflation."
                     : "Inflation quietly ate \(EcilyFormat.currency(lost)). Your $2,080 now buys like \(EcilyFormat.currency(totalReal)).",
