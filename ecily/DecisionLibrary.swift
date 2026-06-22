@@ -17,8 +17,15 @@ import Foundation
 
 enum DecisionLibrary {
 
+    /// Flagship lessons whose hand-built bespoke canvas is richer AND already
+    /// losable, so we keep the flagship instead of the generic decide surface.
+    /// (BudgetBuilder = bc_03, FundShield = bc_04.) Returning nil here lets
+    /// `InteractiveLessonEngine.build` fall through to the `.bespoke` beat.
+    private static let keepBespoke: Set<String> = ["bc_03", "bc_04"]
+
     /// The authored decision for a lesson, or nil to fall back to bespoke/explore.
     static func config(for lessonID: String, tier: AgeGroup? = nil) -> DecisionConfig? {
+        if keepBespoke.contains(lessonID) { return nil }
         let prefix = lessonID.split(separator: "_").first.map(String.init) ?? ""
         switch prefix {
         case "bc": return budgetCityDecision(lessonID, tier: tier)

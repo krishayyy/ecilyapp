@@ -259,7 +259,8 @@ struct DebugScreenHost: View {
                         reduceMotion: false,
                         onCommit: {},
                         onResolve: { _ in },
-                        debugStartInAct: DebugHarness.value(after: "-decide-phase") == "act"
+                        debugStartInAct: DebugHarness.value(after: "-decide-phase") == "act",
+                        debugStartInReveal: DebugHarness.value(after: "-decide-phase") == "reveal"
                     )
                     .padding(.horizontal, 24)
                     .padding(.top, 16)

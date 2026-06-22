@@ -39,6 +39,8 @@ struct DecideBeat: View {
     /// Debug-only: jump straight to the act phase so the losable action surface
     /// can be screenshot-verified without committing a prediction first.
     var debugStartInAct: Bool = false
+    /// Debug-only: fill a default (losing) action and run it, landing in reveal.
+    var debugStartInReveal: Bool = false
 
     private enum Phase { case predict, act, reveal }
     @State private var phase: Phase = .predict
@@ -78,6 +80,7 @@ struct DecideBeat: View {
         .onAppear {
             setup()
             if debugStartInAct { committedPrediction = 0; phase = .act }
+            if debugStartInReveal { committedPrediction = 0; debugFillDefault(); run() }
         }
         .onDisappear { choreo.cancelAll() }
         .animation(motion, value: phase)
@@ -331,6 +334,12 @@ struct DecideBeat: View {
         let frac = total > 0 ? amount / total : 0
         return VStack(spacing: 6) {
             HStack(spacing: 10) {
+                if let icon = b.icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(accent.opacity(0.8))
+                        .frame(width: 22)
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(b.label)
                         .font(EcilyDesign.Fonts.display(14, weight: .semibold))
@@ -555,6 +564,18 @@ struct DecideBeat: View {
             if verdicts.isEmpty { verdicts = Array(repeating: nil, count: rounds.count) }
         case .fork:
             break
+        }
+    }
+
+    /// Debug-only: populate a plausible (often losing) action so the reveal can
+    /// be screenshot-verified.
+    private func debugFillDefault() {
+        switch config.choiceSpace {
+        case .fork(let choices):          forkPick = choices.first?.id
+        case .dial(_, _, let initial, _): dialValue = initial; dialStarted = true
+        case .allocate(let buckets, let total):
+            if let first = buckets.first { allocation[first.id] = total }   // all in one vault
+        case .sequence(let rounds):       verdicts = Array(repeating: 0, count: rounds.count)
         }
     }
 
