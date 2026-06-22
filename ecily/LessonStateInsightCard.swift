@@ -59,6 +59,17 @@ private struct PremiumStateInsightCard: View {
                     .foregroundColor(textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(3)
+
+                // Provenance: these numbers are real, dated, and your state's own —
+                // teach that they're knowable and lookup-able, not memorized trivia.
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 9))
+                    Text("Verified \(StatePFLData.verifiedAsOf) · varies by state")
+                        .font(EcilyDesign.Fonts.sans(10.5, weight: .semibold))
+                }
+                .foregroundColor(world.accentColor.opacity(0.75))
+                .padding(.top, 3)
             }
             Spacer(minLength: 0)
         }

@@ -80,6 +80,11 @@ enum LessonBeat {
     /// screen, not a repeat of the idea.
     case example(eyebrow: String, title: String, body: String)
 
+    /// Your-state fact: the concept grounded in the learner's REAL state data
+    /// (wages, taxes, work law) with provenance. Pure info, no gate — teaches
+    /// that these numbers are sourced, dated, and specific to where they live.
+    case stateInsight(USState)
+
     /// An existing simulator embedded inline as the primary teaching unit, 
     /// not an optional sheet. Continue stays locked until the learner has
     /// actually touched the sim (plus a short dwell), so the one manipulable
@@ -134,6 +139,7 @@ enum InteractiveLessonEngine {
         explanationStyle: ExplanationStyle,
         primaryGoal: String?,
         moneySituation: MoneySituation?,
+        state: USState? = nil,
         mythIsFact: Bool = false
     ) -> [LessonBeat] {
 
@@ -264,6 +270,17 @@ enum InteractiveLessonEngine {
         if let ex = exampleBody, !ex.isEmpty {
             beats.append(.example(eyebrow: "SEE IT IN ACTION",
                                   title: "How It Plays Out", body: ex))
+        }
+
+        // Ground the concept in the learner's REAL state, but only for the worlds
+        // where the state actually changes the answer (wages, taxes, work law,
+        // housing, benefits). The card carries its own provenance + fallback.
+        let stateRelevantWorlds: Set<String> = [
+            "budget_city", "first_job", "tax_town", "real_estate",
+            "insurance_risk", "adulting_basics"
+        ]
+        if let state, stateRelevantWorlds.contains(world.id) {
+            beats.append(.stateInsight(state))
         }
 
         // Only lessons that declare a fitting simulator get a TRY IT beat, 

@@ -282,6 +282,7 @@ struct InteractiveLessonView: View {
         case .bespoke(_, let eyebrow):         return eyebrow
         case .concept(let title, let body, _): return "\(title). \(body)"
         case .example(_, let title, let body): return "\(title). \(body)"
+        case .stateInsight(let s):             return "How this works in \(s.displayName)"
         case .animatedTeach(_, _, let title):  return title
         case .interact(_, let prompt):         return prompt
         case .decide(let config):              return "\(config.eyebrow). \(config.predictionPrompt)"
@@ -363,6 +364,17 @@ struct InteractiveLessonView: View {
                 // and numbers are the teaching here.
                 ConceptBeat(eyebrow: eyebrow, title: title, body: body, visual: nil,
                             accent: accent, fg: fg, reduceMotion: reduceMotion)
+
+            case .stateInsight(let userState):
+                // The concept grounded in the learner's real state, with a
+                // verified-as-of provenance line. Pure info; Continue stays open.
+                VStack(spacing: 16) {
+                    ConceptBeat(eyebrow: "IN YOUR STATE",
+                                title: "How this works where you live",
+                                body: "Same idea, your numbers. These are real, dated figures for \(userState.displayName) — the kind you can always look up.",
+                                visual: nil, accent: accent, fg: fg, reduceMotion: reduceMotion)
+                    StateInsightCard(state: userState, world: world)
+                }
 
             case .animatedTeach(let lessonID, _, _):
                 // Teach-through-animation: a staged explainer that SHOWS the
@@ -547,7 +559,8 @@ struct InteractiveLessonView: View {
             personalized: engine.currentLessonContent,
             explanationStyle: userVM.user?.explanationStyle ?? .normal,
             primaryGoal: userVM.user?.goals.first?.rawValue,
-            moneySituation: userVM.user?.moneySituation
+            moneySituation: userVM.user?.moneySituation,
+            state: userVM.user?.state
         )
 
         #if DEBUG
