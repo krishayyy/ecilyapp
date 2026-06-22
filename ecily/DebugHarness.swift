@@ -235,22 +235,34 @@ struct DebugScreenHost: View {
     private struct DecideBeatDebugView: View {
         let config: DecisionConfig
         @Environment(\.colorScheme) private var scheme
-        private var accent: Color { Color(red: 0.56, green: 0.55, blue: 0.79) } // periwinkle
+        private var isDark: Bool { scheme == .dark }
+        // Mirror the REAL lesson player: the lesson's WORLD accent + background,
+        // so a screenshot reflects what a learner actually sees (not periwinkle).
+        private var world: World? {
+            Curriculum.worlds.first { w in w.lessons.contains { $0.id == config.lessonID } }
+        }
+        private var accent: Color { world?.accentColor ?? EcilyDesign.Colors.xpBlue }
         var body: some View {
             ZStack {
-                (scheme == .dark ? Color.black : Color(white: 0.96)).ignoresSafeArea()
+                (world?.lessonBackground(isDark: isDark) ?? (isDark ? EcilyDesign.Colors.void : EcilyDesign.Colors.lightBase))
+                    .ignoresSafeArea()
+                LinearGradient(
+                    colors: [accent.opacity(isDark ? 0.45 : 0.24), accent.opacity(0.05), .clear],
+                    startPoint: .topLeading, endPoint: UnitPoint(x: 0.9, y: 0.75)
+                ).ignoresSafeArea()
                 ScrollView {
                     DecideBeat(
                         config: config,
                         accent: accent,
-                        fg: scheme == .dark ? .white : .black,
-                        isDark: scheme == .dark,
+                        fg: isDark ? .white : Color(hex: "#1A1A1A"),
+                        isDark: isDark,
                         reduceMotion: false,
                         onCommit: {},
                         onResolve: { _ in },
                         debugStartInAct: DebugHarness.value(after: "-decide-phase") == "act"
                     )
-                    .padding(20)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
                 }
             }
         }

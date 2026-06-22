@@ -114,11 +114,20 @@ struct DecideBeat: View {
     // MARK: - Phase 1: Predict
 
     private var predictPhase: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(config.predictionPrompt)
-                .font(EcilyDesign.Fonts.display(20, weight: .bold))
-                .foregroundColor(fg)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 20) {
+            StakesHero(config: config, accent: accent, fg: fg,
+                       isDark: isDark, reduceMotion: reduceMotion)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("YOUR CALL")
+                    .font(EcilyDesign.Fonts.mono(10, weight: .black)).tracking(2.0)
+                    .foregroundColor(accent.opacity(0.9))
+                Text(config.predictionPrompt)
+                    .font(EcilyDesign.Fonts.display(22, weight: .bold))
+                    .foregroundColor(fg)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             VStack(spacing: 10) {
                 ForEach(config.predictionOptions.indices, id: \.self) { i in
@@ -132,37 +141,58 @@ struct DecideBeat: View {
                 title: "Lock it in", accent: accent,
                 isEnabled: predictionPick != nil, fg: fg
             ) { commit() }
-            .padding(.top, 2)
+            .padding(.top, 4)
         }
+    }
+
+    /// Map a directional prediction ("buys more" / "stays the same" / "buys less")
+    /// to an arrow, so the very common up/same/down prediction reads at a glance.
+    private func directionIcon(_ text: String) -> String? {
+        let t = text.lowercased()
+        if t.contains("more") || t.contains(" up") || t.contains("grow") || t.contains("higher") || t.contains("rise") || t.contains("most") { return "arrow.up.forward" }
+        if t.contains("less") || t.contains("down") || t.contains("lose") || t.contains("lower") || t.contains("shrink") || t.contains("drop") || t.contains("none") || t.contains("almost no") { return "arrow.down.forward" }
+        if t.contains("same") || t.contains("even") || t.contains("flat") || t.contains("half") || t.contains("break") { return "arrow.right" }
+        return nil
     }
 
     private func predictionChip(_ i: Int) -> some View {
         let isPicked = predictionPick == i
+        let dir = directionIcon(config.predictionOptions[i])
         return Button {
             Haptics.tap()
             withAnimation(EcilyMotion.snap) { predictionPick = i }
         } label: {
-            HStack {
+            HStack(spacing: 14) {
+                if let dir {
+                    Image(systemName: dir)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(isPicked ? accent : fg.opacity(0.40))
+                        .frame(width: 22)
+                }
                 Text(config.predictionOptions[i])
                     .font(EcilyDesign.Fonts.display(16, weight: .semibold))
                     .foregroundColor(fg)
-                Spacer()
-                Image(systemName: isPicked ? "largecircle.fill.circle" : "circle")
-                    .foregroundColor(isPicked ? accent : fg.opacity(0.3))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Circle()
+                    .strokeBorder(isPicked ? accent : fg.opacity(0.22),
+                                  lineWidth: isPicked ? 6 : 1.5)
+                    .frame(width: 20, height: 20)
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(isPicked ? accent.opacity(0.12) : fg.opacity(0.05))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(isPicked ? accent.opacity(isDark ? 0.16 : 0.12) : fg.opacity(isDark ? 0.05 : 0.04))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .strokeBorder(isPicked ? accent.opacity(0.6) : fg.opacity(0.10),
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(isPicked ? accent.opacity(0.7) : fg.opacity(0.10),
                                           lineWidth: isPicked ? 1.5 : 1)
                     )
             )
+            .shadow(color: isPicked ? accent.opacity(isDark ? 0.20 : 0.14) : .clear, radius: 10, y: 4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
     }
 
     // MARK: - Phase 2: Act
@@ -469,11 +499,18 @@ struct DecideBeat: View {
     }
 
     private func honestyTag(_ note: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: "info.circle").font(.system(size: 9))
-            Text(note).font(EcilyDesign.Fonts.mono(10, weight: .medium))
+        HStack(alignment: .top, spacing: 7) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 11))
+                .foregroundColor(accent.opacity(0.65))
+                .padding(.top, 1)
+            Text(note)
+                .font(EcilyDesign.Fonts.sans(11.5, weight: .medium))
+                .foregroundColor(fg.opacity(0.5))
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundColor(fg.opacity(0.4))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Logic
