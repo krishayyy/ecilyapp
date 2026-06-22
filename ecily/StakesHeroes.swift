@@ -253,25 +253,36 @@ private struct SequenceHero: View {
         ZStack {
             ForEach(0..<count, id: \.self) { i in
                 let depth = Double(count - 1 - i)
+                let isTop = (i == count - 1)
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(fg.opacity(i == count - 1 ? 0.10 : 0.05))
+                    .fill(fg.opacity(isTop ? 0.10 : 0.05))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(i == count - 1 ? accent.opacity(0.5) : fg.opacity(0.10), lineWidth: 1)
+                            .strokeBorder(isTop ? accent.opacity(0.55) : fg.opacity(0.10), lineWidth: 1)
                     )
-                    .overlay(alignment: .leading) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "bell.badge.fill")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(i == count - 1 ? accent : fg.opacity(0.3))
-                            RoundedRectangle(cornerRadius: 3).fill(fg.opacity(0.18))
-                                .frame(width: 70, height: 5)
+                    .overlay {
+                        HStack(spacing: 9) {
+                            Image(systemName: isTop ? "envelope.badge.fill" : "envelope.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(isTop ? accent : fg.opacity(0.32))
+                            Text(isTop ? "New request" : "Waiting")
+                                .font(EcilyDesign.Fonts.sans(11.5, weight: .semibold))
+                                .foregroundColor(isTop ? fg.opacity(0.85) : fg.opacity(0.3))
+                            Spacer()
+                            if isTop {
+                                Text("DECIDE")
+                                    .font(EcilyDesign.Fonts.mono(8.5, weight: .black)).tracking(1)
+                                    .foregroundColor(.white)
+                                    .padding(.vertical, 3).padding(.horizontal, 7)
+                                    .background(Capsule().fill(accent))
+                            }
                         }
-                        .padding(.leading, 16)
+                        .padding(.horizontal, 14)
                     }
-                    .frame(width: 210, height: 44)
-                    .offset(x: CGFloat(depth) * 10, y: CGFloat(depth) * -10 * CGFloat(t))
-                    .opacity(1 - depth * 0.18)
+                    .frame(width: 220, height: 46)
+                    .shadow(color: isTop ? accent.opacity(0.18) : .clear, radius: 8, y: 3)
+                    .offset(x: CGFloat(depth) * 10, y: CGFloat(depth) * -11 * CGFloat(t))
+                    .opacity(1 - depth * 0.16)
             }
         }
     }

@@ -30,7 +30,11 @@ private struct PremiumStateInsightCard: View {
            let f = facts.first(where: { $0.lowercased().contains("wage") || $0.lowercased().contains("permit") }) { return f }
         if lower.contains("budget"),
            let f = facts.first(where: { $0.lowercased().contains("sales") || $0.lowercased().contains("cost") }) { return f }
-        return facts.randomElement() ?? facts[0]
+        // Deterministic per (state, world) so the fact never flickers between
+        // renders (no Swift randomElement / per-launch hashing).
+        let key = state.rawValue + world.id
+        let idx = key.unicodeScalars.reduce(0) { $0 &+ Int($1.value) } % facts.count
+        return facts[idx]
     }
 
     var body: some View {

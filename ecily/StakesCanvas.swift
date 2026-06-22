@@ -66,6 +66,7 @@ struct DecideBeat: View {
     @StateObject private var choreo = ChoreoBag()
 
     private var motion: Animation { EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion) }
+    private var snap: Animation { EcilyMotion.adapted(EcilyMotion.snap, reduceMotion: reduceMotion) }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -163,7 +164,7 @@ struct DecideBeat: View {
         let dir = directionIcon(config.predictionOptions[i])
         return Button {
             Haptics.tap()
-            withAnimation(EcilyMotion.snap) { predictionPick = i }
+            withAnimation(snap) { predictionPick = i }
         } label: {
             HStack(spacing: 14) {
                 if let dir {
@@ -225,10 +226,10 @@ struct DecideBeat: View {
             if let p = committedPrediction {
                 HStack(spacing: 6) {
                     Image(systemName: "pin.fill").font(.system(size: 10))
-                    Text("Your call: \(config.predictionOptions[p])")
-                        .font(EcilyDesign.Fonts.mono(11, weight: .bold))
+                    Text("Your call: ").font(EcilyDesign.Fonts.sans(12.5, weight: .medium))
+                    + Text(config.predictionOptions[p]).font(EcilyDesign.Fonts.sans(12.5, weight: .bold))
                 }
-                .foregroundColor(fg.opacity(0.55))
+                .foregroundColor(fg.opacity(0.6))
             }
         }
     }
@@ -249,7 +250,7 @@ struct DecideBeat: View {
                 let isPicked = forkPick == c.id
                 Button {
                     Haptics.tick()
-                    withAnimation(EcilyMotion.snap) { forkPick = c.id }
+                    withAnimation(snap) { forkPick = c.id }
                 } label: {
                     HStack(spacing: 12) {
                         if let icon = c.icon {
@@ -262,7 +263,7 @@ struct DecideBeat: View {
                                 .foregroundColor(fg)
                             if let sub = c.subtitle {
                                 Text(sub)
-                                    .font(EcilyDesign.Fonts.mono(11, weight: .medium))
+                                    .font(EcilyDesign.Fonts.sans(11.5, weight: .medium))
                                     .foregroundColor(fg.opacity(0.5))
                             }
                         }
@@ -270,16 +271,17 @@ struct DecideBeat: View {
                         Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
                             .foregroundColor(isPicked ? accent : fg.opacity(0.25))
                     }
-                    .padding(.vertical, 12).padding(.horizontal, 14)
+                    .padding(.vertical, 14).padding(.horizontal, 16)
                     .background(
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(isPicked ? accent.opacity(0.10) : fg.opacity(0.04))
-                            .overlay(RoundedRectangle(cornerRadius: 14)
-                                .strokeBorder(isPicked ? accent.opacity(0.5) : fg.opacity(0.08),
-                                              lineWidth: 1))
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(isPicked ? accent.opacity(isDark ? 0.14 : 0.10) : fg.opacity(isDark ? 0.05 : 0.04))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(isPicked ? accent.opacity(0.6) : fg.opacity(0.08),
+                                              lineWidth: isPicked ? 1.5 : 1))
                     )
+                    .shadow(color: isPicked ? accent.opacity(isDark ? 0.18 : 0.12) : .clear, radius: 8, y: 3)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
             }
         }
     }
@@ -309,7 +311,7 @@ struct DecideBeat: View {
 
     // Allocate: pour a fixed pot into buckets in chunks; every dollar gets a job.
     private func allocateSurface(_ buckets: [Bucket], total: Double) -> some View {
-        let chunk = total / 10.0
+        let chunk = total / 20.0   // finer than /10 so specific per-bucket targets are reachable
         let placed = allocation.values.reduce(0, +)
         let remaining = max(0, total - placed)
         return VStack(spacing: 12) {
@@ -346,8 +348,8 @@ struct DecideBeat: View {
                         .foregroundColor(fg)
                     if let sub = b.subtitle {
                         Text(sub)
-                            .font(EcilyDesign.Fonts.mono(10, weight: .medium))
-                            .foregroundColor(fg.opacity(0.45))
+                            .font(EcilyDesign.Fonts.sans(11, weight: .medium))
+                            .foregroundColor(fg.opacity(0.5))
                     }
                 }
                 Spacer()
@@ -377,14 +379,15 @@ struct DecideBeat: View {
     }
 
     private func stepButton(_ symbol: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
-        Button { withAnimation(EcilyMotion.snap) { action() } } label: {
+        Button { withAnimation(snap) { action() } } label: {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(enabled ? fg : fg.opacity(0.25))
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(fg.opacity(0.06)))
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(enabled ? accent.opacity(0.12) : fg.opacity(0.05)))
+                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(!enabled)
     }
 
@@ -403,18 +406,18 @@ struct DecideBeat: View {
                             Button {
                                 Haptics.tick()
                                 if i < verdicts.count {
-                                    withAnimation(EcilyMotion.snap) { verdicts[i] = j }
+                                    withAnimation(snap) { verdicts[i] = j }
                                 }
                             } label: {
                                 Text(rounds[i].options[j])
-                                    .font(EcilyDesign.Fonts.mono(12, weight: .bold))
+                                    .font(EcilyDesign.Fonts.sans(12.5, weight: .semibold))
                                     .foregroundColor(picked ? .white : fg)
-                                    .padding(.vertical, 8).padding(.horizontal, 12)
+                                    .padding(.vertical, 9).padding(.horizontal, 14)
                                     .background(
                                         Capsule().fill(picked ? accent : fg.opacity(0.06))
                                     )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableButtonStyle())
                         }
                     }
                 }
@@ -426,48 +429,51 @@ struct DecideBeat: View {
 
     @ViewBuilder private var revealPhase: some View {
         if let o = outcome {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(o.met ? "You beat it" : "That cost you")
-                    .font(EcilyDesign.Fonts.mono(12, weight: .black)).tracking(1.4)
-                    .foregroundColor(o.met ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+            let resultColor = o.met ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning
+            VStack(alignment: .leading, spacing: 18) {
+                Text(o.met ? "YOU BEAT IT" : "THAT COST YOU")
+                    .font(EcilyDesign.Fonts.mono(11, weight: .black)).tracking(2.0)
+                    .foregroundColor(resultColor)
 
-                RollingNumber(
-                    value: o.actual,
-                    font: EcilyDesign.Fonts.mono(38, weight: .bold),
-                    color: o.met ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning,
-                    format: { o.actualString ?? o.actualFormat.string($0) }
-                )
-                .overlay(alignment: .topTrailing) {
-                    if o.met {
-                        SuccessBurst(color: EcilyDesign.Colors.success, trigger: winBurst, reduceMotion: reduceMotion)
-                    } else {
-                        LossBurst(trigger: lossBurst, reduceMotion: reduceMotion)
+                // The gut-punch: where you started vs what reality produced, shown
+                // as a bar that fell short (or grew past) the start.
+                gapHero(o, resultColor: resultColor)
+                    .overlay(alignment: .topTrailing) {
+                        if o.met {
+                            SuccessBurst(color: EcilyDesign.Colors.success, trigger: winBurst, reduceMotion: reduceMotion)
+                        } else {
+                            LossBurst(trigger: lossBurst, reduceMotion: reduceMotion)
+                        }
                     }
-                }
 
-                // Frozen prediction sits next to reality — the gap is the lesson.
-                if let p = committedPrediction {
-                    HStack(spacing: 10) {
-                        revealTag("YOU SAID", config.predictionOptions[p], fg.opacity(0.6))
-                        Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold))
-                            .foregroundColor(fg.opacity(0.3))
-                        revealTag(predictionWasRight ? "RIGHT" : "REALITY",
-                                  o.choiceLabel,
-                                  predictionWasRight ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
-                    }
-                }
-
-                insightRow(config.teach(o), met: o.met)
-
+                // The single prominent verdict sentence (the felt cost).
                 Text(o.feltCostString)
-                    .font(EcilyDesign.Fonts.display(15, weight: .semibold))
-                    .foregroundColor(o.met ? EcilyDesign.Colors.success : EcilyDesign.Colors.warning)
+                    .font(EcilyDesign.Fonts.display(17, weight: .semibold))
+                    .foregroundColor(resultColor)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // Your committed belief vs reality — struck through if you were wrong.
+                if let p = committedPrediction {
+                    HStack(spacing: 8) {
+                        Image(systemName: predictionWasRight ? "checkmark.circle.fill" : "xmark.circle")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(predictionWasRight ? EcilyDesign.Colors.success : fg.opacity(0.4))
+                        Text("You said \u{201C}\(config.predictionOptions[p])\u{201D}")
+                            .font(EcilyDesign.Fonts.sans(13, weight: .medium))
+                            .foregroundColor(fg.opacity(0.6))
+                            .strikethrough(!predictionWasRight, color: fg.opacity(0.45))
+                    }
+                }
+
+                // The lesson, in neutral so it doesn't compete with the verdict.
+                insightRow(config.teach(o), met: o.met)
+
                 if o.choiceLabel != o.bestLabel {
-                    Text("You picked \(o.choiceLabel) · Best play: \(o.bestLabel)")
-                        .font(EcilyDesign.Fonts.mono(11, weight: .medium))
+                    Text("You picked \(o.choiceLabel). Best play: \(o.bestLabel).")
+                        .font(EcilyDesign.Fonts.sans(12.5, weight: .medium))
                         .foregroundColor(fg.opacity(0.5))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let note = config.honestyNote { honestyTag(note) }
@@ -478,18 +484,47 @@ struct DecideBeat: View {
         }
     }
 
-    private func revealTag(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(EcilyDesign.Fonts.mono(9, weight: .black)).tracking(1.1)
-                .foregroundColor(fg.opacity(0.4))
-            Text(value)
-                .font(EcilyDesign.Fonts.display(13, weight: .semibold))
-                .foregroundColor(color)
+    private func gapHero(_ o: DecisionOutcome, resultColor: Color) -> some View {
+        let denom = max(o.predicted, o.actual, 0.0001)
+        let predFrac = CGFloat(min(1, max(0, o.predicted / denom)))
+        let actFrac  = CGFloat(min(1, max(0, o.actual / denom)))
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("YOU STARTED")
+                        .font(EcilyDesign.Fonts.mono(9, weight: .black)).tracking(1.4)
+                        .foregroundColor(fg.opacity(0.4))
+                    Text(o.actualFormat.string(o.predicted))
+                        .font(EcilyDesign.Fonts.mono(15, weight: .bold))
+                        .foregroundColor(fg.opacity(0.6))
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(o.met ? "YOU ENDED" : "NOW WORTH")
+                        .font(EcilyDesign.Fonts.mono(9, weight: .black)).tracking(1.4)
+                        .foregroundColor(resultColor)
+                    RollingNumber(value: o.actual,
+                                  font: EcilyDesign.Fonts.mono(30, weight: .bold),
+                                  color: resultColor,
+                                  format: { o.actualString ?? o.actualFormat.string($0) })
+                }
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(fg.opacity(0.10))
+                    Capsule().fill(fg.opacity(0.18)).frame(width: geo.size.width * predFrac)   // ghost of the start
+                    Capsule().fill(resultColor).frame(width: geo.size.width * actFrac)          // where it landed
+                }
+            }
+            .frame(height: 12)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 8).padding(.horizontal, 12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(fg.opacity(0.05)))
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(resultColor.opacity(isDark ? 0.08 : 0.06))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(resultColor.opacity(0.20), lineWidth: 1))
+        )
     }
 
     private func insightRow(_ text: String, met: Bool) -> some View {
