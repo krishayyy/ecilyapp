@@ -187,7 +187,8 @@ struct EcilyImpactModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .screenShake(trigger: trigger)
+            // Reduce motion: no shake (the haptic still fires below).
+            .screenShake(trigger: reduceMotion ? false : trigger)
             .overlay(
                 flashColor
                     .opacity(isFlashing ? EcilyMotion.impactFlashPeakOpacity : 0)

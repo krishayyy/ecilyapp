@@ -667,6 +667,9 @@ struct InteractiveLessonView: View {
     /// hard losable choice can't push a learner under the accuracy threshold.
     private func resolveDecision(_ outcome: DecisionOutcome) {
         guard !decideResolved, !outcome.met else { return }
+        // Belt-and-suspenders dedupe: never append the same decision's recap twice,
+        // regardless of navigation/retry sequencing.
+        guard !missedChecks.contains(where: { $0.question == outcome.prompt }) else { return }
         missedChecks.append(MissedCheckRecap(
             question: outcome.prompt,
             answer: outcome.bestLabel,

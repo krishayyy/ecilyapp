@@ -221,11 +221,11 @@ private struct ForkHero: View {
                             y: start.y + (end.y - start.y) * CGFloat(t)
                         ), control: mid)
                     }
-                    .stroke(accent.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    .stroke(accent.opacity(0.6), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
                     Image(systemName: icons[i])
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(fg.opacity(0.6))
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(fg.opacity(0.8))
                         .position(x: w - 26, y: endY)
                         .opacity(t)
                 }
