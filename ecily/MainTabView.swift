@@ -56,6 +56,7 @@ struct MainTabView: View {
     @EnvironmentObject private var groq: GroqService
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var selectedTab: AppTab = .home
     /// Tabs the user has opened at least once. Roots stay mounted after first
     /// visit so switching back preserves scroll position and in-flight state
@@ -289,7 +290,7 @@ struct MainTabView: View {
                 .presentationDetents([.height(400), .medium])
                 .presentationCornerRadius(32)
                 .presentationDragIndicator(.visible)
-                .presentationBackground(.thinMaterial)
+                .presentationBackground(EcilyDesign.glass(.thinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
         }
         .onDisappear { choreo.cancelAll() }
     }
@@ -319,7 +320,7 @@ struct MainTabView: View {
         case .home:   HomeView(selectedTab: $selectedTab)
         case .worlds: WorldsView()
         case .trade:  TradingView()
-        case .coach:  AICoachView(pendingMessage: $pendingCilyMessage)
+        case .coach:  ImagicaChatView(pendingMessage: $pendingCilyMessage)
         case .save:   SaveView()
         }
     }
@@ -364,7 +365,7 @@ struct MainTabView: View {
                     .padding(.vertical, 11)
                     .background(
                         Capsule()
-                            .fill(.regularMaterial)
+                            .fill(EcilyDesign.glass(.regularMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
                             .overlay(Capsule().strokeBorder(tourAccent.opacity(0.35), lineWidth: 1))
                             .shadow(color: tourAccent.opacity(0.25), radius: 14, y: 4)
                     )
@@ -394,6 +395,7 @@ struct MainTabView: View {
 private struct EcilyToast: View {
     let icon: String
     let message: String
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         HStack(spacing: 8) {
@@ -409,7 +411,7 @@ private struct EcilyToast: View {
         .padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(.ultraThinMaterial)
+                .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.surface2, reduceTransparency: reduceTransparency))
                 .overlay(Capsule().fill(EcilyDesign.Colors.error.opacity(0.88)))
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
                 .shadow(color: .black.opacity(0.28), radius: 16, y: 6)
@@ -426,6 +428,7 @@ private struct FloatingTabBar: View {
     var spotlightTab: AppTab?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var isDark: Bool { colorScheme == .dark }
 
     /// Declared chrome metrics, referenced by overlays that anchor above the bar.
@@ -458,7 +461,7 @@ private struct FloatingTabBar: View {
             items
                 .background(
                     ZStack {
-                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
                         Capsule().fill(isDark
                             ? Color.white.opacity(0.04)
                             : Color.white.opacity(0.34))

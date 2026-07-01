@@ -20,6 +20,7 @@ struct HomeView: View {
     @Binding var selectedTab: AppTab
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var progressAppeared = false
     @State private var selectedWorld: World? = nil
     @State private var lockedWorldInfo: World? = nil
@@ -36,9 +37,7 @@ struct HomeView: View {
     @State private var showReview = false
     @State private var showLeague = false
     @State private var showTree = false
-    /// Live scroll offset (0 at rest, negative as content scrolls up), drives
-    /// the photoreal hero's parallax so content rises over a living scene.
-    @State private var scrollOffset: CGFloat = 0
+    @State private var showToday = false
 
     private var accent: Color  { userVM.accentColor }
     private var isDark: Bool   { colorScheme == .dark }
@@ -46,6 +45,50 @@ struct HomeView: View {
     private var textPrimary: Color   { EcilyDesign.Colors.adaptiveTextPrimary(colorScheme) }
     private var textSecondary: Color { isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.45) }
     private var textTertiary: Color  { isDark ? Color.white.opacity(0.28) : Color(hex: "#1A1A1A").opacity(0.28) }
+
+    // Scheme-aware accent: iridescent in light, black-&-gold in dark. `tintFill`
+    // for fills (progress, pills), `tintText` for gradient text, `tintSolid` for
+    // borders/chips, `tintSheen` for the faint card sheen.
+    private var tintFill: LinearGradient {
+        let c: [Color] = isDark
+            ? [Color(hex: "#A88850"), Color(hex: "#C9A96E"), Color(hex: "#E0C28A")]
+            : [Color(hex: "#8FA0F0"), Color(hex: "#EBA6CB"), Color(hex: "#F6C89A")]
+        return LinearGradient(colors: c, startPoint: .leading, endPoint: .trailing)
+    }
+    private var tintText: LinearGradient {
+        let c: [Color] = isDark
+            ? [Color(hex: "#E8CE95"), Color(hex: "#C9A96E")]
+            : [Color(hex: "#6E79D6"), Color(hex: "#C56E9C"), Color(hex: "#C49A5E")]
+        return LinearGradient(colors: c, startPoint: .leading, endPoint: .trailing)
+    }
+    private var tintSolid: Color { isDark ? EcilyDesign.Colors.gold : Color(hex: "#8FA0F0") }
+    private var tintSheen: [Color] {
+        isDark
+            ? [Color(hex: "#E0C28A").opacity(0.5), Color(hex: "#C9A96E").opacity(0.4), Color(hex: "#A88850").opacity(0.32)]
+            : [Color(hex: "#8FA0F0").opacity(0.5), Color(hex: "#EBA6CB").opacity(0.4), Color(hex: "#F6C89A").opacity(0.4)]
+    }
+
+    /// Backdrop: light = soft iridescent bloom (rhymes with onboarding);
+    /// dark = a warm gold glow up top (black-&-gold, premium).
+    private var dashBackdrop: some View {
+        ZStack {
+            (isDark ? Color(hex: "#080808") : Color(hex: "#FAFAF8"))
+            if isDark {
+                RadialGradient(
+                    colors: [EcilyDesign.Colors.gold.opacity(0.20), EcilyDesign.Colors.gold.opacity(0.0)],
+                    center: .top, startRadius: 0, endRadius: 440)
+                    .blur(radius: 30)
+                    .offset(y: -110)
+            } else {
+                IridescentBloom(scheme: colorScheme)
+                    .frame(width: 520, height: 520)
+                    .opacity(0.78)
+                    .blur(radius: 42)
+                    .offset(y: -330)
+            }
+        }
+        .ignoresSafeArea()
+    }
 
     // MARK: - Computed values
 
@@ -61,20 +104,27 @@ struct HomeView: View {
     private var xpIntoLevel: Int { xp % AppConstants.xpPerLevel }
     private var xpToNext: Int    { AppConstants.xpPerLevel - xpIntoLevel }
 
-    private var greeting: String {
-        // Streak-aware variants take the eyebrow once the run means something, 
-        // the app remembers, without a badge or a guilt trip. Kept short:
-        // the eyebrow is uppercased + tracked and must stay one line.
-        if streak >= 30 { return "Day \(streak). A lifestyle now." }
-        if streak >= 14 { return "Two weeks deep. No notes." }
-        if streak >= 7  { return "A week straight. Quiet flex." }
+    /// Time-of-day greeting word, this gets joined with the user's first name
+    /// into the header headline ("Good morning, Krishay") so the top of Home
+    /// addresses them by name.
+    private var timeGreeting: String {
         let h = Calendar.current.component(.hour, from: Date())
         switch h {
-        case 0..<5:   return "Up late?"
+        case 0..<5:   return "Up late"
         case 5..<12:  return "Good morning"
         case 12..<17: return "Good afternoon"
         default:      return "Good evening"
         }
+    }
+
+    /// Optional streak-flex line that sits above the name greeting once the run
+    /// means something, the app remembers, without a badge or a guilt trip.
+    /// Kept short: it's uppercased + tracked and must stay one line.
+    private var streakEyebrow: String? {
+        if streak >= 30 { return "Day \(streak). A lifestyle now." }
+        if streak >= 14 { return "Two weeks deep. No notes." }
+        if streak >= 7  { return "A week straight. Quiet flex." }
+        return nil
     }
 
     private var motivationLine: String {
@@ -179,6 +229,33 @@ struct HomeView: View {
         userVM.user?.portfolio.totalValue ?? AppConstants.startingPortfolioValue
     }
 
+    /// Rebuild the engine's life-state seed from the saved user + onboarding stash,
+    /// so the "Today" loop meets them where they are every time.
+    private func engineSeed() -> LearnerStateSeed {
+        var s = LearnerStateSeed()
+        s.name = userVM.user?.name ?? "you"
+        switch userVM.user?.moneySituation {
+        case .noIncomeYet:    s.income = .nothingSteady
+        case .allowanceGifts: s.income = .allowance
+        case .partTimeJob:    s.income = .partTime
+        case .fullTimeJob:    s.income = .fullTime
+        case .none:           break
+        }
+        switch userVM.user?.goals.first {
+        case .buildSavings:   s.goal = .saveMore
+        case .startInvesting: s.goal = .invest
+        case .budgeting:      s.goal = .stopBroke
+        case .killDebt:       s.goal = .payOff
+        default:              s.goal = .understand
+        }
+        let d = UserDefaults.standard
+        let m = d.double(forKey: "engine_monthly")
+        s.monthly = m > 0 ? m : 100
+        s.feeling = MoneyFeeling(rawValue: d.string(forKey: "engine_feeling") ?? "")
+        s.stage = MeetYouStage(rawValue: d.string(forKey: "engine_stage") ?? "")
+        return s
+    }
+
     private var dailyFocusLine: String {
         if let message = userVM.user?.personalizedWelcomeMessage,
            !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -231,18 +308,43 @@ struct HomeView: View {
 
     @ViewBuilder
     private func card(radius: CGFloat = 24) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if isDark {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Color.white.opacity(0.07))
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .stroke(Color.white.opacity(0.09), lineWidth: 1)
+            // Lifted glass: a faint top-down fill gradient + a stroke that's
+            // bright at the top edge and fades down reads as a lit surface, not
+            // a flat translucent rect. A soft ambient shadow gives real lift off
+            // the atmosphere.
+            shape
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.10), Color.white.opacity(0.045)],
+                        startPoint: .top, endPoint: .bottom
+                    )
                 )
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.20), Color.white.opacity(0.05)],
+                            startPoint: .top, endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+                )
+                .shadow(color: .black.opacity(0.38), radius: 18, y: 10)
         } else {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Color.white.opacity(0.88))
-                .shadow(color: accent.opacity(0.08), radius: 24, y: 6)
-                .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
+            shape
+                .fill(Color.white.opacity(0.92))
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.95), Color.black.opacity(0.03)],
+                            startPoint: .top, endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+                )
+                .shadow(color: accent.opacity(0.10), radius: 24, y: 8)
+                .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
         }
     }
 
@@ -289,37 +391,27 @@ struct HomeView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
 
-                // Scroll-offset probe, top of the content, in scroll space.
-                // A negative minY means content has scrolled up; the hero reads
-                // this to parallax beneath it.
-                GeometryReader { proxy in
-                    Color.clear
-                        .preference(
-                            key: HomeScrollOffsetKey.self,
-                            value: proxy.frame(in: .named(HomeScrollSpace.name)).minY
-                        )
-                }
-                .frame(height: 0)
-
-                // PHOTOREAL CARRIED-SEED HERO, the same seed they planted at the
-                // end of onboarding, now growing in the same world. Full-bleed
-                // cinematic band: dark void rises behind the greeting + name,
-                // photoreal soil/seed at the base. Tapping it waters it (next
-                // lesson). Replaces the flat vector sapling as Home's hero.
+                // Compact header: greeting + name + streak/XP pills + profile.
+                // (The full-bleed photoreal seed render was removed, the soil
+                // mound read as fake and ate the fold, so Home now opens
+                // straight into content.)
                 HomeGrowthHero(
-                    greeting: greeting,
+                    timeGreeting: timeGreeting,
+                    streakEyebrow: streakEyebrow,
                     firstName: firstName,
                     streak: streak,
                     xp: xp,
-                    aliveToday: didLessonToday,
-                    completedLessons: lessons,
+                    coins: coins,
                     accent: accent,
                     isDark: isDark,
-                    scrollOffset: scrollOffset,
-                    onWater: { if let world = continueWorld { openNextLesson(in: world) } },
                     onProfile: { showProfile = true }
                 )
                 .padding(.bottom, 28)
+
+                // The never-ending engine — the one thing picked for you right now.
+                todayCard
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 18)
 
                 if let echo = homeEcho {
                     CilyEchoBanner(echo: echo)
@@ -328,13 +420,15 @@ struct HomeView: View {
                         .padding(.bottom, 32)
                 }
 
-                // ── Group: review + featured (12pt internal rhythm) ──
-                // Reviews due → the review card jumps ABOVE the worlds path
-                // with streak-protecting framing. Impossible to miss.
+                // ── The fold: one unmistakable next action ───────────
+                // The Continue hero is THE thing to do. A slim review banner
+                // sits above it when due (one tap, never competes for hero
+                // weight); the milestone trajectory sits quietly below. The old
+                // stats card was removed — it duplicated the header's streak/XP.
                 if reviewDueCount > 0 {
-                    dailyReviewCard
+                    dailyReviewBanner
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 12)
+                        .padding(.bottom, 14)
                 }
 
                 if let world = continueWorld {
@@ -347,13 +441,15 @@ struct HomeView: View {
                 if reviewDueCount == 0 {
                     reviewCaughtUpLine
                         .padding(.horizontal, 20)
-                        .padding(.top, 12)
+                        .padding(.top, 14)
                 }
 
-                // ── Group: stats (milestone folded in) + league ──────
-                statsRow
-                    .padding(.horizontal, 20)
-                    .padding(.top, 36)
+                // Quiet trajectory line (no card) — what the next lesson earns.
+                if nextMilestone != nil {
+                    milestoneLine
+                        .padding(.horizontal, 20)
+                        .padding(.top, 24)
+                }
 
                 HomeLeagueSection {
                     showLeague = true
@@ -385,15 +481,10 @@ struct HomeView: View {
                 Spacer(minLength: 120)
             }
         }
-        .coordinateSpace(name: HomeScrollSpace.name)
-        .onPreferenceChange(HomeScrollOffsetKey.self) { value in
-            scrollOffset = value
-        }
-        // The hero band fills behind the status bar / Dynamic Island, the
-        // floating text uses the window inset to clear it. The atmosphere sits
-        // behind everything and seams into the band's void.
+        // Header clears the status bar / Dynamic Island via the window inset;
+        // the atmosphere fills behind everything, including under the status bar.
         .ignoresSafeArea(edges: .top)
-        .background(EcilyAtmosphere(accent: accent, isDark: isDark))
+        .background(dashBackdrop)
         .onAppear {
             // 0.7/0.85 literal → fill (0.80/0.88): within tolerance, and every
             // consumer of progressAppeared carries its own explicit .animation.
@@ -452,6 +543,9 @@ struct HomeView: View {
             LearningTreeMapView(onDismiss: { showTree = false })
                 .environmentObject(userVM)
         }
+        .fullScreenCover(isPresented: $showToday) {
+            TodayView(seed: engineSeed())
+        }
         .sheet(isPresented: $showProfile) {
             ProfileView()
                 .environmentObject(userVM)
@@ -478,168 +572,94 @@ struct HomeView: View {
         let completed  = completedCount(for: world)
         let total      = world.lessons.count
         let ctaLabel   = hasStarted ? "CONTINUE" : "START HERE"
-        // One more lesson levels you up, give the card a distinct treatment.
         let levelsUp   = lesson != nil && xpToNext <= AppConstants.xpPerLesson
 
         return Button {
             openNextLesson(in: world)
         } label: {
-            ZStack(alignment: .bottomLeading) {
+            VStack(alignment: .leading, spacing: 0) {
 
-                // ── Background gradient ──────────────────────────────
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                world.accentColor.opacity(isDark ? 0.52 : 0.38),
-                                world.accentColor.opacity(isDark ? 0.20 : 0.12),
-                                (isDark ? Color(hex: "#0C0C14") : Color.white).opacity(0.0)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-
-                // ── Ghost icon, atmospheric backdrop ────────────────
-                Image(systemName: world.icon)
-                    .font(EcilyDesign.Fonts.sans(96, weight: .black))
-                    .foregroundStyle(world.accentColor.opacity(isDark ? 0.08 : 0.06))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 8)
-                    .padding(.trailing, 14)
-                    .allowsHitTesting(false)
-
-                // ── Content ──────────────────────────────────────────
-                VStack(alignment: .leading, spacing: 0) {
-
-                    // CTA chip, flips to level-up urgency when one lesson
-                    // is all that stands between the user and the next level.
-                    if levelsUp {
-                        // World accent filled capsule, urgency without
-                        // introducing a second accent color to the card.
-                        HStack(spacing: 5) {
-                            Image(systemName: "bolt.fill")
-                                .font(EcilyDesign.Fonts.sans(9, weight: .black))
-                            Text("THIS LESSON LEVELS YOU UP")
-                                .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                .tracking(1.6)
-                        }
-                        .foregroundStyle(isDark ? Color(hex: "#050508") : .white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(world.accentColor))
-                    } else {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(world.accentColor)
-                                .frame(width: 6, height: 6)
-                            Text(ctaLabel)
-                                .font(EcilyDesign.Fonts.display(10, weight: .black))
-                                .foregroundColor(world.accentColor)
-                                .tracking(2.0)
-                        }
-                    }
-
-                    // Lesson title
-                    Text(lesson?.title ?? world.name)
-                        .font(EcilyDesign.Fonts.display(24, weight: .black))
-                        .foregroundStyle(isDark ? Color.white : EcilyDesign.Colors.surface1)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-
-                    // World name subtitle
+                // Eyebrow — flips to level-up urgency, in the iridescent accent.
+                if levelsUp {
                     HStack(spacing: 5) {
-                        Image(systemName: world.icon)
-                            .font(EcilyDesign.Fonts.sans(10, weight: .semibold))
-                            .foregroundStyle(world.accentColor.opacity(0.75))
-                        Text(world.name)
-                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            .foregroundStyle(textSecondary)
-                        if total > 0 {
-                            Text("·")
-                                .foregroundStyle(isDark ? Color.white.opacity(0.25) : Color.black.opacity(0.22))
-                            Text("\(completed)/\(total) lessons")
-                                .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                                .foregroundStyle(isDark ? Color.white.opacity(0.38) : Color(hex: "#1A1A1A").opacity(0.38))
-                        }
+                        Image(systemName: "bolt.fill").font(.system(size: 9, weight: .black))
+                        Text("THIS LESSON LEVELS YOU UP")
+                            .font(.system(size: 10, weight: .black)).tracking(1.4)
                     }
-                    .padding(.top, 6)
-
-                    // Progress bar
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
-                                .frame(height: 6)
-                            Capsule()
-                                .fill(world.accentColor)
-                                .frame(
-                                    width: (progressAppeared || reduceMotion)
-                                        ? max(geo.size.width * fraction, fraction > 0 ? 8 : 0) : 0,
-                                    height: 6
-                                )
-                                .animation(reduceMotion ? nil : EcilyMotion.fill, value: progressAppeared)
-                        }
-                    }
-                    .frame(height: 6)
-                    .padding(.top, 16)
-
-                    // Play button row
-                    HStack {
-                        Spacer()
-                        HStack(spacing: 7) {
-                            if lesson != nil {
-                                Image(systemName: "play.fill")
-                                    .font(EcilyDesign.Fonts.sans(12, weight: .bold))
-                            }
-                            Text(lesson != nil ? "Play" : "Explore")
-                                .font(EcilyDesign.Typography.label(.black))
-                        }
-                        .foregroundColor(isDark ? Color(hex: "#050508") : .white)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
-                        .background(
-                            Capsule()
-                                .fill(world.accentColor)
-                                .shadow(color: world.accentColor.opacity(0.40), radius: 8, y: 3)
-                        )
-                    }
-                    .padding(.top, 16)
+                    .foregroundStyle(tintText)
+                } else {
+                    Text(ctaLabel)
+                        .font(.system(size: 11, weight: .bold)).tracking(2)
+                        .foregroundStyle(tintText)
                 }
-                .padding(.horizontal, 22)
-                .padding(.vertical, 22)
-            }
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                    .fill(isDark ? Color(hex: "#111118") : Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
-                            .strokeBorder(
-                                world.accentColor.opacity(
-                                    levelsUp
-                                        ? (isDark ? 0.45 : 0.35)
-                                        : (isDark ? 0.22 : 0.16)
-                                ),
-                                lineWidth: levelsUp ? 1.5 : 1
+
+                // Lesson title — high contrast, the focal line.
+                Text(lesson?.title ?? world.name)
+                    .font(.system(size: 25, weight: .bold))
+                    .foregroundColor(textPrimary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+
+                // World + progress count.
+                HStack(spacing: 5) {
+                    Image(systemName: world.icon)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(textSecondary)
+                    Text(world.name)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(textSecondary)
+                    if total > 0 {
+                        Text("·").foregroundColor(textTertiary)
+                        Text("\(completed)/\(total) lessons")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(textTertiary)
+                    }
+                }
+                .padding(.top, 6)
+
+                // Progress bar, iridescent fill.
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
+                            .frame(height: 6)
+                        Capsule()
+                            .fill(tintFill)
+                            .frame(
+                                width: (progressAppeared || reduceMotion)
+                                    ? max(geo.size.width * fraction, fraction > 0 ? 8 : 0) : 0,
+                                height: 6
                             )
+                            .animation(reduceMotion ? nil : EcilyMotion.fill, value: progressAppeared)
+                    }
+                }
+                .frame(height: 6)
+                .padding(.top, 18)
+
+                // Play CTA, iridescent fill.
+                HStack {
+                    Spacer()
+                    HStack(spacing: 7) {
+                        if lesson != nil {
+                            Image(systemName: "play.fill").font(.system(size: 12, weight: .bold))
+                        }
+                        Text(lesson != nil ? "Play" : "Explore")
+                            .font(.system(size: 15, weight: .semibold))
+                    }
+                    .foregroundColor(isDark ? Color(hex: "#0A0A0B") : .white)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 11)
+                    .background(
+                        Capsule().fill(tintFill)
+                            .shadow(color: tintSolid.opacity(isDark ? 0.5 : 0.45), radius: 12, y: 4)
                     )
-            )
-            // Clip BEFORE the shadows: clipping after them erased both (the
-            // intended accent/gold glow never rendered). Clipping first also
-            // flattens the card once, so the shadows are computed on a single
-            // opaque composite instead of every internal layer, no scroll cost.
-            .clipShape(RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous))
-            .shadow(
-                color: world.accentColor.opacity(
-                    levelsUp
-                        ? (isDark ? 0.22 : 0.14)
-                        : (isDark ? 0.18 : 0.12)
-                ),
-                radius: 24, y: 8
-            )
-            .shadow(color: .black.opacity(isDark ? 0.40 : 0.06), radius: 12, y: 4)
+                }
+                .padding(.top, 18)
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity)
+            .background(featuredCardBG)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(
@@ -654,8 +674,64 @@ struct HomeView: View {
         .opacity(progressAppeared ? 1 : 0)
         .offset(y: (progressAppeared || reduceMotion) ? 0 : 10)
         .animation(EcilyMotion.flow.delay(0.05), value: progressAppeared)
-        // Cold-open settle: 1.02 → 1.0 on the session's first appearance only.
         .scaleEffect(featuredSettle)
+    }
+
+    /// Clean frosted-glass surface with a faint iridescent sheen for the hero card.
+    private var featuredCardBG: some View {
+        let shape = RoundedRectangle(cornerRadius: EcilyDesign.Radius.lg, style: .continuous)
+        return ZStack {
+            shape.fill(isDark
+                ? EcilyDesign.glass(.ultraThinMaterial, solid: Color.white.opacity(0.06),
+                                    reduceTransparency: reduceTransparency)
+                : AnyShapeStyle(Color.white))
+            shape.fill(LinearGradient(colors: tintSheen, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .blendMode(isDark ? .screen : .normal)
+                .opacity(isDark ? 0.30 : 0.12)
+            shape.strokeBorder(isDark ? EcilyDesign.Colors.gold.opacity(0.28) : Color.black.opacity(0.06), lineWidth: 1)
+        }
+        .compositingGroup()
+        .shadow(color: .black.opacity(isDark ? 0.35 : 0.07), radius: 18, y: 8)
+    }
+
+    // MARK: - Today (the engine entry)
+
+    private var todayCard: some View {
+        Button {
+            Haptics.medium(); showToday = true
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("TODAY")
+                    .font(.system(size: 11, weight: .bold)).tracking(2)
+                    .foregroundStyle(tintText)
+                Text("Your next money move")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(textPrimary)
+                Text("One thing, picked for where you are right now.")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    HStack(spacing: 6) {
+                        Text("Start")
+                        Image(systemName: "arrow.right").font(.system(size: 12, weight: .bold))
+                    }
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(isDark ? Color(hex: "#0A0A0B") : .white)
+                    .padding(.horizontal, 18).padding(.vertical, 9)
+                    .background(Capsule().fill(tintFill))
+                }
+                .padding(.top, 2)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(featuredCardBG)
+        }
+        .buttonStyle(PressableButtonStyle())
+        .opacity(progressAppeared ? 1 : 0)
+        .offset(y: (progressAppeared || reduceMotion) ? 0 : 10)
+        .animation(EcilyMotion.flow, value: progressAppeared)
     }
 
     // MARK: - Daily path
@@ -666,136 +742,48 @@ struct HomeView: View {
         userVM.user.flatMap { MilestoneEngine.next(for: $0) }
     }
 
-    // Values stay in textPrimary, color lives on the semantic glyphs only
-    // (flame = streakFire, coin = gold). The next milestone folds in as a
-    // one-line footer so stats + trajectory share a single block.
-    private var statsRow: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 0) {
-                // XP
-                floatStat(value: "\(xp)", label: "XP")
-
-                // Streak with live flame
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(streak)")
-                            .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
-                            .foregroundStyle(textPrimary)
-                            .contentTransition(.numericText())
-                            .animation(EcilyMotion.toggle, value: streak)
-                        if streak > 0 {
-                            // ONE living element: the flame flickers like a real
-                            // one (organic wobble, not a metronome) and gives a
-                            // single celebratory pulse when today is already banked.
-                            StreakFlameView(streak: streak, aliveToday: didLessonToday)
-                        }
-                    }
-                    Text("Day Streak")
-                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+    // The next milestone as one quiet floating line (no card). It tells the
+    // user what the next lesson earns without competing with the Continue hero.
+    // Streak / XP / coins now live in the header, so this is the only stat on
+    // the fold — the old three-up stats card (which duplicated them) is gone.
+    @ViewBuilder private var milestoneLine: some View {
+        if let milestone = nextMilestone {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: milestone.icon)
+                        .font(EcilyDesign.Fonts.sans(10, weight: .bold))
+                        .foregroundStyle(accent)
+                    Text(milestone.title)
+                        .font(EcilyDesign.Fonts.display(12, weight: .semibold))
                         .foregroundStyle(textSecondary)
-                        .tracking(0.4)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Day streak")
-                .accessibilityValue("\(streak) \(streak == 1 ? "day" : "days")")
-
-                // Coins
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(coins)")
-                            .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
-                            .foregroundStyle(textPrimary)
-                            .contentTransition(.numericText())
-                            .animation(EcilyMotion.toggle, value: coins)
-                        // Two-layer coin mark, reads as currency, not a placeholder dot.
-                        ZStack {
-                            Circle()
-                                .fill(EcilyDesign.Colors.gold.opacity(0.18))
-                            Circle()
-                                .strokeBorder(EcilyDesign.Colors.gold, lineWidth: 1.5)
-                            Image(systemName: "dollarsign")
-                                .font(EcilyDesign.Fonts.display(9, weight: .bold))
-                                .foregroundStyle(EcilyDesign.Colors.gold)
-                        }
-                        .frame(width: 17, height: 17)
-                        .offset(y: -1)
-                    }
-                    Text("Coins")
-                        .font(EcilyDesign.Fonts.display(11, weight: .semibold))
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(milestone.detail)
+                        .font(EcilyDesign.Fonts.display(11, weight: .semibold).monospacedDigit())
                         .foregroundStyle(textSecondary)
-                        .tracking(0.4)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Ecily Coins")
-                .accessibilityValue("\(coins) coins")
-            }
-
-            // One-line milestone footer (absorbs the old MilestoneStripView)
-            if let milestone = nextMilestone {
-                Rectangle()
-                    .fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06))
-                    .frame(height: 1)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Image(systemName: milestone.icon)
-                            .font(EcilyDesign.Fonts.sans(10, weight: .bold))
-                            .foregroundStyle(accent)
-                        Text(milestone.title)
-                            .font(EcilyDesign.Fonts.display(12, weight: .semibold))
-                            .foregroundStyle(textSecondary)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(milestone.detail)
-                            .font(EcilyDesign.Fonts.display(11, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(textSecondary)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
+                            .frame(height: 3)
+                        Capsule()
+                            .fill(accent)
+                            .frame(
+                                width: (progressAppeared || reduceMotion)
+                                    ? max(geo.size.width * milestone.progress, milestone.progress > 0 ? 5 : 0)
+                                    : 0,
+                                height: 3
+                            )
+                            .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.15), value: progressAppeared)
                     }
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.07))
-                                .frame(height: 3)
-                            Capsule()
-                                .fill(accent)
-                                .frame(
-                                    width: (progressAppeared || reduceMotion)
-                                        ? max(geo.size.width * milestone.progress, milestone.progress > 0 ? 5 : 0)
-                                        : 0,
-                                    height: 3
-                                )
-                                .animation(reduceMotion ? nil : EcilyMotion.fill.delay(0.15), value: progressAppeared)
-                        }
-                    }
-                    .frame(height: 3)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Next milestone: \(milestone.title)")
-                .accessibilityValue(milestone.detail)
+                .frame(height: 3)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Next milestone: \(milestone.title)")
+            .accessibilityValue(milestone.detail)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        .background(card(radius: 20))
-    }
-
-    private func floatStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(value)
-                .font(EcilyDesign.Fonts.display(24, weight: .bold).monospacedDigit())
-                .foregroundStyle(textPrimary)
-                .contentTransition(.numericText())
-                .animation(EcilyMotion.toggle, value: value)
-            Text(label)
-                .font(EcilyDesign.Fonts.display(11, weight: .semibold))
-                .foregroundStyle(textSecondary)
-                .tracking(0.4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
     }
 
     // MARK: - Worlds scroll
@@ -867,80 +855,46 @@ struct HomeView: View {
 
     // The ONE card on this screen that keeps the full anatomy (eyebrow +
     // title + subline + icon), and only when reviews are actually due.
-    private var dailyReviewCard: some View {
+    // Slim, single-line banner. Reviews stay one tap away and visible when due,
+    // but they no longer wear a full card competing with the Continue hero —
+    // the hero is the one thing the user should see to do. Quiet urgency comes
+    // from a soft accent border, not a breathing ring or a red badge.
+    private var dailyReviewBanner: some View {
         let due = reviewDueCount
-        let title = due == 1 ? "1 quick question ready" : "\(due) quick questions ready"
-        // Streak-protecting framing, the review is part of keeping the run
-        // alive, not homework.
-        let subline = due == 1
-            ? "1 quick review keeps your streak math sharp."
-            : "\(due) quick reviews keep your streak math sharp."
-
         return Button {
             Haptics.medium()
             showReview = true
         } label: {
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Text("DAILY REVIEW")
-                            .font(EcilyDesign.Fonts.display(10, weight: .black))
-                            .foregroundStyle(accent.opacity(0.6))
-                            .tracking(2)
-                        Text("\(due)")
-                            .font(EcilyDesign.Fonts.display(10, weight: .black))
-                            .foregroundStyle(accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(accent.opacity(isDark ? 0.16 : 0.11)))
-                    }
-
-                    Text(title)
-                        .font(EcilyDesign.Fonts.display(17, weight: .bold))
-                        .foregroundStyle(textPrimary)
-
-                    Text(subline)
-                        .font(EcilyDesign.Fonts.display(13, weight: .medium))
-                        .foregroundStyle(isDark ? .white.opacity(0.45) : Color(hex: "#1A1A1A").opacity(0.45))
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(accent.opacity(isDark ? 0.14 : 0.10))
+                        .frame(width: 30, height: 30)
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                        .foregroundStyle(accent)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                VStack(alignment: .trailing, spacing: 10) {
-                    ZStack {
-                        Circle()
-                            .fill(accent.opacity(isDark ? 0.12 : 0.08))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(EcilyDesign.Fonts.display(17, weight: .semibold))
-                            .foregroundStyle(accent)
-                    }
-                    HStack(spacing: 3) {
-                        Text("Review")
-                            .font(EcilyDesign.Fonts.display(12, weight: .medium))
-                            .foregroundStyle(accent.opacity(0.75))
-                        Image(systemName: "chevron.right")
-                            .font(EcilyDesign.Fonts.display(10, weight: .semibold))
-                            .foregroundStyle(accent.opacity(0.55))
-                    }
-                }
+                Text(due == 1 ? "1 review ready" : "\(due) reviews ready")
+                    .font(EcilyDesign.Fonts.display(14, weight: .semibold))
+                    .foregroundStyle(textPrimary)
+                Spacer(minLength: 8)
+                Text("Review")
+                    .font(EcilyDesign.Fonts.display(13, weight: .semibold))
+                    .foregroundStyle(accent)
+                Image(systemName: "chevron.right")
+                    .font(EcilyDesign.Fonts.display(10, weight: .bold))
+                    .foregroundStyle(accent.opacity(0.6))
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 20)
-            .background(card(radius: 24))
-            // Due reviews get an accent ring with a slow breathing pulse, 
-            // quiet urgency, no badge, no red dot. Reduce-motion: static at 0.8.
-            .overlay(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(accent.opacity(isDark ? 0.35 : 0.28), lineWidth: 1.5)
-                    .opacity(reduceMotion ? 0.8 : (reviewRingBreathe ? 1.0 : 0.5))
-                    .animation(
-                        reduceMotion
-                            ? nil
-                            : .easeInOut(duration: 1.25).repeatForever(autoreverses: true),
-                        value: reviewRingBreathe
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isDark ? Color.white.opacity(0.05) : Color.black.opacity(0.035))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(accent.opacity(isDark ? 0.22 : 0.18), lineWidth: 1)
                     )
             )
-            .onAppear { reviewRingBreathe = true }
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel("Daily review")
@@ -1201,41 +1155,43 @@ private struct WorldCardView: View {
 
     private var lockReason: String? { Curriculum.lockReason(for: world.id) }
 
+    // Scheme-aware accent: iridescent in light, gold in dark.
+    private var tintSolid: Color { isDark ? EcilyDesign.Colors.gold : Color(hex: "#8FA0F0") }
+    private var tintGrad: LinearGradient {
+        let c: [Color] = isDark
+            ? [Color(hex: "#A88850"), Color(hex: "#C9A96E"), Color(hex: "#E0C28A")]
+            : [Color(hex: "#8FA0F0"), Color(hex: "#EBA6CB"), Color(hex: "#F6C89A")]
+        return LinearGradient(colors: c, startPoint: .leading, endPoint: .trailing)
+    }
+
     // Pre-computed colors
-    private var iconBgOpacity: Double { isActive ? (isDark ? 0.26 : 0.18) : (isDark ? 0.14 : 0.09) }
+    private var iconBgOpacity: Double { isActive ? (isDark ? 0.26 : 0.18) : (isDark ? 0.14 : 0.10) }
     private var iconOpacity: Double {
-        if isLocked { return 0.28 }
-        return isActive || isCompleted ? 1.0 : (isStarted ? 0.80 : 0.42)
+        if isLocked { return 0.5 }   // locked reads as "want it", not dead
+        return isActive || isCompleted ? 1.0 : (isStarted ? 0.85 : 0.55)
     }
     private var nameColor: Color {
-        if isLocked { return isDark ? Color.white.opacity(0.34) : Color(hex: "#1A1A1A").opacity(0.34) }
+        if isLocked { return isDark ? Color.white.opacity(0.50) : Color(hex: "#1A1A1A").opacity(0.50) }
         let engaged = isActive || isStarted || isCompleted
         if engaged { return isDark ? .white : EcilyDesign.Colors.surface1 }
-        return isDark ? Color.white.opacity(0.42) : Color(hex: "#1A1A1A").opacity(0.42)
+        return isDark ? Color.white.opacity(0.55) : Color(hex: "#1A1A1A").opacity(0.55)
     }
     private var subColor: Color {
-        if isLocked { return isDark ? Color.white.opacity(0.26) : Color(hex: "#1A1A1A").opacity(0.30) }
-        if isCompleted { return world.accentColor.opacity(0.80) }
-        return isDark ? Color.white.opacity(0.32) : Color(hex: "#1A1A1A").opacity(0.36)
+        if isLocked { return isDark ? Color.white.opacity(0.30) : Color(hex: "#1A1A1A").opacity(0.34) }
+        if isCompleted { return tintSolid.opacity(0.85) }
+        return isDark ? Color.white.opacity(0.34) : Color(hex: "#1A1A1A").opacity(0.40)
     }
     private var cardFill: Color {
-        if isActive { return world.accentColor.opacity(isDark ? 0.14 : 0.08) }
-        // Unstarted: quieter surface at FULL alpha, content tones carry the
-        // hierarchy; dimming the whole card reads as "disabled."
-        if !isStarted && !isCompleted {
-            return Color.white.opacity(isDark ? 0.04 : 0.80)
-        }
-        return isDark ? Color.white.opacity(0.06) : Color.white.opacity(0.90)
+        if isActive { return isDark ? Color.white.opacity(0.07) : Color.white }
+        if isLocked { return isDark ? Color.white.opacity(0.035) : Color.white.opacity(0.60) }
+        return isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.92)
     }
     private var borderColor: Color {
-        if isActive { return world.accentColor.opacity(isDark ? 0.30 : 0.22) }
-        if !isStarted && !isCompleted {
-            return isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04)
-        }
+        if isActive { return tintSolid.opacity(isDark ? 0.45 : 0.32) }
         return isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.05)
     }
     private var shadowColor: Color {
-        isActive ? world.accentColor.opacity(isDark ? 0.18 : 0.12) : .black.opacity(isDark ? 0 : 0.04)
+        isActive ? tintSolid.opacity(isDark ? 0.20 : 0.14) : .black.opacity(isDark ? 0.22 : 0.05)
     }
 
     var body: some View {
@@ -1269,19 +1225,19 @@ private struct WorldCardView: View {
                     } else if isActive {
                         HStack(spacing: 3) {
                             Circle()
-                                .fill(world.accentColor)
+                                .fill(tintSolid)
                                 .frame(width: 5, height: 5)
                             Text("NOW")
                                 .font(EcilyDesign.Fonts.display(8, weight: .black))
-                                .foregroundStyle(world.accentColor)
+                                .foregroundStyle(tintSolid)
                                 .tracking(1.2)
                         }
                         .padding(.horizontal, 7)
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(world.accentColor.opacity(isDark ? 0.16 : 0.11))
-                                .overlay(Capsule().strokeBorder(world.accentColor.opacity(0.28), lineWidth: 1))
+                                .fill(tintSolid.opacity(isDark ? 0.16 : 0.11))
+                                .overlay(Capsule().strokeBorder(tintSolid.opacity(0.28), lineWidth: 1))
                         )
                     }
                 }
@@ -1306,10 +1262,10 @@ private struct WorldCardView: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule()
-                                .fill(world.accentColor.opacity(isDark ? 0.14 : 0.10))
+                                .fill(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.08))
                                 .frame(height: 4)
                             Capsule()
-                                .fill(world.accentColor)
+                                .fill(tintGrad)
                                 .frame(
                                     width: (progressAppeared || reduceMotion)
                                         ? (isCompleted ? geo.size.width : max(geo.size.width * fraction, 5)) : 0,
@@ -1331,7 +1287,13 @@ private struct WorldCardView: View {
                     .fill(cardFill)
                     .overlay(
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: 1)
+                            .fill(tintGrad)
+                            .blendMode(isDark ? .screen : .normal)
+                            .opacity(isActive ? (isDark ? 0.16 : 0.10) : (isDark ? 0.05 : 0.05))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(borderColor, lineWidth: isActive ? 1.4 : 1)
                     )
                     .shadow(color: shadowColor, radius: isActive ? 18 : 8, y: isActive ? 5 : 2)
             )
@@ -1355,18 +1317,3 @@ private struct WorldCardView: View {
     }
 }
 
-// MARK: - Scroll parallax plumbing
-
-/// Named coordinate space for measuring scroll offset inside the Home scroll.
-private enum HomeScrollSpace {
-    static let name = "homeScroll"
-}
-
-/// Carries the top-of-content Y position (in scroll space) up to HomeView, which
-/// feeds it to the photoreal hero for parallax. 0 at rest; negative on scroll-up.
-private struct HomeScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}

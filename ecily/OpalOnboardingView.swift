@@ -20,6 +20,7 @@ struct OpalOnboardingView: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var groq: GroqService
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private let accent = EcilyDesign.Colors.gold
     private let warmGrey = Color(red: 0.80, green: 0.76, blue: 0.70)   // warm body grey, never pure grey
@@ -377,7 +378,7 @@ struct OpalOnboardingView: View {
                     .padding(.vertical, 16).padding(.horizontal, 22)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(.ultraThinMaterial)
+                            .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.surface2, reduceTransparency: reduceTransparency))
                             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .stroke(fieldFocused ? accent.opacity(0.7) : .white.opacity(0.12),
                                         lineWidth: fieldFocused ? 1.5 : 1)))
@@ -422,7 +423,7 @@ struct OpalOnboardingView: View {
         let ch = filled ? String(chars[i]) : ""
         return ZStack {
             Circle()
-                .fill(.ultraThinMaterial)
+                .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.surface2, reduceTransparency: reduceTransparency))
                 .overlay(Circle().stroke(filled ? accent.opacity(0.85) : .white.opacity(0.18),
                                          lineWidth: filled ? 2 : 1.5))
                 .shadow(color: filled ? accent.opacity(0.28) : .clear, radius: 12)
@@ -709,7 +710,7 @@ private struct HoldToPlantControl: View {
             .scaleEffect(pressing ? 1.06 : 1.0)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: pressing)
             Text(done ? "Planted" : "Hold to plant your seed")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(EcilyDesign.Fonts.display(14, weight: .semibold))
                 .foregroundColor(.white.opacity(0.6))
                 .tracking(0.3)
         }

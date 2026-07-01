@@ -22,6 +22,11 @@
         static let standardDeductionSingle = "$16,100"
         /// Federal minimum wage, unchanged since 2009.
         static let federalMinimumWage = "$7.25"
+        /// 1099-K reporting threshold (tax year 2026). Payment apps (PayPal,
+        /// Venmo, Cash App) and online marketplaces (eBay, Depop, Etsy, StubHub)
+        /// report your GROSS sales to the IRS at or above this. Phased down:
+        /// $5,000 (2024) → $2,500 (2025) → $600 (2026). Verify at IRS.gov.
+        static let form1099KThreshold = "$600"
 
         // Federal income tax bracket tops, single filer, TAXABLE income
         // (2026 figures, verify at IRS.gov each fall). Numeric so the
@@ -486,6 +491,19 @@
                         .midTeen: "Real menu, real numbers: a 1-year Treasury bill paying ~4% turns $1,000 into $1,040, guaranteed, in one year. That's how you'd park car-fund money you'll need soon: it grows, and a bad stock year can't touch it.",
                         .olderTeen: "Worked example: $5,000 of car money you need in 18 months does NOT belong in stocks, because a 2022-style year would turn it into $4,000 right when you need it. A Treasury or CD at ~4% makes it roughly $5,300 instead, guaranteed. One number to check first: the credit rating, graded AAA (safest) down to D (already defaulted). It scores the odds the borrower pays you back. US Treasuries sit near the top, so 'guaranteed' actually means something."
                        ]),
+                Lesson(id: "ws_12", title: "When You Sell: Capital Gains", subtitle: "The tax that waits until you cash out", xpReward: 125, coinReward: 30, duration: 6, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .stockTrade,
+                       contentByAge: [
+                        .youngTeen: "Buying a stock costs you nothing in tax. SELLING it for more than you paid is what gets taxed, and only the profit. The wild part: hold it longer than one year before you sell and the tax rate drops, sometimes all the way to zero.",
+                        .midTeen: "When you sell an investment for a profit, that profit is a capital gain. Hold it one year or less and it's taxed like your paycheck, at your normal bracket. Hold it MORE than a year and it's a long-term gain, taxed at a lower rate: 0%, 15%, or 20%. At a teen's income, long-term is often literally 0%. Same gain, the calendar decides the tax.",
+                        .olderTeen: "Realized gains are taxable; unrealized gains aren't, so simply holding defers the tax indefinitely. Short-term (held one year or less) is taxed at ordinary income rates; long-term (held over a year) gets the preferential 0/15/20% brackets. The 0% long-term bracket covers single filers up to roughly $48,350 of taxable income (2026), so a low-income young investor can realize long-term gains tax-free. Capital losses offset gains and up to $3,000 of ordinary income a year. And none of this applies inside a Roth: gains there are never taxed."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "You put $2,000 in an ETF and it grows to $3,000. Sell at 11 months and you hand over about $120 of that $1,000 profit. Wait until 13 months and, at your income, you could owe $0. Two months of patience, $120 saved.",
+                        .midTeen: "$1,000 gain, two timelines: sell before one year and it's ordinary income, about $120 at a 12% bracket. Sell after one year and the long-term rate at your income is 0%. The stock didn't change. The holding period did.",
+                        .olderTeen: "$1,000 gain: short-term costs your ordinary rate (12% = $120 here); long-term at the 0% bracket costs $0. Cross the one-year line and the same sale is tax-free at low income. Day-trading turns every win into ordinary income and forfeits this, which is why 'time in the market' carries a tax edge, not just a compounding one."
+                       ]),
                 Lesson(id: "ws_10", title: "Paper Trading Challenge", subtitle: "Trade with $10k fake money", xpReward: 250, coinReward: 75, duration: 15, type: .challenge,
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .stockTrade,
@@ -599,6 +617,19 @@
                         .youngTeen: "Same $4,000 summer job: Texas keeps you whole. A few states would take a small slice, and a couple of paychecks in, you'd notice. Knowing your own state's rule is one search away.",
                         .midTeen: "Worked example at $13.50/hr, 15 hrs/week (~$10,500/year): Texas or Florida, $0 state tax. California, after its own standard deduction, roughly $50 for the whole year. The scary 13.3% rate you've heard about only kicks in above $1 million.",
                         .olderTeen: "Real numbers for a $10,500 grocery-store year: TX/FL/WA: $0. CA: ~$50 (its 1% bottom bracket, after the state deduction). A flat-tax state like PA: ~$320, flat taxes hit low earners hardest. Same job, three different paychecks. Check your state once and you're done."
+                       ]),
+                Lesson(id: "tt_09", title: "Selling Your Stuff", subtitle: "Depop, eBay, and the 1099-K surprise", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .taxCalculator,
+                       contentByAge: [
+                        .youngTeen: "Sell enough stuff on Depop, eBay, or Cash App and the app sends a form to the IRS called a 1099-K. Scary, but here's the secret: the form shows everything you SOLD, not what you EARNED. Selling your old hoodie for less than you paid isn't income. Only the stuff you sold for MORE than it cost you counts.",
+                        .midTeen: "For 2026 the rule changed: once your sales on a marketplace or payment app hit \(FinancialFacts.form1099KThreshold) in a year, they report it to the IRS on a 1099-K. The number on it is your GROSS sales, including fees and shipping, so it always looks bigger than what you actually made. You owe tax only on PROFIT: sale price minus what you paid minus fees. Old clothes sold at a loss are not taxable. Sneakers you flipped for a gain are.",
+                        .olderTeen: "The 1099-K threshold dropped to \(FinancialFacts.form1099KThreshold) for 2026 (down from $5,000 in 2024 and $2,500 in 2025). It reports gross proceeds, not income. Personal items sold at a loss are neither deductible nor taxable, but you still report the 1099-K so the IRS doesn't treat the full amount as unreported income. Resale for profit is taxable, and if it grows into a trade or business it moves to Schedule C and can trigger self-employment tax above $400 of net. Keep cost-basis records: receipts are what turn a scary gross number into your real, much smaller, taxable profit."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "You sold $900 of stuff on Depop, so a 1099-K shows up. Most was old clothes you sold for less than you paid: $0 tax. But you flipped sneakers you bought for $120 and sold for $300. Only that $180 of profit is income, not the whole $900.",
+                        .midTeen: "1099-K says $900. Ignore it and the IRS assumes all $900 was profit and bills you for it plus a penalty. Pay on the full $900 and you overpay on money that was never income. Report the real $180 profit and you owe about $22. Same form, three very different outcomes, decided by whether you kept your receipts.",
+                        .olderTeen: "Gross 1099-K of $900: $600 was personal items sold at a loss (report, owe nothing), $180 was net flip profit (taxable), and fees inflate the gross. Reconcile it on Schedule 1 or Schedule C, net your basis, and the taxable number collapses from $900 to $180. The audit-bait move is leaving a 1099-K off the return entirely. The IRS already has a copy."
                        ]),
                 Lesson(id: "tt_08", title: "Tax Master Challenge", subtitle: "File a complete mock return", xpReward: 250, coinReward: 75, duration: 12, type: .challenge,
                        slides: [], quiz: [],
@@ -797,19 +828,6 @@
                         .midTeen: "'Tell me about a challenge you overcame': Situation (I had two deadlines clash), Task (complete both), Action (I prioritized and communicated), Result (both submitted on time, got A).",
                         .olderTeen: "Negotiate from offer stage not application. Know market rates (Glassdoor, Levels.fyi, LinkedIn Salary). BATNA, always have another option before negotiating."
                        ]),
-                Lesson(id: "fj_03", title: "Your First Paycheck", subtitle: "Decode where your money went", xpReward: 125, coinReward: 30, duration: 7, type: .core,
-                       slides: [], quiz: [],
-                       hasInteractive: true, interactiveType: .paycheck,
-                       contentByAge: [
-                        .youngTeen: "Game: you worked 40 hours at $12.50/hr, so the envelope should say $500... right? Lock in your guess before you tear it open, because taxes and FICA fly out of every paycheck before you ever see it, and the real number is going to be lower. How much lower? That's the game.",
-                        .midTeen: "Gross vs net pay. Gross = what you earned. Net = what you take home after taxes, FICA, and any deductions.",
-                        .olderTeen: "Paycheck line items: gross wages, federal withholding, SS tax (6.2%), Medicare (1.45%), state withholding, 401k contribution, health insurance premium, HSA contribution."
-                       ],
-                       examplesByAge: [
-                        .youngTeen: "The reveal, deduction by deduction: $500 gross. FICA snatches $38.25. Federal withholding grabs ~$60. State takes its cut (varies). Final answer: $380-420. If you guessed $500, you just learned why every adult sighs on payday, and why the withheld federal tax can come back at refund time.",
-                        .midTeen: "If CA resident earning $2,000/month: FICA (~$153), fed tax (~$200), CA tax (~$60) = take home ~$1,587. Your effective tax rate is about 20%.",
-                        .olderTeen: "401k contributions reduce taxable income. Health insurance premiums often pre-tax (saves marginal rate). FSA/HSA also pre-tax. Optimize pre-tax benefits to maximize net pay."
-                       ]),
                 Lesson(id: "fj_04", title: "Minimum Wage in Your State", subtitle: "Know your rights", xpReward: 100, coinReward: 25, duration: 5, type: .core,
                        slides: [], quiz: [],
                        hasInteractive: true, interactiveType: .paycheck,
@@ -861,6 +879,19 @@
                         .youngTeen: "Earn $3,000 on DoorDash over summer. Think you keep it all? You actually owe ~$460 in self-employment tax alone, plus income tax on top. Save 25-30% of every gig paycheck or you'll owe in April with nothing left.",
                         .midTeen: "Deductible gig expenses: mileage (the IRS standard mileage rate, roughly 70¢/mile, updated yearly), phone bill (% used for work), insulated delivery bags, parking fees. These reduce your taxable income. Track every expense, it adds up to hundreds saved at tax time.",
                         .olderTeen: "IRS safe harbor: pay 90% of current year tax OR 100% of prior year tax in quarterly installments to avoid underpayment penalty. The SE Tax Deduction (half of SE tax reduces your AGI) partially offsets the burden. Apps like QuickBooks Self-Employed and Keeper Tax automate expense tracking for gig workers."
+                       ]),
+                Lesson(id: "fj_03", title: "Your First Paycheck", subtitle: "Decode where your money went", xpReward: 125, coinReward: 30, duration: 7, type: .core,
+                       slides: [], quiz: [],
+                       hasInteractive: true, interactiveType: .paycheck,
+                       contentByAge: [
+                        .youngTeen: "Game: you worked 40 hours at $12.50/hr, so the envelope should say $500... right? Lock in your guess before you tear it open, because taxes and FICA fly out of every paycheck before you ever see it, and the real number is going to be lower. How much lower? That's the game.",
+                        .midTeen: "Gross vs net pay. Gross = what you earned. Net = what you take home after taxes, FICA, and any deductions. That gap between the two is exactly what Tax Town breaks down.",
+                        .olderTeen: "Paycheck line items: gross wages, federal withholding, SS tax (6.2%), Medicare (1.45%), state withholding, 401k contribution, health insurance premium, HSA contribution."
+                       ],
+                       examplesByAge: [
+                        .youngTeen: "The reveal, deduction by deduction: $500 gross. FICA snatches $38.25. Federal withholding grabs ~$60. State takes its cut (varies). Final answer: $380-420. If you guessed $500, you just learned why every adult sighs on payday, and why the withheld federal tax can come back at refund time.",
+                        .midTeen: "If CA resident earning $2,000/month: FICA (~$153), fed tax (~$200), CA tax (~$60) = take home ~$1,587. Your effective tax rate is about 20%.",
+                        .olderTeen: "401k contributions reduce taxable income. Health insurance premiums often pre-tax (saves marginal rate). FSA/HSA also pre-tax. Optimize pre-tax benefits to maximize net pay."
                        ]),
                 Lesson(id: "fj_08", title: "First Job Challenge", subtitle: "Offer letter to first raise, play it right", xpReward: 200, coinReward: 50, duration: 10, type: .challenge,
                        slides: [], quiz: [],

@@ -31,7 +31,7 @@ struct RootView: View {
                         .zIndex(1)
 
                 case .unauthenticated:
-                    OpalOnboardingView()
+                    MeetYouOnboardingView()
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.96)),
                             removal: .opacity
@@ -123,12 +123,10 @@ struct RootView: View {
 /// splash → loading handoff reads as one continuous scene.
 struct EcilyLoadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var mascotScale: CGFloat = 0.92
-    @State private var mascotOpacity: Double = 0
-    @State private var ringScale: CGFloat = 0.92
-    @State private var ringOpacity: Double = 0
+    @State private var wordOpacity: Double = 0
+    @State private var wordScale: CGFloat = 0.96
     @State private var dotsPhase: Int = 0
-    @State private var labelOpacity: Double = 0
+    @State private var dotsOpacity: Double = 0
 
     private let dotCount = 3
 
@@ -149,43 +147,25 @@ struct EcilyLoadingView: View {
             .blur(radius: 30)
             .ignoresSafeArea()
 
-            VStack(spacing: 36) {
-                // Mascot + breathing ring
-                ZStack {
-                    Circle()
-                        .stroke(EcilyDesign.Colors.gold.opacity(0.10), lineWidth: 1)
-                        .frame(width: 136, height: 136)
-                        .scaleEffect(ringScale)
-                        .opacity(ringOpacity)
+            VStack(spacing: 30) {
+                // The wordmark — same "ecily" the splash assembled, carried through.
+                EcilyWordmark(size: 70)
+                    .opacity(wordOpacity)
+                    .scaleEffect(wordScale)
+                    .shadow(color: EcilyDesign.Colors.gold.opacity(0.22), radius: 18)
 
-                    CilyMascotView(size: 96, expression: .happy)
-                        .scaleEffect(mascotScale)
-                        .opacity(mascotOpacity)
-                        .shadow(color: EcilyDesign.Colors.gold.opacity(0.35), radius: 24, y: 6)
-                }
-
-                // Label + dots
-                VStack(spacing: 14) {
-                    Text("ecily")
-                        .font(EcilyDesign.Typography.title(.black))
-                        .foregroundColor(EcilyDesign.Colors.gold)
-
-                    // Animated loading dots
-                    HStack(spacing: 7) {
-                        ForEach(0..<dotCount, id: \.self) { i in
-                            Circle()
-                                .fill(EcilyDesign.Colors.gold)
-                                .frame(width: 6, height: 6)
-                                .scaleEffect(dotsPhase == i ? 1.5 : 0.7)
-                                .opacity(dotsPhase == i ? 1.0 : 0.25)
-                                .animation(
-                                    EcilyMotion.toggle,
-                                    value: dotsPhase
-                                )
-                        }
+                // Animated loading dots
+                HStack(spacing: 7) {
+                    ForEach(0..<dotCount, id: \.self) { i in
+                        Circle()
+                            .fill(EcilyDesign.Colors.gold)
+                            .frame(width: 6, height: 6)
+                            .scaleEffect(dotsPhase == i ? 1.5 : 0.7)
+                            .opacity(dotsPhase == i ? 1.0 : 0.25)
+                            .animation(EcilyMotion.toggle, value: dotsPhase)
                     }
                 }
-                .opacity(labelOpacity)
+                .opacity(dotsOpacity)
             }
         }
         .onAppear { animateIn() }
@@ -193,25 +173,13 @@ struct EcilyLoadingView: View {
     }
 
     private func animateIn() {
-        // Mascot settles in, continuity from the splash's 118→96 hand-off.
+        // The wordmark settles in, continuity from the splash that just faded.
         withAnimation(EcilyMotion.adapted(EcilyMotion.flow, reduceMotion: reduceMotion)) {
-            mascotScale = 1.0
-            mascotOpacity = 1.0
+            wordScale = 1.0
+            wordOpacity = 1.0
         }
-        withAnimation(EcilyMotion.adapted(EcilyMotion.flow.delay(0.1), reduceMotion: reduceMotion)) {
-            ringScale = 1.0
-            ringOpacity = 1.0
-        }
-        // Breathing ring, continuous repeatForever motion, skipped entirely
-        // under Reduce Motion (EcilyMotion accessibility pattern).
-        if !reduceMotion {
-            withAnimation(.easeInOut(duration: 1.4).delay(0.4).repeatForever(autoreverses: true)) {
-                ringScale = 1.06
-            }
-        }
-        // Label
-        withAnimation(EcilyMotion.adapted(EcilyMotion.flow.delay(0.25), reduceMotion: reduceMotion)) {
-            labelOpacity = 1.0
+        withAnimation(EcilyMotion.adapted(EcilyMotion.flow.delay(0.2), reduceMotion: reduceMotion)) {
+            dotsOpacity = 1.0
         }
         // Dots pulse loop runs from the lifetime-bound .task in body.
     }

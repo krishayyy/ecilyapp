@@ -59,6 +59,16 @@ class GroqService: ObservableObject {
     @Published var isTyping = false
     @Published var lastReply: String = ""
 
+    /// On-device intelligence (Apple Foundation Models). Additive: the cloud
+    /// path below stays the universal default. See CilyIntelligence.swift.
+    let ai = CilyIntelligence()
+
+    /// When true AND the device is capable, the ongoing chat is answered
+    /// on-device (private, offline). Falls back to cloud automatically if the
+    /// on-device model declines or fails. Never settable on incapable devices
+    /// (the toggle that flips it is only shown when `ai.status.isCapable`).
+    @Published var privateMode = false
+
     /// Set when the user opens Cily from inside a lesson. Cleared when chat closes.
     /// When set, the system prompt includes this context so Cily knows exactly
     /// what the student is working on and can answer in that frame.
@@ -388,7 +398,17 @@ class GroqService: ObservableObject {
 
         do {
             if Task.isCancelled { throw GroqError.cancelled }
-            let reply = try await callAPI(user: user, overrideMessage: overrideMessage, reExplainOnly: false)
+            // Private Mode: answer on-device when capable. `history` already ends
+            // with this turn's user message. If the on-device model declines or
+            // fails (returns nil), fall straight through to the cloud path so the
+            // user always gets an answer.
+            let reply: String
+            if privateMode, overrideMessage == nil,
+               let onDevice = await ai.answer(persona: buildSystemPrompt(user: user), recent: history) {
+                reply = onDevice
+            } else {
+                reply = try await callAPI(user: user, overrideMessage: overrideMessage, reExplainOnly: false)
+            }
             if Task.isCancelled { return }
             let botMsg = ChatMessage(role: .assistant, content: reply)
             messages.append(botMsg)

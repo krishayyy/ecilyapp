@@ -544,7 +544,6 @@ private func re06_rentalDeal() -> DecisionConfig {
 
     // 1% rule: monthly rent should be ≥ 1% of price.
     let onePercentTarget = price * 0.01   // $2,000
-    let passesOnePercent = monthlyRent >= onePercentTarget
 
     // Real year-1 rental cash flow.
     func rentalCashFlow() -> Double {

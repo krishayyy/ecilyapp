@@ -12,6 +12,7 @@ struct AICoachView: View {
     @EnvironmentObject private var groq: GroqService
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var inputText = ""
     @State private var cilyExpression: CilyExpression = .happy
     @FocusState private var isFocused: Bool
@@ -19,6 +20,11 @@ struct AICoachView: View {
     @State private var confirmClear = false
     @State private var showSaved = false
     @State private var emptyAppeared = false
+    /// On-device (Apple Intelligence) generated openers. nil = fall back to the
+    /// static personalized `quickPrompts`. Populated when the device is capable.
+    @State private var aiSuggestions: [String]? = nil
+    /// Private-Mode explainer/toggle sheet.
+    @State private var showPrivacy = false
     /// True while the bottom sentinel is on screen, auto-scroll only follows
     /// new messages when the user is already pinned near the bottom.
     @State private var isNearBottom = true
@@ -117,6 +123,15 @@ struct AICoachView: View {
 
     private let charLimit = 500
 
+    /// Header status line. Reflects Private Mode when it's on.
+    private var subtitleText: String {
+        if groq.isTyping { return "Typing…" }
+        return groq.privateMode ? "Private · on your iPhone" : "Here for your money questions"
+    }
+
+    /// Openers to show: on-device generated when available, else the static set.
+    private var resolvedPrompts: [String] { aiSuggestions ?? quickPrompts }
+
     var body: some View {
         ZStack {
             // Standard atmospheric accent gradient, every full-screen view
@@ -173,6 +188,13 @@ struct AICoachView: View {
             } else {
                 groq.greet(user: userVM.user)
             }
+            // Availability can change between visits (user enabled Apple
+            // Intelligence, model finished downloading), so re-check on appear.
+            groq.ai.refresh()
+            #if DEBUG
+            if DebugHarness.arguments.contains("-private-on") { groq.privateMode = true }
+            if DebugHarness.arguments.contains("-open-privacy") { showPrivacy = true }
+            #endif
         }
         .onDisappear {
             pendingSendTask?.cancel()
@@ -187,6 +209,17 @@ struct AICoachView: View {
                 .environmentObject(userVM)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)
+        }
+        .sheet(isPresented: $showPrivacy) {
+            CilyPrivacySheet(enabled: $groq.privateMode,
+                             status: groq.ai.status,
+                             accent: userVM.accentColor,
+                             isDark: isDark)
+                .presentationDetents([.medium, .large])
+                .presentationCornerRadius(32)
+        }
+        .onChange(of: groq.privateMode) { _, _ in
+            Haptics.tap()
         }
     }
 
@@ -207,17 +240,48 @@ struct AICoachView: View {
                         .foregroundColor(textPrimary)
                     HStack(spacing: 5) {
                         OnlineDot(isTyping: groq.isTyping)
-                        Text(groq.isTyping ? "Typing…" : "Here for your money questions")
+                        Text(subtitleText)
                             .font(EcilyDesign.Fonts.body(11))
-                            .foregroundColor(textSecondary)
+                            .foregroundColor(groq.privateMode && !groq.isTyping ? userVM.accentColor : textSecondary)
                             .contentTransition(.opacity)
                             .animation(.easeInOut(duration: 0.2), value: groq.isTyping)
+                            .animation(.easeInOut(duration: 0.2), value: groq.privateMode)
                     }
                 }
 
                 Spacer()
 
                 HStack(spacing: 6) {
+                    // On-device / Private Mode (only on Apple-Intelligence-capable devices).
+                    // Compact icon-only when off; lock + "Private" pill when on.
+                    if groq.ai.status.isCapable {
+                        Button {
+                            Haptics.tap()
+                            showPrivacy = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: groq.privateMode ? "lock.fill" : "sparkles")
+                                    .font(.system(size: 12, weight: .bold))
+                                if groq.privateMode {
+                                    Text("Private")
+                                        .font(EcilyDesign.Fonts.body(11, weight: .bold))
+                                        .lineLimit(1)
+                                }
+                            }
+                            .fixedSize()
+                            .foregroundColor(groq.privateMode ? (isDark ? .black : .white) : userVM.accentColor)
+                            .padding(.horizontal, groq.privateMode ? 11 : 0)
+                            .frame(width: groq.privateMode ? nil : 34, height: 30)
+                            .background(
+                                Capsule().fill(groq.privateMode
+                                    ? AnyShapeStyle(userVM.accentColor)
+                                    : AnyShapeStyle(userVM.accentColor.opacity(0.14)))
+                            )
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .animation(EcilyMotion.snap, value: groq.privateMode)
+                    }
+
                     // Saved
                     Button {
                         Haptics.tap()
@@ -275,7 +339,7 @@ struct AICoachView: View {
             .background {
                 // Material chrome, the accent gradient glows through (tab bar recipe)
                 ZStack {
-                    Rectangle().fill(.ultraThinMaterial)
+                    Rectangle().fill(EcilyDesign.glass(.ultraThinMaterial, solid: surfaceColor, reduceTransparency: reduceTransparency))
                     surfaceColor.opacity(0.55)
                 }
                 .ignoresSafeArea(edges: .top)
@@ -432,11 +496,21 @@ struct AICoachView: View {
             promptGrid
         }
         .onAppear { emptyAppeared = true }
+        .task {
+            // On capable devices, replace the static openers with four fresh,
+            // on-device-generated ones tailored to this student. Silent no-op /
+            // fallback to `quickPrompts` everywhere else.
+            guard groq.ai.status.isReady, aiSuggestions == nil else { return }
+            let persona = groq.buildSystemPrompt(user: userVM.user)
+            if let s = await groq.ai.freshSuggestions(persona: persona), !s.isEmpty {
+                withAnimation(.easeOut(duration: 0.3)) { aiSuggestions = s }
+            }
+        }
     }
 
     private var promptGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(Array(quickPrompts.enumerated()), id: \.offset) { idx, prompt in
+            ForEach(Array(resolvedPrompts.enumerated()), id: \.offset) { idx, prompt in
                 Button {
                     send(prompt)
                 } label: {
@@ -536,7 +610,7 @@ struct AICoachView: View {
             .padding(.vertical, 10)
             .background {
                 ZStack {
-                    Rectangle().fill(.ultraThinMaterial)
+                    Rectangle().fill(EcilyDesign.glass(.ultraThinMaterial, solid: surfaceColor, reduceTransparency: reduceTransparency))
                     surfaceColor.opacity(0.55)
                 }
             }

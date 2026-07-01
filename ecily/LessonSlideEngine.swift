@@ -74,8 +74,14 @@ struct LessonSlideEngine {
 
         // Use AI-generated strings when available, fall back to static dicts
         let hook     = personalized?.hookFact      ?? hookFact(for: lesson, ageGroup: effectiveAge)
-        let content  = personalized?.conceptBody   ?? staticContent
-        let example  = personalized?.exampleBody   ?? staticExample
+        // Concept ("Here's The Deal") and worked example ("How It Plays Out") are
+        // the teaching beats. Ship the authored, on-topic copy and never let AI
+        // generation override them: the generator drifts off the lesson's subject
+        // (a stock lesson came out as paycheck/FICA-tax math). AI fills only if a
+        // lesson somehow has no authored copy. The hook/takeaway/reflection/quiz
+        // stay personalized, that's framing and practice, not the core teaching.
+        let content  = staticContent.isEmpty  ? (personalized?.conceptBody ?? "") : staticContent
+        let example  = staticExample.isEmpty  ? (personalized?.exampleBody ?? "") : staticExample
         let takeaway = personalized?.keyTakeaway   ?? keyTakeaway(for: lesson, ageGroup: effectiveAge)
 
         let staticRefl = reflectionPrompt(for: lesson.id, ageGroup: effectiveAge)

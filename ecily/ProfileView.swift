@@ -17,6 +17,7 @@ struct ProfileView: View {
     @EnvironmentObject private var authVM: AuthViewModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var showSignOutConfirm = false
     @State private var showDeleteConfirm = false
     @State private var showPrivacyPolicy = false
@@ -167,7 +168,7 @@ struct ProfileView: View {
                 ZStack {
                     // Material scrim, the heaviest moment gets real depth, not a flat dim
                     Rectangle()
-                        .fill(.ultraThinMaterial)
+                        .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
                         .overlay(Color.black.opacity(0.35))
                         .ignoresSafeArea()
                     VStack(spacing: 16) {

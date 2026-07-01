@@ -33,6 +33,7 @@ func wallStreetDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionCo
     case "ws_09": return ws09_matchTheMoney()
     case "ws_10": return ws10_buildAndSurvive()
     case "ws_11": return ws11_lendItOut()
+    case "ws_12": return ws12_holdForTheRate()
     default:      return nil
     }
 }
@@ -103,7 +104,6 @@ private func ws01_ownTheSlice() -> DecisionConfig {
 
             let shares = cash / entry
             let endValue = shares * endPrice
-            let gain = endValue - cash
             let met = endValue >= bestEnd - 0.5   // only the $40 entry can win
             let cost = bestEnd - endValue
 
@@ -863,5 +863,76 @@ private func ws11_lendItOut() -> DecisionConfig {
             "A bond is a loan with a maturity date you can aim at a deadline. Money you need on a fixed date belongs in something guaranteed to be there, not in stocks that can drop \(String(format: "%.0f", stockDrop * 100))% the week you have to sell. The guaranteed \(EcilyFormat.currency(bondEnd)) beats a coin-flip \(EcilyFormat.currency(stockEnd))."
         },
         honestyNote: "Modeled with a guaranteed 4% Treasury held to maturity vs a scripted -20% stock year at the deadline. Real returns vary, but a hard deadline can't ride out a drawdown."
+    )
+}
+
+// MARK: - ws_12 "Hold for the Rate" (fork)
+//
+// A $2,000 ETF grew to $3,000: a $1,000 gain. Selling at month 11 makes it
+// SHORT-term, taxed at the ordinary 12% bracket = $120. Holding two more months
+// to cross one year makes it LONG-term, and at low income the long-term rate is
+// 0% = $0. The third move ("it's tax-free, spend it") is the blindside: the
+// short-term gain is real and unbudgeted. Rate × gain, real holding-period logic.
+private func ws12_holdForTheRate() -> DecisionConfig {
+    let basis = 2_000.0
+    let saleValue = 3_000.0
+    let gain = saleValue - basis             // $1,000 realized gain
+    let ordinaryRate = 0.12                  // short-term = ordinary bracket (young earner)
+    let longTermRate = 0.0                   // 0% LTCG bracket at low taxable income (2026)
+
+    let shortTax = gain * ordinaryRate       // $120
+    let longTax  = gain * longTermRate       // $0
+
+    let choices = [
+        Choice(id: "long",  label: "Wait to 13 months, then sell",
+               subtitle: "long-term: 0/15/20%", icon: "calendar.badge.clock"),
+        Choice(id: "short", label: "Sell now at 11 months",
+               subtitle: "short-term: ordinary rate", icon: "bolt"),
+        Choice(id: "spend", label: "Sell and spend it, gains are free money",
+               subtitle: "ignore the tax", icon: "cart"),
+    ]
+
+    return DecisionConfig(
+        lessonID: "ws_12",
+        archetype: .fork,
+        eyebrow: "MIND THE CALENDAR",
+        predictionPrompt: "Your ETF gained $1,000. How is that taxed if you sell at 11 months versus 13 months?",
+        predictionOptions: ["Same either way, a gain is a gain", "11 months is taxed less", "13 months is taxed less"],
+        predictionAnswerIndex: 2,
+        choiceSpace: .fork(choices),
+        actionPrompt: "Decide when you sell. Then the holding period sets the rate.",
+        simulate: { action in
+            guard case .pick(let choice) = action else {
+                return DecisionOutcome(met: false, predicted: longTax, actual: longTax, feltCost: 0,
+                                       feltCostString: "", choiceLabel: "", bestLabel: "Hold past 1 year, then sell",
+                                       prompt: "$1,000 gain: 11 months or 13 months?")
+            }
+            let actual: Double        // tax actually paid on the gain
+            let cost: Double          // extra paid vs. the long-term path
+            let met: Bool
+            let felt: String
+            switch choice.id {
+            case "short":
+                actual = shortTax; cost = shortTax - longTax; met = false
+                felt = "Sold at 11 months, the $1,000 gain is SHORT-term, taxed like a paycheck at your \(EcilyFormat.percentage(ordinaryRate, decimals: 0)) bracket = \(EcilyFormat.currency(shortTax)). Two more months would have made it long-term: \(EcilyFormat.currency(longTax)) at your income. The calendar cost you \(EcilyFormat.currency(cost))."
+            case "spend":
+                actual = shortTax; cost = shortTax - longTax; met = false
+                felt = "A realized gain in a brokerage isn't free money. Sold short-term, you owe \(EcilyFormat.currency(shortTax)) in April, and you already spent it. Holding past one year would have made the same gain long-term and tax-free at your income. The surprise bill: \(EcilyFormat.currency(shortTax))."
+            default:
+                actual = longTax; cost = 0; met = true
+                felt = "Held past one year, the $1,000 becomes a LONG-term gain. At your income the long-term rate is 0%, so the tax is \(EcilyFormat.currency(longTax)). The exact same gain, taxed at nothing, because you crossed the one-year line."
+            }
+            return DecisionOutcome(
+                met: met, predicted: longTax, actual: actual,
+                feltCost: cost, feltCostString: felt,
+                choiceLabel: choice.label, bestLabel: "Hold past 1 year, then sell",
+                prompt: "$1,000 gain: short-term vs long-term tax?",
+                actualFormat: .dollars
+            )
+        },
+        teach: { _ in
+            "Sell within a year and the gain is taxed like a paycheck (\(EcilyFormat.percentage(ordinaryRate, decimals: 0)) = \(EcilyFormat.currency(shortTax))). Hold past one year and it's long-term, taxed at 0/15/20%, and at your income that's \(EcilyFormat.currency(longTax)). Same $1,000 gain. The holding period set the tax."
+        },
+        honestyNote: "Modeled at a 12% ordinary bracket and the 0% long-term rate (taxable income under ~$48,350 single, 2026). Higher incomes pay 15% or 20% long-term. Gains inside a Roth IRA or 401k aren't taxed at all. Verify current brackets at IRS.gov."
     )
 }

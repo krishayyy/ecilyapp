@@ -58,6 +58,7 @@ struct CelebrationOverlay: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var didAppear = false
     @State private var isDismissing = false
     @State private var iconRotation: Double = -8
@@ -92,7 +93,7 @@ struct CelebrationOverlay: View {
         ZStack {
             // Dim backdrop, material depth, tap anywhere to dismiss
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
                 .overlay(Color.black.opacity(isDark ? 0.40 : 0.25))
                 .ignoresSafeArea()
                 .opacity(didAppear ? 1 : 0)

@@ -37,3 +37,9 @@ ecily/.claude/
 .claude-flow/
 .swarm/
 .hive-mind/
+
+# Heavy local tooling & render assets — kept out of the app repo
+# (Blender geometry caches, render outputs; some exceed GitHub's 100MB limit)
+tools/
+ad_render/
+scratchpad/

@@ -1,30 +1,41 @@
 import SwiftUI
 
+/// The loading screen, Opal-style: the brand mark — a slim italic serif "e"
+/// (Euler's number, the constant behind compound growth) — appears dead center,
+/// holds a beat, then "cily" fades in to its right while the "e" glides left,
+/// the two settling into the wordmark "ecily." Pure typography on the void.
 struct SplashCinematicView: View {
     @Binding var isComplete: Bool
     @StateObject private var choreo = ChoreoBag()
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var cilyScale: CGFloat = 0.4
+    // The hero "e"
+    @State private var eOpacity: Double = 0
+    @State private var eScale: CGFloat = 0.74
+    @State private var eDrift: CGFloat = 10        // tiny settle from below
+
+    // The tail "cily"
     @State private var cilyOpacity: Double = 0
-    @State private var cilyY: CGFloat = -100
-    @State private var cilyExpression: CilyExpression = .happy
+    @State private var cilySlide: CGFloat = 12     // slides in from the right
+    @State private var cilyWidth: CGFloat = 0      // measured, to re-center the "e"
+
+    // Word assembled? false = "e" parked at screen center; true = full word centered.
+    @State private var assembled = false
 
     @State private var glowOpacity: Double = 0
     @State private var glowRadius: CGFloat = 0
-
-    @State private var letterOffsets: [CGFloat] = [24, 24, 24, 24, 24]
-    @State private var letterOpacities: [Double] = [0, 0, 0, 0, 0]
-
-    @State private var taglineOpacity: Double = 0
     @State private var starsVisible = false
 
-    private let letters = ["E", "C", "I", "L", "Y"]
+    private let wordSize: CGFloat = 98
+    private let kern: CGFloat = 1                   // gap between "e" and "cily"
+
+    /// How far right to shove the centered word so ONLY the "e" sits dead center.
+    /// = half of everything that isn't the "e" (the tail + the gap).
+    private var recenterShift: CGFloat { (cilyWidth + kern) / 2 }
 
     /// Returning users see their picked accent (cached to UserDefaults by
-    /// onboarding, the splash runs pre-auth, before the Firestore user
-    /// loads). First launch falls back to brand gold.
+    /// onboarding; the splash runs pre-auth, before Firestore loads). First
+    /// launch falls back to brand gold.
     private var splashAccent: Color {
         if let raw = UserDefaults.standard.string(forKey: "ecily_splash_accent"),
            let theme = AccentTheme(rawValue: raw) {
@@ -37,161 +48,155 @@ struct SplashCinematicView: View {
         ZStack {
             EcilyDesign.Colors.void.ignoresSafeArea()
 
-            // Atmospheric glow behind Cily
+            // Soft accent bloom behind the wordmark
             RadialGradient(
                 colors: [
-                    splashAccent.opacity(glowOpacity * 0.22),
-                    splashAccent.opacity(glowOpacity * 0.08),
+                    splashAccent.opacity(glowOpacity * 0.20),
+                    splashAccent.opacity(glowOpacity * 0.06),
                     .clear
                 ],
-                center: UnitPoint(x: 0.5, y: 0.38),
+                center: .center,
                 startRadius: 0,
-                endRadius: 260
+                endRadius: 240
             )
-            .blur(radius: 30)
+            .blur(radius: 32)
             .ignoresSafeArea()
 
-            // Star field
+            // Faint celestial dust (brand continuity, kept low so the word leads)
             if starsVisible {
                 SplashStarFieldView()
                     .transition(.opacity)
-                    .opacity(0.55)
+                    .opacity(0.40)
             }
 
-            VStack(spacing: 0) {
-                Spacer()
+            // The wordmark. Laid out as the full word "ecily"; in phase one the
+            // whole row is shoved right so the "e" lands dead center, then it
+            // glides back to 0 (the "e" slides left) as "cily" appears.
+            HStack(alignment: .firstTextBaseline, spacing: kern) {
+                Text("e")
+                    .font(.system(size: wordSize, weight: .regular, design: .serif))
+                    .italic()
+                    .foregroundStyle(splashAccent)
+                    .opacity(eOpacity)
+                    .scaleEffect(eScale)
+                    .offset(y: eDrift)
 
-                // Cily, the star of the show
-                CilyMascotView(size: 118, expression: cilyExpression)
-                    .scaleEffect(cilyScale)
+                Text("cily")
+                    .font(.system(size: wordSize, weight: .regular, design: .serif))
+                    .foregroundStyle(splashAccent)
                     .opacity(cilyOpacity)
-                    .offset(y: cilyY)
-                    // Soft tinted shadow, not a neon halo, opacity ≤0.28.
-                    .shadow(
-                        color: splashAccent.opacity(glowOpacity * 0.28),
-                        radius: glowRadius, x: 0, y: 8
+                    .offset(x: cilySlide)
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(key: CilyWidthKey.self, value: g.size.width)
+                        }
                     )
-
-                Spacer().frame(height: 44)
-
-                // Staggered "ECILY" letters
-                HStack(spacing: 2) {
-                    ForEach(Array(letters.enumerated()), id: \.offset) { i, letter in
-                        Text(letter)
-                            .font(EcilyDesign.Fonts.display(54, weight: .black))
-                            .foregroundStyle(splashAccent)
-                            .opacity(letterOpacities[i])
-                            .offset(y: letterOffsets[i])
-                    }
-                }
-                .shadow(color: splashAccent.opacity(glowOpacity * 0.22), radius: 16)
-
-                Spacer().frame(height: 10)
-
-                Text("Your money. Your future.")
-                    .font(EcilyDesign.Fonts.display(15, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.40))
-                    .tracking(2)
-                    .opacity(taglineOpacity)
-
-                Spacer()
-                Spacer()
             }
+            .shadow(color: splashAccent.opacity(glowOpacity * 0.30), radius: glowRadius)
+            .offset(x: assembled ? 0 : recenterShift)
+            .onPreferenceChange(CilyWidthKey.self) { cilyWidth = $0 }
         }
         .onAppear { runSequence() }
         .onDisappear { choreo.cancelAll() }
     }
 
     private func runSequence() {
-        // Reduce Motion: opacity-only choreography, no drops, offsets or scaling.
+        // Debug holds (match the app's launch-arg convention): freeze a phase so
+        // it can be screenshot-verified without racing the animation.
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-splash-e") {            // just the "e", dead center
+            starsVisible = true; eOpacity = 1; eScale = 1; eDrift = 0
+            glowOpacity = 0.55; glowRadius = 14; assembled = false
+            return
+        }
+        if args.contains("-splash-word") {         // assembled "ecily", held
+            starsVisible = true; eOpacity = 1; eScale = 1; eDrift = 0
+            cilyOpacity = 1; cilySlide = 0; assembled = true
+            glowOpacity = 1; glowRadius = 24
+            return
+        }
+
+        // Reduce Motion: no glides, drops or scaling — the word is just there.
         if reduceMotion {
-            cilyScale = 1.0
-            cilyY = 0
-            letterOffsets = [0, 0, 0, 0, 0]
+            eScale = 1; eDrift = 0; cilySlide = 0; assembled = true
             withAnimation(.easeOut(duration: 0.4)) {
                 starsVisible = true
-                cilyOpacity = 1.0
-                glowOpacity = 1.0
-                glowRadius = 22
+                eOpacity = 1; cilyOpacity = 1
+                glowOpacity = 1; glowRadius = 20
             }
-            withAnimation(.easeOut(duration: 0.4).delay(0.3)) {
-                letterOpacities = [1, 1, 1, 1, 1]
-                taglineOpacity = 1.0
-            }
-            choreo.run(after: 1.6) {
-                withAnimation(.easeOut(duration: 0.3)) {
-                    letterOpacities = [0, 0, 0, 0, 0]
-                    taglineOpacity = 0
+            choreo.run(after: 1.7) {
+                withAnimation(.easeOut(duration: 0.32)) {
+                    eOpacity = 0; cilyOpacity = 0; glowOpacity = 0
                 }
-                choreo.run(after: 0.32) {
-                    withAnimation(.easeInOut(duration: 0.3)) { isComplete = false }
+                choreo.run(after: 0.34) {
+                    withAnimation(.easeInOut(duration: 0.4)) { isComplete = false }
                 }
             }
             return
         }
 
-        // Stars fade in immediately
-        withAnimation(.easeOut(duration: 0.6)) { starsVisible = true }
+        // Dust drifts in
+        withAnimation(.easeOut(duration: 0.7)) { starsVisible = true }
 
-        // Cily drops in with dramatic spring overshoot
-        withAnimation(EcilyMotion.heroDrop.delay(0.25)) {
-            cilyScale = 1.0
-            cilyOpacity = 1.0
-            cilyY = 0
-        }
-
-        // Glow blooms on landing
-        withAnimation(EcilyMotion.flow.delay(0.62)) {
-            glowOpacity = 1.0
-            glowRadius = 22
-        }
-
-        // Cily celebrates on landing
-        choreo.run(after: 0.65) {
-            withAnimation(EcilyMotion.snap) {
-                cilyExpression = .celebrating
+        // The "e" arrives, dead center, with a gentle settle
+        choreo.run(after: 0.18) {
+            Haptics.soft()
+            withAnimation(EcilyMotion.cinematic) {
+                eOpacity = 1; eScale = 1; eDrift = 0
+            }
+            withAnimation(EcilyMotion.flow.delay(0.05)) {
+                glowOpacity = 0.55; glowRadius = 14
             }
         }
 
-        // Letters stagger in
-        for i in 0..<5 {
-            withAnimation(EcilyMotion.slam.delay(0.75 + Double(i) * EcilyMotion.staggerStep)) {
-                letterOpacities[i] = 1.0
-                letterOffsets[i] = 0
+        // Assemble: "e" glides left, "cily" fades + slides in beside it
+        choreo.run(after: 0.95) {
+            Haptics.tick()
+            withAnimation(.spring(response: 0.62, dampingFraction: 0.82)) {
+                assembled = true
+                cilySlide = 0
+            }
+            withAnimation(.easeOut(duration: 0.5)) { cilyOpacity = 1 }
+            withAnimation(EcilyMotion.flow.delay(0.1)) {
+                glowOpacity = 1; glowRadius = 24
             }
         }
 
-        // Tagline fades in
-        withAnimation(.easeOut(duration: 0.55).delay(1.18)) {
-            taglineOpacity = 1.0
-        }
-
-        // Cily settles to happy
-        choreo.run(after: 1.35) {
-            withAnimation(EcilyMotion.flow) {
-                cilyExpression = .happy
-            }
-        }
-
-        // Exit choreography, letters/tagline fade and the mascot settles to 0.92
-        // so RootView's crossfade lands on a near-empty frame and the mascot can
-        // carry through to EcilyLoadingView (same gold, same void, ~96pt scale).
-        choreo.run(after: 2.3) {
-            withAnimation(.easeOut(duration: 0.3)) {
-                letterOpacities = [0, 0, 0, 0, 0]
-                taglineOpacity = 0
-                glowOpacity = 0.4
-            }
-            withAnimation(EcilyMotion.transition) {
-                cilyScale = 0.92
+        // Hold, then exit — fade the word, hand off to RootView's crossfade
+        choreo.run(after: 2.5) {
+            withAnimation(.easeOut(duration: 0.35)) {
+                eOpacity = 0; cilyOpacity = 0; glowOpacity = 0.3; glowRadius = 14
             }
             choreo.run(after: 0.32) {
-                withAnimation(.easeInOut(duration: 0.45)) {
-                    isComplete = false
-                }
+                withAnimation(.easeInOut(duration: 0.45)) { isComplete = false }
             }
         }
     }
+}
+
+/// The static "ecily" wordmark — an italic serif "e" (Euler's number) joined to
+/// "cily". Shared by the loading screen so the boot reads as one moment.
+struct EcilyWordmark: View {
+    var size: CGFloat = 84
+    var accent: Color = EcilyDesign.Colors.gold
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 1) {
+            Text("e")
+                .font(.system(size: size, weight: .regular, design: .serif))
+                .italic()
+            Text("cily")
+                .font(.system(size: size, weight: .regular, design: .serif))
+        }
+        .foregroundStyle(accent)
+    }
+}
+
+/// Measures the rendered width of "cily" so we know exactly how far to shift the
+/// row to park the "e" at screen center before the word assembles.
+private struct CilyWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 // MARK: - Star Field

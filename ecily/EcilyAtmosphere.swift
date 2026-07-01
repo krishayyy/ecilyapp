@@ -23,6 +23,7 @@
 //
 
 import SwiftUI
+import CoreGraphics
 
 struct EcilyAtmosphere: View {
     /// The user's (or world's) accent, threads through the light so the room
@@ -70,6 +71,7 @@ struct EcilyAtmosphere: View {
                 }
 
                 vignette
+                grain   // fine film dither: the single biggest "cheap gradient" tell is banding
             }
             .ignoresSafeArea()
         }
@@ -83,9 +85,16 @@ struct EcilyAtmosphere: View {
     @ViewBuilder
     private func lightField(phase t: TimeInterval) -> some View {
         if #available(iOS 18.0, *) {
-            mesh(phase: t)
-                .overlay(radialAccents(phase: t))   // keeps the legacy depth cue on top of the mesh
-                .blur(radius: 0.5)                   // melts any mesh seam without softening content
+            if isDark {
+                mesh(phase: t)
+                    .overlay(radialAccents(phase: t))   // keeps the legacy depth cue on top of the mesh
+                    .blur(radius: 0.5)                  // melts any mesh seam without softening content
+            } else {
+                // Light mode is a clean pastel bloom on white. The legacy radial
+                // (a warm key pool) only muddied it, so the mesh stands alone.
+                mesh(phase: t)
+                    .blur(radius: 0.5)
+            }
         } else {
             radialAccents(phase: t)
         }
@@ -108,23 +117,58 @@ struct EcilyAtmosphere: View {
             SIMD2(0, 1),                                  SIMD2(Float(0.5 - dx2), 1),                 SIMD2(1, 1)
         ]
 
-        // Light pools high-and-leading (top-left), falls off to the deep base in
-        // the far corners. All values stay dark in dark mode → a lit room, not a
-        // wash. `screen`/opacity keeps it tinted, never opaque.
-        let lift = isDark ? 0.34 : 0.22
-        let key  = keyLight.opacity(lift * intensity)
-        let acc  = accent.opacity((isDark ? 0.16 : 0.10) * intensity)
-        let deep = base
+        let colors: [Color]
+        let blend: BlendMode
 
-        let colors: [Color] = [
-            key,  key.opacity(lift * 0.5),  deep,
-            acc,  acc,                      deep,
-            deep, deep,                     deep
-        ]
+        if isDark {
+            // Premium neutral-dark room: a soft cool-neutral glow pools high-and-
+            // leading over a deep charcoal base. The user's accent threads only as
+            // a faint warm kiss — gold lives on the content (buttons, progress,
+            // coins), never as the ambient wash. `screen` = a glow on near-black.
+            let amb  = Self.darkAmbient.opacity(0.20 * intensity)
+            let ambS = Self.darkAmbient.opacity(0.10 * intensity)
+            let acc  = accent.opacity(0.10 * intensity)
+            let accS = accent.opacity(0.05 * intensity)
+            let deep = base
+            colors = [
+                amb,  ambS, accS,
+                acc,  accS, deep,
+                deep, deep, deep
+            ]
+            blend = .screen
+        } else {
+            // Pastel bloom on white: a soft rose→lilac wash concentrated at the
+            // top (where the hero card sits) and fading to clean white below.
+            // `.normal` over the white base means it adds color, never darkens —
+            // the airy, restrained look the reference gets from one hero zone.
+            let rose  = Self.lightRose.opacity(0.55 * intensity)
+            let roseS = Self.lightRose.opacity(0.30 * intensity)
+            let lilac = Self.lightLilac.opacity(0.48 * intensity)
+            let lilacS = Self.lightLilac.opacity(0.20 * intensity)
+            let tint  = accent.opacity(0.10 * intensity)   // the user's theme threads through, faintly
+            let fade  = Color.white.opacity(0)             // white-not-clear → fades to white, no dark fringe
+            colors = [
+                rose,  roseS, lilac,
+                roseS, tint,  lilacS,
+                fade,  fade,  fade
+            ]
+            blend = .normal
+        }
 
         return MeshGradient(width: 3, height: 3, points: pts, colors: colors)
-            .blendMode(isDark ? .screen : .plusDarker)
+            .blendMode(blend)
     }
+
+    /// Reference-matched pastels for the light bloom. Narrow hue range
+    /// (rose → lilac), high lightness — the palette that reads "premium" rather
+    /// than the muddy multi-hue washes that read "cheap".
+    private static let lightRose  = Color(hex: "#F5B8D0")
+    private static let lightLilac = Color(hex: "#CFC2EE")
+
+    /// Neutral cool-charcoal ambient for the dark room. Near-neutral (a hair
+    /// cool) so the glow reads as premium charcoal, never a warm/brown wash —
+    /// the brand's gold stays an accent on content, not the room light.
+    private static let darkAmbient = Color(hex: "#AEB1BE")
 
     // MARK: Radial pose (iOS 17 fallback + iOS 18 depth overlay)
 
@@ -133,11 +177,14 @@ struct EcilyAtmosphere: View {
         let ox = CGFloat(sin(t * 0.16)) * 0.05
         let oy = CGFloat(cos(t * 0.12)) * 0.03
 
+        // Dark: a neutral-charcoal pool (matches the mesh ambient). Light:
+        // the time-of-day key light, unchanged.
+        let pool = isDark ? Self.darkAmbient : keyLight
         return ZStack {
             RadialGradient(
                 colors: [
-                    keyLight.opacity((isDark ? 0.34 : 0.22) * intensity),
-                    keyLight.opacity((isDark ? 0.10 : 0.06) * intensity),
+                    pool.opacity((isDark ? 0.16 : 0.22) * intensity),
+                    pool.opacity((isDark ? 0.05 : 0.06) * intensity),
                     .clear
                 ],
                 center: UnitPoint(x: 0.30 + ox, y: 0.04 + oy),
@@ -146,7 +193,7 @@ struct EcilyAtmosphere: View {
             )
 
             RadialGradient(
-                colors: [accent.opacity((isDark ? 0.12 : 0.06) * intensity), .clear],
+                colors: [accent.opacity((isDark ? 0.06 : 0.06) * intensity), .clear],
                 center: UnitPoint(x: 0.94, y: 0.32),
                 startRadius: 0,
                 endRadius: 460
@@ -166,6 +213,56 @@ struct EcilyAtmosphere: View {
         )
         .blendMode(.multiply)
         .allowsHitTesting(false)
+    }
+
+    // MARK: - Film grain
+
+    /// A fine, static dither tiled over the whole field. Gradients — especially
+    /// pale pinks and near-blacks — band hard on OLED; a sub-perceptual grain
+    /// breaks the bands and gives the wash a "surface" instead of a flat fill.
+    /// One cached 128px texture, GPU-tiled. No per-frame cost.
+    private var grain: some View {
+        GrainTexture.image
+            .resizable(resizingMode: .tile)
+            .blendMode(isDark ? .softLight : .overlay)
+            .opacity(isDark ? 0.055 : 0.04)
+            .allowsHitTesting(false)
+            .ignoresSafeArea()
+    }
+}
+
+/// Lazily-built, process-wide noise texture for ``EcilyAtmosphere/grain``.
+/// Deterministic xorshift so it's stable across launches and never flickers.
+private enum GrainTexture {
+    static let image: Image = make()
+
+    private static func make() -> Image {
+        let size = 128
+        let bpp = 4
+        let bytesPerRow = size * bpp
+        var data = [UInt8](repeating: 0, count: size * bytesPerRow)
+
+        var s: UInt64 = 0x2545F4914F6CDD1D
+        func nextGray() -> UInt8 {
+            s ^= s >> 12; s ^= s << 25; s ^= s >> 27
+            let r = (s &* 0x2545F4914F6CDD1D) >> 56
+            return UInt8(108 + Int(r % 40))   // 108…147: tight band around mid-grey
+        }
+
+        for i in stride(from: 0, to: data.count, by: bpp) {
+            let v = nextGray()
+            data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255
+        }
+
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: &data, width: size, height: size,
+            bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ), let cg = ctx.makeImage() else {
+            return Image(systemName: "circle.fill")   // unreachable; valid fallback
+        }
+        return Image(decorative: cg, scale: 1)
     }
 }
 

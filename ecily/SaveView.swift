@@ -16,6 +16,7 @@ struct SaveView: View {
     @EnvironmentObject private var store: SpendingStore
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     // Presentation states
     @State private var showOnboarding    = false
@@ -570,7 +571,7 @@ struct SaveView: View {
         .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(.ultraThinMaterial)
+                .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28)
                         .fill(isDark

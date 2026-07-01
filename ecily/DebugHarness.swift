@@ -191,9 +191,12 @@ struct DebugScreenHost: View {
         case "worlds":            WorldsView()
         case "trading", "trade":  TradingView()
         case "coach", "cily":     AICoachView(pendingMessage: $coachMessage)
+        case "cily2", "imagica", "ask": ImagicaChatView()
+        case "today", "loop", "engine": TodayView(seed: TodayView.debugSeed())
         case "profile":           ProfileView()
         case "shop":              ShopView()
         case "save", "stash":     SaveView()
+        case "moneylife", "life", "sim": MoneyLifeView()
         case "tree", "grove":     LearningTreeMapView(onDismiss: {})
         case "worldtree", "map":  WorldTreeMapView(onSelect: { _ in }, onDismiss: {})
         case "prologue", "seed", "onboarding":
@@ -204,6 +207,10 @@ struct DebugScreenHost: View {
             OnboardingFlowHarness(step: Int(DebugHarness.value(after: "-onb-step") ?? "1") ?? 1)
         case "opal", "convo":
             OpalOnboardingView(debugStartBeat: Int(DebugHarness.value(after: "-beat") ?? "0") ?? 0)
+        case "meetyou", "tutor", "front":
+            MeetYouOnboardingView(debugStartBeat: Int(DebugHarness.value(after: "-beat") ?? "0") ?? 0,
+                                  startDark: DebugHarness.forcedColorScheme == .dark,
+                                  onComplete: { _ in })
         default:                  fallback
         }
     }

@@ -406,4 +406,40 @@ extension LessonQuizBank {
             ]),
     ]
 
+    static let ws12: [QuizQuestion] = [
+        QuizQuestion(id: "ws_12_q1", question: "You sell a stock for a $1,000 profit. What decides whether it's taxed at your regular income rate or a lower rate?",
+            options: ["How much you originally invested", "How long you held it before selling", "Which app you used to buy it", "Whether the company paid a dividend"],
+            correctIndex: 1,
+            explanation: "Holding period decides it. Held one year or less is short-term, taxed at your ordinary income rate. Held more than a year is long-term, taxed at the lower 0/15/20% rates.",
+            difficulty: .medium,
+            optionExplanations: [
+                "The amount invested changes the size of the gain, not the rate. The rate is set by how long you held it.",
+                "Right. One year or less is short-term (ordinary rates); more than a year is long-term (0/15/20%). The calendar sets the rate.",
+                "The brokerage you use doesn't affect the tax. The holding period does: over a year earns the lower long-term rate.",
+                "Dividends are taxed on their own. For the gain on a sale, what matters is how long you held before selling."
+            ]),
+        QuizQuestion(id: "ws_12_q2", question: "You held an ETF 13 months and sold for a $1,000 gain. Your taxable income is low (under about $48,000). What's your federal tax on that long-term gain?",
+            options: ["$220, at the 22% rate", "$150, at the 15% rate", "$0, the long-term rate at low income is 0%", "$1,000, the whole gain"],
+            correctIndex: 2,
+            explanation: "Long-term capital gains have a 0% bracket for single filers with taxable income up to about $48,350 (2026). At a low income, a long-term gain can be completely tax-free.",
+            difficulty: .hard,
+            optionExplanations: [
+                "22% is the short-term, ordinary-income treatment. You held over a year, so it's long-term, and at low income that rate is 0%.",
+                "15% is the long-term rate for middle incomes. Below about $48,350 of taxable income, the long-term rate drops to 0%.",
+                "Right. The 0% long-term bracket covers taxable income up to about $48,350 (single, 2026), so this gain is tax-free.",
+                "You're taxed only on the gain at the applicable rate, never the whole amount. At low income, long-term means 0%."
+            ]),
+        QuizQuestion(id: "ws_12_q3", question: "You're up $1,000 on a stock you've held 11 months. A friend says 'sell now and lock it in.' What's the tax catch?",
+            options: ["No catch, gains are tax-free until you retire", "Selling at 11 months is short-term, taxed at your full ordinary rate", "You can never sell without a penalty", "Holding longer would increase the tax"],
+            correctIndex: 1,
+            explanation: "Selling before the one-year mark makes it a short-term gain, taxed at your ordinary income rate. Waiting just past a year turns it long-term and often drops the rate sharply, sometimes to 0%.",
+            difficulty: .medium,
+            optionExplanations: [
+                "Gains in a regular brokerage are taxed the year you sell, not deferred to retirement. A Roth is the tax-free exception.",
+                "Right. Eleven months is short-term, taxed like a paycheck. Crossing one year makes it long-term at 0/15/20%, usually much less.",
+                "You can sell anytime with no penalty. The only consequence is the tax rate, which depends on your holding period.",
+                "Holding longer LOWERS the tax once you pass a year (short-term becomes long-term). Patience helps here, it doesn't hurt."
+            ]),
+    ]
+
 }

@@ -257,7 +257,6 @@ private func ir03_whoPaysTheCrash() -> DecisionConfig {
             let owed = youOwe(limits)
             // the upgrade saves you from the breach; minimum loses if it leaves debt
             let met = owed <= 0.5
-            let yearlyPremium = limits.monthly * 12
             let felt: String
             if owed > 0 {
                 let savedVsUp = (upLimits.monthly - limits.monthly) * 12
@@ -378,8 +377,7 @@ private func ir05_doYouNeedItYet() -> DecisionConfig {
     // 17-year-old: zero dependents → income to replace = $0 → need = $0
     let dependents = 0
     let termMonthly = 18.0            // a 17yo term rate (illustrative)
-    let wholeMonthly = termMonthly * 12   // whole ≈ 12× term ≈ $216/mo, call it the $300 tier
-    let wholePremium = 300.0          // what the agent is actually pitching
+    let wholePremium = 300.0          // what the agent is actually pitching (whole ≈ 12× term)
     let years = 8                     // 17 → 25, before any dependents arrive
     let n = years * 12
     let r = 0.07                      // real market

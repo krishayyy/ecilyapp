@@ -278,6 +278,7 @@ struct ShopView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private var isDark: Bool { colorScheme == .dark }
     private var bg: Color       { isDark ? EcilyDesign.Colors.darkBase    : EcilyDesign.Colors.lightBase }
@@ -331,7 +332,7 @@ struct ShopView: View {
                             .padding(.vertical, 12)
                             .background(
                                 Capsule()
-                                    .fill(.thinMaterial)
+                                    .fill(EcilyDesign.glass(.thinMaterial, solid: surface, reduceTransparency: reduceTransparency))
                                     .overlay(Capsule().fill(surface.opacity(0.4)))
                                     .overlay(Capsule().stroke(EcilyDesign.Colors.gold.opacity(0.3), lineWidth: 1))
                                     .shadow(color: .black.opacity(isDark ? 0.35 : 0.12), radius: 16, y: 6)
@@ -363,7 +364,7 @@ struct ShopView: View {
             // Second detent gives Dynamic Type room to expand past the fixed height.
             .presentationDetents([.height(360), .medium])
             .presentationCornerRadius(32)
-            .presentationBackground(.thinMaterial)
+            .presentationBackground(EcilyDesign.glass(.thinMaterial, solid: surface, reduceTransparency: reduceTransparency))
             .presentationDragIndicator(.visible)
         }
         .sheet(item: $openedKnowledgePack) { pack in

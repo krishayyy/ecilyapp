@@ -126,8 +126,6 @@ private func bc02_surviveTheMonth() -> DecisionConfig {
     ]
     // Real cost of each kept commitment.
     let cost: [String: Double] = ["gas": 120, "phone": 45, "eatout": 120, "game": 60, "concert": 50, "ride": 40]
-    // Which kept items are NEEDS. The lines tomorrow breaks without.
-    let needs: Set<String> = ["gas", "phone"]
 
     return DecisionConfig(
         lessonID: "bc_02",

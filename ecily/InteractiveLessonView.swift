@@ -221,7 +221,10 @@ struct InteractiveLessonView: View {
                 Haptics.tap()
                 showCilyChat = true
             } label: {
-                CilyMascotView(size: 26, expression: .happy, animated: false)
+                // 22 keeps the full figure (~1.18·size ≈ 26pt with feet) inside
+                // the 36pt circle with margin; CilyMascotView already centers
+                // coin+feet in its box, so no per-site offset is needed.
+                CilyMascotView(size: 22, expression: .happy, animated: false)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(fg.opacity(0.07)))
                     .frame(width: 44, height: 44)
@@ -1362,37 +1365,37 @@ private struct HookBeat: View {
     @State private var stage = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Spacer()
-            Text(eyebrow.uppercased())
-                .font(EcilyDesign.Fonts.display(11, weight: .bold))
-                .tracking(2)
-                .foregroundColor(accent)
-                .opacity(stage >= 1 ? 1 : 0)
-            Image(systemName: icon)
-                .font(EcilyDesign.Fonts.sans(40, weight: .medium))
-                .foregroundStyle(accent)
-                .opacity(stage >= 1 ? 1 : 0)
-            Text(title)
-                .font(EcilyDesign.Fonts.display(30, weight: .black))
-                .foregroundColor(fg)
-                .opacity(stage >= 2 ? 1 : 0)
-                .offset(y: stage >= 2 || reduceMotion ? 0 : 12)
-            Text(fact)
-                .font(EcilyDesign.Fonts.display(17, weight: .medium))
-                .foregroundColor(fg.opacity(0.65))
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .opacity(stage >= 3 ? 1 : 0)
-                .offset(y: stage >= 3 || reduceMotion ? 0 : 12)
-            Spacer()
+        // The cover (CinematicIntroView) already revealed the lesson's icon and
+        // title a beat ago. The hook must NOT be a second title card, it leads
+        // with its punch so the fact is the hero. Scroll-safe so longer facts on
+        // other lessons never clip now that the title/icon no longer eat height.
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Spacer(minLength: 0)
+                    Text(eyebrow.uppercased())
+                        .font(EcilyDesign.Fonts.display(11, weight: .bold))
+                        .tracking(2)
+                        .foregroundColor(accent)
+                        .opacity(stage >= 1 ? 1 : 0)
+                    Text(fact)
+                        .font(EcilyDesign.Fonts.display(22, weight: .semibold))
+                        .foregroundColor(fg)
+                        .lineSpacing(6)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .opacity(stage >= 2 ? 1 : 0)
+                        .offset(y: stage >= 2 || reduceMotion ? 0 : 12)
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { runStages() }
     }
 
     private func runStages() {
-        for s in 1...3 {
+        for s in 1...2 {
             withAnimation(EcilyMotion.adapted(
                 EcilyMotion.entry(at: s), reduceMotion: reduceMotion
             ).delay(EcilyMotion.beatDelay(s))) { stage = s }

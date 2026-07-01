@@ -495,8 +495,6 @@ private func cc06_theRollover() -> DecisionConfig {
             }
             let rollovers = max(0, rolloversRaw.rounded())
             let feesPaid = feePerPeriod * rollovers
-            // After rolling, you STILL owe the full $300 principal.
-            let totalOut = feesPaid + (rollovers > 0 ? principal : 0)
             let extra = feesPaid - palInterest
             let met = rollovers <= 0.5    // only NOT rolling (paying on time / taking PAL) wins
             let weeks = Int(rollovers * 2)

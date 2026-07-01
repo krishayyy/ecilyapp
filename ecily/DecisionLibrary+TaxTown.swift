@@ -70,6 +70,7 @@ func taxTownDecision(_ lessonID: String, tier: AgeGroup? = nil) -> DecisionConfi
     case "tt_06": return tt06_deductionVsCredit()
     case "tt_07": return tt07_whereYouStand()
     case "tt_08": return tt08_fileTheWholeReturn()
+    case "tt_09": return tt09_sellingYourStuff()
     default:      return nil
     }
 }
@@ -315,7 +316,7 @@ private func tt03_findTheRefund() -> DecisionConfig {
 // withholding vanish. You're overdrawn. Net is the only number you can spend.
 private func tt04_budgetTheGross() -> DecisionConfig {
     let gross = 1_000.0
-    let withholding = gross >= 500 ? gross * 0.077 : 0.0  // 7.7% so net lands on the advertised ~$846
+    let withholding = gross * 0.077                       // 7.7% so net lands on the advertised ~$846
     let fica = gross * ficaRate                           // $76.50. Never refunds
     let net = gross - fica - withholding                  // = $846.50 ≈ $846
 
@@ -709,5 +710,83 @@ private func tt08_fileTheWholeReturn() -> DecisionConfig {
             "Income → minus the $16,100 standard deduction → tax only what's left (\(EcilyFormat.currency(incomeTax))). Then the 1099 adds \(EcilyFormat.currency(seTax)) self-employment tax. Both halves of FICA your boss splits on a W-2. That's why a 1099 dollar 'pays more' than a W-2 dollar."
         },
         honestyNote: "Modeled on 2026 single brackets, $16,100 standard deduction, 15.3% SE tax on 92.35% of net (half deductible). Verify at IRS.gov."
+    )
+}
+
+// MARK: - tt_09 "The 1099-K Surprise" (fork)
+//
+// $900 of Depop sales trips a 1099-K. The gross READS like income, but most was
+// personal clothes sold at a LOSS ($0 taxable); only a $180 sneaker flip is
+// profit. Three moves: report just the profit (correct, tiny bill), ignore the
+// form (the IRS has a copy → CP2000 taxes all $900 + a 20% penalty), or pay on
+// the full $900 (overpay on money that was never income). Marginal rate × amount,
+// the same lever tt_06 uses, so a wrong move produces a worse NUMBER.
+private func tt09_sellingYourStuff() -> DecisionConfig {
+    let gross1099K = 900.0                       // what the form reports
+    let flipBasis = 120.0                        // what the flipped sneakers cost
+    let flipSale = 300.0                         // what they sold for
+    let flipProfit = flipSale - flipBasis        // $180 taxable gain
+    // The remaining $600 was personal clothes sold for LESS than paid → $0 taxable.
+
+    // Stacks on a part-time job, so extra dollars land in the 12% bracket
+    // (a young earner's realistic top rate). Rate × amount, like tt_06.
+    let rate = 0.12
+    let penaltyRate = 0.20                       // IRS accuracy-related penalty
+
+    let taxOnProfit = flipProfit * rate          // ≈ $21.60   (the honest bill)
+    let taxOnGross  = gross1099K * rate          // = $108     (overpay path)
+    let ignoreBill  = taxOnGross + taxOnGross * penaltyRate   // $108 + 20% = $129.60
+
+    let choices = [
+        Choice(id: "report_profit", label: "Report it, tax the $180 profit",
+               subtitle: "losses on old clothes aren't income", icon: "checkmark.circle"),
+        Choice(id: "ignore",        label: "Ignore the 1099-K",
+               subtitle: "it's just my used stuff", icon: "eye.slash"),
+        Choice(id: "pay_gross",     label: "Pay tax on the whole $900",
+               subtitle: "play it safe, tax all of it", icon: "dollarsign.circle"),
+    ]
+
+    return DecisionConfig(
+        lessonID: "tt_09",
+        archetype: .fork,
+        eyebrow: "READ THE 1099-K",
+        predictionPrompt: "A 1099-K for $900 lands. Most was old clothes sold at a loss; $180 was a sneaker flip. How much is actually taxable income?",
+        predictionOptions: ["All $900, it's a tax form", "$0, selling used stuff isn't a job", "Only the $180 profit"],
+        predictionAnswerIndex: 2,
+        choiceSpace: .fork(choices),
+        actionPrompt: "Decide how you handle the form. Then the IRS reconciles it against its own copy.",
+        simulate: { action in
+            guard case .pick(let choice) = action else {
+                return DecisionOutcome(met: false, predicted: taxOnProfit, actual: taxOnProfit, feltCost: 0,
+                                       feltCostString: "", choiceLabel: "", bestLabel: "Report it, tax only the $180 profit",
+                                       prompt: "What's actually taxable on a $900 1099-K?")
+            }
+            let cost: Double          // dollars lost vs. the honest path
+            let actual: Double        // what this move actually costs you
+            let met: Bool
+            let felt: String
+            switch choice.id {
+            case "ignore":
+                actual = ignoreBill; cost = ignoreBill - taxOnProfit; met = false
+                felt = "The IRS already has the 1099-K. Unreported, it looks like \(EcilyFormat.currency(gross1099K)) of income, so a CP2000 notice bills the full amount plus a 20% penalty: \(EcilyFormat.currency(ignoreBill)). Reporting the real \(EcilyFormat.currency(flipProfit)) profit would have cost about \(EcilyFormat.currency(taxOnProfit)). Hiding it cost you \(EcilyFormat.currency(cost)) more."
+            case "pay_gross":
+                actual = taxOnGross; cost = taxOnGross - taxOnProfit; met = false
+                felt = "You taxed the whole \(EcilyFormat.currency(gross1099K)) at \(EcilyFormat.percentage(rate, decimals: 0)) = \(EcilyFormat.currency(taxOnGross)). But \(EcilyFormat.currency(gross1099K - flipSale)) of it was clothes sold at a LOSS, never income. You overpaid \(EcilyFormat.currency(cost)) on money you never made."
+            default:
+                actual = taxOnProfit; cost = 0; met = true
+                felt = "Right. Personal items sold at a loss aren't taxable, so only the \(EcilyFormat.currency(flipProfit)) sneaker profit counts. Tax at \(EcilyFormat.percentage(rate, decimals: 0)) ≈ \(EcilyFormat.currency(taxOnProfit)). Reporting it (even the loss sales) is what keeps the form matching the IRS's copy."
+            }
+            return DecisionOutcome(
+                met: met, predicted: choice.id == "pay_gross" ? gross1099K : taxOnProfit, actual: actual,
+                feltCost: cost, feltCostString: felt,
+                choiceLabel: choice.label, bestLabel: "Report it, tax only the $180 profit",
+                prompt: "$900 1099-K, mostly losses plus a $180 flip. What do you owe?",
+                actualFormat: .dollars
+            )
+        },
+        teach: { _ in
+            "A 1099-K reports GROSS sales (\(EcilyFormat.currency(gross1099K))), not profit. Only the \(EcilyFormat.currency(flipProfit)) you actually gained is taxed (≈\(EcilyFormat.currency(taxOnProfit))). Ignoring the form lets the IRS tax all \(EcilyFormat.currency(gross1099K)) plus a penalty; paying on all of it overpays. Receipts turn the scary gross into your real, smaller number."
+        },
+        honestyNote: "The \(FinancialFacts.form1099KThreshold) 1099-K threshold applies for 2026. Modeled at a 12% bracket and a 20% accuracy penalty; a very low earner may owe $0 income tax but must still report, and resale that grows into a business adds self-employment tax. Verify at IRS.gov."
     )
 }

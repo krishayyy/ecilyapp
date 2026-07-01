@@ -18,6 +18,10 @@ struct WorldTreeMapView: View {
     var onSelect: (World) -> Void = { _ in }
     var onDismiss: (() -> Void)? = nil
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     @State private var scale: CGFloat = 1
     @State private var steadyScale: CGFloat = 1
     @State private var offset: CGSize = .zero
@@ -125,7 +129,7 @@ struct WorldTreeMapView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(.white.opacity(0.8))
                         .frame(width: 38, height: 38)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .background(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency), in: Circle())
                 }
                 .padding(.trailing, 20).padding(.top, 8)
             }
@@ -141,6 +145,7 @@ private struct RealmOrb: View {
     let locked: Bool
     let diameter: CGFloat
     let pulse: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var glow = false
 
     var body: some View {
@@ -169,6 +174,7 @@ private struct RealmOrb: View {
                 .fixedSize()
         }
         .onAppear {
+            guard !reduceMotion else { return }   // realm pulse rests when Reduce Motion is on
             withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { glow = true }
         }
     }

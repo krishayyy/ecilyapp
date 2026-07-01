@@ -298,4 +298,40 @@ extension LessonQuizBank {
             ]),
     ]
 
+    static let tt09: [QuizQuestion] = [
+        QuizQuestion(id: "tt_09_q1", question: "A 1099-K lands showing $900 from your Depop sales. What does that number actually represent?",
+            options: ["The profit you owe tax on", "Your total gross sales, before fees or what you paid", "A bill the IRS is sending you", "Only the items you sold at a profit"],
+            correctIndex: 1,
+            explanation: "A 1099-K reports GROSS payments you received, including fees and shipping. It is not your profit and not a tax bill. You owe tax only on real profit: sale price minus what you paid minus fees.",
+            difficulty: .medium,
+            optionExplanations: [
+                "Profit is what you're taxed on, but the 1099-K doesn't show profit. It shows the full gross you were paid, which is almost always bigger.",
+                "Right. The 1099-K is gross proceeds, fees and shipping included. Your taxable profit is a much smaller number you work out from your receipts.",
+                "It's an information form, not a bill. It tells the IRS what you were paid; what you owe depends on your profit.",
+                "It lumps everything together, gains and losses alike. You separate the taxable profit from the loss sales yourself."
+            ]),
+        QuizQuestion(id: "tt_09_q2", question: "You sold your old iPhone for $300. You originally paid $800 for it. How is that sale taxed?",
+            options: ["Tax on the full $300", "Tax on $800", "Not taxable, you sold it at a loss", "Tax on $500"],
+            correctIndex: 2,
+            explanation: "You sold a personal item for less than you paid, so there's no gain and no tax. You also can't deduct the loss on personal-use property. Still report it so the 1099-K doesn't look like unreported income.",
+            difficulty: .easy,
+            optionExplanations: [
+                "$300 is the sale price, not profit. You paid $800, so you actually lost money. No gain means no tax.",
+                "$800 was your cost, not income. Selling for less than you paid is a loss, not taxable income.",
+                "Right. Sold for $300 after paying $800 is a $500 loss. Personal items sold at a loss aren't taxable (and the loss isn't deductible). Still report it so the form matches.",
+                "$500 is your loss, not a taxable amount. Losses on personal stuff you sell aren't taxed and aren't deductible."
+            ]),
+        QuizQuestion(id: "tt_09_q3", question: "Your $900 of sales was mostly old clothes sold at a loss, plus sneakers you flipped for a $180 profit. What's the smart move when the 1099-K shows up?",
+            options: ["Ignore it, it's just used stuff", "Pay tax on the whole $900", "Report it, but only the $180 flip profit is taxable", "Sell only for cash next time so there's no form"],
+            correctIndex: 2,
+            explanation: "Report the 1099-K, but only the $180 of real profit is taxable. Ignoring it invites a CP2000 notice treating the full $900 as income plus a penalty; paying on all $900 overpays on money that was never income.",
+            difficulty: .hard,
+            optionExplanations: [
+                "Ignoring it is the costliest move. The IRS has a copy, and unreported it looks like $900 of income, triggering back tax plus a penalty.",
+                "Paying on all $900 overpays badly. Most of it sold at a loss; only the $180 profit is income.",
+                "Right. Report the form so it matches IRS records, but net your basis: only the $180 flip profit is taxable. Receipts prove the rest were losses.",
+                "Cash doesn't make profit tax-free, and dodging the form just erases your paper trail. Report it and pay on the real $180."
+            ]),
+    ]
+
 }

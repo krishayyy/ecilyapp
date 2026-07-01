@@ -144,6 +144,7 @@ struct BudgetTrackerView: View {
     @EnvironmentObject private var userVM: UserViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @State private var showQuickAdd       = false
     @State private var showSetup          = false
@@ -248,7 +249,7 @@ struct BudgetTrackerView: View {
                     }
                     .buttonStyle(PressableButtonStyle())
                 }
-                .padding(.horizontal, 20).padding(.bottom, 20).background(.ultraThinMaterial)
+                .padding(.horizontal, 20).padding(.bottom, 20).background(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
             }
         }
         .sheet(isPresented: $showQuickAdd) {

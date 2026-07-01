@@ -100,6 +100,15 @@ struct CilyMascotView: View {
     /// shadow alias into noise, so they're skipped entirely.
     private var showsDetail: Bool { size >= 48 }
 
+    /// The figure is bottom-heavy: the coin face is centered at y=0 but the
+    /// sneakers hang to ~+0.68·size while the face top reaches only -0.5·size,
+    /// so the figure's true vertical midpoint is ~+0.09·size below the face
+    /// center. The body shifts the whole composition up by this much so coin +
+    /// feet sit centered in the layout box — without it, a face-centered box
+    /// leaves the feet pinned to the bottom edge, and any tight or circular
+    /// container (toolbar badges, header chips) clips them / lets them spill.
+    private var figureCenterOffset: CGFloat { size * 0.09 }
+
     /// Idle spatial motion (float, breath, look-around) runs only for animated,
     /// motion-tolerant instances. Under Reduce Motion the mascot is static and
     /// the idle timers never start, zero cost.
@@ -131,6 +140,12 @@ struct CilyMascotView: View {
             .rotationEffect(.degrees(reactionAngle), anchor: .bottom)
             .offset(x: reactionOffset.width, y: reactionOffset.height + floatOffset)
         }
+        // Re-center coin + feet in the box (see figureCenterOffset). Applied
+        // before .frame so it shifts the visual content up *within* the box
+        // (offset is layout-transparent) — the box itself doesn't move, so
+        // sibling layout (HStack rows, alignment) is unchanged. Shadow rides
+        // along, keeping its ground-contact offset to the feet intact.
+        .offset(y: -figureCenterOffset)
         .frame(width: size, height: size * 1.5)
         .onAppear { startAnimations() }
         .onDisappear {

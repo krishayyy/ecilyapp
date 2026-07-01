@@ -62,6 +62,7 @@ struct LessonCilyChatSheet: View {
     @StateObject private var groq = GroqService()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @State private var input: String = ""
     @FocusState private var inputFocused: Bool
@@ -265,7 +266,7 @@ struct LessonCilyChatSheet: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial)
+        .background(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
     }
 
     private func send(_ text: String) {

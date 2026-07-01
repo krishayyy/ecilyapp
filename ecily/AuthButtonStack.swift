@@ -17,6 +17,9 @@ struct AuthButtonStack: View {
     let onApple: () -> Void
     let onGoogle: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     private var isBusy: Bool { isLoadingApple || isLoadingGoogle }
 
     var body: some View {
@@ -83,7 +86,7 @@ struct AuthButtonStack: View {
 
     private var googleBackground: some View {
         Capsule()
-            .fill(.ultraThinMaterial)
+            .fill(EcilyDesign.glass(.ultraThinMaterial, solid: EcilyDesign.Colors.adaptiveSurface(colorScheme), reduceTransparency: reduceTransparency))
             .overlay(
                 Capsule()
                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)

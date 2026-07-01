@@ -191,6 +191,20 @@ struct EcilyDesign {
         }
     }
 
+    // MARK: Accessibility-aware materials
+    /// A frosted-glass material that collapses to a solid surface when the user
+    /// turns on Reduce Transparency (Settings → Accessibility → Display & Text
+    /// Size → Reduce Transparency). Read the flag at the call site with
+    /// `@Environment(\.accessibilityReduceTransparency) private var reduceTransparency`
+    /// and pass the solid you want the glass to flatten into.
+    static func glass(
+        _ material: Material = .ultraThinMaterial,
+        solid: Color,
+        reduceTransparency: Bool
+    ) -> AnyShapeStyle {
+        reduceTransparency ? AnyShapeStyle(solid) : AnyShapeStyle(material)
+    }
+
     // MARK: Spacing
     struct Spacing {
         static let xs: CGFloat = 4

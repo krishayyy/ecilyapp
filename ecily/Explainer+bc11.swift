@@ -182,6 +182,7 @@ private struct FakePendingScene: View {
 private struct RightNowTellScene: View {
     let accent: Color
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var on = false
 
     var body: some View {
@@ -203,7 +204,7 @@ private struct RightNowTellScene: View {
             )
             .scaleEffect(on ? 1.04 : 0.92)
             .opacity(on ? 1 : 0)
-            .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true).delay(0.3), value: on)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.8).repeatForever(autoreverses: true).delay(0.3), value: on)
 
             HStack(spacing: 6) {
                 Image(systemName: "theatermasks.fill")
