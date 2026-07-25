@@ -43,3 +43,9 @@ ecily/.claude/
 tools/
 ad_render/
 scratchpad/
+
+# Local agent/skill packs and design scratch — tooling, not product
+.agents/
+.claude/
+.design-shots/
+skills-lock.json
